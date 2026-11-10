@@ -150,7 +150,7 @@ interface AssembleInput {
   org: OrgInfo | null;
 }
 
-/** IP-0055 参数卡写进 TestRecord.data 的形状（见 ConcreteCompressCard.emit）。
+/** IP-0055 参数卡写进 TestRecord.ext 的形状（见 ConcreteCompressCard.emit）。
  *  data 缺键 → 返回 null（调用方过渡回退 result）。 */
 interface ConcreteCompressJson {
   loads: number[];
@@ -158,7 +158,7 @@ interface ConcreteCompressJson {
   representative?: number;
 }
 
-/** ADR-0056 主路径：从 rec.data 直取（data 已是对象，免 JSON.parse）。 */
+/** ADR-0056 主路径：从 rec.ext 直取（ext 已是对象，免 JSON.parse）。 */
 function concreteCompressFromData(
   data: Record<string, unknown> | undefined,
 ): ConcreteCompressJson | null {
@@ -173,7 +173,7 @@ function concreteCompressFromData(
 }
 
 /** 迁移债（ADR-0056 过渡）：老记录的 result 还是 JSON 串——data 缺键时回退解析它。
- *  全量数据迁移后应删除本函数，直读 rec.data。 */
+ *  全量数据迁移后应删除本函数，直读 rec.ext。 */
 function parseConcreteCompressJson(raw: string | undefined): ConcreteCompressJson | null {
   if (!raw) return null;
   const trimmed = raw.trim();
@@ -210,9 +210,9 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
     const rec = records.find(
       (r) => r.sampleId === s.id && r.parameterCode === CONCRECE_STRENGTH_PARAM,
     );
-    // ADR-0056：主路径 data 直取；迁移债：data 缺键回退 result 老格式（JSON 串/纯文本）
+    // ADR-0056：主路径 ext 直取（2026-11-10 data→ext）；迁移债：ext 缺键回退 result 老格式（JSON 串/纯文本）
     const parsed =
-      concreteCompressFromData(rec?.data as Record<string, unknown> | undefined) ??
+      concreteCompressFromData(rec?.ext as Record<string, unknown> | undefined) ??
       parseConcreteCompressJson(rec?.result);
     // 3 个试件强度各填 1 个独立字段（docx 段内 3 个独立 cell 各 1 值，套打对齐）
     const ks = parsed?.strengths ?? [];
@@ -226,8 +226,9 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
       gccm: s.specification ?? "",
       cxrq: s.arrivalDate ?? "",
       jcrq: receipt.testEndDate ?? "",
-      lq: s.age ?? "",
-      yhtj: s.curingCondition ?? "",
+      // curing/age 已随 2026-11-10 人裁移入 ext（报告名称界面 schema 承载）
+      lq: s.ext?.["age"] ?? "",
+      yhtj: s.ext?.["curingCondition"] ?? "",
       kyqd0: ks[0] !== undefined ? fmtNum(ks[0]) : fallback,
       kyqd1: ks[1] !== undefined ? fmtNum(ks[1]) : fallback,
       kyqd2: ks[2] !== undefined ? fmtNum(ks[2]) : fallback,
@@ -298,7 +299,7 @@ export interface ParameterItem {
   dw: string; // 单位
   jd: string; // 判定
   jcyj: string; // 检测依据/标准（per-row，为空表示无 per-param 检测标准）
-  /** 每个试件的单个强度值（强度类参数：抗折 3 个 / 抗压 6 个），来自 TestRecord.data.strengths。 */
+  /** 每个试件的单个强度值（强度类参数：抗折 3 个 / 抗压 6 个），来自 TestRecord.ext.strengths。 */
   strengths?: number[];
 }
 
@@ -344,11 +345,11 @@ function pickResultDisplay(raw: string | undefined): string | undefined {
 }
 
 /** 强度类参数取单个强度值数组（模板 {qd*_0..N} 单格填充）：
- *  ADR-0056 主路径 rec.data.strengths 直取；迁移债：data 缺键回退解析 result 老 JSON 串。
+ *  ADR-0056 主路径 rec.ext.strengths 直取；迁移债：ext 缺键回退解析 result 老 JSON 串。
  *  非强度结果返回 undefined。 */
 function recordStrengths(rec: TestRecord | undefined): number[] | undefined {
-  const fromData = rec?.data?.strengths;
-  if (Array.isArray(fromData)) return fromData as number[];
+  const fromExt = rec?.ext?.strengths;
+  if (Array.isArray(fromExt)) return fromExt as number[];
   const raw = rec?.result;
   if (!raw || !raw.trimStart().startsWith("{")) return undefined;
   try {
@@ -395,7 +396,7 @@ export function assembleReport(
       // per-row 检测依据 = 该参数记录选定的检测标准；无则留空（—）。
       // 不再用技术要求文案（requirementFor.jz）兜底——那是「技术要求」列，不是「检测依据」。
       jcyj: rec?.standardCode ?? "",
-      // 强度类参数：rec.data.strengths 直取（供模板 {qd*_0..N} 单格填充）。
+      // 强度类参数：rec.ext.strengths 直取（供模板 {qd*_0..N} 单格填充）。
       strengths: recordStrengths(rec),
     };
   });
@@ -560,7 +561,7 @@ function resolveSource(
     const r = rows?.[idx];
     return r ? String((r as unknown as Record<string, string>)[field] ?? "") : "";
   }
-  // record:<code>:<jsonPath> —— 从 TestRecord.data 直取任意字段（ADR-0056 主路径）；
+  // record:<code>:<jsonPath> —— 从 TestRecord.ext 直取任意字段（ADR-0056 主路径）；
   // 路径语法不变：a.b.c[0].d（点号属性 + 方括号下标），供「卡存多试件 JSON，模板按试件×次试验取数」用。
   // 迁移债：data 缺键时回退解析 result 老 JSON 串；全量迁移后可删回退分支。
   if (src.startsWith("record:")) {
@@ -569,7 +570,7 @@ function resolveSource(
     const path = parts.slice(2).join(":"); // path 可含冒号外的字符；通常不带 ':'
     const rec = records?.find((r) => r.parameterCode === code);
     if (!rec) return "";
-    const fromData = rec.data ? walkJsonPath(rec.data, path) : undefined;
+    const fromData = rec.ext ? walkJsonPath(rec.ext, path) : undefined;
     if (fromData !== undefined && fromData !== null) return String(fromData);
     try {
       const v = walkJsonPath(JSON.parse(rec.result) as unknown, path);
@@ -578,7 +579,7 @@ function resolveSource(
       return "";
     }
   }
-  // srecord:<sampleIndex>:<code>:<jsonPath> —— 按样品序号取该样品的 TestRecord.data 字段（ADR-0056）。
+  // srecord:<sampleIndex>:<code>:<jsonPath> —— 按样品序号取该样品的 TestRecord.ext 字段（ADR-0056）。
   // `record:` 用 records.find(parameterCode) 只命中第一条记录，跨样品时全部落到首样品；
   // 抗渗（RN-105-2）等多样品分块模板需要逐样品取数。
   // 迁移债：data 缺键时回退解析 result 老 JSON 串。
@@ -591,7 +592,7 @@ function resolveSource(
     if (!sid) return "";
     const rec = records?.find((r) => r.sampleId === sid && r.parameterCode === code);
     if (!rec) return "";
-    const fromData = rec.data ? walkJsonPath(rec.data, path) : undefined;
+    const fromData = rec.ext ? walkJsonPath(rec.ext, path) : undefined;
     if (fromData !== undefined && fromData !== null) return String(fromData);
     try {
       const v = walkJsonPath(JSON.parse(rec.result) as unknown, path);

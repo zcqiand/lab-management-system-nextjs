@@ -44,6 +44,41 @@ describe("resolveInterfaceByParam", () => {
   });
 });
 
+describe("resolveInterfaceByParam 复验双倍（retest_mode，2026-11-10 人裁）", () => {
+  const ifaces = [
+    { code: "mech", version: 1, config: { rows: 2 } },
+    { code: "mech-retest", version: 2, config: { rows: 4 } },
+  ] as never[];
+  const links = [
+    {
+      inspectionParameterCode: "IP-0087",
+      paramInterfaceCode: "mech",
+      reportNameCode: "RN-102-1",
+    },
+  ];
+  it("retestMode=double → 优先命中 <code>-retest 变体", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, "double");
+    expect(r["IP-0087"]!.interfaceCode).toBe("mech-retest");
+    expect((r["IP-0087"]!.config as { rows: number }).rows).toBe(4);
+    expect(r["IP-0087"]!.version).toBe(2);
+  });
+  it("retestMode=double 但变体缺失 → 回退基础版", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, "double");
+    const noVariant = ifaces.filter(
+      (i) => (i as { code: string }).code !== "mech-retest",
+    );
+    const r2 = resolveInterfaceByParam(noVariant, links, "RN-102-1", undefined, "double");
+    expect(r2["IP-0087"]!.interfaceCode).toBe("mech");
+    expect(r["IP-0087"]).toBeDefined(); // 原断言自检：有变体时走变体
+  });
+  it("retestMode=none/original → 基础版", () => {
+    for (const m of ["none", "original", undefined]) {
+      const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, m);
+      expect(r["IP-0087"]!.interfaceCode).toBe("mech");
+    }
+  });
+});
+
 describe("resolveInterfaceByParam 作用域特异性（第二波裁定）", () => {
   const ifaces = [
     { code: "weld", version: 1 },

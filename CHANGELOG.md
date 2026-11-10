@@ -4,6 +4,32 @@
 
 ## [Unreleased]
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
+
+### Changed — 钢筋四接口结构化拆分 + M06.F09 树注册（2026-11-10 人裁第二波）
+
+- **断后伸长率/最大力总伸长率拆两卡**：各自结构化表格（原始标距｜断后标距
+  input → 伸长率 computed decimals 1｜标准要求 req_select），算法 elongation
+  扩标距口径（gaugeLengths/fractureLengths → (Lu-L0)/L0×100，手输百分比回退）；
+  最大力总伸长率 = algorithm elongation + variant agt（DB CHECK 钉 algorithm、
+  variant 自由——不新增枚举）。
+- **强屈比/超强比拆两卡**：比值测定表 computed 列跨记录预填（crossRecord 联立，
+  specimenCount=rows）；强屈比 yield_ratio decimals 2；超强比 = algorithm
+  auto_calc_ratio + variant super_ratio（只吃 实测屈服/标准屈服，不吃抗拉），
+  数据键 superRatios（同表双 computed 列各占一键，strengths 不能复用）。
+- **渲染器**：readonly 公称直径列 sample.specification 预填 0 值覆写修复
+  （initValues 零填充使 while-pad 分支永不触发）；computed 单元格 decimals
+  可配；跨记录预填 useEffect（仅比值算法列，arr[ri]!==0 跳过）。
+- **DataEntryPage**：MIRROR_PARAMS 退役（IP-0150→IP-0097 关联参数镜像随界面
+  拆分不再成立）；改判 UI（M03.F03.I11）与 extFields 编辑器（M06.F07.I08 使用面）
+  随批退役——废弃走 /tree-change 人裁，挂账未动树。
+- **种子**：rebar-mech-elongation 换 elongationTable；新增 rebar-mech-agt /
+  rebar-mech-super-ratio 两接口 + IP-0097/IP-0560 两条 link（24/24）。
+- **shared 同批**：M06.F09 功能树注册（I01-I07，人批）+ tsp 挂锚 + GET /links
+  ADR-0034 §3 豁免；contract-test 同 commit 补 report-name-interfaces 读/写
+  两测试文件（SSOT 覆盖 127/127）。
+- 测试：rebarExtInterfaces ×7（标距口径/agt/super_ratio/yield_ratio 回归）+
+  渲染器结构化列/跨记录预填 dom；全量 vitest 546 绿。
+
  — 2026-11-07
 
 ### Changed — 动态表单结构化表格列（2026-11-10 人裁「落这个批」）

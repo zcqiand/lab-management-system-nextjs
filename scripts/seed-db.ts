@@ -31,6 +31,8 @@ import {
   inspectionReportNameParameters,
   inspectionParamInterfaces,
   inspectionParamInterfaceLinks,
+  inspectionReportNameInterfaces,
+  inspectionReportNameInterfaceLinks,
 } from "@lab/management-system-msw/fixtures";
 import { toSnake } from "../src/lib/db-map";
 
@@ -46,6 +48,8 @@ const PLAN: Array<[string, Array<Record<string, unknown>>]> = [
   ["inspection_standards", inspectionStandards],
   ["inspection_report_names", inspectionReportNames],
   ["inspection_param_interfaces", inspectionParamInterfaces],
+  // 2026-11-10：报告名称级扩展属性界面（取代 report_names.ext_fields）
+  ["inspection_report_name_interfaces", inspectionReportNameInterfaces],
   ["inspection_brands", inspectionBrands],
   ["inspection_models", inspectionModels],
   ["inspection_specs", inspectionSpecs],
@@ -67,6 +71,7 @@ const PLAN: Array<[string, Array<Record<string, unknown>>]> = [
   ["inspection_report_name_standards", inspectionReportNameStandards],
   ["inspection_report_name_parameters", inspectionReportNameParameters],
   ["inspection_param_interface_links", inspectionParamInterfaceLinks],
+  ["inspection_report_name_interface_links", inspectionReportNameInterfaceLinks],
 ];
 // tenants：lab 库不建 tenants 表（V012 注释：租户真相源在 saas），跳过 tenants fixtures。
 
@@ -168,8 +173,9 @@ const GLOBAL_DICT_TABLES = new Set([
 
 const JSONB_COLUMNS: Record<string, Set<string>> = {
   inspection_parameters: new Set(["aliases"]),
-  inspection_report_names: new Set(["ext_fields"]),
+  // ext_fields 已退役（2026-11-10），报告名称级扩展属性改走界面 schema
   inspection_param_interfaces: new Set(["config"]),
+  inspection_report_name_interfaces: new Set(["config"]),
   sample_receipts: new Set([
     "judgment_basis",
     "testing_basis",
@@ -177,6 +183,7 @@ const JSONB_COLUMNS: Record<string, Set<string>> = {
     "flow_history",
   ]),
   samples: new Set(["ext"]),
+  test_records: new Set(["ext"]),
 };
 
 // NOT NULL 列在 fixtures 里缺值时补的默认值（逐表核对 DDL 后落；空 = 未发现缺失）。

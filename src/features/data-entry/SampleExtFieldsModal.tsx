@@ -1,10 +1,13 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
-import type { ExtFieldDef, Sample } from "@/api/endpoints/model";
+import type { Sample } from "@/api/endpoints/model";
+import { type ExtFieldDefLike } from "./models/reportNameInterface";
+
+export type { ExtFieldDefLike };
 
 export interface SampleExtFieldsModalProps {
   open: boolean;
   /** 当前报告类别的 ext 字段定义（来自 InspectionReportName.extFields）。空数组 → 弹窗直接关闭。 */
-  extFields: ExtFieldDef[];
+  extFields: ExtFieldDefLike[];
   /** 当前样品的 ext 现状（首次进入时填进表单），可能为空对象。 */
   initialExt: Record<string, string> | undefined;
   /** 模板中的占位符 tag → 字段 key 映射（extField.tag ?? extField.key）。补录说明用。 */
@@ -180,7 +183,7 @@ export function SampleExtFieldsModal({
 }
 
 function renderControl(
-  f: ExtFieldDef,
+  f: ExtFieldDefLike,
   inputId: string,
   value: string,
   setValue: (v: string) => void,

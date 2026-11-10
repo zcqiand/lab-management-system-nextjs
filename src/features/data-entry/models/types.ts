@@ -36,6 +36,12 @@ export interface ParamModelProps {
   record: TestRecord | undefined;
   /** 当前选中的样品 id——区分不同样品的本地状态（跨样品串台防护）。 */
   sampleId: string;
+  /**
+   * 当前样品规格原文（samples.specification，如 "Φ8"）。表格 readonly 列
+   * （source: "sample.specification"）由此解析预填（2026-11-10 人裁：
+   * 公称直径不再手输）。
+   */
+  sampleSpecification?: string;
   standards: InspectionStandard[];
   stdParams: InspectionStandardParameter[];
   techReqs: TechnicalRequirementRow[];

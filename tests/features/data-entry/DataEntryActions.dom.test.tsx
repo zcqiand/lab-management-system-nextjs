@@ -96,29 +96,6 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
     },
   );
 
-  fnTest(
-    ["M03.F03.I11"],
-    "footer「改判」select 挂改判锚点 + 选 pass 后应用",
-    async () => {
-      let putCalled = false;
-      server.use(
-        http.put("*/api/receipts/r-test", async ({ request }) => {
-          const body = (await request.json()) as { result?: string };
-          if (body.result === "fail") putCalled = true;
-          return HttpResponse.json(MOCK_RECEIPT);
-        }),
-      );
-      const { container } = render(
-        <EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />,
-      );
-      await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
-      expect(container.querySelector('[data-fn="M03.F03.I11"]')).not.toBeNull();
-      const sel = container.querySelector('[data-fn="M03.F03.I11"]') as HTMLSelectElement;
-      fireEvent.change(sel, { target: { value: "fail" } });
-      // 应用按钮在 select 之后
-      const applyBtn = screen.getByText("应用改判");
-      fireEvent.click(applyBtn);
-      await waitFor(() => expect(putCalled).toBe(true));
-    },
-  );
+  // footer「接样单整体结论 改判/应用改判」UI 已人裁移除（2026-11-10，M03.F03.I11 锚随 UI 退役，
+  // 功能树废弃走 /tree-change 流程）——不再有对应测试。
 });

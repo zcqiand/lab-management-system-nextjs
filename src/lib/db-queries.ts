@@ -907,7 +907,6 @@ export async function createReportNameDb(dto: Row): Promise<Row> {
     fullName: (dto.fullName as string | null) ?? null,
     templatePath: (dto.templatePath as string | null) ?? null,
     summaryName: (dto.summaryName as string | null) ?? null,
-    extFields: (dto.extFields as unknown) ?? null,
     description: (dto.description as string | null) ?? null,
     sortOrder: (dto.sortOrder as number | undefined) ?? 0,
     // 2026-11-09 timestamptz 化：缺省落 now()，空串兜底退役（'' 已是非法输入）
@@ -923,7 +922,6 @@ const RN_MAIN_COLUMNS = [
   "fullName",
   "templatePath",
   "summaryName",
-  "extFields",
   "description",
   "sortOrder",
 ] as const;

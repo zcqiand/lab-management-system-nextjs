@@ -8,7 +8,12 @@ import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
   ParamModelProps,
 } from "./models/types";
-import { parseFormSchema, type FormSchema, type SchemaField } from "./models/schema";
+import {
+  parseFormSchema,
+  type FormSchema,
+  type SchemaField,
+  type SchemaTableHighlight,
+} from "./models/schema";
 import {
   initValuesFromSchema,
   runAlgorithm,
@@ -146,6 +151,7 @@ function SchemaForm({
   parameter: p,
   record,
   sampleId,
+  sampleSpecification,
   standards: _standards,
   stdParams: _stdParams,
   techReqs,
@@ -159,14 +165,14 @@ function SchemaForm({
   void _stdParams;
   const init = useMemo(
     () =>
-      initValuesFromSchema(schema, record?.data, record?.result, calcRule?.specimenCount),
-    [schema, record?.data, record?.result, calcRule?.specimenCount],
+      initValuesFromSchema(schema, record?.ext, record?.result, calcRule?.specimenCount),
+    [schema, record?.ext, record?.result, calcRule?.specimenCount],
   );
   const [values, setValues] = useState<Record<string, unknown>>(init);
   const [techReqSel, setTechReqSel] = useState<string>("");
 
   // 样品切换 / 落库回写 → 重置本地值（防跨样品串台）；keystroke 不重置。
-  const resetKey = `${sampleId}|${JSON.stringify(record?.data)}|${JSON.stringify(record?.result)}`;
+  const resetKey = `${sampleId}|${JSON.stringify(record?.ext)}|${JSON.stringify(record?.result)}`;
   const lastReset = useRef(resetKey);
   useEffect(() => {
     if (lastReset.current === resetKey) return;
@@ -181,12 +187,84 @@ function SchemaForm({
     [techReqs],
   );
   const dataTechReqId =
-    typeof record?.data?.["techReqId"] === "string"
-      ? (record.data["techReqId"] as string)
+    typeof record?.ext?.["techReqId"] === "string"
+      ? (record.ext["techReqId"] as string)
       : "";
   const selectedReqId = techReqSel || dataTechReqId;
   const selReq: InspectionTechnicalRequirement | undefined =
     reqOptions.find((r) => r.id === selectedReqId) ?? reqOptions[0];
+
+  // 跨记录联立的 computed-only 表格（强屈比/超强比，2026-11-10 人裁）：crossRecord
+  // 到位即预填计算列——这些表没有 input 列，onChange 路径永远不会触发，
+  // 不预填就永远显示 0.00。只回填 0 值格，不覆盖已有/存档值。
+  useEffect(() => {
+    if (!crossRecord) return;
+    setValues((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const f of schema.fields) {
+        if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+        if (
+          !f.columns.some(
+            (c) =>
+              c.mode === "computed" &&
+              ["yield_ratio", "auto_calc_ratio", "super_ratio"].includes(
+                c.algorithm ?? "",
+              ),
+          )
+        )
+          continue;
+        const rows = f.rows ?? 2;
+        const cur =
+          typeof prev[f.field] === "object" && prev[f.field] !== null
+            ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
+                string,
+                number[]
+              >)
+            : ({} as Record<string, number[]>);
+        for (const c of f.columns.filter((x) => x.mode === "computed")) {
+          const arr = Array.isArray(cur[c.field])
+            ? [...cur[c.field]!]
+            : Array<number>(rows).fill(0);
+          for (let ri = 0; ri < rows; ri++) {
+            if (arr[ri] !== 0) continue;
+            const rowVals: Record<string, unknown> = {};
+            for (const ic of f.columns) {
+              if (ic.mode === "input" || ic.mode === "readonly")
+                rowVals[ic.field] = [cur[ic.field]?.[ri] ?? 0];
+            }
+            const out = runAlgorithm(
+              {
+                field: c.field,
+                algorithm: c.algorithm ?? "manual",
+                variant: (c as { variant?: string }).variant,
+                from: [],
+                label: c.label,
+              },
+              {
+                values: rowVals,
+                params: {},
+                specimenCount: rows,
+                techReq: undefined,
+                techReqId: "",
+                techReqLabel: "",
+                crossRecord,
+              },
+            );
+            const rv = out.data[c.field];
+            const v = Array.isArray(rv) ? rv[ri] : rv;
+            if (typeof v === "number" && Number.isFinite(v) && v > 0) {
+              arr[ri] = v;
+              changed = true;
+            }
+          }
+          cur[c.field] = arr;
+        }
+        next[f.field] = cur;
+      }
+      return changed ? next : prev;
+    });
+  }, [crossRecord, schema]);
 
   // 算法派发（渲染层唯一计算入口）
   const outputs = useMemo(
@@ -237,7 +315,7 @@ function SchemaForm({
       )?.verdict;
       const needReq = nextOutputs.some((o) => o.needsTechReq);
       onChange({
-        data: nextData,
+        ext: nextData,
         result: JSON.stringify(nextData),
         ...(v ? { verdict: v } : {}),
         ...(needReq && selReq ? { requirement: requirementLabel(selReq) } : {}),
@@ -471,27 +549,54 @@ function SchemaForm({
               ? { ...(values[f.field] as Record<string, number[]>) }
               : {}
           ) as Record<string, number[]>;
+          // readonly 列预填（2026-11-10 人裁）：source "sample.specification" →
+          // 从样品规格原文解析数值（Φ8 / φ8 / 8 / HRB400E Φ8 等写法），逐行同值。
+          const specNum = parseSpecNumber(sampleSpecification);
           for (const c of sCols) {
             if (c.mode === "static") continue;
             const arr = Array.isArray(bag[c.field]) ? [...bag[c.field]!] : [];
-            while (arr.length < rows) arr.push(0);
+            while (arr.length < rows) {
+              arr.push(
+                c.mode === "readonly" && c.source === "sample.specification"
+                  ? specNum
+                  : 0,
+              );
+            }
+            // initValuesFromSchema 对所有列先零填充到 rows，上面的 while 分支对新纪录
+            // 永不触发——readonly 规格列存档值 0 时以样品规格覆盖，否则预填是死的
+            // （2026-11-10 dom 测试抓出）。
+            if (c.mode === "readonly" && c.source === "sample.specification") {
+              for (let i = 0; i < arr.length; i++) {
+                if (arr[i] === 0 && specNum > 0) arr[i] = specNum;
+              }
+            }
             bag[c.field] = arr;
           }
           const hl = f.highlight;
+          // 越限红显阈值：优先取当前选中技术要求（req_select 下拉），缺省回配置静态 rule。
+          const dynRule: SchemaTableHighlight["rule"] | null = (() => {
+            if (!selReq) return null;
+            if (selReq.comparison === "≥" && selReq.minValue != null)
+              return { op: "lt", value: selReq.minValue };
+            if (selReq.comparison === "≤" && selReq.maxValue != null)
+              return { op: "gt", value: selReq.maxValue };
+            return null;
+          })();
           const hlFail = (colField: string, v: number): boolean => {
-            if (!hl || hl.column !== colField || !(v > 0)) return false;
-            const { op, value } = hl.rule;
-            switch (op) {
+            const rule = dynRule ?? hl?.rule;
+            const column = hl?.column ?? sCols.find((c) => c.mode === "computed")?.field;
+            if (!rule || column !== colField || !(v > 0)) return false;
+            switch (rule.op) {
               case "lt":
-                return v < value;
+                return v < rule.value;
               case "gt":
-                return v > value;
+                return v > rule.value;
               case "lte":
-                return v <= value;
+                return v <= rule.value;
               case "gte":
-                return v >= value;
+                return v >= rule.value;
               case "eq":
-                return v === value;
+                return v === rule.value;
               default:
                 return false;
             }
@@ -503,38 +608,43 @@ function SchemaForm({
                 i === ri ? v : x,
               ),
             };
-            // computed 列逐行重算：把该行各 input 列值喂给算法注册表（单元素序列）
+            // computed 列逐行重算：把该行各 input/readonly 列值喂给算法注册表（单元素序列）
             for (const cc of sCols) {
               if (cc.mode !== "computed") continue;
               const rowVals: Record<string, unknown> = {};
               for (const ic of sCols) {
-                if (ic.mode === "input")
+                if (ic.mode === "input" || ic.mode === "readonly")
                   rowVals[ic.field] = [nextBag[ic.field]?.[ri] ?? 0];
               }
               const out = runAlgorithm(
                 {
                   field: cc.field,
                   algorithm: cc.algorithm ?? "manual",
-                  from: sCols.filter((c) => c.mode === "input").map((c) => c.field),
+                  variant: cc.variant,
+                  from: sCols
+                    .filter((c) => c.mode === "input" || c.mode === "readonly")
+                    .map((c) => c.field),
                   label: cc.label,
                 },
                 {
                   values: rowVals,
                   params: schema.params,
                   specimenCount: 1,
-                  techReq: undefined,
-                  techReqId: "",
-                  techReqLabel: "",
-                  crossRecord: undefined,
+                  techReq: selReq,
+                  techReqId: selReq?.id ?? "",
+                  techReqLabel: selReq ? requirementLabel(selReq) : "",
+                  crossRecord,
                 },
               );
               const rv = out.data[cc.field];
               const arr = Array.isArray(nextBag[cc.field])
                 ? [...nextBag[cc.field]!]
                 : Array<number>(rows).fill(0);
+              // 逐行调用返回单元素序列（rv[0]）或标量；不能用 rv[ri]——
+              // ri>0 时单元素数组越界（2026-11-10 修复：第 2 根起强度恒 "-"）。
               arr[ri] = Array.isArray(rv)
-                ? typeof rv[ri] === "number"
-                  ? (rv[ri] as number)
+                ? typeof rv[0] === "number"
+                  ? rv[0]
                   : 0
                 : typeof rv === "number"
                   ? rv
@@ -579,6 +689,47 @@ function SchemaForm({
                               {c.text ?? ""}
                             </td>
                           );
+                        if (c.mode === "readonly")
+                          return (
+                            <td
+                              key={c.field}
+                              className="border border-gray-300 px-1 py-1 text-center"
+                            >
+                              <input
+                                type="number"
+                                step="0.1"
+                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                value={numToInput(bag[c.field]?.[ri] ?? 0)}
+                                readOnly
+                                className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
+                              />
+                            </td>
+                          );
+                        if (c.mode === "req_select")
+                          return (
+                            <td
+                              key={c.field}
+                              className="border border-gray-300 px-1 py-1 text-center"
+                            >
+                              <select
+                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                value={selReq?.id ?? ""}
+                                onChange={(e) => {
+                                  if (readOnly) return;
+                                  setTechReqSel(e.target.value);
+                                }}
+                                disabled={readOnly}
+                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
+                              >
+                                <option value="">未选</option>
+                                {reqOptions.map((r) => (
+                                  <option key={r.id} value={r.id}>
+                                    {requirementLabel(r)}
+                                  </option>
+                                ))}
+                              </select>
+                            </td>
+                          );
                         if (c.mode === "computed") {
                           const v = bag[c.field]?.[ri] ?? 0;
                           return (
@@ -590,7 +741,7 @@ function SchemaForm({
                                   : "text-gray-700"
                               }`}
                             >
-                              {v > 0 ? v.toFixed(1) : "-"}
+                              {v > 0 ? v.toFixed(c.decimals ?? 1) : "-"}
                             </td>
                           );
                         }
@@ -801,6 +952,16 @@ function SchemaForm({
 }
 
 // —— 序列取值小工具 ——
+
+/** 从样品规格原文解析数值（readonly 列 source "sample.specification" 用）：
+ * 优先 Φ/φ/⌀ 前缀（"HRB400E Φ8" → 8），否则取首个数字；解析失败 → 0。 */
+export function parseSpecNumber(spec: string | undefined): number {
+  if (!spec) return 0;
+  const prefixed = spec.match(/[Φφ⌀]\s*(\d+(?:\.\d+)?)/);
+  if (prefixed) return Number(prefixed[1]);
+  const anyNum = spec.match(/\d+(?:\.\d+)?/);
+  return anyNum ? Number(anyNum[0]) : 0;
+}
 
 function numSeriesOf(raw: unknown, n: number): number[] {
   return Array.from({ length: n }, (_, i) => {

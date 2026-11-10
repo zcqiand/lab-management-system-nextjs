@@ -166,5 +166,19 @@
     "createdAt": "",
     "updatedAt": "",
     "inspectionStandardCode": null
+  },
+  {
+    "inspectionParameterCode": "IP-0097",
+    "paramInterfaceCode": "rebar-mech-agt",
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionStandardCode": null
+  },
+  {
+    "inspectionParameterCode": "IP-0560",
+    "paramInterfaceCode": "rebar-mech-super-ratio",
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionStandardCode": null
   }
 ]

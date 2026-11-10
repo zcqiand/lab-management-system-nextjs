@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { act, render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { SampleExtFieldsModal } from "@/features/data-entry/SampleExtFieldsModal";
-import type { ExtFieldDef } from "@/api/endpoints/model";
+import {
+  SampleExtFieldsModal,
+  type ExtFieldDefLike,
+} from "@/features/data-entry/SampleExtFieldsModal";
 import { afterEach } from "vitest";
 import { cleanup } from "@testing-library/react";
 
@@ -24,7 +26,7 @@ describe("SampleExtFieldsModal（M03.F01.I07 类别参数补录）", () => {
   });
 
   it("按 extFields 渲染每个字段的 label + 占位符 tag + 输入控件", () => {
-    const fields: ExtFieldDef[] = [
+    const fields: ExtFieldDefLike[] = [
       {
         key: "castingDate",
         label: "浇筑时间",
@@ -71,7 +73,7 @@ describe("SampleExtFieldsModal（M03.F01.I07 类别参数补录）", () => {
   });
 
   it("未填必填 → 提交后显示错误文案，不回调 onSubmit", async () => {
-    const fields: ExtFieldDef[] = [
+    const fields: ExtFieldDefLike[] = [
       { key: "castingDate", label: "浇筑时间", type: "date", required: true },
     ];
     let submitted = false;
@@ -97,7 +99,7 @@ describe("SampleExtFieldsModal（M03.F01.I07 类别参数补录）", () => {
   });
 
   it("必填已填 + 取消 → 不回调 onSubmit；提交 → onSubmit 收到合并后的 ext", async () => {
-    const fields: ExtFieldDef[] = [
+    const fields: ExtFieldDefLike[] = [
       { key: "volume", label: "混凝土方量（m³）", type: "number", required: true },
       { key: "remark", label: "备注", type: "text" },
     ];

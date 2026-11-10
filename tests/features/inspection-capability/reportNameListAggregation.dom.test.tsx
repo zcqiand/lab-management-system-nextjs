@@ -39,17 +39,11 @@ describe("ReportNameList 聚合列", () => {
       await flush();
 
       const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-      expect(headers).toEqual([
-        "编码",
-        "简称",
-        "检测标准",
-        "检测参数",
-        "扩展属性",
-        "操作",
-      ]);
-      // 旧列已下线
+      expect(headers).toEqual(["编码", "简称", "检测标准", "检测参数", "操作"]);
+      // 旧列已下线（扩展属性 2026-11-10 退役 → inspection_report_name_interfaces）
       expect(screen.queryByText("全称")).toBeNull();
       expect(screen.queryByText("模板路径")).toBeNull();
+      expect(screen.queryByText("扩展属性")).toBeNull();
     },
   );
 

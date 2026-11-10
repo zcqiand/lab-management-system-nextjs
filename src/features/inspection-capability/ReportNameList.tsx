@@ -15,7 +15,6 @@ import {
 import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type {
   CreateInspectionReportNameRequest,
-  ExtFieldDef,
   InspectionParameter,
   InspectionReportName,
   ReportNameParameterLink,
@@ -30,7 +29,7 @@ const PAGE_SIZE = 50;
 /** 拉全量关联用的大页（当前量级：557 标准 / 1836 参数 / 1133 参数主表）。 */
 const BIG_PAGE = 10000;
 
-type TabKey = "basic" | "objects" | "standards" | "parameters" | "extFields";
+type TabKey = "basic" | "objects" | "standards" | "parameters";
 
 const emptyForm = {
   code: "",
@@ -46,10 +45,9 @@ const TAB_LABELS: Record<TabKey, string> = {
   objects: "关联检测项目",
   standards: "关联检测标准",
   parameters: "关联检测参数",
-  extFields: "扩展属性",
 };
 
-const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters", "extFields"];
+const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
 
 /** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断为 "+N"，完整清单放 title。 */
 const AGG_LIMIT = 5;
@@ -76,7 +74,6 @@ export function ReportNameList() {
   const [savedCode, setSavedCode] = useState<string | null>(null); // 用于关联页签
   const [activeTab, setActiveTab] = useState<TabKey>("basic");
   const [form, setForm] = useState<Record<string, string>>(emptyForm);
-  const [extFields, setExtFields] = useState<ExtFieldDef[]>([]);
   const [error, setError] = useState<string | null>(null);
   // 聚合列数据：报告名称 → 标准编码集 / 参数编码集，以及参数编码→名称
   const [stdByRn, setStdByRn] = useState<Record<string, string[]>>({});
@@ -131,7 +128,6 @@ export function ReportNameList() {
     setEditId(null);
     setSavedCode(null);
     setForm(emptyForm);
-    setExtFields([]);
     setActiveTab("basic");
     setError(null);
     setFormOpen(true);
@@ -147,7 +143,6 @@ export function ReportNameList() {
       description: row.description ?? "",
       sortOrder: String(row.sortOrder ?? 0),
     });
-    setExtFields(Array.isArray(row.extFields) ? row.extFields : []);
     setActiveTab("basic");
     setError(null);
     setFormOpen(true);
@@ -164,7 +159,6 @@ export function ReportNameList() {
           templatePath: form.templatePath || undefined,
           description: form.description || undefined,
           sortOrder: Number(form.sortOrder) || 0,
-          extFields: extFields,
         };
         await reportNamesUpdateReportName(editId, payload);
       } else {
@@ -175,7 +169,6 @@ export function ReportNameList() {
           templatePath: form.templatePath || undefined,
           description: form.description || undefined,
           sortOrder: Number(form.sortOrder) || 0,
-          extFields: extFields,
         };
         await reportNamesCreateReportName(payload);
       }
@@ -236,21 +229,20 @@ export function ReportNameList() {
               <th className="px-4 py-2 text-left">简称</th>
               <th className="px-4 py-2 text-left">检测标准</th>
               <th className="px-4 py-2 text-left">检测参数</th>
-              <th className="px-4 py-2 text-left">扩展属性</th>
               <th className="px-4 py-2 text-left">操作</th>
             </tr>
           </thead>
           <tbody>
             {loading && rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
                   加载中...
                 </td>
               </tr>
             )}
             {!loading && rows.length === 0 && (
               <tr>
-                <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
+                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
                   暂无数据
                 </td>
               </tr>
@@ -270,12 +262,6 @@ export function ReportNameList() {
                   <td className="px-4 py-2 text-xs text-gray-700">
                     <AggregateList items={params} emptyText="-" />
                   </td>
-                  <td className="px-4 py-2 text-xs text-gray-700">
-                    <AggregateList
-                      items={(r.extFields ?? []).map((f) => `${f.key}(${f.label})`)}
-                      emptyText="-"
-                    />
-                  </td>
                   <td className="px-4 py-2 text-xs whitespace-nowrap">
                     <button
                       type="button"
@@ -289,7 +275,7 @@ export function ReportNameList() {
                     <button
                       type="button"
                       onClick={() => remove(r.code)}
-                      data-fn="M06.F07.I09"
+                      data-fn="M06.F07.I05"
                       aria-label={`删除 ${r.code}`}
                       className="text-red-600 hover:underline"
                     >
@@ -371,9 +357,7 @@ export function ReportNameList() {
                           ? "M06.F07.I04"
                           : k === "standards"
                             ? "M06.F07.I05"
-                            : k === "parameters"
-                              ? "M06.F07.I07"
-                              : "M06.F07.I08"
+                            : "M06.F07.I07"
                     }
                     className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
                   >
@@ -544,198 +528,7 @@ export function ReportNameList() {
               </div>
             )}
 
-            {activeTab === "extFields" && savedCode && (
-              <div id="tab-panel-extFields" role="tabpanel" className="space-y-3">
-                <p className="text-xs text-gray-500">
-                  报告预览前，若当前样品的 ext 未覆盖下列 key，会自动弹出
-                  <code className="font-mono mx-1">SampleExtFieldsModal</code>
-                  让用户补录。详见 docs/conventions/report-template-extfields.md。
-                </p>
-                <table className="w-full text-xs border rounded overflow-hidden">
-                  <thead className="bg-gray-50 text-gray-600">
-                    <tr>
-                      <th className="px-2 py-1.5 text-left">key *</th>
-                      <th className="px-2 py-1.5 text-left">label *</th>
-                      <th className="px-2 py-1.5 text-left">type</th>
-                      <th className="px-2 py-1.5 text-left">tag</th>
-                      <th className="px-2 py-1.5 text-left">必填</th>
-                      <th className="px-2 py-1.5 text-left">source</th>
-                      <th className="px-2 py-1.5 text-left">options (·分隔)</th>
-                      <th className="px-2 py-1.5 text-right">操作</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {extFields.length === 0 && (
-                      <tr>
-                        <td colSpan={8} className="px-2 py-3 text-center text-gray-400">
-                          暂无扩展属性，点下方按钮新增。
-                        </td>
-                      </tr>
-                    )}
-                    {extFields.map((f, i) => (
-                      <tr key={i} className="border-t align-top">
-                        <td className="px-2 py-1.5">
-                          <input
-                            aria-label={`extFields[${i}].key`}
-                            value={f.key}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              next[i] = { ...f, key: e.target.value };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5 font-mono"
-                          />
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <input
-                            aria-label={`extFields[${i}].label`}
-                            value={f.label}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              next[i] = { ...f, label: e.target.value };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5"
-                          />
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <select
-                            aria-label={`extFields[${i}].type`}
-                            value={f.type ?? "text"}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              const t = e.target.value as ExtFieldDef["type"];
-                              next[i] = {
-                                ...f,
-                                type: t,
-                                options: t === "select" ? (f.options ?? []) : undefined,
-                              };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5"
-                          >
-                            <option value="text">text</option>
-                            <option value="number">number</option>
-                            <option value="date">date</option>
-                            <option value="select">select</option>
-                          </select>
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <input
-                            aria-label={`extFields[${i}].tag`}
-                            value={f.tag ?? ""}
-                            placeholder={f.key || "(同 key)"}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              next[i] = { ...f, tag: e.target.value || undefined };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5 font-mono"
-                          />
-                        </td>
-                        <td className="px-2 py-1.5 text-center">
-                          <input
-                            aria-label={`extFields[${i}].required`}
-                            type="checkbox"
-                            checked={f.required ?? false}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              next[i] = { ...f, required: e.target.checked };
-                              setExtFields(next);
-                            }}
-                          />
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <select
-                            aria-label={`extFields[${i}].source`}
-                            value={f.source ?? "sample"}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              next[i] = {
-                                ...f,
-                                source: e.target.value as ExtFieldDef["source"],
-                              };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5"
-                          >
-                            <option value="sample">sample</option>
-                            <option value="receipt">receipt</option>
-                          </select>
-                        </td>
-                        <td className="px-2 py-1.5">
-                          <input
-                            aria-label={`extFields[${i}].options`}
-                            value={(f.options ?? []).join("·")}
-                            placeholder="仅 type=select 用"
-                            disabled={(f.type ?? "text") !== "select"}
-                            onChange={(e) => {
-                              const next = [...extFields];
-                              const arr = e.target.value
-                                .split("·")
-                                .map((s) => s.trim())
-                                .filter(Boolean);
-                              next[i] = { ...f, options: arr };
-                              setExtFields(next);
-                            }}
-                            className="w-full border rounded px-1 py-0.5 disabled:bg-gray-100"
-                          />
-                        </td>
-                        <td className="px-2 py-1.5 text-right">
-                          <button
-                            type="button"
-                            aria-label={`删除 ${f.key || i}`}
-                            onClick={() =>
-                              setExtFields(extFields.filter((_, j) => j !== i))
-                            }
-                            className="text-red-600 hover:underline"
-                          >
-                            删除
-                          </button>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <div className="flex justify-between gap-2 pt-1">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setExtFields([
-                        ...extFields,
-                        {
-                          key: "",
-                          label: "",
-                          type: "text",
-                          source: "sample",
-                        } as ExtFieldDef,
-                      ])
-                    }
-                    className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
-                  >
-                    + 新增
-                  </button>
-                  <div className="flex gap-2">
-                    <button
-                      type="button"
-                      onClick={closeForm}
-                      className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
-                    >
-                      关闭
-                    </button>
-                    <button
-                      type="button"
-                      onClick={save}
-                      className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-                    >
-                      保存
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
-
-            {activeTab !== "basic" && activeTab !== "extFields" && !savedCode && (
+            {activeTab !== "basic" && !savedCode && (
               <div className="text-sm text-gray-400 py-8 text-center">
                 请先在「基础信息」页签保存后再设置关联。
               </div>

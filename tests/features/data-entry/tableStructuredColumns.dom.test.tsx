@@ -110,9 +110,9 @@ describe("table 结构化列渲染", () => {
     expect(row2.textContent).toContain("-");
     // data 形状：按列数组存（报表模板 record:CODE:<col> 路径可直取）
     const last = onChange.mock.calls.at(-1)?.[0] as {
-      data: Record<string, Record<string, number[]>>;
+      ext: Record<string, Record<string, number[]>>;
     };
-    const t = last.data["yieldTable"]!;
+    const t = last.ext["yieldTable"]!;
     expect(t.loads).toEqual([100, 0]);
     expect(t.diameters).toEqual([25, 0]);
     expect(t.strengths![0]).toBeCloseTo(203.7, 0);

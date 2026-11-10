@@ -34,6 +34,8 @@ import _REPORT_NAME_STANDARDS from "./inspection-report-name-standard.json" with
 import _REPORT_NAME_PARAMETERS from "./inspection-report-name-parameter.json" with { type: "json" };
 import _INSPECTION_PARAM_INTERFACES from "./inspection-param-interface.json" with { type: "json" };
 import _INSPECTION_PARAM_INTERFACE_LINKS from "./inspection-param-interface-link.json" with { type: "json" };
+import _INSPECTION_REPORT_NAME_INTERFACES from "./inspection-report-name-interface.json" with { type: "json" };
+import _INSPECTION_REPORT_NAME_INTERFACE_LINKS from "./inspection-report-name-interface-link.json" with { type: "json" };
 
 export const contracts = _CONTRACTS;
 export const tenants = _TENANTS;
@@ -60,3 +62,5 @@ export const inspectionReportNameStandards = _REPORT_NAME_STANDARDS;
 export const inspectionReportNameParameters = _REPORT_NAME_PARAMETERS;
 export const inspectionParamInterfaces = _INSPECTION_PARAM_INTERFACES;
 export const inspectionParamInterfaceLinks = _INSPECTION_PARAM_INTERFACE_LINKS;
+export const inspectionReportNameInterfaces = _INSPECTION_REPORT_NAME_INTERFACES;
+export const inspectionReportNameInterfaceLinks = _INSPECTION_REPORT_NAME_INTERFACE_LINKS;

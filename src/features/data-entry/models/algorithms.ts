@@ -1,7 +1,7 @@
 // 算法域注册表（ADR-0056 裁定①：计算逻辑归算法域）。
 // 渲染层（DynamicFormRenderer）只按 schema.computed 的 variant ?? algorithm 到这里派发，
 // 自身不内联任何业务计算；每支算法把「旧卡写进 result 的 JSON 形状」原样产出到
-// AlgorithmOutput.data（报告链 reportTemplateData 以 rec.data 直取、result 老 JSON 兜底）。
+// AlgorithmOutput.data（内部命名；报告链 reportTemplateData 以 rec.ext 直取、result 老 JSON 兜底）。
 //
 // 派发键：variant（本仓扩展——DB CHECK 把 algorithm 钉死在 7 个枚举值，细分口径由
 // variant 承载）优先，缺省回 algorithm。未注册键回退 manual（纯透传）。
@@ -237,16 +237,56 @@ const weldingTensile: AlgorithmFn = (ctx) => {
 
 /** 断后伸长率（passthrough %）：录入值 → 均值；data.loads 保持旧 RebarMechResult 键。 */
 const elongation: AlgorithmFn = (ctx) => {
-  const loads = firstFromNumbers(ctx, ["elongations", "loads"]);
-  const strengths = loads.map((v) => (v > 0 ? round1(v) : 0));
+  // 标距口径优先（2026-11-10 人裁：原始标距/断后标距 录入 → 逐行 (Lu-L0)/L0×100）；
+  // 无标距输入回退手输百分比（旧卡兼容）。
+  const l0 = firstFromNumbers(ctx, ["gaugeLengths"]);
+  const lu = firstFromNumbers(ctx, ["fractureLengths"]);
+  const hasLengths = l0.some((v) => v > 0) && lu.some((v) => v > 0);
+  const strengths = hasLengths
+    ? l0.map((v, i) => (v > 0 && (lu[i] ?? 0) > 0 ? round1(((lu[i]! - v) / v) * 100) : 0))
+    : firstFromNumbers(ctx, ["elongations", "loads"]).map((v) => (v > 0 ? round1(v) : 0));
   const mean = meanOf(strengths, round1);
   return {
     data: {
       techReqId: ctx.techReqId,
       techReqLabel: ctx.techReqLabel,
-      loads,
+      loads: hasLengths ? lu : firstFromNumbers(ctx, ["elongations", "loads"]),
       strengths,
       mean,
+    },
+    display: mean === undefined ? "—" : String(mean),
+    verdict: autoVerdict(mean, ctx.techReq) || undefined,
+    manualVerdict: MANUAL_VERDICTS,
+    needsTechReq: true,
+  };
+};
+
+/** 最大力总伸长率 Agt：与断后伸长率同标距口径（variant 派发，algorithm 落 elongation 枚举）。 */
+const agt: AlgorithmFn = (ctx) => {
+  const out = elongation(ctx);
+  return { ...out, data: { ...out.data, agt: true } };
+};
+
+/** 超强比：仅 实测屈服/标准屈服（不吃抗拉——与强屈比区分口径，2026-11-10 人裁）。 */
+const superRatio: AlgorithmFn = (ctx) => {
+  const cr: CrossRecordInput | undefined = ctx.crossRecord;
+  const y = cr?.yieldStrengths ?? [];
+  const spec = cr?.specStandardYield;
+  const count = y.length || ctx.specimenCount || 2;
+  const strengths =
+    y.some((v) => v > 0) && spec && spec > 0
+      ? ratioMeasuredOverSpec(y, spec, count)
+      : Array<number>(count).fill(0);
+  const mean = meanOf(strengths, round2);
+  // data 键 = superRatios（computed 列 field 必须与算法 data 键同名，与 yield_ratio 的
+  // strengths 区分——同一张比值表两列并存时键不能撞，2026-11-10 人裁）。
+  return {
+    data: {
+      techReqId: ctx.techReqId,
+      techReqLabel: ctx.techReqLabel,
+      superRatios: strengths,
+      mean,
+      jz: mean,
     },
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
@@ -438,6 +478,8 @@ export const REGISTRY: Record<string, AlgorithmFn> = {
   steel_tensile: steelTensile,
   welding_tensile: weldingTensile,
   elongation,
+  agt,
+  super_ratio: superRatio,
   yield_ratio: yieldRatio,
   auto_calc_ratio: yieldRatio,
   permeability_grade: permeabilityGrade,

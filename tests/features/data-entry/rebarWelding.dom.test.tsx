@@ -260,10 +260,10 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     const disp = container.querySelector("div.text-xs.text-gray-600");
     expect(disp?.textContent).toContain("抗拉强度 (MPa)：710.3");
     const last = onChange.mock.calls.at(-1)![0] as {
-      data: { strengths?: number[]; mean?: number };
+      ext: { strengths?: number[]; mean?: number };
     };
-    expect(last.data.strengths).toEqual([710.3, 710.3, 710.3]);
-    expect(last.data.mean).toBe(710.3);
+    expect(last.ext.strengths).toEqual([710.3, 710.3, 710.3]);
+    expect(last.ext.mean).toBe(710.3);
   });
 
   it("均值 ≥ 技术要求 → 自动判 合格", () => {

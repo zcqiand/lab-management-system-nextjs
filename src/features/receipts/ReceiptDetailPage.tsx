@@ -250,7 +250,11 @@ export function ReceiptDetailPage() {
       </div>
 
       {/* 样品信息 + 检测数据 */}
-      <ReceiptDetail receiptId={receipt.id} categoryCode={receipt.categoryCode} />
+      <ReceiptDetail
+        receiptId={receipt.id}
+        categoryCode={receipt.categoryCode}
+        retestMode={receipt.retestMode}
+      />
 
       {previewOpen && (
         <ReportPreviewModal

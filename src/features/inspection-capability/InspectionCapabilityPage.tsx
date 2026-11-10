@@ -58,9 +58,9 @@ const FN_CREATE: Record<ResourceKey, string> = {
 
 const FN_DELETE: Record<ResourceKey, string> = {
   specialties: "M06.F01.I04", // @entry M06.F01.I04 删除专项按钮（行内"删除"，触发 ConfirmModal）
-  objects: "M06.F02.I11", // @entry M06.F02.I11 删除项目按钮
+  objects: "M06.F02.I04", // @entry M06.F02.I04 删除项目按钮（悬空 I11 收口 2026-11-10 人裁：按钮指后端 op，F01.I04 同款）
   parameters: "M06.F03.I04", // @entry M06.F03.I04 删除参数按钮
-  standards: "M06.F04.I09", // @entry M06.F04.I09 删除标准按钮
+  standards: "M06.F04.I04", // @entry M06.F04.I04 删除标准按钮（悬空 I09 收口同上）
 };
 
 interface ResourceState {

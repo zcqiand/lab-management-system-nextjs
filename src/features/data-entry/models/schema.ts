@@ -66,11 +66,20 @@ export interface SchemaField {
 export interface SchemaTableColumn {
   field: string;
   label: string;
-  mode: "input" | "computed" | "static";
+  mode: "input" | "computed" | "static" | "readonly" | "req_select";
   /** computed 列：算法派发键（与 SchemaComputed.variant/algorithm 同域） */
   algorithm?: string;
+  /** computed 列：算法域派发键（优先于 algorithm；如 super_ratio） */
+  variant?: string;
+  /** computed 列小数位（缺省 1；比值类列配 2，2026-11-10） */
+  decimals?: number;
   /** static 列：固定文本 */
   text?: string;
+  /**
+   * readonly 列取值来源（2026-11-10 人裁）：目前仅 "sample.specification"——
+   * 渲染器从样品 specification 解析数值（Φ8/8 等写法）逐行预填，输入灰化。
+   */
+  source?: string;
 }
 
 export interface SchemaTableHighlight {

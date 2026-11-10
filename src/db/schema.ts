@@ -398,7 +398,6 @@ export const inspectionReportNames = pgTable(
     fullName: text("full_name"),
     templatePath: text("template_path"),
     summaryName: text("summary_name"),
-    extFields: jsonb("ext_fields"),
     description: text(),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -659,6 +658,7 @@ export const sampleReceipts = pgTable(
       .defaultNow()
       .notNull(),
     tenantId: text("tenant_id").notNull(),
+    retestMode: text("retest_mode").default("none").notNull(),
   },
   (table) => {
     return {
@@ -747,6 +747,14 @@ export const sampleReceipts = pgTable(
         "sample_receipts_tenant_id_not_null",
         sql`NOT NULL tenant_id`,
       ),
+      sampleReceiptsRetestModeNotNull: check(
+        "sample_receipts_retest_mode_not_null",
+        sql`NOT NULL retest_mode`,
+      ),
+      ckReceiptsRetestMode: check(
+        "ck_receipts_retest_mode",
+        sql`retest_mode = ANY (ARRAY['none'::text, 'double'::text, 'original'::text])`,
+      ),
     };
   },
 );
@@ -770,8 +778,6 @@ export const samples = pgTable(
     supplyUnit: text("supply_unit"),
     arrivalDate: text("arrival_date"),
     samplingDate: text("sampling_date"),
-    curingCondition: text("curing_condition"),
-    age: text(),
     ext: jsonb().default({}).notNull(),
     remark: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -878,7 +884,7 @@ export const testRecords = pgTable(
       .defaultNow()
       .notNull(),
     tenantId: text("tenant_id").notNull(),
-    data: jsonb().default({}).notNull(),
+    ext: jsonb().default({}).notNull(),
   },
   (table) => {
     return {
@@ -905,7 +911,7 @@ export const testRecords = pgTable(
         foreignColumns: [inspectionStandards.code],
         name: "testrec_standard_fk",
       }).onDelete("set null"),
-      testRecordsDataNotNull: check("test_records_data_not_null", sql`NOT NULL data`),
+      testRecordsDataNotNull: check("test_records_data_not_null", sql`NOT NULL ext`),
       testRecordsIdNotNull: check("test_records_id_not_null", sql`NOT NULL id`),
       testRecordsSampleIdNotNull: check(
         "test_records_sample_id_not_null",
@@ -1328,6 +1334,95 @@ export const inspectionParamInterfaceLinks = pgTable(
       ),
       inspectionParamInterfaceLinksUpdatedAtNotNull: check(
         "inspection_param_interface_links_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionReportNameInterfaceLinks = pgTable(
+  "inspection_report_name_interface_links",
+  {
+    reportNameCode: text("report_name_code").notNull(),
+    reportNameInterfaceCode: text("report_name_interface_code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxRnilReport: index("idx_rnil_report").using(
+        "btree",
+        table.reportNameCode.asc().nullsLast().op("text_ops"),
+      ),
+      rnilReportFk: foreignKey({
+        columns: [table.reportNameCode],
+        foreignColumns: [inspectionReportNames.code],
+        name: "rnil_report_fk",
+      }).onDelete("cascade"),
+      rnilInterfaceFk: foreignKey({
+        columns: [table.reportNameInterfaceCode],
+        foreignColumns: [inspectionReportNameInterfaces.code],
+        name: "rnil_interface_fk",
+      }).onDelete("cascade"),
+      reportNameInterfaceLinksPkey: primaryKey({
+        columns: [table.reportNameCode, table.reportNameInterfaceCode],
+        name: "report_name_interface_links_pkey",
+      }),
+      inspectionReportNameInterfaceLinkReportNameCodeNotNull: check(
+        "inspection_report_name_interface_link_report_name_code_not_null",
+        sql`NOT NULL report_name_code`,
+      ),
+      inspectionReportNameInteReportNameInterfaceCodeNotNull: check(
+        "inspection_report_name_inte_report_name_interface_code_not_null",
+        sql`NOT NULL report_name_interface_code`,
+      ),
+      inspectionReportNameInterfaceLinksCreatedAtNotNull: check(
+        "inspection_report_name_interface_links_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionReportNameInterfaceLinksUpdatedAtNotNull: check(
+        "inspection_report_name_interface_links_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionReportNameInterfaces = pgTable(
+  "inspection_report_name_interfaces",
+  {
+    code: text().primaryKey().notNull(),
+    name: text(),
+    description: text(),
+    version: integer().default(1).notNull(),
+    config: jsonb(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      inspectionReportNameInterfacesCodeNotNull: check(
+        "inspection_report_name_interfaces_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionReportNameInterfacesVersionNotNull: check(
+        "inspection_report_name_interfaces_version_not_null",
+        sql`NOT NULL version`,
+      ),
+      inspectionReportNameInterfacesCreatedAtNotNull: check(
+        "inspection_report_name_interfaces_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionReportNameInterfacesUpdatedAtNotNull: check(
+        "inspection_report_name_interfaces_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };

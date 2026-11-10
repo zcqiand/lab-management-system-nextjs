@@ -259,7 +259,7 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     },
   );
 
-  fnTest(["M06.F02.I14"], "AssociationManager 列出/添加/移除关联", async () => {
+  fnTest(["M06.F02.I07"], "AssociationManager 列出/添加/移除关联", async () => {
     // 给 OBJ-SP01-P1 建一条自定义参数关联用于移除
     await apiClient.post(API_ROUTES["/inspection-parameters"], {
       code: "IP-AM-1",
@@ -295,7 +295,7 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     );
   });
 
-  fnTest(["M06.F02.I14"], "AssociationManager 行内前缀：必备参数以 * 呈现", async () => {
+  fnTest(["M06.F02.I07"], "AssociationManager 行内前缀：必备参数以 * 呈现", async () => {
     render(
       <AssociationManager
         ariaLabel="OBJ-SP01-P1 关联检测参数"
@@ -358,7 +358,7 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     },
   );
 
-  fnTest(["M06.F02.I14"], "检测项目编辑弹窗出现 关联检测参数 页签", async () => {
+  fnTest(["M06.F02.I07"], "检测项目编辑弹窗出现 关联检测参数 页签", async () => {
     renderPage("objects");
     await flush();
     const user = userEvent.setup();
@@ -388,7 +388,7 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     expect(within(select).getByRole("option", { name: "判定依据" })).toBeTruthy();
   });
 
-  fnTest(["M06.F02.I14"], "检测参数关联 资质级别 下拉以中文呈现", async () => {
+  fnTest(["M06.F02.I07"], "检测参数关联 资质级别 下拉以中文呈现", async () => {
     renderPage("objects");
     await flush();
     const user = userEvent.setup();

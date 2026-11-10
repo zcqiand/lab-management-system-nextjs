@@ -28,6 +28,8 @@ export function resolveInterfaceByParam(
   links: ParamInterfaceLink[],
   categoryCode?: string,
   standardCode?: string,
+  /** 复验方式（2026-11-10 人裁）：double 时优先命中 `<基础code>-retest` 变体（rows 翻倍）；original/none 用基础版 */
+  retestMode?: string,
 ): Record<string, ResolvedParamInterface> {
   const byCode = new Map(interfaces.map((i) => [i.code, i]));
   const byParam = new Map<string, ParamInterfaceLink[]>();
@@ -54,7 +56,12 @@ export function resolveInterfaceByParam(
     if (pool.length === 0) continue;
     const link = pool[0];
     if (!link) continue;
-    const best = byCode.get(link.paramInterfaceCode);
+    let best = byCode.get(link.paramInterfaceCode);
+    // 复验双倍：-retest 后缀变体存在且可解析则优先（变体缺失/解析失败回退基础版）
+    if (retestMode === "double" && best) {
+      const variant = byCode.get(`${best.code}-retest`);
+      if (variant) best = variant;
+    }
     if (!best) continue;
     out[paramCode] = {
       interfaceCode: best.code,

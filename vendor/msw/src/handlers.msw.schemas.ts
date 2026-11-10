@@ -389,6 +389,7 @@ export interface CreateSampleReceiptRequest {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
+  retestMode?: string;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -445,13 +446,13 @@ export interface CreateTechnicalRequirementRequest {
   sortOrder?: number;
 }
 
-export type CreateTestRecordRequestData = {[key: string]: unknown};
+export type CreateTestRecordRequestExt = {[key: string]: unknown};
 
 export interface CreateTestRecordRequest {
   sampleId: string;
   parameterCode: string;
   standardCode?: string;
-  data?: CreateTestRecordRequestData;
+  ext?: CreateTestRecordRequestExt;
   requirement: string;
   result: string;
   verdict?: string;
@@ -974,6 +975,7 @@ export interface SampleReceipt {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
+  retestMode?: string;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -1065,7 +1067,7 @@ export interface TechnicalRequirement {
 /**
  * 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。
  */
-export type TestRecordData = {[key: string]: unknown};
+export type TestRecordExt = {[key: string]: unknown};
 
 export interface TestRecord {
   id: string;
@@ -1074,7 +1076,7 @@ export interface TestRecord {
   parameterCode: string;
   standardCode?: string;
   /** 动态表单采集数据（key-value 原值 + 计算产物快照），缺省 {}。 */
-  data: TestRecordData;
+  ext: TestRecordExt;
   requirement: string;
   result: string;
   verdict?: string;
@@ -1270,6 +1272,7 @@ export interface UpdateSampleReceiptRequest {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
+  retestMode?: string;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -1323,13 +1326,13 @@ export interface UpdateTechnicalRequirementRequest {
   sortOrder?: number;
 }
 
-export type UpdateTestRecordRequestData = {[key: string]: unknown};
+export type UpdateTestRecordRequestExt = {[key: string]: unknown};
 
 export interface UpdateTestRecordRequest {
   sampleId?: string;
   parameterCode?: string;
   standardCode?: string;
-  data?: UpdateTestRecordRequestData;
+  ext?: UpdateTestRecordRequestExt;
   requirement?: string;
   result?: string;
   verdict?: string;

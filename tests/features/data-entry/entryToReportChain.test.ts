@@ -25,9 +25,11 @@ import type {
  * 模板 manifest 没登记数据格。任何一处回退，下面的断言都会失败。
  */
 
-const RN = reportNames as Array<{ code: string; templatePath: string }>;
+const RN = reportNames as Array<{ code: string; templatePath?: string }>;
 const TEMPLATE_BY_RN = new Map(
-  RN.map((r) => [r.code, r.templatePath.replace(/\.docx$/, "")]),
+  RN.flatMap((r) =>
+    r.templatePath ? [[r.code, r.templatePath.replace(/\.docx$/, "")] as const] : [],
+  ),
 );
 
 function contextFor(categoryCode: string): {
@@ -112,7 +114,11 @@ describe("录入卡 → 报告模板 取数链路", () => {
     );
     // 关联为空时 seedReceipt 的 testParameters 会是 undefined，
     // 数据录入弹窗会把全部 577 个参数铺开。
-    const empty = RN.map((r) => r.code).filter((c) => !linked.has(c));
+    // CAT-SMK-001 是 PG 链路 smoke 种子行（无模板无参数，receipts-pg.test.ts 专用标记），
+    // 不参与报告类别契约校验。
+    const empty = RN.filter((r) => r.code !== "CAT-SMK-001")
+      .map((r) => r.code)
+      .filter((c) => !linked.has(c));
     expect(empty).toEqual([]);
   });
 

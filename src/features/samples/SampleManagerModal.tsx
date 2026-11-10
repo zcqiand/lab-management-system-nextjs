@@ -14,6 +14,8 @@ import {
   samplesListSamples,
   samplesUpdateSample,
 } from "@/api/endpoints/samples/samples";
+import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
+import { parseFormSchema } from "@/features/data-entry/models/schema";
 
 interface Props {
   receipt: SampleReceipt;
@@ -81,8 +83,6 @@ const emptyForm = {
   supplyUnit: "",
   arrivalDate: "",
   samplingDate: "",
-  curingCondition: "",
-  age: "",
   remark: "",
 };
 
@@ -167,7 +167,12 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       ...emptyForm,
       sampleCode: `${receipt.commissionCode}-S${samples.length + 1}`,
     });
-    setExt({});
+    // 扩展属性缺省值（schema defaultValue，如混凝土养护条件=自然养护）
+    const extDefaults: Record<string, string> = {};
+    for (const f of extDefs) {
+      if (typeof f.defaultValue === "string") extDefaults[f.field] = f.defaultValue;
+    }
+    setExt(extDefaults);
     setFormOpen(true);
   };
 
@@ -188,8 +193,6 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       supplyUnit: s.supplyUnit ?? "",
       arrivalDate: s.arrivalDate ?? "",
       samplingDate: s.samplingDate ?? "",
-      curingCondition: s.curingCondition ?? "",
-      age: s.age ?? "",
       remark: s.remark ?? "",
     });
     setExt({ ...(s.ext ?? {}) });
@@ -230,7 +233,10 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
     }
   };
 
-  const extDefs = category?.extFields ?? [];
+  // 样品扩展属性界面（2026-11-10）：ext_fields 退役，字段由报告名称界面 schema 承载
+  const rnInterfaceBundle = useReportNameInterfaces();
+  const extDefs =
+    parseFormSchema(rnInterfaceBundle.configFor(receipt.categoryCode))?.fields ?? [];
 
   return (
     <div
@@ -514,30 +520,6 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
-                      养护条件
-                    </label>
-                    <input
-                      value={form.curingCondition}
-                      onChange={(e) =>
-                        setForm({ ...form, curingCondition: e.target.value })
-                      }
-                      placeholder="如 标准养护 28d"
-                      className="w-full border rounded px-2 py-1.5"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-gray-600 mb-1">
-                      龄期
-                    </label>
-                    <input
-                      value={form.age}
-                      onChange={(e) => setForm({ ...form, age: e.target.value })}
-                      placeholder="如 28d"
-                      className="w-full border rounded px-2 py-1.5"
-                    />
-                  </div>
                   <div className="col-span-2">
                     <label className="block text-xs font-medium text-gray-600 mb-1">
                       备注
@@ -553,19 +535,38 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 {extDefs.length > 0 && (
                   <div className="border-t pt-3">
                     <p className="text-xs font-semibold text-gray-700 mb-2">
-                      扩展属性（由报告类别「{category?.name}」定义）
+                      扩展属性（由报告名称界面「{category?.name}」定义）
                     </p>
                     <div className="grid grid-cols-2 gap-3">
                       {extDefs.map((f) => (
-                        <div key={f.key}>
+                        <div key={f.field}>
                           <label className="block text-xs font-medium text-gray-600 mb-1">
                             {f.label}
                           </label>
-                          <input
-                            value={ext[f.key] ?? ""}
-                            onChange={(e) => setExt({ ...ext, [f.key]: e.target.value })}
-                            className="w-full border rounded px-2 py-1.5"
-                          />
+                          {f.type === "select" && (f.options ?? []).length > 0 ? (
+                            <select
+                              value={ext[f.field] ?? ""}
+                              onChange={(e) =>
+                                setExt({ ...ext, [f.field]: e.target.value })
+                              }
+                              className="w-full border rounded px-2 py-1.5"
+                            >
+                              <option value="">—</option>
+                              {(f.options ?? []).map((opt) => (
+                                <option key={opt} value={opt}>
+                                  {opt}
+                                </option>
+                              ))}
+                            </select>
+                          ) : (
+                            <input
+                              value={ext[f.field] ?? ""}
+                              onChange={(e) =>
+                                setExt({ ...ext, [f.field]: e.target.value })
+                              }
+                              className="w-full border rounded px-2 py-1.5"
+                            />
+                          )}
                         </div>
                       ))}
                     </div>

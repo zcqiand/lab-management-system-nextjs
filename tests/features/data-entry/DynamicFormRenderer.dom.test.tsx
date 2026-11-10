@@ -126,7 +126,7 @@ describe("computed 调算法 + onChange 上报 data/result", () => {
                 label: "抗压强度代表值",
               },
             ],
-            params: { area: 22500 },
+            params: {},
           },
         })}
       />,
@@ -134,13 +134,13 @@ describe("computed 调算法 + onChange 上报 data/result", () => {
     const inputs = screen.getAllByLabelText(/试件 \d+ 破坏荷载/);
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "157.5" } }));
     const last = onChange.mock.calls.at(-1)![0] as {
-      data: Record<string, unknown>;
+      ext: Record<string, unknown>;
       result: string;
     };
     // 157.5 kN / 22500 mm² → 7 MPa；result = JSON.stringify(data)（报告链 result 兜底解析契约）
-    expect(last.data.loads).toEqual([157.5, 157.5, 157.5]);
-    expect(last.data.strengths).toEqual([7, 7, 7]);
-    expect(last.data.representative).toBe(7);
+    expect(last.ext.loads).toEqual([157.5, 157.5, 157.5]);
+    expect(last.ext.strengths).toEqual([7, 7, 7]);
+    expect(last.ext.representative).toBe(7);
     expect(JSON.parse(last.result).representative).toBe(7);
     expect(screen.getByText(/抗压强度代表值/)).toBeInTheDocument();
   });
@@ -174,10 +174,10 @@ describe("computed 调算法 + onChange 上报 data/result", () => {
     // 80kN ×6 → 50 MPa ≥ 17 → 合格
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } }));
     const last = onChange.mock.calls.at(-1)![0] as {
-      data: Record<string, unknown>;
+      ext: Record<string, unknown>;
       verdict: string;
     };
-    expect(last.data.mean).toBe(50);
+    expect(last.ext.mean).toBe(50);
     expect(last.verdict).toBe("合格");
   });
 });
@@ -270,6 +270,133 @@ describe("table 类型渲染（颗粒级配）", () => {
   });
 });
 
+describe("table 结构化列（2026-11-10 人裁三件）", () => {
+  const structConfig = {
+    fields: [
+      {
+        field: "strengthTable",
+        type: "table",
+        label: "力学结构化表",
+        rows: 2,
+        columns: [
+          { field: "loads", label: "荷载 (kN)", mode: "input" },
+          {
+            field: "diameters",
+            label: "公称直径 (mm)",
+            mode: "readonly",
+            source: "sample.specification",
+          },
+          {
+            field: "strengths",
+            label: "强度 (MPa)",
+            mode: "computed",
+            algorithm: "steel_tensile",
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+      },
+    ],
+    params: {},
+  };
+
+  it("readonly 列从 sampleSpecification 预填（Φ8 → 8）且灰化", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({ config: structConfig, sampleSpecification: "HRB400E Φ8" })}
+      />,
+    );
+    const cells = screen.getAllByLabelText(/第 \d+ 行 公称直径/) as HTMLInputElement[];
+    expect(cells).toHaveLength(2);
+    for (const c of cells) {
+      expect(c.value).toBe("8");
+      expect(c.hasAttribute("readonly")).toBe(true);
+    }
+  });
+
+  it("第 2 行 computed 逐行独立重算（rv[0] 修复：不再是 '-'）", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          onChange,
+          config: structConfig,
+          sampleSpecification: "Φ8",
+        })}
+      />,
+    );
+    const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
+    fireEvent.change(loads[0]!, { target: { value: "40" } });
+    const last1 = onChange.mock.calls.at(-1)![0] as { ext: Record<string, unknown> };
+    const t1 = last1.ext["strengthTable"] as Record<string, number[]>;
+    expect(t1.strengths![0]).toBeGreaterThan(0);
+    fireEvent.change(loads[1]!, { target: { value: "60" } });
+    const last2 = onChange.mock.calls.at(-1)![0] as { ext: Record<string, unknown> };
+    const t2 = last2.ext["strengthTable"] as Record<string, number[]>;
+    // 两行各自按本行荷载算出，行 2 不能因 rv[ri] 越界而落 0
+    expect(t2.strengths![0]).toBeGreaterThan(0);
+    expect(t2.strengths![1]).toBeGreaterThan(0);
+  });
+
+  it("req_select 列渲染标准要求下拉（未选 + techReqs）", () => {
+    render(
+      <DynamicFormRenderer {...makeProps({ config: structConfig, techReqs: [REQ] })} />,
+    );
+    const sel = screen.getAllByLabelText(/第 \d+ 行 标准要求/)[0] as HTMLSelectElement;
+    // 空选项「未选」+ 1 条技术要求
+    expect(sel.options).toHaveLength(2);
+    expect(sel.options[1]!.textContent).toContain("17"); // minValue 进 label
+  });
+});
+
+describe("比值表格跨记录预填（强屈比/超强比，2026-11-10 人裁）", () => {
+  const ratioConfig = {
+    fields: [
+      {
+        field: "ratioTable",
+        type: "table",
+        label: "比值测定",
+        rows: 2,
+        columns: [
+          {
+            field: "strengths",
+            label: "强屈比",
+            mode: "computed",
+            algorithm: "yield_ratio",
+            decimals: 2,
+          },
+          {
+            field: "superRatios",
+            label: "超强比",
+            mode: "computed",
+            algorithm: "auto_calc_ratio",
+            variant: "super_ratio",
+            decimals: 2,
+          },
+        ],
+      },
+    ],
+    params: {},
+  };
+  const CR = {
+    tensileStrengths: [540, 550],
+    yieldStrengths: [420, 430],
+    specStandardYield: 400,
+  };
+
+  it("无 input 列的比值表：crossRecord 到位即预填，不依赖手输触发", async () => {
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ config: ratioConfig, crossRecord: CR })} />,
+    );
+    // effect 回填异步落值
+    await new Promise((r) => setTimeout(r, 0));
+    // computed 列渲染为 td 文本（非 input）
+    const ql = [...container.querySelectorAll("td")].filter((td) =>
+      /^1\.\d{2}$/.test(td.textContent ?? ""),
+    );
+    expect(ql.map((td) => td.textContent)).toEqual(["1.29", "1.05", "1.28", "1.08"]);
+  });
+});
+
 describe("onChange 上报 verdict / readOnly 灰化", () => {
   it("readOnly：输入被吞，onChange 不触发", () => {
     const onChange = vi.fn();
@@ -294,7 +421,7 @@ describe("onChange 上报 verdict / readOnly 灰化", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("record.data 回显：loads 初值来自 data", () => {
+  it("record.ext 回显：loads 初值来自 ext", () => {
     render(
       <DynamicFormRenderer
         {...makeProps({
@@ -303,7 +430,7 @@ describe("onChange 上报 verdict / readOnly 灰化", () => {
             tenantId: "T",
             sampleId: "s1",
             parameterCode: "IP-X",
-            data: { loads: [120, 135, 0] },
+            ext: { loads: [120, 135, 0] },
             requirement: "",
             result: "",
             createdAt: "",

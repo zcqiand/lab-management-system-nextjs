@@ -150,6 +150,37 @@ export const inspectionParamInterfaces = pgTable("inspection_param_interfaces", 
 	updatedAt: text("updated_at").default('').notNull(),
 });
 
+export const inspectionReportNameInterfaces = pgTable("inspection_report_name_interfaces", {
+	code: text().primaryKey().notNull(),
+	name: text(),
+	description: text(),
+	version: integer().default(1).notNull(),
+	config: jsonb(),
+	createdAt: text("created_at").default('').notNull(),
+	updatedAt: text("updated_at").default('').notNull(),
+});
+
+export const inspectionReportNameInterfaceLinks = pgTable("inspection_report_name_interface_links", {
+	reportNameCode: text("report_name_code").notNull(),
+	reportNameInterfaceCode: text("report_name_interface_code").notNull(),
+	createdAt: text("created_at").default('').notNull(),
+	updatedAt: text("updated_at").default('').notNull(),
+}, (table) => {
+	return {
+		idxRnilReport: index("idx_rnil_report").using("btree", table.reportNameCode.asc().nullsLast().op("text_ops")),
+		rnilReportFk: foreignKey({
+			columns: [table.reportNameCode],
+			foreignColumns: [inspectionReportNames.code],
+			name: "rnil_report_fk"
+		}).onDelete("cascade"),
+		rnilInterfaceFk: foreignKey({
+			columns: [table.reportNameInterfaceCode],
+			foreignColumns: [inspectionReportNameInterfaces.code],
+			name: "rnil_interface_fk"
+		}).onDelete("cascade"),
+	}
+});
+
 export const inspectionParameters = pgTable("inspection_parameters", {
 	code: text().primaryKey().notNull(),
 	name: text().notNull(),
@@ -170,7 +201,6 @@ export const inspectionReportNames = pgTable("inspection_report_names", {
 	fullName: text("full_name"),
 	templatePath: text("template_path"),
 	summaryName: text("summary_name"),
-	extFields: jsonb("ext_fields"),
 	description: text(),
 	sortOrder: integer("sort_order").default(0).notNull(),
 	createdAt: text("created_at").default('').notNull(),
@@ -240,6 +270,7 @@ export const sampleReceipts = pgTable("sample_receipts", {
 	testStartDate: text("test_start_date"),
 	testEndDate: text("test_end_date"),
 	originalRecordNo: text("original_record_no"),
+	retestMode: text("retest_mode").default("none").notNull(),
 	remark: text(),
 	judgmentBasis: jsonb("judgment_basis"),
 	testingBasis: jsonb("testing_basis"),
@@ -295,8 +326,6 @@ export const samples = pgTable("samples", {
 	supplyUnit: text("supply_unit"),
 	arrivalDate: text("arrival_date"),
 	samplingDate: text("sampling_date"),
-	curingCondition: text("curing_condition"),
-	age: text(),
 	ext: jsonb().default({}).notNull(),
 	remark: text(),
 	createdAt: text("created_at").default('').notNull(),
@@ -319,7 +348,7 @@ export const testRecords = pgTable("test_records", {
 	sampleId: text("sample_id").notNull(),
 	parameterCode: text("parameter_code").notNull(),
 	standardCode: text("standard_code"),
-	data: jsonb().default({}).notNull(),
+	ext: jsonb().default({}).notNull(),
 	requirement: text().notNull(),
 	result: text().notNull(),
 	verdict: text(),

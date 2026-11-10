@@ -3,9 +3,7 @@ import { FlowStagePage } from "../flow-pipeline/FlowStagePage";
 import { ReportPreviewModal } from "./ReportPreviewModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import type {
-  ExtFieldDef,
   InspectionParameter,
-  InspectionReportName,
   InspectionStandard,
   ParamInterface as ParamInterfaceRow,
   ParamInterfaceLink,
@@ -13,7 +11,6 @@ import type {
   SampleReceipt,
   TestRecord,
   TestRecordsListTestRecordsParams,
-  UpdateSampleReceiptRequest,
 } from "@/api/endpoints/model";
 import {
   inspectionDictionaryListParameters,
@@ -25,7 +22,6 @@ import {
   paramInterfacesListParamInterfaceLinks,
   paramInterfacesListParamInterfaces,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
-import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
 import { receiptsUpdateReceipt } from "@/api/endpoints/receipts/receipts";
 import { samplesDeleteSample, samplesListSamples } from "@/api/endpoints/samples/samples";
 import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
@@ -41,6 +37,8 @@ import type {
 import { DynamicFormRenderer } from "./DynamicFormRenderer";
 import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
 import { strengthsFromRecordResult } from "./models/rebar-mechanics";
+import { useReportNameInterfaces } from "./models/reportNameInterface";
+import { parseFormSchema } from "./models/schema";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
  * 列表用 FlowStagePage；点「录入结果」打开双栏弹窗：左样品 / 右该样品全部检测参数平铺。
@@ -77,8 +75,6 @@ export function EntryModal({
   const [parameters, setParameters] = useState<InspectionParameter[]>([]);
   const [deleteTarget, setDeleteTarget] = useState<Sample | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [overrideResult, setOverrideResult] = useState<"pass" | "fail" | "">("");
-  const [overriding, setOverriding] = useState(false);
   const [selectedId, setSelectedId] = useState<string>("");
   // dirty 缓冲必须按 (sampleId, parameterCode) 联合键存——否则切换样品时
   // 前一样品的输入会被错误归到当前样品的 saveAll，导致跨样品数据串台。
@@ -93,7 +89,6 @@ export function EntryModal({
   const [techReqs, setTechReqs] = useState<InspectionTechnicalRequirement[]>([]);
   const [interfaces, setInterfaces] = useState<ParamInterfaceRow[]>([]);
   const [links, setLinks] = useState<ParamInterfaceLink[]>([]);
-  const [category, setCategory] = useState<InspectionReportName | null>(null);
   const [calcRules, setCalcRules] = useState<
     Array<{
       inspectionParameterCode: string;
@@ -112,9 +107,13 @@ export function EntryModal({
   const [saving, setSaving] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // 首屏加载门（2026-11-10 用户反馈）：打开弹窗先显示加载动画，
+  // 全部数据（样品/记录/参数/依据/界面/计算方法）拉完才渲染内容。
+  const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
     setError(null);
+    setLoading(true);
     try {
       // test-records 契约参数集无 receiptId（spec gap，后端 /api/test-records 支持），
       // 用交叉类型变量透传，避免 TS 多余属性检查。
@@ -156,15 +155,6 @@ export function EntryModal({
         const allowed = new Set(receipt.testParameters);
         paramList = paramList.filter((p) => allowed.has(p.code));
       }
-      // 报告类别（决定扩展属性 extFields + 类别名）单独 fetch：报告名称 list 太大，
-      // 按 receipt.categoryCode 精确查一次即可。
-      let cat: InspectionReportName | null = null;
-      try {
-        const catRes = await reportNamesListReportNames({ page: 1, pageSize: 500 });
-        cat = catRes?.items?.find((r) => r.code === receipt.categoryCode) ?? null;
-      } catch {
-        cat = null;
-      }
       setSamples(sampList);
       setRecords(recList);
       setParameters(paramList);
@@ -174,21 +164,30 @@ export function EntryModal({
       // 后端在响应上附加派生 id（契约镜像见 models/types TechnicalRequirementRow）。
       setTechReqs((reqList ?? []) as InspectionTechnicalRequirement[]);
       setInterfaces(piRes.items ?? []);
-      setCategory(cat);
       setLinks(piLinkRes.items ?? []);
       // calculation-methods list 按 SSOT 是裸数组。
       setCalcRules(calcList ?? []);
       setSelectedId((prev) => prev || (sampList[0]?.id ?? ""));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "加载失败");
+    } finally {
+      setLoading(false);
     }
-  }, [receipt.id, receipt.testParameters, receipt.categoryCode]);
+  }, [receipt.id, receipt.testParameters]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const selectedSample = samples.find((s) => s.id === selectedId) ?? null;
+
+  // 样品扩展属性界面（2026-11-10）：按报告名称挂 inspection_report_name_interfaces
+  const rnInterfaceBundle = useReportNameInterfaces();
+  const rnInterfaceFields = useMemo(
+    () =>
+      parseFormSchema(rnInterfaceBundle.configFor(receipt.categoryCode))?.fields ?? [],
+    [rnInterfaceBundle, receipt.categoryCode],
+  );
 
   // 当前样品的检测记录：parameterCode -> record
   const recordByParam = new Map<string, TestRecord>();
@@ -219,9 +218,9 @@ export function EntryModal({
   }
 
   // 强屈比(IP-0559)/超强比(IP-0560) 跨记录联立：同样品 IP-0087 抗拉 + IP-0086 屈服 + 标准屈服值。
-  // ADR-0056：优先读 rec.data.strengths（新记录），旧记录回退 result JSON 反解析。
+  // ADR-0056：优先读 rec.ext.strengths（新记录），旧记录回退 result JSON 反解析。
   const strengthsOf = (r: TestRecord | undefined): number[] => {
-    const fromData = r?.data?.["strengths"];
+    const fromData = r?.ext?.["strengths"];
     if (Array.isArray(fromData)) {
       return fromData.filter(
         (v): v is number => typeof v === "number" && Number.isFinite(v),
@@ -242,9 +241,17 @@ export function EntryModal({
   const RATIO_PARAMS = new Set(["IP-0559", "IP-0560"]);
 
   // 参数 → 界面 schema 派发表（ADR-0056）：未绑定的参数由 DynamicFormRenderer 走通用采集卡回退。
+  // retest_mode=double 时解析器优先命中 -retest 变体（rows 翻倍，2026-11-10 人裁）。
   const interfaceByParam = useMemo(
-    () => resolveInterfaceByParam(interfaces, links, receipt.categoryCode),
-    [interfaces, links, receipt.categoryCode],
+    () =>
+      resolveInterfaceByParam(
+        interfaces,
+        links,
+        receipt.categoryCode,
+        undefined,
+        receipt.retestMode,
+      ),
+    [interfaces, links, receipt.categoryCode, receipt.retestMode],
   );
 
   // 落库单个检测参数（依据 + 技术要求 + data 原值 + 结果 + 单项评定）。无既有记录且无任何输入时跳过，避免空记录。
@@ -255,7 +262,7 @@ export function EntryModal({
     const input = inputs[k] ?? existing?.result ?? "";
     const v = verdicts[k];
     const basisSel = bases[k];
-    const dataSel = dataBufs[k] ?? existing?.data ?? {};
+    const dataSel = dataBufs[k] ?? existing?.ext ?? {};
     const reqText = reqTexts[k] ?? existing?.requirement ?? "";
     if (
       !existing &&
@@ -272,7 +279,7 @@ export function EntryModal({
       sampleId: sid,
       parameterCode: paramCode,
       result: input,
-      data: dataSel,
+      ext: dataSel,
       requirement: reqText,
       ...(v ? { verdict: v } : {}),
       ...(basisSel ? { standardCode: basisSel } : {}),
@@ -321,12 +328,8 @@ export function EntryModal({
   // 渲染器上报的改动分派到 (sampleId, paramCode) 联合键 dirty 缓冲：
   // result / verdict / standardCode / requirement（文本）/ data（采集原值）。
   // 联合键是必需的——单按 paramCode 会在切换样品时把上一份输入错误归到当前样品的 saveAll。
-  // 关联参数镜像：断后伸长率 IP-0150 与最大力总伸长率 IP-0097 是同一测量的两个口径，
-  // 用户在 IP-0150 卡上录入 → 整卡（result+data+requirement）同步写到 IP-0097 的 dirty
-  // 缓冲 → saveAll 时一起落库。
-  const MIRROR_PARAMS: Record<string, string> = {
-    IP_0150: "IP-0097", // 断后伸长率 → 最大力总伸长率
-  };
+  // 关联参数镜像（IP-0150→IP-0097 整卡同步）已随 2026-11-10 界面拆分退役：
+  // 最大力总伸长率有独立卡（rebar-mech-agt），两口径各自录各自落库。
   const applyPatch = (sid: string, paramCode: string, patch: Partial<TestRecord>) => {
     const k = `${sid}#${paramCode}`;
     if (patch.result !== undefined) {
@@ -345,23 +348,9 @@ export function EntryModal({
       const v = patch.requirement;
       setReqTexts((prev) => ({ ...prev, [k]: v }));
     }
-    if (patch.data !== undefined) {
-      const v = patch.data;
+    if (patch.ext !== undefined) {
+      const v = patch.ext;
       setDataBufs((prev) => ({ ...prev, [k]: v }));
-    }
-    // 镜像：整卡同步到关联参数
-    const mirror = MIRROR_PARAMS[paramCode.replace(/-/g, "_")];
-    if (mirror) {
-      const mk = `${sid}#${mirror}`;
-      if (patch.result !== undefined) {
-        setInputs((prev) => ({ ...prev, [mk]: patch.result as string }));
-      }
-      if (patch.data !== undefined) {
-        setDataBufs((prev) => ({ ...prev, [mk]: patch.data as Record<string, unknown> }));
-      }
-      if (patch.requirement !== undefined) {
-        setReqTexts((prev) => ({ ...prev, [mk]: patch.requirement as string }));
-      }
     }
   };
 
@@ -428,29 +417,6 @@ export function EntryModal({
     }
   };
 
-  // I06 人工改判：PUT /receipts/:id { result: 'pass'|'fail' } → 改判定结果。
-  // 契约 UpdateSampleReceiptRequest 不含 result 字段（spec gap），用交叉类型透传保线上行为。
-  const handleOverride = async () => {
-    if (!overrideResult) return;
-    setOverriding(true);
-    try {
-      const body: UpdateSampleReceiptRequest & { result: "pass" | "fail" } = {
-        result: overrideResult,
-      };
-      const updated = await receiptsUpdateReceipt(receipt.id, body);
-      // 触发上层 refetch —— 这里通过 receipt onClose 让上游重新 fetch
-      setOverrideResult("");
-      // 立即更新显示
-      onClose();
-      // 上层可通过弹窗方式重新打开；这里用 window.dispatchEvent 触发 refetch
-      window.dispatchEvent(new CustomEvent("receipt:updated", { detail: updated }));
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "改判失败");
-    } finally {
-      setOverriding(false);
-    }
-  };
-
   return (
     <>
       <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-40 p-4">
@@ -471,211 +437,202 @@ export function EntryModal({
             <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{error}</div>
           )}
 
-          <div className="flex flex-1 overflow-hidden">
-            {/* 左栏：样品列表 */}
-            <div className="w-44 border-r overflow-y-auto p-2 space-y-1">
-              {samples.length === 0 && (
-                <p className="text-xs text-gray-400 p-2">暂无样品</p>
-              )}
-              {samples.map((s) => {
-                const hasEntry = records.some((r) => r.sampleId === s.id);
-                const selected = s.id === selectedId;
-                return (
-                  <div key={s.id} className="relative group">
-                    <button
-                      onClick={() => setSelectedId(s.id)}
-                      className={`w-full text-left px-2 py-1.5 rounded text-xs border ${
-                        selected
-                          ? "bg-blue-600 text-white border-blue-600"
-                          : hasEntry
-                            ? "bg-green-50 border-green-200"
-                            : "bg-orange-50 border-orange-200"
-                      }`}
-                    >
-                      <div className="font-medium truncate">
-                        {s.sampleCode ?? "(未编号)"}
-                      </div>
-                      {!hasEntry && !selected && (
-                        <span className="text-orange-500">未录入</span>
-                      )}
-                    </button>
-                    <button
-                      // @entry M03.F03.I10 检测项删除（侧栏样品卡右上角「×」按钮 → DELETE /samples/:id）
-                      type="button"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setDeleteTarget(s);
-                      }}
-                      data-fn="M03.F03.I10"
-                      title={`删除样品 ${s.sampleCode ?? s.id}`}
-                      className="absolute top-0.5 right-0.5 px-1 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100"
-                    >
-                      ×
-                    </button>
-                  </div>
-                );
-              })}
+          {loading ? (
+            // 2026-11-10 用户反馈：打开弹窗先显示加载动画，数据全部就绪再呈现内容
+            <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16">
+              <div
+                role="status"
+                aria-label="加载中"
+                className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"
+              />
+              <p className="text-sm text-gray-500">加载中，请稍候...</p>
             </div>
-
-            {/* 右栏：选中样品的全部检测参数平铺 */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-3">
-              {!selectedSample && <p className="text-sm text-gray-400">请选择左侧样品</p>}
-              {selectedSample && (
-                <>
-                  <div className="text-xs text-gray-500 leading-relaxed">
-                    当前样品：<b>{selectedSample.sampleCode ?? "—"}</b>
-                    {selectedSample.sampleName && ` / ${selectedSample.sampleName}`}
-                    {selectedSample.brand && ` / 牌号 ${selectedSample.brand}`}
-                    {selectedSample.model && ` / 型号 ${selectedSample.model}`}
-                    {selectedSample.specification &&
-                      ` / 规格 ${selectedSample.specification}`}
-                    {selectedSample.grade && ` / 等级 ${selectedSample.grade}`}
-                    {selectedSample.manufacturer &&
-                      ` / 厂家 ${selectedSample.manufacturer}`}
-                    {selectedSample.structuralPart &&
-                      ` / 部位 ${selectedSample.structuralPart}`}
-                    {selectedSample.representQuantity &&
-                      ` / 代表数量 ${selectedSample.representQuantity}`}
-                    {selectedSample.sampleQuantity &&
-                      ` / 样品数量 ${selectedSample.sampleQuantity}`}
-                    {selectedSample.batchNumber &&
-                      ` / 批号 ${selectedSample.batchNumber}`}
-                    {selectedSample.supplyUnit && ` / 供销 ${selectedSample.supplyUnit}`}
-                    {selectedSample.arrivalDate &&
-                      ` / 进场 ${selectedSample.arrivalDate}`}
-                    {selectedSample.samplingDate &&
-                      ` / 取样 ${selectedSample.samplingDate}`}
-                    {selectedSample.curingCondition &&
-                      ` / 养护 ${selectedSample.curingCondition}`}
-                    {selectedSample.age && ` / 龄期 ${selectedSample.age}`}
-                    {selectedSample.remark && ` / 备注 ${selectedSample.remark}`}
-                    {/* 扩展属性（按 InspectionReportName.extFields 顺序显示） */}
-                    {category?.extFields?.map((f: ExtFieldDef) => {
-                      const v = selectedSample.ext?.[f.key];
-                      if (!v) return null;
-                      return ` / ${f.label} ${v}`;
-                    })}
-                  </div>
-                  {parameters.length === 0 && (
-                    <p className="text-sm text-gray-400">
-                      无可录入的检测参数（接样单未关联参数）
-                    </p>
+          ) : (
+            <>
+              <div className="flex flex-1 overflow-hidden">
+                {/* 左栏：样品列表 */}
+                <div className="w-44 border-r overflow-y-auto p-2 space-y-1">
+                  {samples.length === 0 && (
+                    <p className="text-xs text-gray-400 p-2">暂无样品</p>
                   )}
-                  {parameters.map((p) => {
-                    const rec = recordByParam.get(p.code);
-                    const ifce = interfaceByParam[p.code];
-                    const basisOptions = stdParams
-                      .filter((sp) => sp.inspectionParameterCode === p.code)
-                      .map((sp) => standardByCode.get(sp.inspectionStandardCode))
-                      .filter((s): s is InspectionStandard => !!s);
-                    const reqOptions = techReqs.filter(
-                      (r) => r.inspectionParameterCode === p.code,
-                    );
+                  {samples.map((s) => {
+                    const hasEntry = records.some((r) => r.sampleId === s.id);
+                    const selected = s.id === selectedId;
                     return (
-                      <div key={p.code}>
-                        <DynamicFormRenderer
-                          parameter={p}
-                          record={rec}
-                          sampleId={selectedSample.id}
-                          standards={basisOptions}
-                          stdParams={stdParams}
-                          techReqs={reqOptions}
-                          config={ifce?.config}
-                          calcRule={calcRuleByParam.get(p.code)}
-                          crossRecord={RATIO_PARAMS.has(p.code) ? crossRecord : undefined}
-                          onChange={(patch) =>
-                            applyPatch(selectedSample.id, p.code, patch)
-                          }
-                        />
+                      <div key={s.id} className="relative group">
+                        <button
+                          onClick={() => setSelectedId(s.id)}
+                          className={`w-full text-left px-2 py-1.5 rounded text-xs border ${
+                            selected
+                              ? "bg-blue-600 text-white border-blue-600"
+                              : hasEntry
+                                ? "bg-green-50 border-green-200"
+                                : "bg-orange-50 border-orange-200"
+                          }`}
+                        >
+                          <div className="font-medium truncate">
+                            {s.sampleCode ?? "(未编号)"}
+                          </div>
+                          {!hasEntry && !selected && (
+                            <span className="text-orange-500">未录入</span>
+                          )}
+                        </button>
+                        <button
+                          // @entry M03.F03.I10 检测项删除（侧栏样品卡右上角「×」按钮 → DELETE /samples/:id）
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setDeleteTarget(s);
+                          }}
+                          data-fn="M03.F03.I10"
+                          title={`删除样品 ${s.sampleCode ?? s.id}`}
+                          className="absolute top-0.5 right-0.5 px-1 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100"
+                        >
+                          ×
+                        </button>
                       </div>
                     );
                   })}
-                </>
-              )}
-            </div>
-          </div>
-
-          <footer className="border-t bg-gray-50">
-            <div className="px-5 py-3 grid grid-cols-3 gap-3 text-xs border-b">
-              {(
-                [
-                  { k: "testEnvironment", label: "检测环境" },
-                  { k: "mainEquipment", label: "主要设备" },
-                  { k: "testOperator", label: "检测人员" },
-                  { k: "originalRecordNo", label: "原始记录单号" },
-                  { k: "testStartDate", label: "开始日期" },
-                  { k: "testEndDate", label: "结束日期" },
-                ] as const
-              ).map(({ k, label }) => (
-                <div key={k}>
-                  <label className="block text-gray-600 mb-0.5">{label}</label>
-                  <input
-                    value={info[k]}
-                    onChange={(e) =>
-                      setInfo((prev) => ({ ...prev, [k]: e.target.value }))
-                    }
-                    className="w-full border rounded px-2 py-1 text-sm"
-                  />
                 </div>
-              ))}
-            </div>
-            <div className="flex items-center justify-between px-5 py-3">
-              <span className="text-xs text-gray-500">
-                已录入 {records.length} 项；接样单整体结论：
-                {receipt.result === "pass"
-                  ? "合格"
-                  : receipt.result === "fail"
-                    ? "不合格"
-                    : "—"}
-              </span>
-              <div className="flex items-center gap-2 mr-auto ml-4">
-                <select
-                  // @entry M03.F03.I11 人工改判（footer 改判 select + 应用按钮）
-                  value={overrideResult}
-                  onChange={(e) =>
-                    setOverrideResult(e.target.value as "pass" | "fail" | "")
-                  }
-                  data-fn="M03.F03.I11"
-                  className="border rounded px-2 py-1 text-xs"
-                >
-                  <option value="">改判...</option>
-                  <option value="pass">合格</option>
-                  <option value="fail">不合格</option>
-                </select>
-                <button
-                  onClick={handleOverride}
-                  disabled={!overrideResult || overriding}
-                  className="px-3 py-1 text-xs border rounded disabled:opacity-50 hover:bg-gray-100"
-                >
-                  {overriding ? "改判中..." : "应用改判"}
-                </button>
+
+                {/* 右栏：选中样品的全部检测参数平铺 */}
+                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  {!selectedSample && (
+                    <p className="text-sm text-gray-400">请选择左侧样品</p>
+                  )}
+                  {selectedSample && (
+                    <>
+                      <div className="text-xs text-gray-500 leading-relaxed">
+                        当前样品：<b>{selectedSample.sampleCode ?? "—"}</b>
+                        {selectedSample.sampleName &&
+                          ` / 样品名称：${selectedSample.sampleName}`}
+                        {selectedSample.brand && ` / 牌号：${selectedSample.brand}`}
+                        {selectedSample.model && ` / 型号：${selectedSample.model}`}
+                        {selectedSample.specification &&
+                          ` / 规格：${selectedSample.specification}`}
+                        {selectedSample.grade && ` / 等级：${selectedSample.grade}`}
+                        {selectedSample.manufacturer &&
+                          ` / 厂家：${selectedSample.manufacturer}`}
+                        {selectedSample.structuralPart &&
+                          ` / 部位：${selectedSample.structuralPart}`}
+                        {selectedSample.representQuantity &&
+                          ` / 代表数量：${selectedSample.representQuantity}`}
+                        {selectedSample.sampleQuantity &&
+                          ` / 样品数量：${selectedSample.sampleQuantity}`}
+                        {selectedSample.batchNumber &&
+                          ` / 批号：${selectedSample.batchNumber}`}
+                        {selectedSample.supplyUnit &&
+                          ` / 供销：${selectedSample.supplyUnit}`}
+                        {selectedSample.arrivalDate &&
+                          ` / 进场：${selectedSample.arrivalDate}`}
+                        {selectedSample.samplingDate &&
+                          ` / 取样：${selectedSample.samplingDate}`}
+                        {selectedSample.remark && ` / 备注：${selectedSample.remark}`}
+                        {/* 扩展属性（按报告名称界面 schema 顺序显示；ext_fields 已退役） */}
+                        {rnInterfaceFields.map((f) => {
+                          const v = selectedSample.ext?.[f.field];
+                          if (v === undefined || v === null || v === "") return null;
+                          return ` / ${f.label}：${String(v)}`;
+                        })}
+                      </div>
+                      {parameters.length === 0 && (
+                        <p className="text-sm text-gray-400">
+                          无可录入的检测参数（接样单未关联参数）
+                        </p>
+                      )}
+                      {parameters.map((p) => {
+                        const rec = recordByParam.get(p.code);
+                        const ifce = interfaceByParam[p.code];
+                        const basisOptions = stdParams
+                          .filter((sp) => sp.inspectionParameterCode === p.code)
+                          .map((sp) => standardByCode.get(sp.inspectionStandardCode))
+                          .filter((s): s is InspectionStandard => !!s);
+                        const reqOptions = techReqs.filter(
+                          (r) => r.inspectionParameterCode === p.code,
+                        );
+                        return (
+                          <div key={p.code}>
+                            <DynamicFormRenderer
+                              parameter={p}
+                              record={rec}
+                              sampleId={selectedSample.id}
+                              sampleSpecification={selectedSample.specification}
+                              standards={basisOptions}
+                              stdParams={stdParams}
+                              techReqs={reqOptions}
+                              config={ifce?.config}
+                              calcRule={calcRuleByParam.get(p.code)}
+                              crossRecord={
+                                RATIO_PARAMS.has(p.code) ? crossRecord : undefined
+                              }
+                              onChange={(patch) =>
+                                applyPatch(selectedSample.id, p.code, patch)
+                              }
+                            />
+                          </div>
+                        );
+                      })}
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => setPreviewOpen(true)}
-                  className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
-                >
-                  报告预览
-                </button>
-                <button
-                  // @entry M03.F03.I02 检测数据保存（footer「保存」按钮 → saveAll → sampleStore.createSample/updateSample）
-                  onClick={saveAll}
-                  disabled={saving}
-                  data-fn="M03.F03.I02"
-                  className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60"
-                >
-                  {saving ? "保存中..." : "保存"}
-                </button>
-                <button
-                  onClick={onClose}
-                  className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
-                >
-                  关闭
-                </button>
-              </div>
-            </div>
-          </footer>
+
+              <footer className="border-t bg-gray-50">
+                <div className="px-5 py-3 grid grid-cols-3 gap-3 text-xs border-b">
+                  {(
+                    [
+                      { k: "testEnvironment", label: "检测环境" },
+                      { k: "mainEquipment", label: "主要设备" },
+                      { k: "testOperator", label: "检测人员" },
+                      { k: "originalRecordNo", label: "原始记录单号" },
+                      { k: "testStartDate", label: "开始日期" },
+                      { k: "testEndDate", label: "结束日期" },
+                    ] as const
+                  ).map(({ k, label }) => (
+                    <div key={k}>
+                      <label className="block text-gray-600 mb-0.5">{label}</label>
+                      <input
+                        value={info[k]}
+                        onChange={(e) =>
+                          setInfo((prev) => ({ ...prev, [k]: e.target.value }))
+                        }
+                        className="w-full border rounded px-2 py-1 text-sm"
+                      />
+                    </div>
+                  ))}
+                </div>
+                <div className="flex items-center justify-between px-5 py-3">
+                  <span className="text-xs text-gray-500">
+                    已录入 {records.length} 项
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setPreviewOpen(true)}
+                      className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
+                    >
+                      报告预览
+                    </button>
+                    <button
+                      // @entry M03.F03.I02 检测数据保存（footer「保存」按钮 → saveAll → sampleStore.createSample/updateSample）
+                      onClick={saveAll}
+                      disabled={saving}
+                      data-fn="M03.F03.I02"
+                      className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60"
+                    >
+                      {saving ? "保存中..." : "保存"}
+                    </button>
+                    <button
+                      onClick={onClose}
+                      className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
+                    >
+                      关闭
+                    </button>
+                  </div>
+                </div>
+              </footer>
+            </>
+          )}
         </div>
       </div>
       {previewOpen && (

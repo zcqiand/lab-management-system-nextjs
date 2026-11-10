@@ -15,8 +15,6 @@
  * 本文件仅做 re-export，保持旧 import 路径（'../../types/api'）继续可用。
  */
 
-export type { ExtFieldDef } from "./common";
-
 export type { InspectionReportName } from "./inspection/inspection-report-name";
 export type { InspectionParameter } from "./inspection/inspection-parameter";
 

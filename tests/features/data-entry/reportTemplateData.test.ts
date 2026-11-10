@@ -80,18 +80,19 @@ describe("assembleReport", () => {
     expect(out.rows.length).toBe(15);
   });
 
-  it("试件轴：IP-0055 rec.data 直取后每个样品 1 行，kyqd0/1/2 各 1 试件 + dbz 共享", () => {
+  it("试件轴：IP-0055 rec.ext 直取后每个样品 1 行，kyqd0/1/2 各 1 试件 + dbz 共享", () => {
     const out = assembleReport({
       receipt: receipt("RN-105-1"),
       samples: [sample("s1")],
       records: [
         {
           id: "tr-1",
+          tenantId: "T",
           sampleId: "s1",
           parameterCode: "IP-0055",
           requirement: "",
-          // ADR-0056：原值+计算产物进 data（与参数卡写进 data 的 JSON 形状一致）
-          data: {
+          // ADR-0056：原值+计算产物进 ext（与参数卡写进 ext 的 JSON 形状一致）
+          ext: {
             loads: [120, 135, 150],
             strengths: [5.33, 6.0, 6.67],
             representative: 6.0,
@@ -125,14 +126,15 @@ describe("assembleReport", () => {
   });
 
   it("试件轴：2 个样品 → 2 行 + 13 行 padding（每样品占 1 段）", () => {
-    const rec = (data: Record<string, unknown>, sid: string) =>
+    const rec = (ext: Record<string, unknown>, sid: string) =>
       ({
         id: `tr-${sid}`,
+        tenantId: "T",
         sampleId: sid,
         parameterCode: "IP-0055",
         requirement: "",
-        data,
-        result: String(data.representative ?? ""), // 摘要文本
+        ext,
+        result: String(ext.representative ?? ""), // 摘要文本
         verdict: "合格",
         createdAt: "",
         updatedAt: "",
@@ -177,17 +179,18 @@ describe("assembleReport", () => {
     expect(out.rows[14]!.dbz).toBe("");
   });
 
-  it("试件轴：data 缺键时过渡回退 result（老字符串原样，不抛错）", () => {
+  it("试件轴：ext 缺键时过渡回退 result（老字符串原样，不抛错）", () => {
     const out = assembleReport({
       receipt: receipt("RN-105-1"),
       samples: [sample("s1")],
       records: [
         {
           id: "tr-1",
+          tenantId: "T",
           sampleId: "s1",
           parameterCode: "IP-0055",
           requirement: "",
-          data: {}, // 迁移期：data 空对象（缺键）→ 回退 result
+          ext: {}, // 迁移期：ext 空对象（缺键）→ 回退 result
           result: "老字符串值",
           verdict: "合格",
           createdAt: "",
@@ -206,17 +209,18 @@ describe("assembleReport", () => {
     expect(out.rows[1]!.kyqd0).toBe("");
   });
 
-  it("试件轴：data 缺键但 result 为老 JSON 串 → 过渡期从 result JSON 解析（迁移债）", () => {
+  it("试件轴：ext 缺键但 result 为老 JSON 串 → 过渡期从 result JSON 解析（迁移债）", () => {
     const out = assembleReport({
       receipt: receipt("RN-105-1"),
       samples: [sample("s1")],
       records: [
         {
           id: "tr-1",
+          tenantId: "T",
           sampleId: "s1",
           parameterCode: "IP-0055",
           requirement: "",
-          data: {}, // 迁移期：data 空 → 主路径落空，回退 result 老格式
+          ext: {}, // 迁移期：ext 空 → 主路径落空，回退 result 老格式
           result: JSON.stringify({
             loads: [120, 135, 150],
             strengths: [5.33, 6.0, 6.67],
@@ -299,13 +303,14 @@ describe("flattenForDocx", () => {
     expect(a.r16_jcz).toBe(b.r16_jcz);
   });
 
-  it("强度类参数：单个强度值 {qd*_N} 从 rec.data 直取逐格填充；技术要求 {r*_jz} 取要求文案", () => {
+  it("强度类参数：单个强度值 {qd*_N} 从 rec.ext 直取逐格填充；技术要求 {r*_jz} 取要求文案", () => {
     const strengthRec = {
       id: "t1",
+      tenantId: "T",
       sampleId: "s1",
       parameterCode: "IP-0556", // 3 天抗压强度（qd3y）
       requirement: "≥ 17",
-      data: {
+      ext: {
         loads: [33, 34, 35, 33.5, 34.5, 35.5],
         strengths: [20.6, 21.3, 21.9, 20.9, 21.6, 22.2],
         kept: [true, true, true, true, true, true],
@@ -337,15 +342,16 @@ describe("flattenForDocx", () => {
     expect(flat.qd3z_0).toBe("—");
   });
 
-  it("record:<code>:<jsonPath> 语法：从 TestRecord.data 直取任意字段（REQ-2026-015 钢筋焊接 4 试件 × 3 次试验取数）", () => {
+  it("record:<code>:<jsonPath> 语法：从 TestRecord.ext 直取任意字段（REQ-2026-015 钢筋焊接 4 试件 × 3 次试验取数）", () => {
     // 用一个 ad-hoc manifest（不走真实模板文件）验证 source resolver。
-    // 这里直接借 101 模板的 grid 走默认流程；record 解析是按 rec.data 对象，与 manifest tag 无关。
+    // 这里直接借 101 模板的 grid 走默认流程；record 解析是按 rec.ext 对象，与 manifest tag 无关。
     const tensileRec = {
       id: "t-tensile",
+      tenantId: "T",
       sampleId: "s1",
       parameterCode: "IP-0087",
       requirement: "",
-      data: {
+      ext: {
         diameter: 25,
         techReqLabel: "≥ 540 MPa",
         loads: [270, 268, 272],
@@ -358,15 +364,16 @@ describe("flattenForDocx", () => {
       createdAt: "",
       updatedAt: "",
     } as unknown as TestRecord;
-    // 用 RN-102-3（102_钢筋焊接接头检测报告）走 grid，manifest 里的 record: 源应解析出扁平 data 字段。
-    // 抗拉卡（IP-0087）扁平：diameter/techReqLabel/strengths[0..2]/fractureDistances/fractureCharacteristics 都在 data 顶层；
+    // 用 RN-102-3（102_钢筋焊接接头检测报告）走 grid，manifest 里的 record: 源应解析出扁平 ext 字段。
+    // 抗拉卡（IP-0087）扁平：diameter/techReqLabel/strengths[0..2]/fractureDistances/fractureCharacteristics 都在 ext 顶层；
     // 弯曲卡（IP-0155）走 specimens[] 数组（沿用旧布局）。
     const bendRec = {
       id: "t-bend",
+      tenantId: "T",
       sampleId: "s1",
       parameterCode: "IP-0155",
       requirement: "",
-      data: {
+      ext: {
         angles: [90, 90, 90],
         results: ["合格", "合格", "合格"],
       },

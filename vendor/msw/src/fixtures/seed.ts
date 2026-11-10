@@ -25,6 +25,8 @@ import type {
   ReportNameStandardLink,
   ReportNameParameterLink,
   ParamInterfaceLink,
+  ReportNameInterface,
+  ReportNameInterfaceLink,
 } from "../generated_ts_shim";
 import {
   contracts as _contracts,
@@ -52,6 +54,8 @@ import {
   inspectionReportNameParameters as _inspectionReportNameParameters,
   inspectionParamInterfaces as _inspectionParamInterfaces,
   inspectionParamInterfaceLinks as _inspectionParamInterfaceLinks,
+  inspectionReportNameInterfaces as _inspectionReportNameInterfaces,
+  inspectionReportNameInterfaceLinks as _inspectionReportNameInterfaceLinks,
 } from "../seeds";
 
 // JSON imports are readonly at type level. Cast to mutable so handlers
@@ -99,6 +103,8 @@ export const inspectionReportNameStandards = _inspectionReportNameStandards as u
 export const inspectionReportNameParameters = _inspectionReportNameParameters as unknown as ReportNameParameterLink[];
 export const inspectionParamInterfaces = _inspectionParamInterfaces as unknown as InspectionParamInterface[];
 export const inspectionParamInterfaceLinks = _inspectionParamInterfaceLinks as unknown as ParamInterfaceLink[];
+export const inspectionReportNameInterfaces = _inspectionReportNameInterfaces as unknown as ReportNameInterface[];
+export const inspectionReportNameInterfaceLinks = _inspectionReportNameInterfaceLinks as unknown as ReportNameInterfaceLink[];
 
 // === E2E reset（ADR-0033 阶段三，镜像 saas-msw 2026-09-11 先例）===
 // msw 无持久化，但 handlers 对数组 push/splice——跨运行累积（如 E2E 每轮创建的
@@ -131,6 +137,8 @@ const E2E_SNAP = {
   inspectionReportNameParameters: structuredClone(inspectionReportNameParameters),
   inspectionParamInterfaces: structuredClone(inspectionParamInterfaces),
   inspectionParamInterfaceLinks: structuredClone(inspectionParamInterfaceLinks),
+  inspectionReportNameInterfaces: structuredClone(inspectionReportNameInterfaces),
+  inspectionReportNameInterfaceLinks: structuredClone(inspectionReportNameInterfaceLinks),
 };
 
 export function resetFixtures(): void {
@@ -171,6 +179,8 @@ const seedTables: Record<string, unknown[]> = {
   inspectionReportNameParameters,
   inspectionParamInterfaces,
   inspectionParamInterfaceLinks,
+  inspectionReportNameInterfaces,
+  inspectionReportNameInterfaceLinks,
 };
 
 // === Lookup helpers ===
@@ -210,6 +220,7 @@ export const getParameter = (code: string) => inspectionParameters.find((p) => p
 export const getStandard = (code: string) => inspectionStandards.find((s) => s.code === code);
 export const getReportName = (code: string) => inspectionReportNames.find((r) => r.code === code);
 export const getInspectionParamInterface = (code: string) => inspectionParamInterfaces.find((p) => p.code === code);
+export const getReportNameInterface = (code: string) => inspectionReportNameInterfaces.find((p) => p.code === code);
 export const getCalculationMethod = (objectCode: string, parameterCode: string) =>
   inspectionCalculationMethods.find(
     (r) => r.inspectionObjectCode === objectCode && r.inspectionParameterCode === parameterCode,
@@ -241,4 +252,6 @@ export default {
   inspectionReportNameParameters,
   inspectionParamInterfaces,
   inspectionParamInterfaceLinks,
+  inspectionReportNameInterfaces,
+  inspectionReportNameInterfaceLinks,
 };

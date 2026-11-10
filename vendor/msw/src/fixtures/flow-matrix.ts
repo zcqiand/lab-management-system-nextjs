@@ -142,9 +142,14 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
         const doTest = stageIdx >= DATA_ENTRY_IDX; // data_entry 起有检测实施字段
         const doReport = stageIdx >= ISSUANCE_IDX; // issuance 起有报告编号/结论
 
+        // 复验演示单（2026-11-10 retest_mode 批）：pad 8 = RN-102-1 receiving（屈服/抗拉
+        // 双倍复验录入 demo），pad 17 = RN-102-2 data_entry；其余默认 none。
+        const retestMode = n === 8 || n === 17 ? "double" : "none";
+
         receipts.push({
           id: `RECEIPT-FM-${pad}`,
           tenantId: TENANT,
+          retestMode,
           contractId: contract.id,
           commissionCode: `WS-2026-F${pad}`,
           commissionDate,
@@ -195,6 +200,16 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
         let sampleId = "";
         if (firstParam) {
           sampleId = `SAMPLE-FM-${pad}`;
+          // 规格覆写（2026-11-10 人裁，与 shared seeds samples.json 的 FM 覆写同源）：
+          // pad 8 = RN-102-1 钢筋力学（Φ8），pad 17 = RN-102-2 机械连接（Φ25）——
+          // 渲染器「公称直径」readonly 列取 sample.specification。
+          const specification =
+            n === 8 ? "Φ8" : n === 17 ? "Φ25" : "标准试样";
+          // 混凝土强度/抗渗（RN-105-1/-105-2）：养护条件/龄期已迁 ext（界面 schema 驱动）
+          const ext: Record<string, string> =
+            rn.code === "RN-105-1" || rn.code === "RN-105-2"
+              ? { curingCondition: "自然养护" }
+              : {};
           samples.push({
             id: sampleId,
             tenantId: TENANT,
@@ -202,7 +217,7 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
             sampleCode: `YP-2026-F${pad}-01`,
             sampleName: `${rn.name}试样`,
             model: "",
-            specification: "标准试样",
+            specification,
             grade: "",
             brand: "",
             manufacturer: "某厂",
@@ -213,9 +228,7 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
             supplyUnit: contract.constructionUnit,
             arrivalDate: commissionDate,
             samplingDate: commissionDate,
-            curingCondition: "自然养护",
-            age: "",
-            ext: {},
+            ext,
             remark: "",
             createdAt: "",
             updatedAt: "",
@@ -229,7 +242,7 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
             sampleId,
             parameterCode: firstParam,
             standardCode: firstStd,
-            data: {}, // ADR-0056：动态表单采集原值（requirementCode 已随契约删除）
+            ext: {}, // ADR-0056：动态表单采集原值（requirementCode 已随契约删除；2026-11-10 data→ext）
             requirement: `${paramName(firstParam)} 符合${firstStd}要求`,
             // data_entry 单据录入中（结果留空）；review 起已有结论
             result: stageIdx === DATA_ENTRY_IDX ? "" : "符合",

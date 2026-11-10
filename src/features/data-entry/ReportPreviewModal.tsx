@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from "react";
 import type {
-  ExtFieldDef,
   Sample,
   SampleReceipt,
   TestRecord,
@@ -10,12 +9,13 @@ import { samplesListSamples, samplesUpdateSample } from "@/api/endpoints/samples
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import { ORG_INFO, type OrgInfo } from "./org-info";
 import generatedReportNames from "@/data/generated/inspection-report-name.json";
+import { reportNameInterfaceExtFields } from "./models/reportNameInterface";
 import {
   assembleReport,
   flattenForDocx,
   ensureAllDocxTagsFromBuffer,
 } from "./reportTemplateData";
-import { SampleExtFieldsModal } from "./SampleExtFieldsModal";
+import { SampleExtFieldsModal, type ExtFieldDefLike } from "./SampleExtFieldsModal";
 
 /** 报告编号(RN) → 模板文件名（来自 generated/inspection-report-name.json 的 templatePath）。
  *  30 个 RN 全部已注入占位符并具备 templatePath。 */
@@ -53,14 +53,13 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const [offsetX, setOffsetX] = useState(0);
   const [offsetY, setOffsetY] = useState(0);
   const [overlay, setOverlay] = useState(false);
-  // 类别级扩展属性补录弹窗（M03.F01.I07）：当 reportName.extFields 非空且当前样品
+  // 类别级扩展属性补录弹窗（M03.F01.I07）：当报告名称界面 schema 有字段且当前样品
   // 未覆盖对应 key 时，先弹补录窗，提交后再渲染预览。
   const [extModalOpen, setExtModalOpen] = useState(false);
   const [extDraftReady, setExtDraftReady] = useState<Record<string, string> | null>(null);
   const [extDraftSample, setExtDraftSample] = useState<Sample | null>(null);
-  // 扩展字段定义走 orval 生成物 ExtFieldDef（C3：不手写平行类型——
-  // 手写版 type 可选 vs 生成物必填曾因此赋值不兼容）。
-  const [extDraftFields, setExtDraftFields] = useState<ExtFieldDef[]>([]);
+  // 扩展字段定义来自报告名称界面 schema（ext_fields 已退役，2026-11-10）
+  const [extDraftFields, setExtDraftFields] = useState<ExtFieldDefLike[]>([]);
 
   useEffect(() => {
     if (!open) return;
@@ -94,24 +93,16 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         ]);
         if (!tplRes.ok) throw new Error("模板加载失败：" + tplRes.status);
 
-        // 类别级扩展属性补录决策：当前类别若有 extFields 且首个样品未覆盖，
+        // 类别级扩展属性补录决策：当前报告名称若挂了扩展属性界面且首个样品未覆盖，
         // 弹窗先开；保存后再继续渲染。
-        const rname = (
-          generatedReportNames as unknown as Array<{
-            code: string;
-            extFields?: ExtFieldDef[];
-          }>
-        ).find((r) => r.code === receipt.categoryCode);
-        const extFields = rname?.extFields ?? [];
+        const schemaFields = await reportNameInterfaceExtFields(receipt.categoryCode);
         const firstSample = samples[0] ?? null;
         const needExt =
-          extFields.length > 0 &&
+          schemaFields.length > 0 &&
           !!firstSample &&
-          extFields.some(
-            (f) => f.source !== "receipt" && !(firstSample.ext && firstSample.ext[f.key]),
-          );
+          schemaFields.some((f) => !(firstSample.ext && firstSample.ext[f.key]));
         if (needExt && firstSample) {
-          setExtDraftFields(extFields);
+          setExtDraftFields(schemaFields);
           setExtDraftSample(firstSample);
           setExtDraftReady(firstSample.ext ?? {});
           setExtModalOpen(true);

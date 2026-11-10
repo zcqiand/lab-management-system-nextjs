@@ -168,7 +168,7 @@ describe("M06.F07 报告名称维护面", () => {
   });
 
   fnTest(
-    ["M06.F07.I09"],
+    ["M06.F07.I05"],
     "行删除按钮存在（删除保护：被关联时后端拒绝 → error 提示）",
     async () => {
       render(<ReportNameList />);
@@ -238,7 +238,7 @@ describe("M06.F08 参数界面维护面", () => {
   );
 
   fnTest(
-    ["M06.F08.I07"],
+    ["M06.F08.I05"],
     "行删除按钮存在（isOfficial 内置模型后端拒绝 → error 提示）",
     async () => {
       render(<ParamInterfaceList />);

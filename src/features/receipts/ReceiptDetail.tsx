@@ -17,19 +17,15 @@ import {
   paramInterfacesListParamInterfaceLinks,
   paramInterfacesListParamInterfaces,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
-import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
 import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
 import { samplesListSamples } from "@/api/endpoints/samples/samples";
 import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
+import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
+import { parseFormSchema } from "@/features/data-entry/models/schema";
 import generatedParameters from "@/data/generated/inspection-parameter.json";
-
-interface ExtField {
-  key: string;
-  label: string;
-}
 
 interface TestRecord {
   id: string;
@@ -37,8 +33,8 @@ interface TestRecord {
   tenantId: string;
   sampleId: string;
   parameterCode: string;
-  /** 原始采集值 + 计算产物（ADR-0056：契约 TestRecord.data 必填；旧记录缺省时渲染器按空对象容忍） */
-  data: Record<string, unknown>;
+  /** 原始采集值 + 计算产物（ADR-0056：契约 TestRecord.ext 必填；2026-11-10 data→ext 对齐；旧记录缺省时渲染器按空对象容忍） */
+  ext: Record<string, unknown>;
   requirement: string;
   result: string;
   verdict?: string;
@@ -64,8 +60,6 @@ interface Sample {
   supplyUnit?: string;
   arrivalDate?: string;
   samplingDate?: string;
-  curingCondition?: string;
-  age?: string;
   remark?: string;
   ext?: Record<string, string>;
   status?: string;
@@ -74,9 +68,15 @@ interface Sample {
 interface ReceiptDetailProps {
   receiptId: string;
   categoryCode: string;
+  /** 复验方式：double 时 -retest 界面变体优先（rows 翻倍） */
+  retestMode?: string;
 }
 
-export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
+export function ReceiptDetail({
+  receiptId,
+  categoryCode,
+  retestMode,
+}: ReceiptDetailProps) {
   const [samples, setSamples] = useState<Sample[]>([]);
   const [testItems, setTestRecords] = useState<TestRecord[]>([]);
   const [parameters, setParameters] = useState<TestParameter[]>([]);
@@ -85,7 +85,6 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
   const [techReqs, setTechReqs] = useState<InspectionTechnicalRequirement[]>([]);
   const [interfaces, setInterfaces] = useState<ParamInterfaceRow[]>([]);
   const [links, setLinks] = useState<ParamInterfaceLink[]>([]);
-  const [extFields, setExtFields] = useState<ExtField[]>([]);
   const [testParameterCodes, setTestParameterCodes] = useState<string[] | null>(null);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -103,29 +102,18 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
           page: 1,
           pageSize: 500,
         };
-      const [
-        sRes,
-        tiRes,
-        pRes,
-        stdRes,
-        stdParamRes,
-        reqRes,
-        piRes,
-        piLinkRes,
-        catRes,
-        recRes,
-      ] = await Promise.all([
-        samplesListSamples({ receiptId, page: 1, pageSize: 200 }),
-        testRecordsListTestRecords(testRecordParams),
-        inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
-        inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
-        inspectionDictionaryListStandardParameterLinks(),
-        technicalRequirementsListTechnicalRequirements(),
-        paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
-        paramInterfacesListParamInterfaceLinks(),
-        reportNamesListReportNames({ page: 1, pageSize: 200 }),
-        receiptsGetReceipt(receiptId),
-      ]);
+      const [sRes, tiRes, pRes, stdRes, stdParamRes, reqRes, piRes, piLinkRes, recRes] =
+        await Promise.all([
+          samplesListSamples({ receiptId, page: 1, pageSize: 200 }),
+          testRecordsListTestRecords(testRecordParams),
+          inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
+          inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
+          inspectionDictionaryListStandardParameterLinks(),
+          technicalRequirementsListTechnicalRequirements(),
+          paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
+          paramInterfacesListParamInterfaceLinks(),
+          receiptsGetReceipt(receiptId),
+        ]);
       const sItems: Sample[] = sRes.items ?? [];
       const tiItems: TestRecord[] = tiRes.items ?? [];
       setSamples(sItems);
@@ -141,14 +129,13 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
       );
       setInterfaces(piRes.items ?? []);
       setLinks(piLinkRes.items ?? []);
-      setExtFields(catRes.items?.find((r) => r.code === categoryCode)?.extFields ?? []);
       // 接样单显式声明的检测参数集合——为空时回退到全部 test-records（旧数据兼容）。
       setTestParameterCodes(recRes?.testParameters ?? null);
       if (sItems.length > 0 && !activeSampleId) {
         setActiveSampleId(sItems[0]!.id);
       }
     } catch {
-      setExtFields([]);
+      // 上层统一 setError 展示；这里不再有局部状态要回退
     } finally {
       setLoading(false);
     }
@@ -160,6 +147,10 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
   }, [fetchData]);
 
   const activeSample = samples.find((s) => s.id === activeSampleId);
+  // 样品扩展属性界面（2026-11-10）：按报告名称挂 inspection_report_name_interfaces
+  const rnInterfaceBundle = useReportNameInterfaces();
+  const rnInterfaceFields =
+    parseFormSchema(rnInterfaceBundle.configFor(categoryCode))?.fields ?? [];
   const activeItems = testItems
     .filter((i) => i.sampleId === activeSampleId)
     .filter(
@@ -170,7 +161,14 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
     );
 
   // 参数 → 界面组件派发表（按报告作用域；白名单之外的参数走 default 4 格卡）
-  const interfaceByParam = resolveInterfaceByParam(interfaces, links, categoryCode);
+  // retest_mode=double 时解析器优先命中 -retest 变体（rows 翻倍，2026-11-10 人裁）。
+  const interfaceByParam = resolveInterfaceByParam(
+    interfaces,
+    links,
+    categoryCode,
+    undefined,
+    retestMode,
+  );
 
   return (
     <div className="bg-white rounded shadow p-4 space-y-3">
@@ -254,11 +252,11 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
               </div>
               <div>
                 <span className="text-gray-500">养护条件：</span>
-                {activeSample.curingCondition ?? "—"}
+                {activeSample.ext?.["curingCondition"] ?? "—"}
               </div>
               <div>
                 <span className="text-gray-500">龄期：</span>
-                {activeSample.age ?? "—"}
+                {activeSample.ext?.["age"] ?? "—"}
               </div>
               {/* 数量 */}
               <div>
@@ -277,13 +275,13 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
                 </div>
               )}
             </div>
-            {/* 扩展属性 */}
-            {extFields.length > 0 && (
+            {/* 扩展属性（按报告名称界面 schema 顺序；ext_fields 已退役） */}
+            {rnInterfaceFields.length > 0 && (
               <div className="mt-2 pt-2 border-t grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
-                {extFields.map((f) => (
-                  <div key={f.key}>
+                {rnInterfaceFields.map((f) => (
+                  <div key={f.field}>
                     <span className="text-gray-500">{f.label}：</span>
-                    {activeSample.ext?.[f.key] ?? "—"}
+                    {activeSample.ext?.[f.field] ?? "—"}
                   </div>
                 ))}
               </div>
@@ -330,6 +328,7 @@ export function ReceiptDetail({ receiptId, categoryCode }: ReceiptDetailProps) {
                         parameter={p}
                         record={rec}
                         sampleId={activeSample.id}
+                        sampleSpecification={activeSample.specification}
                         standards={basisOptions}
                         stdParams={stdParams}
                         techReqs={reqOptions}
