@@ -5,6 +5,25 @@
 ## [Unreleased]
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
 
+### Changed — 技术要求页三修：树关系过滤 + 标准计数徽标 + 右列双键过滤显参数名（2026-11-11 用户实证）
+
+- **左树标准按关系过滤**：TwoLevelObjectStandardTree 按 objects.standardCodes
+  聚合列（junction 真源）过滤二级标准——后端 standards 反查是 wrapDict
+  「挂链即保留」怪癖（查询值不参与过滤），不过滤会把钢筋标准混进水泥
+  （GB/T 228.1/GB 1499 混入水泥实证）；聚合列缺省回退不过滤（兼容无聚合列调用方）。
+- **标准节点计数徽标**：新增 `standardCounts` prop（key=`${obj}|${std}`），
+  技术要求页传入（全量行一次拉取客户端聚合，增删改 reloadSignal 联动重算）；
+  计算方法页不传不渲染。
+- **右列双键过滤 + 参数名称**：TechnicalRequirementList 的 listFn 改传
+  inspectionObjectCode+judgmentStandardCode（契约 list 参数本就含三段键，
+  后端 fixtures 路由原生支持，零契约变更）；推翻旧「不按选中标准过滤」决策
+  （用户 2026-11-11 裁定，旧 UX 顾虑由树侧关系过滤兜住）；检测参数列显示
+  参数名称（字典映射，回退行内 parameterName → code）。
+- 测试：树三条（关系过滤/计数徽标/listFn 收 objectCode）+ 父组件一条
+  （双键 GET+名称列），红先行（_work/red-run.log 4 红证据）；gate L0-L5 exit 0。
+- **兄弟仓同步清单**：react/vue 平铺表格若同场景，需同口径回放（双键过滤+
+  树计数徽标）；本仓单方改口径，三端列表口径暂时分叉。
+
 ### Changed — 钢筋四接口结构化拆分 + M06.F09 树注册（2026-11-10 人裁第二波）
 
 - **断后伸长率/最大力总伸长率拆两卡**：各自结构化表格（原始标距｜断后标距

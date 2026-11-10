@@ -4,6 +4,7 @@
 // + loginAsAdmin + render + waitFor flush）。锚点断言以 data-fn 为主，行为断言走
 // msw node server 穿透（fixtures 真数据）。
 import { describe, expect, beforeEach } from "vitest";
+import { http, HttpResponse } from "msw";
 import { server } from "../../setup.dom";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -133,6 +134,76 @@ describe("M06.F06 技术要求维护", () => {
     });
     expect(delBtn.getAttribute("data-fn")).toBe("M06.F06.I05");
   });
+
+  fnTest(
+    ["M06.F06.I01"],
+    "右侧列表按选中项目+标准双键过滤 GET，检测参数列显示参数名称",
+    async () => {
+      // 2026-11-11 用户裁定：右列不再全量平铺——GET 必须带 inspectionObjectCode
+      // + judgmentStandardCode（契约 list 参数已含三段键），检测参数列显示名称非 IP 码。
+      const scopedCalls: Array<{ obj: string | null; std: string | null }> = [];
+      server.use(
+        http.get("*/api/technical-requirements", ({ request }) => {
+          const url = new URL(request.url);
+          scopedCalls.push({
+            obj: url.searchParams.get("inspectionObjectCode"),
+            std: url.searchParams.get("judgmentStandardCode"),
+          });
+          const obj = url.searchParams.get("inspectionObjectCode");
+          const std = url.searchParams.get("judgmentStandardCode");
+          const all = [
+            {
+              id: "tr-x",
+              inspectionObjectCode: "OBJ-SP01-P1",
+              inspectionParameterCode: "IP-0004",
+              judgmentStandardCode: "GB 175-2023",
+              comparison: "≤",
+              maxValue: 0.06,
+              sortOrder: 10,
+            },
+            {
+              id: "tr-y",
+              inspectionObjectCode: "OBJ-SP01-P1",
+              inspectionParameterCode: "IP-0004",
+              judgmentStandardCode: "GB/T 1346-2024",
+              comparison: "≤",
+              maxValue: 0.06,
+              sortOrder: 20,
+            },
+          ];
+          const items = all.filter(
+            (r) =>
+              (!obj || r.inspectionObjectCode === obj) &&
+              (!std || r.judgmentStandardCode === std),
+          );
+          return HttpResponse.json({ items });
+        }),
+      );
+      server.use(
+        http.get("*/api/inspection/parameters", () =>
+          HttpResponse.json({
+            items: [{ code: "IP-0004", name: "烧失量" }],
+            total: 1,
+            page: 1,
+            pageSize: 1000,
+          }),
+        ),
+      );
+      render(<TechnicalRequirementList />);
+      await selectStandard("object-OBJ-SP01-P1", "GB 175-2023");
+      // 选中的是 GB 175-2023：请求必须带双键；GB/T 1346 行不得出现
+      await waitFor(() => {
+        expect(
+          scopedCalls.some((c) => c.obj === "OBJ-SP01-P1" && c.std === "GB 175-2023"),
+        ).toBe(true);
+      });
+      await waitFor(() => {
+        expect(screen.getByText("烧失量")).toBeInTheDocument();
+      });
+      expect(screen.getByTestId("row-tr-x")).toBeInTheDocument();
+      expect(screen.queryByTestId("row-tr-y")).not.toBeInTheDocument();
+    },
+  );
 });
 
 describe("M06.F07 报告名称维护面", () => {

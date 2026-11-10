@@ -289,6 +289,154 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
     },
   );
 
+  fnTest(
+    ["M06.F06.I01"],
+    "标准树按检测项目关联过滤（objects.standardCodes 聚合列，非关联标准不显示）",
+    async () => {
+      // 后端 standards 反查是「链上挂链即保留」的 wrapDict 怪癖（查询值不参与过滤），
+      // 返回的是全量有挂链标准——树侧必须按 objects.standardCodes 聚合列（junction 真源）
+      // 再过滤，否则水泥下会混入钢筋标准（2026-11-11 用户实证）。
+      const OBJECTS_WITH_REL = [
+        {
+          id: "o1",
+          code: "steel",
+          name: "钢材",
+          sortOrder: 1,
+          standardCodes: "GB/T 228.1-2021，GB/T 232-2010",
+        },
+        {
+          id: "o2",
+          code: "concrete",
+          name: "混凝土",
+          sortOrder: 2,
+          standardCodes: "GB/T 50081-2019",
+        },
+      ] as never[];
+      server.use(
+        http.get("*/api/inspection/objects", () =>
+          HttpResponse.json({
+            items: OBJECTS_WITH_REL,
+            total: 2,
+            page: 1,
+            pageSize: 500,
+          }),
+        ),
+      );
+      // 怪癖模拟：不管 inspectionObjectCode 是啥，一律返回全部有挂链标准
+      const ALL_STDS = [
+        ...(STANDARDS_BY_OBJECT.steel as never[]),
+        ...(STANDARDS_BY_OBJECT.concrete as never[]),
+      ];
+      server.use(
+        http.get("*/api/inspection/standards", () =>
+          HttpResponse.json({
+            items: ALL_STDS,
+            total: ALL_STDS.length,
+            page: 1,
+            pageSize: 500,
+          }),
+        ),
+      );
+      server.use(
+        http.get("*/api/calculation-methods", () => HttpResponse.json({ items: [] })),
+      );
+      render(
+        <TwoLevelObjectStandardTree<DemoItem>
+          title="技术要求"
+          listFn={listCalc}
+          getItemId={(it) => it.id}
+          columns={[{ key: "algorithmType", label: "类型", width: "w-24" }]}
+          onCreate={() => {}}
+          onEdit={() => {}}
+          onDelete={() => {}}
+        />,
+      );
+      await screen.findByTestId("object-steel");
+      fireEvent.click(screen.getByTestId("object-steel"));
+      await waitFor(() =>
+        expect(screen.getByTestId("standard-GB/T 228.1-2021")).toBeInTheDocument(),
+      );
+      // 钢材下只显示关联的两条，混凝土的 GB/T 50081 不出现
+      expect(screen.getByTestId("standard-GB/T 232-2010")).toBeInTheDocument();
+      expect(screen.queryByTestId("standard-GB/T 50081-2019")).not.toBeInTheDocument();
+      // 切开混凝土后折叠钢材：steel 区收起，只剩混凝土自己的 GB/T 50081
+      fireEvent.click(screen.getByTestId("object-concrete"));
+      await waitFor(() =>
+        expect(screen.getByTestId("standard-GB/T 50081-2019")).toBeInTheDocument(),
+      );
+      fireEvent.click(screen.getByTestId("object-steel"));
+      await waitFor(() =>
+        expect(screen.queryByTestId("standard-GB/T 228.1-2021")).not.toBeInTheDocument(),
+      );
+      expect(screen.queryByTestId("standard-GB/T 232-2010")).not.toBeInTheDocument();
+      expect(screen.getByTestId("standard-GB/T 50081-2019")).toBeInTheDocument();
+    },
+  );
+
+  fnTest(["M06.F06.I01"], "标准节点渲染技术要求计数徽标（standardCounts）", async () => {
+    server.use(
+      http.get("*/api/inspection/standards", () =>
+        HttpResponse.json({ items: STANDARDS_BY_OBJECT.steel }),
+      ),
+    );
+    server.use(
+      http.get("*/api/calculation-methods", () => HttpResponse.json({ items: [] })),
+    );
+    render(
+      <TwoLevelObjectStandardTree<DemoItem>
+        title="技术要求"
+        listFn={listCalc}
+        getItemId={(it) => it.id}
+        columns={[{ key: "algorithmType", label: "类型", width: "w-24" }]}
+        standardCounts={{ "steel|GB/T 228.1-2021": 4 }}
+        onCreate={() => {}}
+        onEdit={() => {}}
+        onDelete={() => {}}
+      />,
+    );
+    await screen.findByTestId("object-steel");
+    fireEvent.click(screen.getByTestId("object-steel"));
+    const badge = await screen.findByTestId("std-count-GB/T 228.1-2021");
+    expect(badge).toHaveTextContent("4");
+    // 无计数的标准不渲染徽标
+    expect(screen.queryByTestId("std-count-GB/T 232-2010")).not.toBeInTheDocument();
+  });
+
+  fnTest(
+    ["M06.F06.I01"],
+    "选中标准时 listFn 收到 objectCode（右侧按项目+标准双键过滤）",
+    async () => {
+      server.use(
+        http.get("*/api/inspection/standards", () =>
+          HttpResponse.json({ items: STANDARDS_BY_OBJECT.steel }),
+        ),
+      );
+      let lastObjArg: string | undefined;
+      server.use(
+        http.get("*/api/calculation-methods", () => HttpResponse.json({ items: [] })),
+      );
+      render(
+        <TwoLevelObjectStandardTree<DemoItem>
+          title="技术要求"
+          listFn={(_std, obj) => {
+            lastObjArg = obj;
+            return Promise.resolve([]);
+          }}
+          getItemId={(it) => it.id}
+          columns={[{ key: "algorithmType", label: "类型", width: "w-24" }]}
+          onCreate={() => {}}
+          onEdit={() => {}}
+          onDelete={() => {}}
+        />,
+      );
+      await screen.findByTestId("object-steel");
+      fireEvent.click(screen.getByTestId("object-steel"));
+      await screen.findByTestId("standard-GB/T 228.1-2021");
+      fireEvent.click(screen.getByTestId("standard-GB/T 228.1-2021"));
+      await waitFor(() => expect(lastObjArg).toBe("steel"));
+    },
+  );
+
   fnTest(["M06.F05.I01"], "未选标准时右侧显示空态", async () => {
     server.use(
       http.get("*/api/inspection/standards", () => HttpResponse.json({ items: [] })),

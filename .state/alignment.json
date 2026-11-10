@@ -2401,6 +2401,10 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::技术要求也复用：filterParam=judgmentStandardCode",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准树按检测项目关联过滤（objects.standardCodes 聚合列，非关联标准不显示）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准节点渲染技术要求计数徽标（standardCounts）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::选中标准时 listFn 收到 objectCode（右侧按项目+标准双键过滤）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::右侧列表按选中项目+标准双键过滤 GET，检测参数列显示参数名称",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionTechnicalRequirement 必带 judgmentStandardCode+conditions+verificationStatus"
       ],
       "entry": [

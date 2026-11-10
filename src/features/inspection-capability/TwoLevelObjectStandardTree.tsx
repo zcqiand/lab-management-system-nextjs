@@ -31,6 +31,11 @@ export interface ObjectNode {
   code: string;
   name: string;
   sortOrder?: number;
+  /** 关联标准聚合列（GET /api/inspection/objects 返回；全角/半角逗号 join 串或数组）。
+   *  树侧按它过滤二级标准——后端 standards 反查是「挂链即保留」的 wrapDict 怪癖
+   *  （查询值不参与过滤），不过滤会把别的项目的标准混进来（2026-11-11 用户实证）。
+   *  缺省（undefined）时回退不过滤（兼容无聚合列的调用方）。 */
+  standardCodes?: string | string[];
 }
 
 /** 检测标准节点（2 级） */
@@ -49,8 +54,12 @@ export interface TreeListItem {
 }
 
 interface Props<T extends TreeListItem> {
-  /** 列表拉取（选中检测标准后调用；返回裸数组或历史 {items} 信封均可） */
-  listFn: (standardCode: string) => Promise<T[] | { items?: T[] }>;
+  /** 列表拉取（选中检测标准后调用；返回裸数组或历史 {items} 信封均可）。
+   *  第二参数=该标准挂的检测项目 code（2026-11-11 起：右侧列表按项目+标准双键过滤） */
+  listFn: (standardCode: string, objectCode?: string) => Promise<T[] | { items?: T[] }>;
+  /** 技术要求计数徽标：key=`${objectCode}|${standardCode}`（如 "OBJ-SP01-P1|GB 175-2023"）。
+   *  不传则不渲染徽标（计算方法页不传）。 */
+  standardCounts?: Record<string, number>;
   /** data-testid 基名（仅用于列表容器 testid） */
   listName?: string;
   /** 拖拽排序持久化；不传时拖拽把手仍渲染但 PUT 缺失（当前两个父组件
@@ -114,6 +123,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     onEdit,
     onDelete,
     getItemId,
+    standardCounts,
     selectedStandard: selectedStandardProp,
     onSelectedStandardChange,
     onListLoaded,
@@ -127,6 +137,8 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
   const [objects, setObjects] = useState<ObjectNode[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [innerSelected, setInnerSelected] = useState<string | null>(null);
+  // 选中标准所属的检测项目 code（右侧列表双键过滤的第二键）
+  const [selectedObject, setSelectedObject] = useState<string | undefined>(undefined);
   const selectedStandard =
     selectedStandardProp !== undefined ? selectedStandardProp : innerSelected;
   const setSelectedStandard = (code: string | null) => {
@@ -189,6 +201,16 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     ensureStandardsLoaded(objectCode);
   };
 
+  // objects.standardCodes 聚合列 → 关联标准 code 集合；undefined（无聚合列）返回
+  // null = 不过滤回退；空串/空数组 = 真没有关联 → 显示空
+  const stdCodeSet = (o: ObjectNode): Set<string> | null => {
+    if (o.standardCodes === undefined) return null;
+    const raw = Array.isArray(o.standardCodes)
+      ? o.standardCodes
+      : o.standardCodes.split(/[，,]/);
+    return new Set(raw.map((s) => s.trim()).filter(Boolean));
+  };
+
   // 选中标准后拉列表
   useEffect(() => {
     if (!selectedStandard) {
@@ -198,7 +220,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     }
     setLoading(true);
     setError(null);
-    listFn(selectedStandard)
+    listFn(selectedStandard, selectedObject)
       .then((rawOrEnvelope) => {
         // T11(2026-09-16)：list 端点按 SSOT 是裸数组（不分页），兼容历史 {items} 信封。
         const raw = rawOrEnvelope as T[] | { items?: T[] } | null;
@@ -244,7 +266,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
       .finally(() => setLoading(false));
     // onListLoaded 是回调引用，故意省略以避免无限重渲
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [listFn, selectedStandard, reloadSignal]);
+  }, [listFn, selectedStandard, selectedObject, reloadSignal]);
 
   const selectedStandardObj = useMemo(() => {
     for (const arr of Object.values(standardsByObject)) {
@@ -319,7 +341,12 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
             )}
             {objects.map((o) => {
               const isOpen = expanded.has(o.code);
-              const stds = standardsByObject[o.code] ?? [];
+              const allStds = standardsByObject[o.code];
+              const rel = stdCodeSet(o);
+              // 关系过滤：只显示 junction 真源（objects.standardCodes 聚合列）里挂链的标准
+              const stds = rel
+                ? (allStds ?? []).filter((s) => rel.has(s.code))
+                : (allStds ?? []);
               return (
                 <li key={o.code}>
                   <button
@@ -333,18 +360,27 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                   </button>
                   {isOpen && (
                     <ul className="bg-gray-50">
-                      {stds.length === 0 && (
+                      {allStds === undefined && (
                         <li className="px-3 py-1.5 text-xs text-gray-400 pl-8">
                           加载中...
                         </li>
                       )}
+                      {allStds !== undefined && stds.length === 0 && (
+                        <li className="px-3 py-1.5 text-xs text-gray-400 pl-8">
+                          暂无关联标准
+                        </li>
+                      )}
                       {stds.map((s) => {
                         const active = s.code === selectedStandard;
+                        const count = standardCounts?.[`${o.code}|${s.code}`];
                         return (
                           <li key={s.code}>
                             <button
                               type="button"
-                              onClick={() => setSelectedStandard(s.code)}
+                              onClick={() => {
+                                setSelectedStandard(s.code);
+                                setSelectedObject(o.code);
+                              }}
                               data-testid={`standard-${s.code}`}
                               className={`w-full text-left pl-8 pr-3 py-1.5 text-xs flex items-center gap-1 ${
                                 active
@@ -353,6 +389,15 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                               }`}
                             >
                               <span className="truncate font-mono">{s.code}</span>
+                              {count !== undefined && (
+                                <span
+                                  data-testid={`std-count-${s.code}`}
+                                  className="ml-auto shrink-0 tabular-nums text-[10px] text-gray-400"
+                                  title="技术要求条数"
+                                >
+                                  {count}
+                                </span>
+                              )}
                             </button>
                           </li>
                         );

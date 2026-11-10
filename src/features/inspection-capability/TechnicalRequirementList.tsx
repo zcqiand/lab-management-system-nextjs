@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 // REF src/features/inspection-capability/TechnicalRequirementList.tsx 移植。
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数。
 // 技术要求主键是 (object, parameter, judgmentStandard) 三段复合键而非 id：
@@ -76,6 +76,9 @@ export function TechnicalRequirementList({
   const [params, setParams] = useState<Opt[]>([]);
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
+  // 左树标准节点计数徽标：key=`${obj}|${std}`（全量行一次拉取后客户端聚合；
+  // 行数=百级，单独一次请求可接受）
+  const [stdCounts, setStdCounts] = useState<Record<string, number>>({});
 
   useEffect(() => {
     inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
@@ -85,6 +88,31 @@ export function TechnicalRequirementList({
       .then((r) => setParams((r.items ?? []) as Opt[]))
       .catch(() => {});
   }, []);
+
+  // 计数：增删改后 reloadSignal（listVersion）联动重算
+  useEffect(() => {
+    let alive = true;
+    technicalRequirementsListTechnicalRequirements()
+      .then((rows) => {
+        if (!alive) return;
+        const counts: Record<string, number> = {};
+        for (const r of (rows ?? []) as TechRow[]) {
+          const k = `${r.inspectionObjectCode}|${r.judgmentStandardCode}`;
+          counts[k] = (counts[k] ?? 0) + 1;
+        }
+        setStdCounts(counts);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [listVersion]);
+
+  // 检测参数 code → name 映射（右列显示名称，不显示 IP 码——2026-11-11 用户裁定）
+  const paramNameById = useMemo(
+    () => new Map(params.map((p) => [p.code, p.name])),
+    [params],
+  );
 
   const reloadList = () => {
     // 列表数据版本号：增删改后 +1 强制树 refetch。不能走「null→setTimeout 设回原值」——
@@ -194,13 +222,16 @@ export function TechnicalRequirementList({
         title="技术要求"
         dataFn={dataFn}
         listName="technical-requirements"
-        // 不按选中标准过滤：GET 传 judgmentStandardCode 会把「新建时填了列表外
-        // 新标准」的行立刻滤没（创建后不可见 = 真 UX bug）；react/vue 平铺表格
-        // 本就全量展示，三端列表口径对齐（e2e techreq AC-2/AC-3 实证）。
-        listFn={() =>
-          technicalRequirementsListTechnicalRequirements().then(
-            (rows) => (rows ?? []) as TechRow[],
-          )
+        // 2026-11-11 用户裁定（推翻旧「不按选中标准过滤」决策）：右列按选中
+        // 项目+标准双键过滤（契约 list 参数已含三段键，后端 fixtures 路由原生支持）。
+        // 旧决策的「新建时填了列表外新标准的行立刻滤没」由树侧关系过滤兜住——
+        // 未关联标准本就不出现在树上。注意：react/vue 平铺表格同步此口径前，三端
+        // 列表口径暂时分叉（兄弟仓回放清单挂账）。
+        listFn={(std, obj) =>
+          technicalRequirementsListTechnicalRequirements({
+            judgmentStandardCode: std,
+            inspectionObjectCode: obj,
+          }).then((rows) => (rows ?? []) as TechRow[])
         }
         createDataFn={createDataFn}
         editDataFn={editDataFn}
@@ -212,7 +243,11 @@ export function TechnicalRequirementList({
             key: "inspectionParameterCode",
             label: "检测参数",
             width: "w-32",
-            render: (it) => it.parameterName ?? it.inspectionParameterCode,
+            // 显示参数名称（行内 parameterName 缺省时查字典映射，再回退 code）
+            render: (it) =>
+              paramNameById.get(it.inspectionParameterCode) ??
+              it.parameterName ??
+              it.inspectionParameterCode,
           },
           { key: "spec", label: "规格", width: "w-24" },
           { key: "model", label: "型号", width: "w-20" },
@@ -223,6 +258,7 @@ export function TechnicalRequirementList({
           { key: "minValue", label: "下限", width: "w-20", align: "right" },
         ]}
         reloadSignal={listVersion}
+        standardCounts={stdCounts}
         selectedStandard={selectedStandard}
         onSelectedStandardChange={setSelectedStandard}
         onCreate={openCreate}
