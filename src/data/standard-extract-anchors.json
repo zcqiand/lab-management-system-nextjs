@@ -1,0 +1,40 @@
+{
+  "version": 1,
+  "rules": [
+    {
+      "id": "tech-req-limits-table",
+      "target": "technical_requirements",
+      "clauseKind": "table",
+      "titlePattern": "力学性能",
+      "note": "import-rebar-tech-req.py 表6 先例（力学性能限值行→技术要求）"
+    },
+    {
+      "id": "weight-limits-table",
+      "target": "technical_requirements",
+      "clauseKind": "table",
+      "titlePattern": "重量偏差",
+      "note": "import-rebar-tech-req.py 表7 先例（重量偏差 ±5.5 面）"
+    },
+    {
+      "id": "specimen-count-prose",
+      "target": "calc_method.specimen_count",
+      "clauseKind": "prose",
+      "titlePattern": "试件",
+      "note": "钢筋试点试件数条款（拉伸 2 件/弯曲 1 件面）"
+    },
+    {
+      "id": "formula-prose",
+      "target": "calc_method.formula",
+      "clauseKind": "prose",
+      "titlePattern": "强度",
+      "note": "批1 定稿表达式来源（强度=荷重/截面积 类条文）"
+    },
+    {
+      "id": "rounding-prose",
+      "target": "calc_method.rounding_rule",
+      "clauseKind": "prose",
+      "titlePattern": "修约",
+      "note": "GB/T 8170 修约文案条款"
+    }
+  ]
+}

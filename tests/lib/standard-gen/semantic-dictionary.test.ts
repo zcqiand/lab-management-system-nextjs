@@ -56,7 +56,7 @@ describe('semantic-dictionary', () => {
   it('shape: version/rebar label/term 字段形状', () => {
     expect(dict.version).toBe(1);
     const rebar = dict.domains.rebar;
-    expect(rebar, 'rebar 域存在').toBeDefined();
+    if (!rebar) throw new Error('rebar 域存在');
     expect(rebar.label.length).toBeGreaterThan(0);
     for (const domain of Object.values(dict.domains)) {
       for (const term of domain.terms) {
