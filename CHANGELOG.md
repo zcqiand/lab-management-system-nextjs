@@ -3,6 +3,15 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(seeds): 钢筋力学技术要求剥 spec/grade（2026-11-11 人裁定：力学性能只跟牌号，
+  规格与等级必须空；grade 对 GB 1499.2 全参数清空，spec 仅弯曲/重量类保留）。
+  根因 git 考古：污染来自已删 msw 仓模板克隆式造数（E 牌号行 remark 留痕
+  「继承非 E 牌号基值」——克隆时把 spec/grade 一起抄过去），经 msw→generated→
+  lab_dev→dump-db→shared 四级拷贝、每跳只查字节相等存活 4 个月。证据链与三层真因
+  落 shared `docs/requirements/REQ-2026-038` §6。
+- chore(import): 钢筋试点导入管线重跑（E 牌号 A=— 修正后 70 草稿全 HIGH：
+  表6=40/表7=27/表4=3；力学行 spec/grade 缺省空，弯曲/重量行保 spec），
+  人核报告 `_work/rebar-import-review.md` 待人核（T-2 阻塞，draft 不参与自动评定）。
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
 
 ### Changed — 判定依据单值（种子收口）+ 数据录入样品卡补依据三行与样品四要素（2026-11-11 用户裁定）
