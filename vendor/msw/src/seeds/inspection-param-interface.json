@@ -1,1248 +1,1260 @@
 [
- {
-  "code": "cement-compress",
-  "name": "水泥胶砂抗压强度",
-  "description": "6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "loads",
-     "type": "number_series",
-     "label": "破坏荷载 (kN)",
-     "required": true,
-     "count": 6,
-     "unit": "kN"
-    }
-   ],
-   "computed": [
-    {
-     "field": "strengths",
-     "algorithm": "compressive_strength",
-     "variant": "gb17671_compress",
-     "from": [
-      "loads"
-     ],
-     "label": "抗压强度 (MPa)"
-    }
-   ],
-   "params": {
-    "area": 1600
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "cement-flexural",
-  "name": "水泥胶砂抗折强度",
-  "description": "3 试件破坏荷载(kN) → 抗折强度(Rf=1.5·F·L/b³) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "loads",
-     "type": "number_series",
-     "label": "破坏荷载 (kN)",
-     "required": true,
-     "count": 3,
-     "unit": "kN"
-    }
-   ],
-   "computed": [
-    {
-     "field": "strengths",
-     "algorithm": "flexural_strength",
-     "variant": "gb17671_flexural",
-     "from": [
-      "loads"
-     ],
-     "label": "抗折强度 (MPa)"
-    }
-   ],
-   "params": {
-    "span": 100,
-    "width": 40
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "concrete-compress",
-  "name": "混凝土抗压",
-  "description": "N 试件破坏荷载 → 抗压强度 → 代表值；无技术要求/单项评定",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "loads",
-     "type": "number_series",
-     "label": "破坏荷载 (kN)",
-     "required": true,
-     "count": 3,
-     "unit": "kN"
-    }
-   ],
-   "computed": [
-    {
-     "field": "strengths",
-     "algorithm": "compressive_strength",
-     "from": [
-      "loads"
-     ],
-     "label": "抗压强度代表值"
-    }
-   ],
-   "params": {
-    "area": 22500
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "concrete-permeability",
-  "name": "混凝土抗渗性能",
-  "description": "6 试件渗水压力 + 渗水情况 → 抗渗等级（按 GB/T 50082-2009）；无技术要求/单项评定",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "pressures",
-     "type": "number_series",
-     "label": "渗水压力 (MPa)",
-     "required": true,
-     "count": 6,
-     "unit": "MPa"
+  {
+    "code": "cement-compress",
+    "name": "水泥胶砂抗压强度",
+    "description": "6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "loads",
+          "type": "number_series",
+          "label": "破坏荷载 (kN)",
+          "required": true,
+          "count": 6,
+          "unit": "kN"
+        }
+      ],
+      "computed": [
+        {
+          "field": "strengths",
+          "algorithm": "compressive_strength",
+          "variant": "gb17671_compress",
+          "from": [
+            "loads"
+          ],
+          "label": "抗压强度 (MPa)"
+        }
+      ],
+      "params": {
+        "area": 1600
+      }
     },
-    {
-     "field": "seepage",
-     "type": "select_series",
-     "label": "渗水情况",
-     "count": 6,
-     "options": [
-      "未渗",
-      "已渗"
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "grade",
-     "algorithm": "formula",
-     "variant": "permeability_grade",
-     "from": [
-      "pressures",
-      "seepage"
-     ],
-     "label": "抗渗等级"
-    }
-   ]
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "default",
-  "name": "默认四格卡",
-  "description": "检测依据 / 技术要求 / 检测结果 / 单项评定",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "requirement",
-     "type": "textarea",
-     "label": "技术要求",
-     "required": true
+  {
+    "code": "cement-flexural",
+    "name": "水泥胶砂抗折强度",
+    "description": "3 试件破坏荷载(kN) → 抗折强度(Rf=1.5·F·L/b³) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "loads",
+          "type": "number_series",
+          "label": "破坏荷载 (kN)",
+          "required": true,
+          "count": 3,
+          "unit": "kN"
+        }
+      ],
+      "computed": [
+        {
+          "field": "strengths",
+          "algorithm": "flexural_strength",
+          "variant": "gb17671_flexural",
+          "from": [
+            "loads"
+          ],
+          "label": "抗折强度 (MPa)"
+        }
+      ],
+      "params": {
+        "span": 100,
+        "width": 40
+      }
     },
-    {
-     "field": "result",
-     "type": "textarea",
-     "label": "检测结果",
-     "required": true
-    }
-   ]
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "mortar-compress",
-  "name": "砂浆抗压强度",
-  "description": "建筑砂浆抗压强度：70.7mm 立方体（承压面积 5000mm²）3 试件破坏荷载 → 抗压强度 → 代表值",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "loads",
-     "type": "number_series",
-     "label": "破坏荷载 (kN)",
-     "required": true,
-     "count": 3,
-     "unit": "kN"
-    }
-   ],
-   "computed": [
-    {
-     "field": "strengths",
-     "algorithm": "compressive_strength",
-     "from": [
-      "loads"
-     ],
-     "label": "抗压强度 (MPa)"
-    }
-   ],
-   "params": {
-    "area": 5000
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "particle-gradation",
-  "name": "颗粒级配",
-  "description": "砂/碎卵石颗粒级配：多行样品，每行 7-12 个筛孔分计筛余；自动算累计筛余 + 细度模数",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "sieveRetains",
-     "type": "table",
-     "label": "筛孔分计筛余 (%)",
-     "required": true,
-     "rows": 2,
-     "columns": 7,
-     "columnLabel": "筛孔",
-     "cellType": "number",
-     "rowExtras": [
-      {
-       "field": "totalBefore",
-       "label": "分筛前总量 (g)"
-      },
-      {
-       "field": "totalAfter",
-       "label": "分筛后总量 (g)"
+  {
+    "code": "concrete-compress",
+    "name": "混凝土抗压",
+    "description": "N 试件破坏荷载 → 抗压强度 → 代表值；无技术要求/单项评定",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "loads",
+          "type": "number_series",
+          "label": "破坏荷载 (kN)",
+          "required": true,
+          "count": 3,
+          "unit": "kN"
+        }
+      ],
+      "computed": [
+        {
+          "field": "strengths",
+          "algorithm": "compressive_strength",
+          "from": [
+            "loads"
+          ],
+          "label": "抗压强度代表值"
+        }
+      ],
+      "params": {
+        "area": 22500
       }
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "cumulativeRetains",
-     "algorithm": "formula",
-     "variant": "gradation",
-     "from": [
-      "sieveRetains"
-     ],
-     "label": "累计筛余 / 细度模数"
-    }
-   ],
-   "params": {
-    "gravel": false,
-    "columnOptionsSand": [
-     "4.75mm",
-     "2.36mm",
-     "1.18mm",
-     "0.60mm",
-     "0.30mm",
-     "0.15mm",
-     "筛底"
-    ],
-    "columnOptionsGravel": [
-     "90mm",
-     "75mm",
-     "63mm",
-     "53mm",
-     "37.5mm",
-     "31.5mm",
-     "26.5mm",
-     "19mm",
-     "16mm",
-     "9.5mm",
-     "4.75mm",
-     "2.36mm"
-    ]
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-agt",
-  "name": "最大力总伸长率界面",
-  "description": "Agt 标距口径逐行计算（2026-11-10 人裁，从 rebar-mech-elongation 拆分）",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "agtTable",
-     "type": "table",
-     "label": "最大力总伸长率测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "gaugeLengths",
-       "label": "原始标距 (mm)",
-       "mode": "input"
-      },
-      {
-       "field": "fractureLengths",
-       "label": "断后标距 (mm)",
-       "mode": "input"
-      },
-      {
-       "field": "strengths",
-       "label": "最大力总伸长率 (%)",
-       "mode": "computed",
-       "algorithm": "elongation",
-       "variant": "agt",
-       "decimals": 1
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "elongation",
-     "from": [
-      "gaugeLengths",
-      "ratios"
-     ],
-     "label": "最大力总伸长率均值 (%)",
-     "variant": "agt"
-    }
-   ],
-   "params": {}
-  },
-  "createdAt": "",
-  "updatedAt": ""
- },
- {
-  "code": "rebar-mech-connection-tensile",
-  "name": "机械连接抗拉强度",
-  "description": "钢筋机械连接接头抗拉强度（JGJ 107）：3 试件 结构化表格 最大力(kN)+公称直径 → 抗拉强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥540，越限红显）；公称直径只读、自动取样品 specification；每试件断裂位置仍为独立 select_series。",
-  "version": 3,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "抗拉强度测定",
-     "rows": 3,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "最大力 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "抗拉强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 540
-      }
-     }
     },
-    {
-     "field": "fractureLocations",
-     "type": "select_series",
-     "label": "断裂位置",
-     "count": 3,
-     "options": [
-      "母材断裂",
-      "断于接头",
-      "热影响区断裂",
-      "其他"
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "接头抗拉强度均值 (MPa)"
-    }
-   ]
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-connection-tensile-retest",
-  "name": "机械连接抗拉强度（复验）",
-  "description": "机械连接抗拉强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 3→6（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥540 与越限红显同基础版。报告特殊情形按报告单独处理。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "抗拉强度测定",
-     "rows": 6,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "最大力 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "抗拉强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 540
-      }
-     }
+  {
+    "code": "concrete-permeability",
+    "name": "混凝土抗渗性能",
+    "description": "6 试件渗水压力 + 渗水情况 → 抗渗等级（按 GB/T 50082-2009）；无技术要求/单项评定",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "pressures",
+          "type": "number_series",
+          "label": "渗水压力 (MPa)",
+          "required": true,
+          "count": 6,
+          "unit": "MPa"
+        },
+        {
+          "field": "seepage",
+          "type": "select_series",
+          "label": "渗水情况",
+          "count": 6,
+          "options": [
+            "未渗",
+            "已渗"
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "grade",
+          "algorithm": "formula",
+          "variant": "permeability_grade",
+          "from": [
+            "pressures",
+            "seepage"
+          ],
+          "label": "抗渗等级"
+        }
+      ]
     },
-    {
-     "field": "fractureLocations",
-     "type": "select_series",
-     "label": "断裂位置",
-     "count": 6,
-     "options": [
-      "母材断裂",
-      "断于接头",
-      "热影响区断裂",
-      "其他"
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "接头抗拉强度均值 (MPa)"
-    }
-   ]
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-connection-yield",
-  "name": "机械连接屈服强度",
-  "description": "钢筋机械连接接头屈服强度（JGJ 107）：3 试件 结构化表格 屈服荷载(kN)+公称直径 → 屈服强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥400，越限红显）；公称直径只读、自动取样品 specification。",
-  "version": 3,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "屈服强度测定",
-     "rows": 3,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "屈服荷载 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "屈服强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 400
-      }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "接头屈服强度均值 (MPa)"
-    }
-   ]
+  {
+    "code": "default",
+    "name": "默认四格卡",
+    "description": "检测依据 / 技术要求 / 检测结果 / 单项评定",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "requirement",
+          "type": "textarea",
+          "label": "技术要求",
+          "required": true
+        },
+        {
+          "field": "result",
+          "type": "textarea",
+          "label": "检测结果",
+          "required": true
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-connection-yield-retest",
-  "name": "机械连接屈服强度（复验）",
-  "description": "机械连接屈服强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 3→6（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥400 与越限红显同基础版。报告特殊情形按报告单独处理。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "屈服强度测定",
-     "rows": 6,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "屈服荷载 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "屈服强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
+  {
+    "code": "mortar-compress",
+    "name": "砂浆抗压强度",
+    "description": "建筑砂浆抗压强度：70.7mm 立方体（承压面积 5000mm²）3 试件破坏荷载 → 抗压强度 → 代表值",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "loads",
+          "type": "number_series",
+          "label": "破坏荷载 (kN)",
+          "required": true,
+          "count": 3,
+          "unit": "kN"
+        }
+      ],
+      "computed": [
+        {
+          "field": "strengths",
+          "algorithm": "compressive_strength",
+          "from": [
+            "loads"
+          ],
+          "label": "抗压强度 (MPa)"
+        }
+      ],
+      "params": {
+        "area": 5000
       }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 400
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "particle-gradation",
+    "name": "颗粒级配",
+    "description": "砂/碎卵石颗粒级配：多行样品，每行 7-12 个筛孔分计筛余；自动算累计筛余 + 细度模数",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "sieveRetains",
+          "type": "table",
+          "label": "筛孔分计筛余 (%)",
+          "required": true,
+          "rows": 2,
+          "columns": 7,
+          "columnLabel": "筛孔",
+          "cellType": "number",
+          "rowExtras": [
+            {
+              "field": "totalBefore",
+              "label": "分筛前总量 (g)"
+            },
+            {
+              "field": "totalAfter",
+              "label": "分筛后总量 (g)"
+            }
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "cumulativeRetains",
+          "algorithm": "formula",
+          "variant": "gradation",
+          "from": [
+            "sieveRetains"
+          ],
+          "label": "累计筛余 / 细度模数"
+        }
+      ],
+      "params": {
+        "gravel": false,
+        "columnOptionsSand": [
+          "4.75mm",
+          "2.36mm",
+          "1.18mm",
+          "0.60mm",
+          "0.30mm",
+          "0.15mm",
+          "筛底"
+        ],
+        "columnOptionsGravel": [
+          "90mm",
+          "75mm",
+          "63mm",
+          "53mm",
+          "37.5mm",
+          "31.5mm",
+          "26.5mm",
+          "19mm",
+          "16mm",
+          "9.5mm",
+          "4.75mm",
+          "2.36mm"
+        ]
       }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "接头屈服强度均值 (MPa)"
-    }
-   ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-elongation",
-  "name": "断后伸长率+最大力总伸长率",
-  "description": "断后伸长率（%）：2 组直接录入 → 均值。同时承载最大力总伸长率 Agt（%）：2 组直接录入 → 均值。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "elongationTable",
-     "type": "table",
-     "label": "断后伸长率测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "gaugeLengths",
-       "label": "原始标距 (mm)",
-       "mode": "input"
-      },
-      {
-       "field": "fractureLengths",
-       "label": "断后标距 (mm)",
-       "mode": "input"
-      },
-      {
-       "field": "strengths",
-       "label": "断后伸长率 (%)",
-       "mode": "computed",
-       "algorithm": "elongation",
-       "decimals": 1
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
+  {
+    "code": "rebar-mech-agt",
+    "name": "最大力总伸长率界面",
+    "description": "Agt 标距口径逐行计算（2026-11-10 人裁，从 rebar-mech-elongation 拆分）",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "agtTable",
+          "type": "table",
+          "label": "最大力总伸长率测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "gaugeLengths",
+              "label": "原始标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "fractureLengths",
+              "label": "断后标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "strengths",
+              "label": "最大力总伸长率 (%)",
+              "mode": "computed",
+              "algorithm": "elongation",
+              "variant": "agt",
+              "decimals": 1
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "elongation",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "最大力总伸长率均值 (%)",
+          "variant": "agt",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "code": "rebar-mech-connection-tensile",
+    "name": "机械连接抗拉强度",
+    "description": "钢筋机械连接接头抗拉强度（JGJ 107）：3 试件 结构化表格 最大力(kN)+公称直径 → 抗拉强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥540，越限红显）；公称直径只读、自动取样品 specification；每试件断裂位置仍为独立 select_series。",
+    "version": 3,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "抗拉强度测定",
+          "rows": 3,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "最大力 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "抗拉强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 540
+            }
+          }
+        },
+        {
+          "field": "fractureLocations",
+          "type": "select_series",
+          "label": "断裂位置",
+          "count": 3,
+          "options": [
+            "母材断裂",
+            "断于接头",
+            "热影响区断裂",
+            "其他"
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "接头抗拉强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-connection-tensile-retest",
+    "name": "机械连接抗拉强度（复验）",
+    "description": "机械连接抗拉强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 3→6（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥540 与越限红显同基础版。报告特殊情形按报告单独处理。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "抗拉强度测定",
+          "rows": 6,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "最大力 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "抗拉强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 540
+            }
+          }
+        },
+        {
+          "field": "fractureLocations",
+          "type": "select_series",
+          "label": "断裂位置",
+          "count": 6,
+          "options": [
+            "母材断裂",
+            "断于接头",
+            "热影响区断裂",
+            "其他"
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "接头抗拉强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-connection-yield",
+    "name": "机械连接屈服强度",
+    "description": "钢筋机械连接接头屈服强度（JGJ 107）：3 试件 结构化表格 屈服荷载(kN)+公称直径 → 屈服强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥400，越限红显）；公称直径只读、自动取样品 specification。",
+    "version": 3,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "屈服强度测定",
+          "rows": 3,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "屈服荷载 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "屈服强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 400
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "接头屈服强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-connection-yield-retest",
+    "name": "机械连接屈服强度（复验）",
+    "description": "机械连接屈服强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 3→6（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥400 与越限红显同基础版。报告特殊情形按报告单独处理。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "屈服强度测定",
+          "rows": 6,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "屈服荷载 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "屈服强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 400
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "接头屈服强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-elongation",
+    "name": "断后伸长率+最大力总伸长率",
+    "description": "断后伸长率（%）：2 组直接录入 → 均值。同时承载最大力总伸长率 Agt（%）：2 组直接录入 → 均值。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "elongationTable",
+          "type": "table",
+          "label": "断后伸长率测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "gaugeLengths",
+              "label": "原始标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "fractureLengths",
+              "label": "断后标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "strengths",
+              "label": "断后伸长率 (%)",
+              "mode": "computed",
+              "algorithm": "elongation",
+              "decimals": 1
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "elongation",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "断后伸长率均值 (%)",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-super-ratio",
+    "name": "超强比界面",
+    "description": "实测屈服/标准屈服联立计算（2026-11-10 人裁，从 rebar-mech-yield-ratio 拆分）",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "superRatioTable",
+          "type": "table",
+          "label": "超强比测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "superRatios",
+              "label": "超强比",
+              "mode": "computed",
+              "algorithm": "auto_calc_ratio",
+              "variant": "super_ratio",
+              "decimals": 2
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "auto_calc_ratio",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "超强比均值",
+          "variant": "super_ratio",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "code": "rebar-mech-tensile",
+    "name": "钢筋力学性能抗拉强度",
+    "description": "钢筋力学性能抗拉强度（GB/T 228.1）：2 组 结构化表格 最大力(kN)+公称直径 → 抗拉强度 Rm=4000·F/(π·d²) 逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥540，越限红显）；公称直径只读、自动取样品 specification；无断口距/断裂特征。组数取 calcRule.specimenCount。",
+    "version": 3,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "抗拉强度测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "最大力 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "抗拉强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 540
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "抗拉强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-tensile-retest",
+    "name": "钢筋力学性能抗拉强度（复验）",
+    "description": "钢筋力学性能抗拉强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 2→4（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥540 与越限红显同基础版。报告特殊情形按报告单独处理。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "抗拉强度测定",
+          "rows": 4,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "最大力 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "抗拉强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 540
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "抗拉强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-yield",
+    "name": "钢筋力学性能屈服强度",
+    "description": "钢筋力学性能屈服强度（GB/T 228.1）：2 组 结构化表格 屈服荷载(kN)+公称直径 → 屈服强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥400，越限红显）；公称直径只读、自动取样品 specification。",
+    "version": 3,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "屈服强度测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "屈服荷载 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "屈服强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 400
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "屈服强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-yield-ratio",
+    "name": "强屈比+超强比",
+    "description": "强屈比：2 组 抗拉[i]/屈服[i]，由同样品 IP-0087/IP-0086 记录联立自动计算；缺值回退手动。同时承载超强比：2 组 实测屈服[i]/标准屈服值（IP-0086 技术要求 minValue）。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "ratioTable",
+          "type": "table",
+          "label": "强屈比测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "strengths",
+              "label": "强屈比",
+              "mode": "computed",
+              "algorithm": "yield_ratio",
+              "decimals": 2
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "yield_ratio",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "强屈比均值",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-yield-retest",
+    "name": "钢筋力学性能屈服强度（复验）",
+    "description": "钢筋力学性能屈服强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 2→4（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥400 与越限红显同基础版。报告特殊情形按报告单独处理。",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "strengthTable",
+          "type": "table",
+          "label": "屈服强度测定",
+          "rows": 4,
+          "columns": [
+            {
+              "field": "loads",
+              "label": "屈服荷载 (kN)",
+              "mode": "input"
+            },
+            {
+              "field": "diameters",
+              "label": "公称直径 (mm)",
+              "mode": "readonly",
+              "source": "sample.specification"
+            },
+            {
+              "field": "strengths",
+              "label": "屈服强度 (MPa)",
+              "mode": "computed",
+              "algorithm": "steel_tensile"
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "highlight": {
+            "column": "strengths",
+            "rule": {
+              "op": "lt",
+              "value": 400
+            }
+          }
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "steel_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "屈服强度均值 (MPa)",
+          "showDisplay": false
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-welding-bend",
+    "name": "钢筋焊接接头弯曲性能",
+    "description": "3 试件：弯曲角度 + 合格/不合格；输出模板 wq0/wq·/wq1（wq· 中点位是模板字面量）",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "angles",
+          "type": "number_series",
+          "label": "弯曲角度 (°)",
+          "required": true,
+          "count": 3,
+          "defaultValue": 90,
+          "unit": "°"
+        },
+        {
+          "field": "results",
+          "type": "select_series",
+          "label": "弯曲结果",
+          "count": 3,
+          "defaultValue": "合格",
+          "options": [
+            "合格",
+            "不合格"
+          ]
+        }
+      ],
+      "computed": [
+        {
+          "field": "verdictDraft",
+          "algorithm": "manual",
+          "variant": "welding_bend",
+          "from": [
+            "results"
+          ],
+          "label": "弯曲性能评定"
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-welding-tensile",
+    "name": "钢筋焊接接头抗拉强度",
+    "description": "1 样品 = 3 试件：最大荷重(kN) → 抗拉强度 Rm=4000·F/(π·22²) (MPa，规格 Φ22 硬编码不录入) / 断口距(mm) / 断裂特征；3 试件共享 1 条技术要求 → 单项评定（JGJ/T 27-2014，无 ±10% 剔除）",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "loads",
+          "type": "number_series",
+          "label": "最大荷重 (kN)",
+          "required": true,
+          "count": 3,
+          "unit": "kN"
+        },
+        {
+          "field": "fractureDistances",
+          "type": "number_series",
+          "label": "断口距 (mm)",
+          "count": 3,
+          "unit": "mm"
+        },
+        {
+          "field": "fractureFeatures",
+          "type": "input_series",
+          "label": "断裂特征",
+          "count": 3
+        }
+      ],
+      "computed": [
+        {
+          "field": "strengths",
+          "algorithm": "steel_tensile",
+          "variant": "welding_tensile",
+          "from": [
+            "loads"
+          ],
+          "label": "抗拉强度 (MPa)"
+        }
+      ],
+      "params": {
+        "diameter": 22
       }
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "elongation",
-     "from": [
-      "gaugeLengths",
-      "ratios"
-     ],
-     "label": "断后伸长率均值 (%)"
-    }
-   ],
-   "params": {}
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-super-ratio",
-  "name": "超强比界面",
-  "description": "实测屈服/标准屈服联立计算（2026-11-10 人裁，从 rebar-mech-yield-ratio 拆分）",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "superRatioTable",
-     "type": "table",
-     "label": "超强比测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "superRatios",
-       "label": "超强比",
-       "mode": "computed",
-       "algorithm": "auto_calc_ratio",
-       "variant": "super_ratio",
-       "decimals": 2
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
+  {
+    "code": "soil-compaction",
+    "name": "土工击实",
+    "description": "击实曲线：N 组（干密度 g/cm³ + 含水率 %），自动求最大干密度与最优含水率（二次拟合峰值）",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "dryDensities",
+          "type": "number_series",
+          "label": "干密度 (g/cm³)",
+          "required": true,
+          "count": 5,
+          "unit": "g/cm³"
+        },
+        {
+          "field": "waterContents",
+          "type": "number_series",
+          "label": "含水率 (%)",
+          "required": true,
+          "count": 5,
+          "unit": "%"
+        }
+      ],
+      "computed": [
+        {
+          "field": "peak",
+          "algorithm": "formula",
+          "variant": "compaction_peak",
+          "from": [
+            "dryDensities",
+            "waterContents"
+          ],
+          "label": "最大干密度 / 最优含水率"
+        }
+      ]
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "soil-compaction-degree-ring",
+    "name": "土工压实度（环刀法）",
+    "description": "逐试样录入：编号/部位/层次/设计压实度 + 湿密度 + 平均含水率 → 干密度 → 压实度；环刀法逐行显示最大干密度列",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "maxDryDensity",
+          "type": "number",
+          "label": "最大干密度 (g/cm³)",
+          "required": true
+        },
+        {
+          "field": "codes",
+          "type": "input_series",
+          "label": "试样编号",
+          "count": 6
+        },
+        {
+          "field": "parts",
+          "type": "input_series",
+          "label": "取样部位",
+          "count": 6
+        },
+        {
+          "field": "layers",
+          "type": "input_series",
+          "label": "层次",
+          "count": 6
+        },
+        {
+          "field": "designDegrees",
+          "type": "number_series",
+          "label": "设计压实度 (%)",
+          "required": true,
+          "count": 6,
+          "unit": "%"
+        },
+        {
+          "field": "wetDensities",
+          "type": "number_series",
+          "label": "湿密度 (g/cm³)",
+          "required": true,
+          "count": 6,
+          "unit": "g/cm³"
+        },
+        {
+          "field": "waterContents",
+          "type": "number_series",
+          "label": "含水率 (%)",
+          "required": true,
+          "count": 6,
+          "unit": "%"
+        }
+      ],
+      "computed": [
+        {
+          "field": "degrees",
+          "algorithm": "formula",
+          "variant": "compaction_degree",
+          "from": [
+            "wetDensities",
+            "waterContents"
+          ],
+          "label": "压实度 (%)"
+        }
+      ],
+      "params": {
+        "showMaxDensityColumn": true
       }
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "auto_calc_ratio",
-     "from": [
-      "gaugeLengths",
-      "ratios"
-     ],
-     "label": "超强比均值",
-     "variant": "super_ratio"
-    }
-   ],
-   "params": {}
+    },
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
   },
-  "createdAt": "",
-  "updatedAt": ""
- },
- {
-  "code": "rebar-mech-tensile",
-  "name": "钢筋力学性能抗拉强度",
-  "description": "钢筋力学性能抗拉强度（GB/T 228.1）：2 组 结构化表格 最大力(kN)+公称直径 → 抗拉强度 Rm=4000·F/(π·d²) 逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥540，越限红显）；公称直径只读、自动取样品 specification；无断口距/断裂特征。组数取 calcRule.specimenCount。",
-  "version": 3,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "抗拉强度测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "最大力 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "抗拉强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
+  {
+    "code": "soil-compaction-degree-sand",
+    "name": "土工压实度（灌砂法）",
+    "description": "逐试样录入：编号/部位/层次/设计压实度 + 湿密度 + 含水率 → 干密度 → 压实度（对最大干密度）；灌砂法不显示最大干密度列",
+    "version": 1,
+    "config": {
+      "fields": [
+        {
+          "field": "maxDryDensity",
+          "type": "number",
+          "label": "最大干密度 (g/cm³)",
+          "required": true
+        },
+        {
+          "field": "codes",
+          "type": "input_series",
+          "label": "试样编号",
+          "count": 6
+        },
+        {
+          "field": "parts",
+          "type": "input_series",
+          "label": "取样部位",
+          "count": 6
+        },
+        {
+          "field": "layers",
+          "type": "input_series",
+          "label": "层次",
+          "count": 6
+        },
+        {
+          "field": "designDegrees",
+          "type": "number_series",
+          "label": "设计压实度 (%)",
+          "required": true,
+          "count": 6,
+          "unit": "%"
+        },
+        {
+          "field": "wetDensities",
+          "type": "number_series",
+          "label": "湿密度 (g/cm³)",
+          "required": true,
+          "count": 6,
+          "unit": "g/cm³"
+        },
+        {
+          "field": "waterContents",
+          "type": "number_series",
+          "label": "含水率 (%)",
+          "required": true,
+          "count": 6,
+          "unit": "%"
+        }
+      ],
+      "computed": [
+        {
+          "field": "degrees",
+          "algorithm": "formula",
+          "variant": "compaction_degree",
+          "from": [
+            "wetDensities",
+            "waterContents"
+          ],
+          "label": "压实度 (%)"
+        }
+      ],
+      "params": {
+        "showMaxDensityColumn": false
       }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 540
-      }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "抗拉强度均值 (MPa)"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-tensile-retest",
-  "name": "钢筋力学性能抗拉强度（复验）",
-  "description": "钢筋力学性能抗拉强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 2→4（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥540 与越限红显同基础版。报告特殊情形按报告单独处理。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "抗拉强度测定",
-     "rows": 4,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "最大力 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "抗拉强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 540
-      }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "抗拉强度均值 (MPa)"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-yield",
-  "name": "钢筋力学性能屈服强度",
-  "description": "钢筋力学性能屈服强度（GB/T 228.1）：2 组 结构化表格 屈服荷载(kN)+公称直径 → 屈服强度逐行算；标准要求列由 inspection_technical_requirements 下拉组装（缺省阈值 ≥400，越限红显）；公称直径只读、自动取样品 specification。",
-  "version": 3,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "屈服强度测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "屈服荷载 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "屈服强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 400
-      }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "屈服强度均值 (MPa)"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-yield-ratio",
-  "name": "强屈比+超强比",
-  "description": "强屈比：2 组 抗拉[i]/屈服[i]，由同样品 IP-0087/IP-0086 记录联立自动计算；缺值回退手动。同时承载超强比：2 组 实测屈服[i]/标准屈服值（IP-0086 技术要求 minValue）。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "ratioTable",
-     "type": "table",
-     "label": "强屈比测定",
-     "rows": 2,
-     "columns": [
-      {
-       "field": "strengths",
-       "label": "强屈比",
-       "mode": "computed",
-       "algorithm": "yield_ratio",
-       "decimals": 2
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "yield_ratio",
-     "from": [
-      "gaugeLengths",
-      "ratios"
-     ],
-     "label": "强屈比均值"
-    }
-   ],
-   "params": {}
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-mech-yield-retest",
-  "name": "钢筋力学性能屈服强度（复验）",
-  "description": "钢筋力学性能屈服强度的复验变体（retest_mode=double 时解析器按 -retest 后缀优先命中）：行数 2→4（双倍取样复验默认 2 倍数量）；标准要求静态列 ≥400 与越限红显同基础版。报告特殊情形按报告单独处理。",
-  "version": 2,
-  "config": {
-   "fields": [
-    {
-     "field": "strengthTable",
-     "type": "table",
-     "label": "屈服强度测定",
-     "rows": 4,
-     "columns": [
-      {
-       "field": "loads",
-       "label": "屈服荷载 (kN)",
-       "mode": "input"
-      },
-      {
-       "field": "diameters",
-       "label": "公称直径 (mm)",
-       "mode": "readonly",
-       "source": "sample.specification"
-      },
-      {
-       "field": "strengths",
-       "label": "屈服强度 (MPa)",
-       "mode": "computed",
-       "algorithm": "steel_tensile"
-      },
-      {
-       "field": "req",
-       "label": "标准要求",
-       "mode": "req_select"
-      }
-     ],
-     "highlight": {
-      "column": "strengths",
-      "rule": {
-       "op": "lt",
-       "value": 400
-      }
-     }
-    }
-   ],
-   "computed": [
-    {
-     "field": "mean",
-     "algorithm": "steel_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "屈服强度均值 (MPa)"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-welding-bend",
-  "name": "钢筋焊接接头弯曲性能",
-  "description": "3 试件：弯曲角度 + 合格/不合格；输出模板 wq0/wq·/wq1（wq· 中点位是模板字面量）",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "angles",
-     "type": "number_series",
-     "label": "弯曲角度 (°)",
-     "required": true,
-     "count": 3,
-     "defaultValue": 90,
-     "unit": "°"
     },
-    {
-     "field": "results",
-     "type": "select_series",
-     "label": "弯曲结果",
-     "count": 3,
-     "defaultValue": "合格",
-     "options": [
-      "合格",
-      "不合格"
-     ]
-    }
-   ],
-   "computed": [
-    {
-     "field": "verdictDraft",
-     "algorithm": "manual",
-     "variant": "welding_bend",
-     "from": [
-      "results"
-     ],
-     "label": "弯曲性能评定"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "rebar-welding-tensile",
-  "name": "钢筋焊接接头抗拉强度",
-  "description": "1 样品 = 3 试件：最大荷重(kN) → 抗拉强度 Rm=4000·F/(π·22²) (MPa，规格 Φ22 硬编码不录入) / 断口距(mm) / 断裂特征；3 试件共享 1 条技术要求 → 单项评定（JGJ/T 27-2014，无 ±10% 剔除）",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "loads",
-     "type": "number_series",
-     "label": "最大荷重 (kN)",
-     "required": true,
-     "count": 3,
-     "unit": "kN"
-    },
-    {
-     "field": "fractureDistances",
-     "type": "number_series",
-     "label": "断口距 (mm)",
-     "count": 3,
-     "unit": "mm"
-    },
-    {
-     "field": "fractureFeatures",
-     "type": "input_series",
-     "label": "断裂特征",
-     "count": 3
-    }
-   ],
-   "computed": [
-    {
-     "field": "strengths",
-     "algorithm": "steel_tensile",
-     "variant": "welding_tensile",
-     "from": [
-      "loads"
-     ],
-     "label": "抗拉强度 (MPa)"
-    }
-   ],
-   "params": {
-    "diameter": 22
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "soil-compaction",
-  "name": "土工击实",
-  "description": "击实曲线：N 组（干密度 g/cm³ + 含水率 %），自动求最大干密度与最优含水率（二次拟合峰值）",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "dryDensities",
-     "type": "number_series",
-     "label": "干密度 (g/cm³)",
-     "required": true,
-     "count": 5,
-     "unit": "g/cm³"
-    },
-    {
-     "field": "waterContents",
-     "type": "number_series",
-     "label": "含水率 (%)",
-     "required": true,
-     "count": 5,
-     "unit": "%"
-    }
-   ],
-   "computed": [
-    {
-     "field": "peak",
-     "algorithm": "formula",
-     "variant": "compaction_peak",
-     "from": [
-      "dryDensities",
-      "waterContents"
-     ],
-     "label": "最大干密度 / 最优含水率"
-    }
-   ]
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "soil-compaction-degree-ring",
-  "name": "土工压实度（环刀法）",
-  "description": "逐试样录入：编号/部位/层次/设计压实度 + 湿密度 + 平均含水率 → 干密度 → 压实度；环刀法逐行显示最大干密度列",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "maxDryDensity",
-     "type": "number",
-     "label": "最大干密度 (g/cm³)",
-     "required": true
-    },
-    {
-     "field": "codes",
-     "type": "input_series",
-     "label": "试样编号",
-     "count": 6
-    },
-    {
-     "field": "parts",
-     "type": "input_series",
-     "label": "取样部位",
-     "count": 6
-    },
-    {
-     "field": "layers",
-     "type": "input_series",
-     "label": "层次",
-     "count": 6
-    },
-    {
-     "field": "designDegrees",
-     "type": "number_series",
-     "label": "设计压实度 (%)",
-     "required": true,
-     "count": 6,
-     "unit": "%"
-    },
-    {
-     "field": "wetDensities",
-     "type": "number_series",
-     "label": "湿密度 (g/cm³)",
-     "required": true,
-     "count": 6,
-     "unit": "g/cm³"
-    },
-    {
-     "field": "waterContents",
-     "type": "number_series",
-     "label": "含水率 (%)",
-     "required": true,
-     "count": 6,
-     "unit": "%"
-    }
-   ],
-   "computed": [
-    {
-     "field": "degrees",
-     "algorithm": "formula",
-     "variant": "compaction_degree",
-     "from": [
-      "wetDensities",
-      "waterContents"
-     ],
-     "label": "压实度 (%)"
-    }
-   ],
-   "params": {
-    "showMaxDensityColumn": true
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- },
- {
-  "code": "soil-compaction-degree-sand",
-  "name": "土工压实度（灌砂法）",
-  "description": "逐试样录入：编号/部位/层次/设计压实度 + 湿密度 + 含水率 → 干密度 → 压实度（对最大干密度）；灌砂法不显示最大干密度列",
-  "version": 1,
-  "config": {
-   "fields": [
-    {
-     "field": "maxDryDensity",
-     "type": "number",
-     "label": "最大干密度 (g/cm³)",
-     "required": true
-    },
-    {
-     "field": "codes",
-     "type": "input_series",
-     "label": "试样编号",
-     "count": 6
-    },
-    {
-     "field": "parts",
-     "type": "input_series",
-     "label": "取样部位",
-     "count": 6
-    },
-    {
-     "field": "layers",
-     "type": "input_series",
-     "label": "层次",
-     "count": 6
-    },
-    {
-     "field": "designDegrees",
-     "type": "number_series",
-     "label": "设计压实度 (%)",
-     "required": true,
-     "count": 6,
-     "unit": "%"
-    },
-    {
-     "field": "wetDensities",
-     "type": "number_series",
-     "label": "湿密度 (g/cm³)",
-     "required": true,
-     "count": 6,
-     "unit": "g/cm³"
-    },
-    {
-     "field": "waterContents",
-     "type": "number_series",
-     "label": "含水率 (%)",
-     "required": true,
-     "count": 6,
-     "unit": "%"
-    }
-   ],
-   "computed": [
-    {
-     "field": "degrees",
-     "algorithm": "formula",
-     "variant": "compaction_degree",
-     "from": [
-      "wetDensities",
-      "waterContents"
-     ],
-     "label": "压实度 (%)"
-    }
-   ],
-   "params": {
-    "showMaxDensityColumn": false
-   }
-  },
-  "createdAt": "2026-01-01T00:00:00Z",
-  "updatedAt": "2026-01-01T00:00:00Z"
- }
+    "createdAt": "2026-01-01T00:00:00Z",
+    "updatedAt": "2026-01-01T00:00:00Z"
+  }
 ]

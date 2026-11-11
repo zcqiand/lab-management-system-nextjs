@@ -16,6 +16,11 @@
    yield_ratio/super_ratio）——shared/seeds SSOT → src/seeds byte-copy →
    vendor/msw + src/data/generated camel 镜像四方同步（byte-equal 验过）。
   覆盖测试 DynamicFormRenderer.dom.test.tsx 表格卡顶层 computed 自动评定两支。
+  **追加裁定（同日）**：不要均值 display 行、不要手选单项评定——顶层 computed 增
+  `showDisplay:false`（schema.ts 新可选键，12 卡种子同步）；手选「单项评定」收敛为
+  只在「无技术要求可自动」或「已输入但自动判不了」时兜底出现（自动可达的空卡不显示，
+  自动已判定不显示；水泥卡「无技术要求回退手选」锚保持）。live 探针
+  config.computed=True + showDisplay=False 过。
   **指纹加固**：vendor 种子改后 node_modules file: 副本 + .next 缓存双重陈旧——
   rm -rf node_modules/@lab && npm install 且 rm -rf .next 后重启 dev server，
   live 探针（native-login + GET /api/param-interfaces）config.computed=True 过。

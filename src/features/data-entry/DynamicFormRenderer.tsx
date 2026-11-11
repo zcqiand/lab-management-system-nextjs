@@ -290,6 +290,22 @@ function SchemaForm({
   const needsTechReq = outputs.some((o) => o.needsTechReq);
   const lockInputs = outputs.some((o) => o.lockInputs);
   const warning = outputs.find((o) => o.warning)?.warning;
+  // 卡内是否已有输入（2026-11-11 用户裁定：自动可达的卡，未输入前不出手选评定——
+  // 手选只在「无技术要求可自动」或「已输入但自动判不了」时兜底出现）
+  const hasAnyInput = Object.values(values).some((v) => {
+    if (typeof v === "string") return v !== "";
+    if (Array.isArray(v))
+      return v.some(
+        (x) => (typeof x === "number" && x > 0) || (typeof x === "string" && x !== ""),
+      );
+    if (typeof v === "object" && v !== null)
+      return Object.values(v as Record<string, unknown>).some(
+        (arr) => Array.isArray(arr) && arr.some((x) => typeof x === "number" && x > 0),
+      );
+    return false;
+  });
+  const showManualVerdict =
+    !autoVerdict && !!manualVerdictOptions && (!selReq || hasAnyInput);
 
   const emitWith = useCallback(
     (nextValues: Record<string, unknown>, extra?: Partial<TestRecord>) => {
@@ -911,7 +927,7 @@ function SchemaForm({
         if (!o) return null;
         return (
           <div key={c.field} className="text-xs text-gray-600 space-y-1">
-            {o.display !== undefined && (
+            {o.display !== undefined && c.showDisplay !== false && (
               <div>
                 {c.label}：<span className="font-medium text-gray-900">{o.display}</span>
               </div>
@@ -923,7 +939,7 @@ function SchemaForm({
         );
       })}
 
-      {!autoVerdict && manualVerdictOptions && (
+      {showManualVerdict && (
         <div className="text-xs">
           <label className="text-gray-500 mr-1">单项评定</label>
           <select

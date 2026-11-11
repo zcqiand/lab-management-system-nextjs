@@ -387,6 +387,7 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
         algorithm: "steel_tensile",
         from: ["loads"],
         label: "屈服强度均值 (MPa)",
+        showDisplay: false,
       },
     ],
   };
@@ -415,7 +416,7 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     expect((last.requirement ?? "").length).toBeGreaterThan(0);
   });
 
-  it("卡片头部评定位显示自动评定（不再是恒「未评定」）", () => {
+  it("右上角评定位自动判定；不出均值行、不出手选单项评定（2026-11-11 用户裁定）", () => {
     const onChange = vi.fn();
     render(
       <DynamicFormRenderer
@@ -427,11 +428,16 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
         })}
       />,
     );
+    // 空卡：自动可达（已选 verified 技术要求）→ 不出手选「单项评定」下拉
+    expect(screen.queryByLabelText("单项评定")).toBeNull();
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
     fireEvent.change(loads[0]!, { target: { value: "260" } });
+    // 右上角评定位（头部 span）显示 自动判定结果
     expect(screen.getByText("合格")).toBeInTheDocument();
-    // 均值 display 行（顶层 computed 的 label：display）
-    expect(screen.getByText(/屈服强度均值 \(MPa\)：/)).toBeInTheDocument();
+    // 不渲染均值 display 行（showDisplay:false；2026-11-11 用户裁定不要「均值：—」行）
+    expect(screen.queryByText(/屈服强度均值 \(MPa\)：/)).toBeNull();
+    // 自动已判定 → 手选下拉也不出现
+    expect(screen.queryByLabelText("单项评定")).toBeNull();
   });
 });
 

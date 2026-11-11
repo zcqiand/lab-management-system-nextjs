@@ -1,22 +1,24 @@
 {
-  "current_task": "录入面除检测依据 + 复验方式接线批收官；REQ-2026-038 余 T-2b 人批转 verified",
+  "current_task": "机械性能表格卡自动评定修复收官（2026-11-11 用户报障）；REQ-2026-038 余 T-2b 人批转 verified",
   "done": [
-    "复验方式接线：接样表单新增 select（RetestMode 契约枚举 none/double/original，缺省 none，提交进 CreateSampleReceiptRequest.retestMode）；详情信息区新增复验方式行；录入样品卡上方显示复验方式；新增 src/features/receipts/retestMode.ts 标签映射（none=无/double=双倍复验/original=原样复验）",
-    "录入面除检测依据：数据录入样品卡不再显示检测依据；通用参数卡「检测依据」下拉已除（3 格：技术要求/检测结果/单项评定）；检测依据留在接样单/详情面（fnTest 断言 queryByText(检测依据) null）",
-    "类型收口：ReceiptFormValues.retestMode 收敛为 RetestMode 类型（tsc 两错：string 不兼容契约 union + 测试字面量变宽，`as const` 修）",
-    "trace.json 重刷（TRACE_MAP=1 vitest run，561 tests 全绿）；双仓 gate L0-L5 全绿；live dev server 5201 探活 200",
-    "commits: nextjs ef3c56c / suite gitlink fb45b82"
+    "根因：rebar-mech-* 表格卡 interface config 无顶层 computed → schema.computed 派发从不发生 → 算法域 verdict 恒不产出（单项评定恒「未评定」，requirement 文本也不落）。算法本身早就支持（steel_tensile/elongation/比值都产 verdict）——只差派发入口",
+    "修复两件：① DynamicFormRenderer 派发 computed 前把表格列袋提升为顶层键（hoistTableBags：values[strengthTable]={loads:[...]} → ctx.values[loads]），持久化形状不变；② 种子 12 张机械表格卡补顶层 computed（shared SSOT dc23eeb → src byte-copy → vendor/msw + src/data/generated 四镜像 byte-equal）",
+    "red-first：红证 `expected undefined to be '合格'` → 绿；DynamicFormRenderer.dom.test.tsx 新两支；双仓 gate L0-L5 全绿；trace 562+1",
+    "指纹加固（连续两次命中）：vendor 种子改后 node_modules file: 副本与 .next 缓存双重陈旧——rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server；live 探针（native-login + GET /api/param-interfaces）config.computed=True 过",
+    "commits: shared dc23eeb / nextjs b41af40 / suite gitlink 071fdbc"
   ],
   "next": [
-    "T-2b 人批：reviewed → verified（人批后 DB 面钢筋自动评定翻活；逐条 UPDATE verification_status；弯曲行 IP-0152/0155 spec=Φ 段保留可一并确认）",
-    "T-4 可选：扩 GB 1499.1-2024 / GB 13788-2024 / JGJ 107-2016（每标准先做维度分析入 parameter-dimension-deps.ts）",
-    "方案 B 后置：dimensionDeps 字段进 shared 检测参数种子（动 shared 契约须人批）"
+    "T-2b 人批：reviewed → verified（人批后 reviewed 的牌号行进入 reqOptions 才参与下拉；当前下拉只显示 verified 行=HRB400 ≥400）",
+    "T-4 可选：扩 GB 1499.1-2024 / GB 13788-2024 / JGJ 107-2016 维度分析",
+    "方案 B 后置：dimensionDeps 进 shared 检测参数种子（须人批）"
   ],
-  "open_questions": [],
+  "open_questions": [
+    "挂账：rebar-mech-agt/super-ratio 两卡历史缺 created_at/updated_at 且不在 src/data/generated（本批不扩，维持现状）"
+  ],
   "dont": [
-    "别再按屈服等级族归属 Agt/维度——按牌号 E 后缀判（族归属已两次证错）",
-    "seed:db 吃 node_modules file: 副本——merge seeds 后必须 rm -rf node_modules/@lab + npm install 再 seed:db，否则灌的是旧行",
-    "别用 API 验 tech-req（401+fixtures 面）——直接查 lab_dev DB（psycopg2 127.0.0.1:54321）",
-    "redcheck 只吃一个 pattern 参数——两目录用正则 tests/features/(data-entry|receipts)"
+    "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server——两道缓存各自独立陈旧，只刷一道 live 仍旧形状",
+    "seed:db 吃 node_modules file: 副本——vendor/src seeds 改后同样先刷 node_modules 再 seed:db",
+    "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判",
+    "redcheck 只吃一个 pattern 参数——两目录用正则"
   ]
 }

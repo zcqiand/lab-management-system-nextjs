@@ -101,6 +101,9 @@ export interface SchemaComputed {
   /** 参与计算的输入字段（values 里的键） */
   from: string[];
   label: string;
+  /** false = 不渲染「{label}：{display}」行（verdict/落库照常；机械表格卡用，
+   * 2026-11-11 用户裁定：不要均值行，只要右上角自动评定） */
+  showDisplay?: boolean;
 }
 
 export interface FormSchema {
