@@ -1,10 +1,11 @@
 {
-  "current_task": "四裁定批收官（三卡建卡/单项评定全线退役/录入卡排序/跨参数误喂修复）；REQ-2026-038 余 T-2b 人批",
+  "current_task": "反向弯曲界面修复收官（IP-0152 旧占位链退役）；REQ-2026-038 余 T-2b 人批",
   "done": [
     "裁定①单项评定手选全线退役：schema 卡+通用采集卡全撤；manualVerdict/MANUAL_VERDICTS 算法域删除；测试四处翻转（cementStrength/dataEntryModelDispatch/DynamicFormRenderer/ReceiptDetailPage）",
     "裁定②三卡按报告模板建卡：algorithms 新 rebar_bend（任一裂纹=不合格/全无裂纹=合格/未录完空）与 weight_deviation（(W−ρΣL)/(ρΣL)×100 保留 1 位，模板数字 −2.7 verified）；schema 列模式 select（options 种子携带，string[] 袋加宽，setStructuredCellStr 不触发列内重算）；种子三卡+三 RN-102-1 links+IP-0153 verified ±5.5 回填（shared 3ee813c→nextjs 1d3b059 四镜像）",
     "裁定③录入卡排序：DataEntryPage REBAR_ENTRY_ORDER 稳定排序（屈服→抗拉→Agt→断后伸长率→强屈比→超强比→弯曲→反向弯曲→重量偏差；全局 dict sort_order 未动——148-155 被其他参数占用）",
     "附带修复：reqOptions 按参数过滤（verified && inspectionParameterCode===p.code）——此前未过滤，伸长率/Agt 卡会错拿 IP-0086 ≥400 行误判",
+    "用户报障「反向弯曲界面没有改过来」修复：RN-102-1 下 IP-0152 旧占位链（→rebar-mech-tensile，2026-01-01 时代）与新模板卡链同层，resolveInterfaceByParam pool[0] 先登记者胜出→反向弯曲一直渲染抗拉表格卡。四镜像删旧链（26 行）；resolveInterfaceByParam.test.ts 真种子回归锚三支（red-first：红证恰 IP-0152 一条）；live 探针 links 只剩 rebar-reverse-bend@RN-102-1（nextjs d0681cb / shared 0033182-链+0033182-补欠账）",
     "env 契约进 WEAVIATE_* 三键（人裁「三键进 .env.example」；example/production/test 占位值+deploy append_if_missing 四处同步；真值只在 gitignored .env.local）",
     "门禁双仓 L0-L5 全绿；全量 vitest 568 passed/1 skipped；TRACE_MAP trace 重建；live 探针 27 interfaces、三卡 rows/select options/computed/showDisplay 全对、IP-0153 verified 三行 min/max 齐"
   ],
@@ -14,7 +15,9 @@
     "dev fixtures 内存态持久化路线待人裁（seed:db 落 PG 或 fixtures 落盘）"
   ],
   "open_questions": [
+    "并行会话「批1」（calc formula 填充，23:15-23:31 落 nextjs）漏同步 shared SSOT——parity 红我已补字节拷贝（shared 0033182）；但其自留延批待办「generated 镜像五行漂移+不变式空转绿护栏」仍归批1，别代劳",
     "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore",
+    "同模式疑点未裁定：IP-0560（超强比）RN-102-1 也被旧链 →rebar-mech-yield-ratio 遮蔽（super-ratio 卡只有 global 链）；IP-0097（最大力总伸长率）RN-102-1 →elongation 遮蔽 global agt 卡——用户只报了反向弯曲，这两个是否也要换卡待人裁",
     "fixtures getTestRecord(id) 对 POST 新建记录 404（list 能见、id 路由查不到），值得另批查",
     "L0.5 拦下 .env.local 三键 WEAVIATE_*（今 20:57 外部写入，本会话未写过）——已按人裁进契约，键来源（另一个 Weaviate 探索会话？）未确认"
   ],
