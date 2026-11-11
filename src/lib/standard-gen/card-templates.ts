@@ -1,0 +1,282 @@
+// 标准推导生成管线 · 卡模板骨架（批 A，钢筋域六族）。
+// C 档工程键（field 键名/组件类型/列组装/showLabel）在此固化，生成器不猜（spec §9）；
+// A/B 档以槽位承载。验收锚 = 模板+现行槽位值 deep-equal 现行种子卡 config
+//（tests/lib/standard-gen/card-templates.test.ts 回归锚）。
+// specimenCount 是 A 档来源值（calc 行试件数），不直接落 config 键——实际行数由
+// rows 槽位承载（retest 翻倍时 rows=2×specimenCount）。
+
+type BaseSlots = {
+  /** A 档来源值（calc 行 specimen_count），不落 config 键 */
+  specimenCount: number;
+  /** B 档语义词干（如「抗拉强度」「断后伸长率」），派生表头/列头/均值 label */
+  label: string;
+};
+
+export type SteelTensileSlots = BaseSlots & {
+  /** B 档：采集列 label（最大力 / 屈服荷载），不可从词干推导 */
+  loadsLabel: string;
+  /** A 档：越限高亮阈值（技术要求限值） */
+  highlightMin: number;
+  /** A 档：表格行数（retest 翻倍策略 = 2×specimenCount） */
+  rows: number;
+};
+
+export function steelTensileCard(slots: SteelTensileSlots): unknown {
+  const { label, loadsLabel, highlightMin, rows } = slots;
+  return {
+    fields: [
+      {
+        field: "strengthTable",
+        type: "table",
+        label: `${label}测定`,
+        rows,
+        columns: [
+          { field: "loads", label: `${loadsLabel} (kN)`, mode: "input" },
+          {
+            field: "diameters",
+            label: "公称直径 (mm)",
+            mode: "readonly",
+            source: "sample.specification",
+          },
+          {
+            field: "strengths",
+            label: `${label} (MPa)`,
+            mode: "computed",
+            algorithm: "steel_tensile",
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+        highlight: {
+          column: "strengths",
+          rule: { op: "lt", value: highlightMin },
+        },
+        showLabel: false,
+      },
+    ],
+    computed: [
+      {
+        field: "mean",
+        algorithm: "steel_tensile",
+        from: ["loads"],
+        label: `${label}均值 (MPa)`,
+        showDisplay: false,
+      },
+    ],
+  };
+}
+
+export type ElongationSlots = BaseSlots & {
+  /** 变体形态：agt = 最大力总伸长率（表键 agtTable + variant agt） */
+  variant?: "agt";
+  /** A 档：越限高亮阈值；现行人工卡无 highlight，缺省不落键（人工产物为准） */
+  highlightMin?: number;
+};
+
+export function elongationCard(slots: ElongationSlots): unknown {
+  const { label, variant, highlightMin } = slots;
+  const table: Record<string, unknown> = {
+    field: variant === "agt" ? "agtTable" : "elongationTable",
+    type: "table",
+    label: `${label}测定`,
+    rows: 2,
+    columns: [
+      { field: "gaugeLengths", label: "原始标距 (mm)", mode: "input" },
+      { field: "fractureLengths", label: "断后标距 (mm)", mode: "input" },
+      {
+        field: "strengths",
+        label: `${label} (%)`,
+        mode: "computed",
+        algorithm: "elongation",
+        ...(variant === "agt" ? { variant } : {}),
+        decimals: 1,
+      },
+      { field: "req", label: "标准要求", mode: "req_select" },
+    ],
+    showLabel: false,
+  };
+  if (highlightMin !== undefined) {
+    table.highlight = { column: "strengths", rule: { op: "lt", value: highlightMin } };
+  }
+  return {
+    fields: [table],
+    computed: [
+      {
+        field: "mean",
+        algorithm: "elongation",
+        from: ["gaugeLengths", "ratios"],
+        label: `${label}均值 (%)`,
+        ...(variant === "agt" ? { variant } : {}),
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+}
+
+export type RatioSlots = BaseSlots;
+
+export function yieldRatioCard(slots: RatioSlots): unknown {
+  const { label } = slots;
+  return {
+    fields: [
+      {
+        field: "ratioTable",
+        type: "table",
+        label: `${label}测定`,
+        rows: 2,
+        columns: [
+          {
+            field: "strengths",
+            label,
+            mode: "computed",
+            algorithm: "yield_ratio",
+            decimals: 2,
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+        showLabel: false,
+      },
+    ],
+    computed: [
+      {
+        field: "mean",
+        algorithm: "yield_ratio",
+        from: ["gaugeLengths", "ratios"],
+        label: `${label}均值`,
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+}
+
+export function superRatioCard(slots: RatioSlots): unknown {
+  const { label } = slots;
+  return {
+    fields: [
+      {
+        field: "superRatioTable",
+        type: "table",
+        label: `${label}测定`,
+        rows: 2,
+        columns: [
+          {
+            field: "superRatios",
+            label,
+            mode: "computed",
+            algorithm: "auto_calc_ratio",
+            variant: "super_ratio",
+            decimals: 2,
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+        showLabel: false,
+      },
+    ],
+    computed: [
+      {
+        field: "mean",
+        algorithm: "auto_calc_ratio",
+        from: ["gaugeLengths", "ratios"],
+        label: `${label}均值`,
+        variant: "super_ratio",
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+}
+
+export type RebarBendSlots = {
+  /** 表头 label（如「弯曲性能」）；评定 label 派生为 `${label}评定` */
+  label: string;
+  /** B 档：结果 select 候选（如 无裂纹/裂纹） */
+  options: string[];
+};
+
+export function rebarBendCard(slots: RebarBendSlots): unknown {
+  const { label, options } = slots;
+  return {
+    fields: [
+      {
+        field: "bendTable",
+        type: "table",
+        label,
+        showLabel: false,
+        rows: 2,
+        columns: [
+          { field: "bendDiameters", label: "弯心直径 (mm)", mode: "input" },
+          { field: "results", label: "弯曲结果", mode: "select", options },
+        ],
+      },
+    ],
+    computed: [
+      {
+        field: "bendVerdict",
+        algorithm: "manual",
+        variant: "rebar_bend",
+        from: ["results"],
+        label: `${label}评定`,
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+}
+
+export type WeightDeviationSlots = {
+  /** 表头 label（现行卡为「重量偏差 (%)」）；均值 label 同值 */
+  label: string;
+};
+
+export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
+  const { label } = slots;
+  return {
+    fields: [
+      {
+        field: "weightTable",
+        type: "table",
+        label,
+        showLabel: false,
+        rows: 1,
+        columns: [
+          ...[1, 2, 3, 4, 5].map((i) => ({
+            field: `lengths${i}`,
+            label: `试样长度${i} (mm)`,
+            mode: "input",
+          })),
+          { field: "actualWeights", label: "试样实际总重量 (g)", mode: "input" },
+          { field: "theoryWeights", label: "理论重量 (g/mm)", mode: "input" },
+          { field: "req", label: "技术要求", mode: "req_select" },
+          {
+            field: "weightDeviation",
+            label: "检测结果 (%)",
+            mode: "computed",
+            algorithm: "manual",
+            variant: "weight_deviation",
+            decimals: 1,
+          },
+        ],
+      },
+    ],
+    computed: [
+      {
+        field: "weightDeviation",
+        algorithm: "manual",
+        variant: "weight_deviation",
+        from: [
+          "lengths1",
+          "lengths2",
+          "lengths3",
+          "lengths4",
+          "lengths5",
+          "actualWeights",
+          "theoryWeights",
+        ],
+        label,
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+}
