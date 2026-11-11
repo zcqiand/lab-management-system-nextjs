@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): T-2 人核通过 → 70 行转 **reviewed** 并入三镜像（2026-11-11 人裁）：
+  vendor 168→238 / src+shared 32→102（byte-equal），状态 reviewed（转 verified 待
+  T-2b 人批）；整数限值回填 min_value（≥400/≥16 与现网行同款），小数留 expression
+  （DDL integer，V014 挂账）；弯曲行 value_type string（DB check 约束只收
+  numeric/string/range/formula/manual，text 被拒）。seed:db 后 lab_dev=32 行
+  （seed-db 按 PK 三键 object+parameter+standard 去重，206 变体行落 fixtures 面），
+  P2 落 8 reviewed + 1 verified[反向弯曲]。live：dev server 200，双仓 gate 全绿。
 - feat(seeds): 维度依赖机器门落地（REQ-2026-038 T-5 **方案 A**，2026-11-11 人裁
   「先走 A；依赖须标准分析」）：`src/seeds/parameter-dimension-deps.ts` 写死
   GB 1499.2-2024 依赖表（表6 力学=仅牌号 / 表7 弯曲=牌号+规格 / 表4 重量=仅规格 /
