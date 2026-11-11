@@ -8,10 +8,22 @@ import generatedCalcRules from "../../src/data/generated/inspection-calculation-
 import snapshotCalcMethods from "../../src/seeds/inspection_calculation_methods.json";
 
 const EXPECTED: Record<string, { formula: string; roundingRule: string }> = {
-  "IP-0086": { formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)", roundingRule: "GB/T 8170 修约到 1（五成双）" },
-  "IP-0087": { formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)", roundingRule: "GB/T 8170 修约到 1（五成双）" },
-  "IP-0559": { formula: "ROUND_HALF_EVEN(Rm / ReH, 2)", roundingRule: "GB/T 8170 修约到 0.01（五成双）" },
-  "IP-0560": { formula: "ROUND_HALF_EVEN(ReH / ReH_spec, 2)", roundingRule: "GB/T 8170 修约到 0.01（五成双）" },
+  "IP-0086": {
+    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)",
+    roundingRule: "GB/T 8170 修约到 1（五成双）",
+  },
+  "IP-0087": {
+    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)",
+    roundingRule: "GB/T 8170 修约到 1（五成双）",
+  },
+  "IP-0559": {
+    formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
+    roundingRule: "GB/T 8170 修约到 0.01（五成双）",
+  },
+  "IP-0560": {
+    formula: "ROUND_HALF_EVEN(ReH / ReH_spec, 2)",
+    roundingRule: "GB/T 8170 修约到 0.01（五成双）",
+  },
 };
 
 type Row = Record<string, unknown>;
@@ -21,7 +33,9 @@ const OBJECT = "OBJ-SP01-P2";
 function normalize(rows: unknown[], shape: "camel" | "snake") {
   return (rows as Row[]).map((r) => ({
     object: String(shape === "camel" ? r.inspectionObjectCode : r.inspection_object_code),
-    parameter: String(shape === "camel" ? r.inspectionParameterCode : r.inspection_parameter_code),
+    parameter: String(
+      shape === "camel" ? r.inspectionParameterCode : r.inspection_parameter_code,
+    ),
     formula: r.formula === undefined ? null : (r.formula as string | null),
     roundingRule:
       (shape === "camel" ? r.roundingRule : r.rounding_rule) === undefined
@@ -38,7 +52,8 @@ const MIRRORS: Array<[string, ReturnType<typeof normalize>]> = [
   ["snapshot", normalize(snapshotCalcMethods as unknown[], "snake")],
 ];
 
-const p2 = (rows: ReturnType<typeof normalize>) => rows.filter((r) => r.object === OBJECT);
+const p2 = (rows: ReturnType<typeof normalize>) =>
+  rows.filter((r) => r.object === OBJECT);
 
 describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
   it("用例1：OBJ-SP01-P2 域四参数行 formula/roundingRule 与定稿逐字相等（三镜像）", () => {
@@ -48,7 +63,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
         const exp = EXPECTED[r.parameter];
         if (!exp) continue;
         if (r.formula !== exp.formula || r.roundingRule !== exp.roundingRule) {
-          bad.push(`${name} ${r.parameter} (sort ${r.sortOrder}): formula=${JSON.stringify(r.formula)} rounding=${JSON.stringify(r.roundingRule)}`);
+          bad.push(
+            `${name} ${r.parameter} (sort ${r.sortOrder}): formula=${JSON.stringify(r.formula)} rounding=${JSON.stringify(r.roundingRule)}`,
+          );
         }
       }
     }
@@ -72,7 +89,8 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     for (const [name, rows] of MIRRORS) {
       for (const r of p2(rows)) {
         if (r.parameter in EXPECTED) continue;
-        if (r.formula !== null) touched.push(`${name} ${r.parameter}: formula=${JSON.stringify(r.formula)}`);
+        if (r.formula !== null)
+          touched.push(`${name} ${r.parameter}: formula=${JSON.stringify(r.formula)}`);
       }
     }
     expect(touched, "本批只填四参数，域外行 formula 不得被扰动").toEqual([]);
