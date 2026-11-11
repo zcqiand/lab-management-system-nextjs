@@ -86,6 +86,7 @@ beforeEach(() => {
     testParameters: ["IP-0001"],
     judgmentBasis: ["GB/T 50081-2019"],
     testingBasis: ["GB/T 50081-2019", "GB 175-2023"],
+    retestMode: "double",
     remark: "",
     flowStatus: "receiving",
     flowHistory: [],
@@ -220,16 +221,18 @@ describe("接样单详情页", () => {
     "检测参数 card 只读：select/输入框 disabled（详情页只读模式）",
     async () => {
       renderDetail();
-      // 等 default 卡渲染
+      // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
+      // 通用卡检测依据下拉已除，卡内不再有「检测依据」label；页面头部的
+      // 「检测依据：」是 SPAN 不匹配 exact '检测依据'）
       await waitFor(
         () => {
-          expect(screen.getByText("检测依据", { exact: true })).toBeTruthy();
+          expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
         },
         { timeout: 5000 },
       );
-      // 3 个 select 都应该 disabled（只读：检测依据 / 技术要求 / 单项评定）
+      // 3 个 select 都应该 disabled（只读：技术要求 / 单项评定 + 头部筛选用 select）
       const selects = document.querySelectorAll("select");
-      expect(selects.length).toBeGreaterThanOrEqual(3);
+      expect(selects.length).toBeGreaterThanOrEqual(2);
       for (const s of Array.from(selects)) {
         expect((s as HTMLSelectElement).disabled).toBe(true);
       }
@@ -244,28 +247,25 @@ describe("接样单详情页", () => {
 
   fnTest(
     ["M03.F09.I02"],
-    "检测数据按参数界面派发：IP-0001 走 default 卡（4 格 + 检测依据 + 标准名称）",
+    "检测数据按参数界面派发：IP-0001 走 default 卡（3 格，检测依据下拉已除）",
     async () => {
       renderDetail();
-      // 等 default 卡渲染——用「检测依据」label 作为锚点（仅 card 内的 label 命中此字串；
-      // 页面头部的「检测依据：」是 SPAN 不匹配 exact '检测依据'）
+      // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
+      // 通用卡检测依据下拉已除，卡内不再有「检测依据」label）
       await waitFor(
         () => {
-          expect(screen.getByText("检测依据", { exact: true })).toBeTruthy();
+          expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
         },
         { timeout: 5000 },
       );
-      // default 卡的 4 项 label：检测依据 / 技术要求 / 检测结果 / 单项评定
-      // （getAllByText：详情页头部是「检测依据：」带冒号，exact 模式只匹配 card label）
-      expect(screen.queryAllByText("检测依据", { exact: true }).length).toBe(1);
+      // default 卡的 3 项 label：技术要求 / 检测结果 / 单项评定
+      // （检测依据已除——页面头部「检测依据：」带冒号是 SPAN，exact 不匹配）
+      expect(screen.queryAllByText("检测依据", { exact: true }).length).toBe(0);
       expect(screen.queryAllByText("技术要求", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("检测结果", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("单项评定", { exact: true }).length).toBe(1);
-      // 检测依据 select 应含 'GB/T 50081-2019 混凝土物理力学性能试验方法标准'
-      // （getAllByText：详情页头部判定依据 + card 检测依据 都可能匹配）
-      expect(
-        screen.getAllByText(/GB\/T 50081-2019 混凝土物理力学性能试验方法标准/).length,
-      ).toBeGreaterThanOrEqual(1);
+      // 头部「检测依据：」仍在（检测依据留在接样单/详情面）
+      expect(screen.getByText(/检测依据：/)).toBeTruthy();
       // 单项评定 select 应含「合格」（option 列表 + selected value 都会出现）
       expect(screen.getAllByText("合格").length).toBeGreaterThanOrEqual(1);
     },
@@ -296,6 +296,20 @@ describe("接样单详情页", () => {
       const tbCell = cellTexts.find((t) => t.startsWith("检测依据："));
       expect(jbCell).toContain("混凝土物理力学性能试验方法标准");
       expect(tbCell).toContain("通用硅酸盐水泥");
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I02"],
+    "基本信息区显示 复验方式（2026-11-11 用户裁定：详情信息增加复验）",
+    async () => {
+      renderDetail();
+      await waitFor(() => {
+        expect(screen.getByText("无模板报告类别")).toBeTruthy();
+      });
+      // rc-detail-1 落库时 retestMode: "double" → 详情显示「复验方式：双倍复验」
+      expect(screen.getByText("复验方式：").textContent).toContain("复验方式：");
+      expect(screen.getByText("双倍复验")).toBeTruthy();
     },
   );
 });

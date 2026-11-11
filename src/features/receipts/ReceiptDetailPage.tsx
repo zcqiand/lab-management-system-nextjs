@@ -17,6 +17,7 @@ import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
 import { ReceiptDetail } from "./ReceiptDetail";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
 import { paramLabel, categoryLabel, standardLabels } from "./detailLabels";
+import { retestModeLabel } from "./retestMode";
 
 // @entry M03.F09.I01
 export function ReceiptDetailPage() {
@@ -183,6 +184,11 @@ export function ReceiptDetailPage() {
           <div className="col-span-2">
             <span className="text-gray-500">检测依据：</span>
             {standardLabels(receipt.testingBasis, standards)}
+          </div>
+          {/* 复验方式（2026-11-11 用户裁定「详情信息增加复验」） */}
+          <div>
+            <span className="text-gray-500">复验方式：</span>
+            {retestModeLabel(receipt.retestMode)}
           </div>
           <div className="col-span-4">
             <span className="text-gray-500">检测参数：</span>

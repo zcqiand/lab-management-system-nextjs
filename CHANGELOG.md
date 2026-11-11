@@ -3,6 +3,15 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(receipts): 录入面除「检测依据」+ 复验方式接线（2026-11-11 用户裁定
+  「录入检测结果不要检测依据，增加复验，详情信息增加复验」）：
+  ① 数据录入样品卡不再显示检测依据，通用参数卡「检测依据」下拉已除（3 格：
+  技术要求/检测结果/单项评定，DynamicFormRenderer）；检测依据留在接样单/详情面。
+  ② 接样表单新增 复验方式 select（RetestMode 契约枚举 none/double/original，
+  缺省 none，提交进 CreateSampleReceiptRequest.retestMode）。
+  ③ 详情信息区新增「复验方式」行；录入样品卡上方显示 复验方式（双倍复验时
+  -retest 界面变体优先、rows 翻倍逻辑不变）。新增 src/features/receipts/retestMode.ts
+  标签映射；fnTest M03.F09.I02 详情复验行。双仓 gate 全绿。
 - feat(seeds): T-2 人核通过 → 70 行转 **reviewed** 并入三镜像（2026-11-11 人裁）：
   vendor 168→238 / src+shared 32→102（byte-equal），状态 reviewed（转 verified 待
   T-2b 人批）；整数限值回填 min_value（≥400/≥16 与现网行同款），小数留 expression

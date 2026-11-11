@@ -79,6 +79,7 @@ export function ReceiptList() {
         receivedBy: values.receivedBy,
         sampleSource: values.sampleSource,
         testCategory: values.testCategory,
+        retestMode: values.retestMode,
         judgmentBasis: values.judgmentBasis,
         testingBasis: values.testingBasis,
         testParameters: values.testParameters,

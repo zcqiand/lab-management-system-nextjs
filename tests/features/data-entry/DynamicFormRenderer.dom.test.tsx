@@ -452,9 +452,9 @@ describe("onChange 上报 verdict / readOnly 灰化", () => {
 });
 
 describe("无 config / 无 fields → 通用采集卡回退", () => {
-  it("渲染四格：检测依据 / 技术要求 / 检测结果 / 单项评定", () => {
+  it("渲染三格：技术要求 / 检测结果 / 单项评定；检测依据下拉已除（2026-11-11 用户裁定）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: undefined })} />);
-    expect(screen.getByText("检测依据")).toBeInTheDocument();
+    expect(screen.queryByText("检测依据")).not.toBeInTheDocument();
     expect(screen.getByText("技术要求")).toBeInTheDocument();
     expect(screen.getByText("检测结果")).toBeInTheDocument();
     expect(screen.getByText("单项评定")).toBeInTheDocument();

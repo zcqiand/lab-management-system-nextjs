@@ -826,7 +826,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::footer「保存」按钮挂 M03.F03.I02 + 点击触发 PUT",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测依据/检测参数（标准带名称、参数按名称显示）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测参数 + 复验方式，不显示检测依据（2026-11-11 用户裁定）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 提交触发 onSubmit with 表单值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 模式: 标题\"新建样品\"，表单为空",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::edit 模式: 填充 initialValues",
@@ -1453,11 +1453,12 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/concretePermeabilityReachability.dom.test.tsx::ReceiptDetail 打开 RC-2024-0712-02 渲染 concrete-permeability 卡（含「抗渗等级」label）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::判定依据 / 检测依据 显示「标准编号 + 标准名称」（不再只显示编码）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::基本信息区显示 复验方式（2026-11-11 用户裁定：详情信息增加复验）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::报告类别显示报告简称，不显示原始编码",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数 card 只读：select/输入框 disabled（详情页只读模式）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数显示为 名称(单位)，无 IP- 前缀",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按 receipt.testParameters 过滤（IP-9999 不在白名单 → 不显示）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0001 走 default 卡（4 格 + 检测依据 + 标准名称）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0001 走 default 卡（3 格，检测依据下拉已除）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPageFn.dom.test.tsx::详情页 3 锚点挂上",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：命中报告名称显示简称",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：老 categoryCode 找不到回退显示原编码",
@@ -2408,6 +2409,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准节点渲染技术要求计数徽标（standardCounts）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::选中标准时 listFn 收到 objectCode（右侧按项目+标准双键过滤）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::右侧列表按选中项目+标准双键过滤 GET，检测参数列显示参数名称",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::DB 种子面（src/seeds snake_case）无越维赋值",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::fixtures 面（vendor 84 行）无越维赋值",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::机器门真的拦：力学行带 spec / 重量行带 brand / 任意行带 grade 均报红",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionTechnicalRequirement 必带 judgmentStandardCode+conditions+verificationStatus"
       ],
       "entry": [

@@ -98,10 +98,10 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
 
   fnTest(
     ["M03.F03.I02"],
-    "样品卡上方显示 判定依据/检测依据/检测参数（标准带名称、参数按名称显示）",
+    "样品卡上方显示 判定依据/检测参数 + 复验方式，不显示检测依据（2026-11-11 用户裁定）",
     async () => {
-      // 2026-11-11 用户裁定：数据录入弹窗当前样品行之前补接样单三行依据信息，
-      // 与接样单详情页同款展示（standardLabels 带 code+名称；参数按名称显示）。
+      // 2026-11-11 用户裁定：数据录入弹窗当前样品行之前补接样单依据信息；
+      // 检测依据不出现在录入面（留在接样单详情页）；复验方式入卡与详情。
       server.use(
         http.get("*/api/inspection/parameters*", () =>
           HttpResponse.json({
@@ -127,6 +127,7 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
         judgmentBasis: ["GB 1499.2-2024"],
         testingBasis: ["GB/T 228.1-2021", "GB/T 232-2010"],
         testParameters: ["IP-0086", "IP-0087"],
+        retestMode: "double" as const,
       };
       const { container } = render(
         <EntryModal receipt={RECEIPT_FULL} onClose={() => {}} />,
@@ -134,9 +135,9 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
       await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
       const text = container.textContent ?? "";
       expect(text).toContain("判定依据：GB 1499.2-2024 钢筋混凝土用钢 第2部分");
-      expect(text).toContain("检测依据：GB/T 228.1-2021 金属材料 拉伸试验 第1部分");
-      expect(text).toContain("GB/T 232-2010 金属材料 弯曲试验方法");
+      expect(text).not.toContain("检测依据：");
       expect(text).toContain("检测参数：屈服强度、抗拉强度");
+      expect(text).toContain("复验方式：双倍复验");
     },
   );
 

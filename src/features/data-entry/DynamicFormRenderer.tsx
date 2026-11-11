@@ -3,7 +3,7 @@
 // 算法注册表；无 schema（config 缺失/解析失败）回退通用四格采集卡（算法域 requirement.ts
 // 出技术要求文本，契约不再收 requirementCode）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { InspectionStandard, TestRecord } from "@/api/endpoints/model";
+import type { TestRecord } from "@/api/endpoints/model";
 import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
   ParamModelProps,
@@ -42,19 +42,14 @@ function numToInput(v: number): string | number {
 function GenericParamCard({
   parameter: p,
   record: rec,
-  standards,
-  stdParams,
   techReqs,
   onChange,
   readOnly = false,
 }: ParamModelProps) {
-  const basisOptions = stdParams
-    .filter((sp) => sp.inspectionParameterCode === p.code)
-    .map((sp) => standards.find((s) => s.code === sp.inspectionStandardCode))
-    .filter((s): s is InspectionStandard => !!s);
+  // 检测依据下拉已除（2026-11-11 用户裁定）——依据选择留在接样单/详情面，
+  // 记录侧 standardCode 不再由采集卡设置（schema 卡此前也不设置，口径一致）。
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
   const inputVal = rec?.result ?? "";
-  const basisVal = rec?.standardCode ?? "";
   const reqVal = rec?.requirement ?? "";
   const verdictVal = rec?.verdict ?? "";
   const passLabel = () => {
@@ -75,23 +70,6 @@ function GenericParamCard({
         <span className="text-xs">{passLabel()}</span>
       </div>
       <div className="grid grid-cols-4 gap-x-3 gap-y-1 text-xs">
-        <div>
-          <label className="block text-gray-500 mb-0.5">检测依据</label>
-          <select
-            aria-label="检测依据"
-            value={basisVal}
-            onChange={(e) => onChange({ standardCode: e.target.value })}
-            disabled={readOnly}
-            className={`w-full ${selCls}`}
-          >
-            <option value="">—</option>
-            {basisOptions.map((s) => (
-              <option key={s.code} value={s.code}>
-                {s.code} {s.name}
-              </option>
-            ))}
-          </select>
-        </div>
         <div>
           <label className="block text-gray-500 mb-0.5">技术要求</label>
           <select

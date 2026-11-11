@@ -7,6 +7,7 @@ import type {
   InspectionReportName,
   InspectionStandard,
   InspectionStandardRole,
+  RetestMode,
   SampleReceipt,
   StandardParameterLink,
 } from "@/api/endpoints/model";
@@ -20,6 +21,7 @@ import {
   reportNamesListReportNameStandardLinks,
   reportNamesListReportNames,
 } from "@/api/endpoints/report-names/report-names";
+import { RETEST_MODE_LABELS } from "./retestMode";
 
 /** 接样表单提交值。categoryCode = 报告名称 code（FK→InspectionReportName.code）。 */
 export interface ReceiptFormValues {
@@ -45,6 +47,7 @@ export interface ReceiptFormValues {
   judgmentBasis?: string[];
   testingBasis?: string[];
   testParameters?: string[];
+  retestMode?: RetestMode;
   remark?: string;
 }
 
@@ -87,6 +90,7 @@ export function ReceiptFormModal({
   const [inspectorPhone, setInspectorPhone] = useState("");
   const [sampleSource, setSampleSource] = useState("施工送检");
   const [testCategory, setTestCategory] = useState("委托检验");
+  const [retestMode, setRetestMode] = useState<RetestMode>("none");
   const [judgmentBasis, setJudgmentBasis] = useState<string[]>([]);
   const [testingBasis, setTestingBasis] = useState<string[]>([]);
   const [testParameters, setTestParameters] = useState<string[]>([]);
@@ -204,6 +208,7 @@ export function ReceiptFormModal({
     setInspectorPhone(initialValues?.inspectorPhone ?? "");
     setSampleSource(initialValues?.sampleSource ?? "施工送检");
     setTestCategory(initialValues?.testCategory ?? "委托检验");
+    setRetestMode(initialValues?.retestMode ?? "none");
     setJudgmentBasis(initialValues?.judgmentBasis ?? []);
     setTestingBasis(initialValues?.testingBasis ?? []);
     setTestParameters(initialValues?.testParameters ?? []);
@@ -260,6 +265,7 @@ export function ReceiptFormModal({
       receivedBy: currentUser?.displayName || currentUser?.username || "",
       sampleSource,
       testCategory,
+      retestMode,
       judgmentBasis: judgmentBasis.length > 0 ? judgmentBasis : undefined,
       testingBasis: testingBasis.length > 0 ? testingBasis : undefined,
       testParameters: testParameters.length > 0 ? testParameters : undefined,
@@ -426,6 +432,25 @@ export function ReceiptFormModal({
                   {TEST_CATEGORIES.map((s) => (
                     <option key={s} value={s}>
                       {s}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                {/* 复验方式（2026-11-11 用户裁定「增加复验」）：值域=RetestMode 契约枚举，
+                    double 时录入/详情侧 -retest 界面变体优先（rows 翻倍） */}
+                <label className="block text-xs font-medium text-gray-600 mb-1">
+                  复验方式
+                </label>
+                <select
+                  aria-label="复验方式"
+                  value={retestMode}
+                  onChange={(e) => setRetestMode(e.target.value as RetestMode)}
+                  className="w-full border rounded px-2 py-1.5 text-sm"
+                >
+                  {Object.entries(RETEST_MODE_LABELS).map(([v, label]) => (
+                    <option key={v} value={v}>
+                      {label}
                     </option>
                   ))}
                 </select>

@@ -78,8 +78,9 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
     //     整页只有 IP-0001 的通用采集卡贡献「单项评定」，因此恰好 1 个。
     expect(screen.getAllByText("单项评定").length).toBe(1);
 
-    // (3) IP-0001（未绑定 schema）→ DynamicFormRenderer 通用采集卡回退：四格齐全
-    expect(screen.getByText("检测依据")).toBeTruthy();
+    // (3) IP-0001（未绑定 schema）→ DynamicFormRenderer 通用采集卡回退：三格
+    //     （检测依据下拉已除，2026-11-11 用户裁定——检测依据留在接样单/详情面）
+    expect(screen.queryByText("检测依据")).toBeNull();
     expect(screen.getByText("技术要求")).toBeTruthy();
     expect(screen.getByText("检测结果")).toBeTruthy();
 
