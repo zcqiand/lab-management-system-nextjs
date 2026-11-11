@@ -183,5 +183,64 @@
     "createdAt": "",
     "updatedAt": "",
     "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P5",
+    "inspectionParameterCode": "IP-0190",
+    "testingStandardCode": "GB/T 50082-2009",
+    "algorithmType": "manual",
+    "specimenCount": 6,
+    "remark": "混凝土抗渗等级（逐级加压法：0.1MPa 起每 8h 加 0.1MPa，6 件中 4 件未渗水即停止）",
+    "sortOrder": 18,
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P9",
+    "inspectionParameterCode": "IP-0226",
+    "testingStandardCode": "JTG 3430-2020",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "roundingRule": "修约到 0.01 g/cm³",
+    "remark": "最大干密度（击实曲线峰值，对应 JTG 3430-2020 §4.3）",
+    "sortOrder": 19,
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P9",
+    "inspectionParameterCode": "IP-0227",
+    "testingStandardCode": "JTG 3430-2020",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "roundingRule": "修约到 0.1%",
+    "remark": "最优含水率（击实曲线峰值对应含水率）",
+    "sortOrder": 20,
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P9",
+    "inspectionParameterCode": "IP-0456",
+    "testingStandardCode": "JTG 3430-2020",
+    "algorithmType": "manual",
+    "specimenCount": 3,
+    "roundingRule": "修约到 0.1%",
+    "remark": "压实度（实测干密度 / 最大干密度 × 100%）",
+    "sortOrder": 21,
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P3-细骨料",
+    "inspectionParameterCode": "IP-0577",
+    "testingStandardCode": "GB/T 14684-2022",
+    "algorithmType": "simple_avg",
+    "specimenCount": 1,
+    "roundingRule": "修约到 0.1%",
+    "remark": "颗粒级配累计筛余百分率（按级配区 × 筛孔查 GB/T 14684-2022 表 3）",
+    "sortOrder": 22,
+    "createdAt": "",
+    "updatedAt": ""
   }
 ]

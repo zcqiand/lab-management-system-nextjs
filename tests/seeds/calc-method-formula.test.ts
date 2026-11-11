@@ -43,6 +43,8 @@ function normalize(rows: unknown[], shape: "camel" | "snake") {
         : ((shape === "camel" ? r.roundingRule : r.rounding_rule) as string | null),
     specimenCount: Number(shape === "camel" ? r.specimenCount : r.specimen_count),
     sortOrder: Number(shape === "camel" ? r.sortOrder : r.sort_order),
+    reportNameCode: ((shape === "camel" ? r.reportNameCode : r.report_name_code) ??
+      null) as string | null,
   }));
 }
 
@@ -72,27 +74,41 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "公式/修约文案与定稿不一致").toEqual([]);
   });
 
-  it("用例2：三镜像 OBJ-SP01-P2 域行集按 object+parameter+specimenCount+sortOrder 多重集相等", () => {
-    const key = (r: { parameter: string; specimenCount: number; sortOrder: number }) =>
-      `${OBJECT}|${r.parameter}|${r.specimenCount}|${r.sortOrder}`;
+  it("用例2：三镜像全文件行集按 object+parameter+specimenCount+sortOrder+reportNameCode 多重集相等", () => {
+    const key = (r: {
+      object: string;
+      parameter: string;
+      specimenCount: number;
+      sortOrder: number;
+      reportNameCode: string | null;
+    }) =>
+      `${r.object}|${r.parameter}|${r.specimenCount}|${r.sortOrder}|${r.reportNameCode}`;
     const sets = MIRRORS.map(([name, rows]) => ({
       name,
-      keys: p2(rows).map(key).sort(),
+      keys: rows.map(key).sort(),
     }));
-    expect(sets.length).toBe(3);
-    expect(sets[1]!.keys).toEqual(sets[0]!.keys);
-    expect(sets[2]!.keys).toEqual(sets[1]!.keys);
+    expect(sets[1]!.keys, `${sets[1]!.name} vs ${sets[0]!.name}`).toEqual(sets[0]!.keys);
+    expect(sets[2]!.keys, `${sets[2]!.name} vs ${sets[1]!.name}`).toEqual(sets[1]!.keys);
   });
 
-  it("用例3：域外同算法键行（IP-0150/0151/0152/0153/0155）formula 仍为 null/缺失", () => {
+  it("用例2b：绝对计数护栏——每镜像全文件 20 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
+    for (const [name, rows] of MIRRORS) {
+      expect(rows.length, `${name} 全文件行数`).toBe(20);
+      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(11);
+    }
+  });
+
+  it("用例3：全域扫描——formula 非空的行必属定稿四参数（其余行不得被扰动）", () => {
     const touched: string[] = [];
     for (const [name, rows] of MIRRORS) {
-      for (const r of p2(rows)) {
-        if (r.parameter in EXPECTED) continue;
-        if (r.formula !== null)
-          touched.push(`${name} ${r.parameter}: formula=${JSON.stringify(r.formula)}`);
+      for (const r of rows) {
+        if (r.formula === null) continue;
+        if (!(r.parameter in EXPECTED))
+          touched.push(
+            `${name} ${r.object} ${r.parameter}: formula=${JSON.stringify(r.formula)}`,
+          );
       }
     }
-    expect(touched, "本批只填四参数，域外行 formula 不得被扰动").toEqual([]);
+    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿四参数").toEqual([]);
   });
 });
