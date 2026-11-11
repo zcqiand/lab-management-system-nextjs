@@ -4,15 +4,15 @@
     "根因 git 考古收口：污染来自已删 msw 仓模板克隆造数（E 行 remark「继承非 E 基值」留痕）×四级拷贝零语义检查存活 4 个月；三层真因+T-5 维度依赖声明提案落 shared REQ-2026-038 §6（commit 9d13d52）",
     "修复落地：vendor 84 行 + src/seeds 9 行剥 spec/grade（弯曲/重量保 spec，表7/表4 语义）；prettier+byte-copy shared；seed:db 后 lab_dev P2 残留=0；fixtures 三件套（node_modules 刷新+rm .next+重启）验证干净（commit 222ca82，suite 15d5509）",
     "导入管线结构修复重跑：上次编辑吞了 for brand 循环头（屈服/抗拉 add 丢失、brand 未定义），已重建表6块；70 草稿全 HIGH（表6=40/表7=27/表4=3），E 牌号 A=— 生效；_work/rebar-import-review.md 待人核（T-2）",
-    "双仓 gate L0-L5 全绿"
+    "双仓 gate L0-L5 全绿",
+    "T-5 方案 A 落地（人裁「先走 A；依赖须标准分析」）：parameter-dimension-deps.ts GB 1499.2 依赖表 + 种子不变式测试三件（fixtures 面/DB 种子面/机器门真的拦），锚 M06.F06.I01，red-first 红证过，gate 全绿（commit 91cb30c，suite e86aa60）"
   ],
   "next": [
     "T-2 人核：人过 _work/rebar-import-review.md（70 行全 HIGH，Agt 行带双版对照标注），裁后并入 shared seeds（draft 态）→ 三镜像 → seed:db",
-    "T-5 提案待人裁：参数维度依赖声明 + 种子机器不变式（越维赋值=红），批准后实现进 seeds 校验门"
+    "方案 B 后置待人裁：依赖表搬进 shared 检测参数种子（dimensionDeps 字段），全家族共用——动 shared 契约须人批"
   ],
   "open_questions": [
-    "弯曲类行（IP-0152/0155）spec=Φ6~25 段保留是否符合业务口径（表7 直径段语义），人核时一并裁",
-    "T-5 维度依赖声明做在哪个面：seeds 校验脚本 vs 检测参数种子加维度依赖字段（动 shared 契约，须人批）"
+    "弯曲类行（IP-0152/0155）spec=Φ6~25 段保留是否符合业务口径，人核时一并裁"
   ],
   "dont": [
     "别再按屈服等级族归属 Agt/维度——按牌号 E 后缀判（族归属已两次证错：我的草稿+msw 原始行）",
