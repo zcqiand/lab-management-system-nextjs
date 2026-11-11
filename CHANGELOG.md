@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(seeds): SAMPLE-FM-0017（YP-2026-F0017-01）牌号 HRB400→HRB400E、规格 Φ25→Φ32
+  （2026-11-12 用户裁定）：live 内存面已 PUT 落库（python UTF-8 请求体，curl Git Bash
+  ANSI 码页发出 U+FFFD mojibake 一次、当场回验码点修复）；种子双侧 byte-equal 同改；
+  fixtures 派生面同批（flow-matrix.ts n===17 单点覆写 spec+brand，RN-102-2 traits 不动
+  ——同报告其余 6 条样品不变），@lab 已重装。区间匹配问题（技术要求 spec 为 GB 直径段
+  区间原文 vs 样品规格 inspection_specs 点值，DataEntryPage:603 全等过滤恒空）用户裁定
+  先不管，挂账不修。
 - feat(calc-engine): 批2 公式一致性测试 + 引擎内核（spec
   `docs/superpowers/specs/2026-11-11-calc-engine-design.md` §3.1/§3.2/§5/§8）——
   内核四文件 `src/lib/calc-engine/`（types/§5 API 形状、functions/PI+ROUND_HALF_EVEN
