@@ -310,7 +310,9 @@ function SchemaForm({
   const hasReqSelectColumn = schema.fields.some(
     (f) =>
       Array.isArray(f.columns) &&
-      f.columns.some((c) => typeof c === "object" && c !== null && c.mode === "req_select"),
+      f.columns.some(
+        (c) => typeof c === "object" && c !== null && c.mode === "req_select",
+      ),
   );
 
   const emitWith = useCallback(
@@ -743,7 +745,7 @@ function SchemaForm({
                                 disabled={readOnly}
                                 className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
                               >
-                                <option value="">未选</option>
+                                <option value="">——</option>
                                 {reqOptions.map((r) => (
                                   <option key={r.id} value={r.id}>
                                     {requirementLabel(r)}
@@ -918,7 +920,7 @@ function SchemaForm({
               aria-label="技术要求"
               className={`ml-1 ${selCls}`}
             >
-              <option value="">未选</option>
+              <option value="">——</option>
               {reqOptions.map((r) => (
                 <option key={r.id} value={r.id}>
                   {requirementLabel(r)}

@@ -337,13 +337,14 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
     expect(t2.strengths![1]).toBeGreaterThan(0);
   });
 
-  it("req_select 列渲染标准要求下拉（未选 + techReqs）", () => {
+  it("req_select 列渲染标准要求下拉（空选项「——」+ techReqs）", () => {
     render(
       <DynamicFormRenderer {...makeProps({ config: structConfig, techReqs: [REQ] })} />,
     );
     const sel = screen.getAllByLabelText(/第 \d+ 行 标准要求/)[0] as HTMLSelectElement;
-    // 空选项「未选」+ 1 条技术要求
+    // 空选项「——」（2026-11-11 用户裁定，原「未选」）+ 1 条技术要求
     expect(sel.options).toHaveLength(2);
+    expect(sel.options[0]!.textContent).toBe("——");
     expect(sel.options[1]!.textContent).toContain("17"); // minValue 进 label
   });
 });

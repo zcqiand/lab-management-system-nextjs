@@ -1,22 +1,24 @@
 {
-  "current_task": "表格卡右上角自动评定收敛批收官（showDisplay:false+手选兜底化）；REQ-2026-038 余 T-2b 人批",
+  "current_task": "表格卡三裁定收敛批收官（去表题/去底部技术要求下拉/录入面去复验方式行）；REQ-2026-038 余 T-2b 人批",
   "done": [
-    "用户裁定追补：不要「屈服强度均值 (MPa)：—」行、不要手选单项评定——只要右上角自动评定。落地：schema.ts 顶层 computed 新可选键 showDisplay（false 不渲染 display 行，verdict/落库照常），12 张机械表格卡种子置 false（shared SSOT→src byte-copy→vendor+generated 四镜像 byte-equal）",
-    "手选单项评定兜底化：只在「无技术要求可自动（!selReq）」或「已输入但自动判不了（hasAnyInput）」时出现；自动可达的空卡与已自动判定不显示（水泥卡「无技术要求回退手选」锚保持过）",
-    "red-first：红证「空卡出现手选下拉」→绿；DynamicFormRenderer.dom.test.tsx 右上角评定测试重写（verdict 合格+无均值行+无手选）",
-    "模板 parity 门假红根因清除：7 处 Word 锁残留 ~$2_*.docx（shared assets + 6 消费位）已删——打开 docx 后残留的属主锁会被 parity 当漂移、把 docx 计数顶到 31",
-    "双仓 gate L0-L5 全绿；trace 562+1；live 探针 config.computed=True + showDisplay=False",
-    "commits: shared 7a93a67 / nextjs 8ea7001 / suite gitlink 本批"
+    "用户裁定①②：表格卡不渲染「XX测定」表题行 + 底部技术要求下拉不重复出。落地：SchemaField.showLabel?:boolean（false 不渲染小标题，label 仍必填）、渲染器 hasReqSelectColumn（卡内有 req_select 列即不渲染底部下拉，requirement 落库不受影响）；12 张 rebar-mech 卡种子 showLabel:false 四镜像 byte-equal（shared 7c14715 → nextjs bd1c482）",
+    "用户裁定③：录入面样品卡上方「复验方式：…」行去除（详情页行保留；-retest 变体命中不受影响）；retestModeLabel import 退役",
+    "red-first：红证表题未消失 → 绿；data-entry+receipts 232 测试全过；双仓 gate L0-L5 全绿；TRACE_MAP trace 564；live 探针 showLabel:False+computed:True+showDisplay:False 过",
+    "用户报障「保存了重开不回填」排查：保存→回填链路完好（API round-trip ext.strengthTable 实证）；根因=dev server 数据层是 fixtures 内存单例，进程重启即清零回种子——本会话两次重启（刷种子缓存）清掉了用户已录数据。非代码 bug，不修；告知用户重启即丢",
+    "commits: shared 7c14715 / nextjs bd1c482 / suite gitlink 本批"
   ],
   "next": [
     "T-2b 人批：reviewed → verified（批后各牌号行进标准要求下拉参与自动评定；当前下拉只有 HRB400 ≥400 verified 行）",
-    "T-4 可选扩标准维度分析；方案 B（dimensionDeps 进 shared 种子）待人批"
+    "T-4 可选扩标准维度分析；方案 B（dimensionDeps 进 shared 种子）待人批",
+    "提醒用户：dev fixtures 内存态，重启清零；要持久化需另批（seed:db 落 PG 或 fixtures 落盘）"
   ],
   "open_questions": [
-    "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore（模板目录 .gitignore 增 ~$* 可另批）"
+    "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore",
+    "fixtures getTestRecord(id) 对 POST 新建记录 404（list 能见、id 路由查不到——fixtures 内部 id 映射差异），探针记录 TR-mwc15xsw 未清、重启自动消失；值得另批查"
   ],
   "dont": [
     "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server（两道缓存独立陈旧）",
+    "dev server 数据是内存态：重启=用户已录数据全丢；刷缓存重启前先告知用户",
     "打开 docx 模板后记得删 ~$ 锁文件，否则 shared 模板 parity 门假红",
     "seed:db 吃 node_modules file: 副本——seeds 改后先刷 node_modules",
     "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判"

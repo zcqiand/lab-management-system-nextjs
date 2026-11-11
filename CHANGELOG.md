@@ -30,6 +30,9 @@
   （requirement 落库不受影响，emitWith 仍按 needsTechReq && selReq 上报，选择器
   由行内列承担；水泥卡无 req_select 列照旧显示）。red-first：红证
   `expected <div class="text-gray-500"></div> to be null`（表题未消失）→ 三支绿。
+  **三次追加裁定（同日，用户「标准要求下拉未选改成——」）**：行内 req_select
+  空选项与底部技术要求空选项「未选」→「——」（两处同形状同改保持一致；
+  纯 UI 文案，落库不受影响）。
   **指纹加固**：vendor 种子改后 node_modules file: 副本 + .next 缓存双重陈旧——
   rm -rf node_modules/@lab && npm install 且 rm -rf .next 后重启 dev server，
   live 探针（native-login + GET /api/param-interfaces）config.computed=True 过。
