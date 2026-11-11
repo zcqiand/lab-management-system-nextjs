@@ -231,12 +231,14 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
         if (firstParam) {
           sampleId = `SAMPLE-FM-${pad}`;
           // 规格覆写（2026-11-10 人裁，与 shared seeds samples.json 的 FM 覆写同源）：
-          // pad 8 = RN-102-1 钢筋力学（Φ8），pad 17 = RN-102-2 机械连接（Φ32）——
+          // pad 8 = RN-102-1 钢筋力学（Φ8），pad 17 = RN-102-1 钢筋力学（Φ32；
+          // 2026-11-12 用户裁定 Φ25→Φ32。归属勘误：receipt FM-0017 testParameters
+          // 全为力学参数，n=17 属 RN-102-1，旧注释 RN-102-2 机械连接有误）——
           // 渲染器「公称直径」readonly 列取 sample.specification。
           const specification = n === 8 ? "Φ8" : n === 17 ? "Φ32" : "标准试样";
           // 牌号覆写（2026-11-12 用户裁定 YP-2026-F0017-01 HRB400→HRB400E，
           // 与 seeds samples.json SAMPLE-FM-0017 同源；traits 不动——同 RN 其余
-          // 6 条样品牌号不变）
+          // 样品牌号不变）
           const brandOverride = n === 17 ? "HRB400E" : undefined;
           // 混凝土强度/抗渗（RN-105-1/-105-2）：养护条件/龄期已迁 ext（界面 schema 驱动）
           const ext: Record<string, string> =

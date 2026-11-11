@@ -6,10 +6,15 @@
 - chore(seeds): SAMPLE-FM-0017（YP-2026-F0017-01）牌号 HRB400→HRB400E、规格 Φ25→Φ32
   （2026-11-12 用户裁定）：live 内存面已 PUT 落库（python UTF-8 请求体，curl Git Bash
   ANSI 码页发出 U+FFFD mojibake 一次、当场回验码点修复）；种子双侧 byte-equal 同改；
-  fixtures 派生面同批（flow-matrix.ts n===17 单点覆写 spec+brand，RN-102-2 traits 不动
-  ——同报告其余 6 条样品不变），@lab 已重装。区间匹配问题（技术要求 spec 为 GB 直径段
-  区间原文 vs 样品规格 inspection_specs 点值，DataEntryPage:603 全等过滤恒空）用户裁定
-  先不管，挂账不修。
+  fixtures 派生面同批（flow-matrix.ts n===17 单点覆写 spec+brand，traits 不动——同 RN
+  其余样品不变），@lab 已重装。附带勘误三件：① flow-matrix 旧注释「pad 17 = RN-102-2
+  机械连接」有误——receipt FM-0017 testParameters 全为力学参数，n=17 属 RN-102-1，
+  注释已纠；② 种子 FM-0017 样品名「钢筋机械连接接头试样」/部位名与报告 RN-102-1
+  钢筋力学性能不符，纠为「钢筋力学性能试样」/「钢筋力学性能检测部位-1」（与 fixture
+  派生名一致）；③ 「还是 Φ25」复发根因=.next 旧编译缓存（两道缓存独立陈旧：只清
+  node_modules/@lab 不够），rm -rf .next + 重启后 Φ32 上屏验证过（人批重启）。
+  区间匹配问题（技术要求 spec 为 GB 直径段区间原文 vs 样品规格 inspection_specs
+  点值，DataEntryPage:603 全等过滤恒空）用户裁定先不管，挂账不修。
 - feat(calc-engine): 批2 公式一致性测试 + 引擎内核（spec
   `docs/superpowers/specs/2026-11-11-calc-engine-design.md` §3.1/§3.2/§5/§8）——
   内核四文件 `src/lib/calc-engine/`（types/§5 API 形状、functions/PI+ROUND_HALF_EVEN
