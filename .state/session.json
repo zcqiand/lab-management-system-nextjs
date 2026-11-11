@@ -1,26 +1,30 @@
 {
-  "current_task": "表格卡三裁定收敛批收官（去表题/去底部技术要求下拉/录入面去复验方式行）；REQ-2026-038 余 T-2b 人批",
+  "current_task": "四裁定批收官（三卡建卡/单项评定全线退役/录入卡排序/跨参数误喂修复）；REQ-2026-038 余 T-2b 人批",
   "done": [
-    "用户裁定①②：表格卡不渲染「XX测定」表题行 + 底部技术要求下拉不重复出。落地：SchemaField.showLabel?:boolean（false 不渲染小标题，label 仍必填）、渲染器 hasReqSelectColumn（卡内有 req_select 列即不渲染底部下拉，requirement 落库不受影响）；12 张 rebar-mech 卡种子 showLabel:false 四镜像 byte-equal（shared 7c14715 → nextjs bd1c482）",
-    "用户裁定③：录入面样品卡上方「复验方式：…」行去除（详情页行保留；-retest 变体命中不受影响）；retestModeLabel import 退役",
-    "red-first：红证表题未消失 → 绿；data-entry+receipts 232 测试全过；双仓 gate L0-L5 全绿；TRACE_MAP trace 564；live 探针 showLabel:False+computed:True+showDisplay:False 过",
-    "用户报障「保存了重开不回填」排查：保存→回填链路完好（API round-trip ext.strengthTable 实证）；根因=dev server 数据层是 fixtures 内存单例，进程重启即清零回种子——本会话两次重启（刷种子缓存）清掉了用户已录数据。非代码 bug，不修；告知用户重启即丢",
-    "commits: shared 7c14715 / nextjs bd1c482 / suite gitlink 本批"
+    "裁定①单项评定手选全线退役：schema 卡+通用采集卡全撤；manualVerdict/MANUAL_VERDICTS 算法域删除；测试四处翻转（cementStrength/dataEntryModelDispatch/DynamicFormRenderer/ReceiptDetailPage）",
+    "裁定②三卡按报告模板建卡：algorithms 新 rebar_bend（任一裂纹=不合格/全无裂纹=合格/未录完空）与 weight_deviation（(W−ρΣL)/(ρΣL)×100 保留 1 位，模板数字 −2.7 verified）；schema 列模式 select（options 种子携带，string[] 袋加宽，setStructuredCellStr 不触发列内重算）；种子三卡+三 RN-102-1 links+IP-0153 verified ±5.5 回填（shared 3ee813c→nextjs 1d3b059 四镜像）",
+    "裁定③录入卡排序：DataEntryPage REBAR_ENTRY_ORDER 稳定排序（屈服→抗拉→Agt→断后伸长率→强屈比→超强比→弯曲→反向弯曲→重量偏差；全局 dict sort_order 未动——148-155 被其他参数占用）",
+    "附带修复：reqOptions 按参数过滤（verified && inspectionParameterCode===p.code）——此前未过滤，伸长率/Agt 卡会错拿 IP-0086 ≥400 行误判",
+    "env 契约进 WEAVIATE_* 三键（人裁「三键进 .env.example」；example/production/test 占位值+deploy append_if_missing 四处同步；真值只在 gitignored .env.local）",
+    "门禁双仓 L0-L5 全绿；全量 vitest 568 passed/1 skipped；TRACE_MAP trace 重建；live 探针 27 interfaces、三卡 rows/select options/computed/showDisplay 全对、IP-0153 verified 三行 min/max 齐"
   ],
   "next": [
-    "T-2b 人批：reviewed → verified（批后各牌号行进标准要求下拉参与自动评定；当前下拉只有 HRB400 ≥400 verified 行）",
-    "T-4 可选扩标准维度分析；方案 B（dimensionDeps 进 shared 种子）待人批",
-    "提醒用户：dev fixtures 内存态，重启清零；要持久化需另批（seed:db 落 PG 或 fixtures 落盘）"
+    "T-2b 人批：reviewed → verified（70 行；批后进下拉/自动评定）",
+    "报告模板 data binding：新三卡的 sections 路径（report-template 面）另批",
+    "dev fixtures 内存态持久化路线待人裁（seed:db 落 PG 或 fixtures 落盘）"
   ],
   "open_questions": [
     "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore",
-    "fixtures getTestRecord(id) 对 POST 新建记录 404（list 能见、id 路由查不到——fixtures 内部 id 映射差异），探针记录 TR-mwc15xsw 未清、重启自动消失；值得另批查"
+    "fixtures getTestRecord(id) 对 POST 新建记录 404（list 能见、id 路由查不到），值得另批查",
+    "L0.5 拦下 .env.local 三键 WEAVIATE_*（今 20:57 外部写入，本会话未写过）——已按人裁进契约，键来源（另一个 Weaviate 探索会话？）未确认"
   ],
   "dont": [
     "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server（两道缓存独立陈旧）",
     "dev server 数据是内存态：重启=用户已录数据全丢；刷缓存重启前先告知用户",
+    "TaskStop 杀 dev server 只杀 npm 壳，node 子进程成孤儿占 5201——重启前 Get-NetTCPConnection 查 5201 杀 PID",
+    "gate 全过但 [FAIL] L4 且 vitest 报 Errors N=forks worker 启动超时=负载假红：先杀 dev server 空载复跑再定性",
+    "重定向写 _work 日志有时被 pre_bash_guard 误拒（启发式认成 scripts/）——run_in_background 不落文件即可",
     "打开 docx 模板后记得删 ~$ 锁文件，否则 shared 模板 parity 门假红",
-    "seed:db 吃 node_modules file: 副本——seeds 改后先刷 node_modules",
     "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判"
   ]
 }
