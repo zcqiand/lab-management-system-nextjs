@@ -98,10 +98,11 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
 
   fnTest(
     ["M03.F03.I02"],
-    "样品卡上方显示 判定依据/检测参数 + 复验方式，不显示检测依据（2026-11-11 用户裁定）",
+    "样品卡上方显示 判定依据/检测参数，不显示检测依据与复验方式（2026-11-11 用户裁定，复验方式同日追加裁掉）",
     async () => {
       // 2026-11-11 用户裁定：数据录入弹窗当前样品行之前补接样单依据信息；
-      // 检测依据不出现在录入面（留在接样单详情页）；复验方式入卡与详情。
+      // 检测依据不出现在录入面（留在接样单详情页）；复验方式同样不显示
+      // （追加裁定——详情页已可查；-retest 变体命中逻辑不受影响）。
       server.use(
         http.get("*/api/inspection/parameters*", () =>
           HttpResponse.json({
@@ -137,7 +138,7 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
       expect(text).toContain("判定依据：GB 1499.2-2024 钢筋混凝土用钢 第2部分");
       expect(text).not.toContain("检测依据：");
       expect(text).toContain("检测参数：屈服强度、抗拉强度");
-      expect(text).toContain("复验方式：双倍复验");
+      expect(text).not.toContain("复验方式：");
     },
   );
 

@@ -360,7 +360,8 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
       {
         field: "strengthTable",
         type: "table",
-        label: "力学结构化表",
+        label: "屈服强度测定",
+        showLabel: false,
         rows: 2,
         columns: [
           { field: "loads", label: "荷载 (kN)", mode: "input" },
@@ -438,6 +439,26 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     expect(screen.queryByText(/屈服强度均值 \(MPa\)：/)).toBeNull();
     // 自动已判定 → 手选下拉也不出现
     expect(screen.queryByLabelText("单项评定")).toBeNull();
+  });
+
+  it("不出表格小标题与底部技术要求下拉（2026-11-11 用户裁定：卡头已命名+逐行标准要求已够）", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          onChange,
+          config: yieldTopComputed,
+          techReqs: [REQ],
+          sampleSpecification: "Φ25",
+        })}
+      />,
+    );
+    // showLabel:false → 不渲染「屈服强度测定」小标题
+    expect(screen.queryByText("屈服强度测定")).toBeNull();
+    // 卡内已有逐行「标准要求」列 → 不再渲染底部「技术要求」下拉（重复选择器）
+    expect(screen.queryByLabelText("技术要求")).toBeNull();
+    // 逐行标准要求下拉仍在（req_select 列，aria=`第 N 行 标准要求`）
+    expect(screen.getAllByLabelText(/第 \d+ 行 标准要求/).length).toBeGreaterThan(0);
   });
 });
 

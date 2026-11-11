@@ -306,6 +306,12 @@ function SchemaForm({
   });
   const showManualVerdict =
     !autoVerdict && !!manualVerdictOptions && (!selReq || hasAnyInput);
+  // 卡内已有逐行「标准要求」列（req_select）→ 底部技术要求下拉不重复渲染
+  const hasReqSelectColumn = schema.fields.some(
+    (f) =>
+      Array.isArray(f.columns) &&
+      f.columns.some((c) => typeof c === "object" && c !== null && c.mode === "req_select"),
+  );
 
   const emitWith = useCallback(
     (nextValues: Record<string, unknown>, extra?: Partial<TestRecord>) => {
@@ -669,10 +675,12 @@ function SchemaForm({
           };
           return (
             <div key={f.field} className="text-xs space-y-2">
-              <div className="text-gray-500">
-                {f.label}
-                {f.required ? <span className="text-red-500"> *</span> : null}
-              </div>
+              {f.showLabel !== false && (
+                <div className="text-gray-500">
+                  {f.label}
+                  {f.required ? <span className="text-red-500"> *</span> : null}
+                </div>
+              )}
               <table className="w-full text-xs border-collapse">
                 <thead className="text-gray-500">
                   <tr>
@@ -893,7 +901,10 @@ function SchemaForm({
 
       {schema.fields.map(renderField)}
 
-      {needsTechReq && (
+      {/* 底部技术要求下拉：卡内已有逐行「标准要求」列（req_select）时不重复渲染
+          （2026-11-11 用户裁定；requirement 落库路径不受影响——emitWith 仍按
+          needsTechReq && selReq 上报，仅是选择器由行内列承担） */}
+      {needsTechReq && !hasReqSelectColumn && (
         <div className="text-xs flex items-center gap-3 bg-gray-50 rounded p-2">
           <span className="text-gray-500">
             技术要求

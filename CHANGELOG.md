@@ -3,24 +3,33 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+
 - fix(data-entry): 机械性能表格卡自动评定修复（2026-11-11 用户报障「保存了但没有
   自动评定」）：rebar-mech-* 表格卡 config 只有列级 computed（逐行算强度），顶层无
   computed → schema.computed 派发从不发生 → 算法域 verdict 产物永不进 outputs，
   单项评定恒「未评定」、requirement 文本也不落。修两件（red-first，红证
   `expected undefined to be '合格'`）：
   ① DynamicFormRenderer 派发 computed 前把表格列袋提升为顶层键
-   （hoistTableBags：values["strengthTable"]={loads:[...]} → ctx.values["loads"]），
-   持久化形状不变；算法域零改动（steel_tensile/elongation/比值本就产 verdict）。
+  （hoistTableBags：values["strengthTable"]={loads:[...]} → ctx.values["loads"]），
+  持久化形状不变；算法域零改动（steel_tensile/elongation/比值本就产 verdict）。
   ② 种子给 12 张机械表格卡补顶层 computed（yield/tensile/连接件×2 及 4 retest=
-   steel_tensile；elongation/agt=elongation(+variant agt)；强屈比/超强比=
-   yield_ratio/super_ratio）——shared/seeds SSOT → src/seeds byte-copy →
-   vendor/msw + src/data/generated camel 镜像四方同步（byte-equal 验过）。
+  steel_tensile；elongation/agt=elongation(+variant agt)；强屈比/超强比=
+  yield_ratio/super_ratio）——shared/seeds SSOT → src/seeds byte-copy →
+  vendor/msw + src/data/generated camel 镜像四方同步（byte-equal 验过）。
   覆盖测试 DynamicFormRenderer.dom.test.tsx 表格卡顶层 computed 自动评定两支。
   **追加裁定（同日）**：不要均值 display 行、不要手选单项评定——顶层 computed 增
   `showDisplay:false`（schema.ts 新可选键，12 卡种子同步）；手选「单项评定」收敛为
   只在「无技术要求可自动」或「已输入但自动判不了」时兜底出现（自动可达的空卡不显示，
   自动已判定不显示；水泥卡「无技术要求回退手选」锚保持）。live 探针
   config.computed=True + showDisplay=False 过。
+  **二次追加裁定（同日，用户截图圈「屈服强度测定」表题+底部「技术要求」下拉）**：
+  两处冗余一并去掉——① schema.ts 新可选键 `showLabel:false`（不渲染字段小标题；
+  label 仍必填供 parseField/aria），12 张 rebar-mech 卡 table 字段种子置 false
+  （卡头已命名，表题重复；四镜像同节奏 byte-equal）；② 渲染器 `hasReqSelectColumn`
+  检测——卡内已有逐行「标准要求」列（req_select）时底部技术要求下拉不重复渲染
+  （requirement 落库不受影响，emitWith 仍按 needsTechReq && selReq 上报，选择器
+  由行内列承担；水泥卡无 req_select 列照旧显示）。red-first：红证
+  `expected <div class="text-gray-500"></div> to be null`（表题未消失）→ 三支绿。
   **指纹加固**：vendor 种子改后 node_modules file: 副本 + .next 缓存双重陈旧——
   rm -rf node_modules/@lab && npm install 且 rm -rf .next 后重启 dev server，
   live 探针（native-login + GET /api/param-interfaces）config.computed=True 过。
@@ -35,6 +44,10 @@
   ③ 详情信息区新增「复验方式」行；录入样品卡上方显示 复验方式（双倍复验时
   -retest 界面变体优先、rows 翻倍逻辑不变）。新增 src/features/receipts/retestMode.ts
   标签映射；fnTest M03.F09.I02 详情复验行。双仓 gate 全绿。
+  **追加裁定（同日，用户「复验方式：双倍复验 界面上不要」）**：录入面样品卡上方
+  的「复验方式：…」信息行去掉（详情页行保留可查；-retest 变体命中/rows 翻倍
+  逻辑不受影响）——DataEntryPage 删该行 + 退役 retestModeLabel import，锚测试
+  M03.F03.I02 断言翻转（not.toContain("复验方式：")）。
 - feat(seeds): T-2 人核通过 → 70 行转 **reviewed** 并入三镜像（2026-11-11 人裁）：
   vendor 168→238 / src+shared 32→102（byte-equal），状态 reviewed（转 verified 待
   T-2b 人批）；整数限值回填 min_value（≥400/≥16 与现网行同款），小数留 expression
@@ -147,7 +160,7 @@
 - 测试：rebarExtInterfaces ×7（标距口径/agt/super_ratio/yield_ratio 回归）+
   渲染器结构化列/跨记录预填 dom；全量 vitest 546 绿。
 
- — 2026-11-07
+— 2026-11-07
 
 ### Changed — 动态表单结构化表格列（2026-11-10 人裁「落这个批」）
 
@@ -155,8 +168,8 @@
   序号｜屈服荷载(手输)｜屈服强度(逐行算)｜标准要求(静态)｜越限标红；8 种字段类型
   表达不了「列级 mode」。
 - **渲染器扩展**：`SchemaTableColumn {field,label,mode:input|computed|static,
-  algorithm?,text?}` + `SchemaField.columns` 数字|对象数组 union + `highlight
-  {column,rule{op,value}}`；数据形状 `data[field]={[col.field]:number[]}`（按列
+algorithm?,text?}` + `SchemaField.columns` 数字|对象数组 union + `highlight
+{column,rule{op,value}}`；数据形状 `data[field]={[col.field]:number[]}`（按列
   数组存，报表模板 `record:参数:列键` 路径可直取）；computed 列逐行派发
   `variant ?? algorithm`（与 SchemaComputed 同域）。
 - **种子**：四个钢筋力学接口（yield/tensile + connection 两变体）转结构化表格，
@@ -173,7 +186,7 @@
   重灌后 4 接口 config 已是 strengthTable 形状。
 - 运维指纹复验：node_modules/@lab/management-system-msw（file: 拷贝）npm install
   不重拷（lock 未变）——改 vendor 种子须 `rm -rf node_modules/@lab/... && npm
-  install`，且 .next 不追踪 vendor 变化须一并 rm -rf .next。
+install`，且 .next 不追踪 vendor 变化须一并 rm -rf .next。
 
 ### Fixed — seed:db 三处 ADR-0055/0056 漏网 + lab_dev 重灌 schema 化种子（2026-11-10）
 
@@ -260,7 +273,7 @@
 - **catalog 四表全局共享**（六裁定 #1/#2 人批）：catalogCfg 去 tenantCol，
   dict 层 `if (cfg.tenantCol)` 守卫自动忽略 tenantId 参数；认证 401 边界不变，
   数据面全局。DictCfg 新增 `junctionDirect` 机制（`exists where from=<值> and
-  to=code` 的真值匹配，区别于 reverse「挂链即保留」怪癖语义）；objects
+to=code` 的真值匹配，区别于 reverse「挂链即保留」怪癖语义）；objects
   `?inspectionSpecialtyCode=` 直挂列退役后走 junction 值过滤（六裁定 #5）。
 - **时间列空串兜底退役**（timestamptz 化连带，4 处）：createReportNameDb /
   updateReportNameDb / createContractDb / updateContractDb 的 `?? ""` →

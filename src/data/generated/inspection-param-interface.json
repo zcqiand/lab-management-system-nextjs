@@ -20,7 +20,9 @@
           "field": "strengths",
           "algorithm": "compressive_strength",
           "variant": "gb17671_compress",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗压强度 (MPa)"
         }
       ],
@@ -52,7 +54,9 @@
           "field": "strengths",
           "algorithm": "flexural_strength",
           "variant": "gb17671_flexural",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗折强度 (MPa)"
         }
       ],
@@ -84,7 +88,9 @@
         {
           "field": "strengths",
           "algorithm": "compressive_strength",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗压强度代表值"
         }
       ],
@@ -115,7 +121,10 @@
           "type": "select_series",
           "label": "渗水情况",
           "count": 6,
-          "options": ["未渗", "已渗"]
+          "options": [
+            "未渗",
+            "已渗"
+          ]
         }
       ],
       "computed": [
@@ -123,7 +132,10 @@
           "field": "grade",
           "algorithm": "formula",
           "variant": "permeability_grade",
-          "from": ["pressures", "seepage"],
+          "from": [
+            "pressures",
+            "seepage"
+          ],
           "label": "抗渗等级"
         }
       ]
@@ -175,7 +187,9 @@
         {
           "field": "strengths",
           "algorithm": "compressive_strength",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗压强度 (MPa)"
         }
       ],
@@ -219,7 +233,9 @@
           "field": "cumulativeRetains",
           "algorithm": "formula",
           "variant": "gradation",
-          "from": ["sieveRetains"],
+          "from": [
+            "sieveRetains"
+          ],
           "label": "累计筛余 / 细度模数"
         }
       ],
@@ -295,21 +311,29 @@
               "op": "lt",
               "value": 540
             }
-          }
+          },
+          "showLabel": false
         },
         {
           "field": "fractureLocations",
           "type": "select_series",
           "label": "断裂位置",
           "count": 3,
-          "options": ["母材断裂", "断于接头", "热影响区断裂", "其他"]
+          "options": [
+            "母材断裂",
+            "断于接头",
+            "热影响区断裂",
+            "其他"
+          ]
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "接头抗拉强度均值 (MPa)",
           "showDisplay": false
         }
@@ -360,14 +384,17 @@
               "op": "lt",
               "value": 400
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "接头屈服强度均值 (MPa)",
           "showDisplay": false
         }
@@ -411,14 +438,18 @@
               "label": "标准要求",
               "mode": "req_select"
             }
-          ]
+          ],
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "elongation",
-          "from": ["gaugeLengths", "ratios"],
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
           "label": "断后伸长率均值 (%)",
           "showDisplay": false
         }
@@ -470,14 +501,17 @@
               "op": "lt",
               "value": 540
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗拉强度均值 (MPa)",
           "showDisplay": false
         }
@@ -528,14 +562,17 @@
               "op": "lt",
               "value": 400
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "屈服强度均值 (MPa)",
           "showDisplay": false
         }
@@ -569,14 +606,18 @@
               "label": "标准要求",
               "mode": "req_select"
             }
-          ]
+          ],
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "yield_ratio",
-          "from": ["gaugeLengths", "ratios"],
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
           "label": "强屈比均值",
           "showDisplay": false
         }
@@ -608,7 +649,10 @@
           "label": "弯曲结果",
           "count": 3,
           "defaultValue": "合格",
-          "options": ["合格", "不合格"]
+          "options": [
+            "合格",
+            "不合格"
+          ]
         }
       ],
       "computed": [
@@ -616,7 +660,9 @@
           "field": "verdictDraft",
           "algorithm": "manual",
           "variant": "welding_bend",
-          "from": ["results"],
+          "from": [
+            "results"
+          ],
           "label": "弯曲性能评定"
         }
       ]
@@ -658,7 +704,9 @@
           "field": "strengths",
           "algorithm": "steel_tensile",
           "variant": "welding_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗拉强度 (MPa)"
         }
       ],
@@ -698,7 +746,10 @@
           "field": "peak",
           "algorithm": "formula",
           "variant": "compaction_peak",
-          "from": ["dryDensities", "waterContents"],
+          "from": [
+            "dryDensities",
+            "waterContents"
+          ],
           "label": "最大干密度 / 最优含水率"
         }
       ]
@@ -767,7 +818,10 @@
           "field": "degrees",
           "algorithm": "formula",
           "variant": "compaction_degree",
-          "from": ["wetDensities", "waterContents"],
+          "from": [
+            "wetDensities",
+            "waterContents"
+          ],
           "label": "压实度 (%)"
         }
       ],
@@ -839,7 +893,10 @@
           "field": "degrees",
           "algorithm": "formula",
           "variant": "compaction_degree",
-          "from": ["wetDensities", "waterContents"],
+          "from": [
+            "wetDensities",
+            "waterContents"
+          ],
           "label": "压实度 (%)"
         }
       ],
@@ -892,14 +949,17 @@
               "op": "lt",
               "value": 400
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "屈服强度均值 (MPa)",
           "showDisplay": false
         }
@@ -950,14 +1010,17 @@
               "op": "lt",
               "value": 540
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "抗拉强度均值 (MPa)",
           "showDisplay": false
         }
@@ -1008,14 +1071,17 @@
               "op": "lt",
               "value": 400
             }
-          }
+          },
+          "showLabel": false
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "接头屈服强度均值 (MPa)",
           "showDisplay": false
         }
@@ -1066,21 +1132,29 @@
               "op": "lt",
               "value": 540
             }
-          }
+          },
+          "showLabel": false
         },
         {
           "field": "fractureLocations",
           "type": "select_series",
           "label": "断裂位置",
           "count": 6,
-          "options": ["母材断裂", "断于接头", "热影响区断裂", "其他"]
+          "options": [
+            "母材断裂",
+            "断于接头",
+            "热影响区断裂",
+            "其他"
+          ]
         }
       ],
       "computed": [
         {
           "field": "mean",
           "algorithm": "steel_tensile",
-          "from": ["loads"],
+          "from": [
+            "loads"
+          ],
           "label": "接头抗拉强度均值 (MPa)",
           "showDisplay": false
         }
@@ -1088,5 +1162,111 @@
     },
     "createdAt": "2026-01-01T00:00:00Z",
     "updatedAt": "2026-01-01T00:00:00Z"
+  },
+  {
+    "code": "rebar-mech-agt",
+    "name": "最大力总伸长率界面",
+    "description": "Agt 标距口径逐行计算（2026-11-10 人裁，从 rebar-mech-elongation 拆分）",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "agtTable",
+          "type": "table",
+          "label": "最大力总伸长率测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "gaugeLengths",
+              "label": "原始标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "fractureLengths",
+              "label": "断后标距 (mm)",
+              "mode": "input"
+            },
+            {
+              "field": "strengths",
+              "label": "最大力总伸长率 (%)",
+              "mode": "computed",
+              "algorithm": "elongation",
+              "variant": "agt",
+              "decimals": 1
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "showLabel": false
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "elongation",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "最大力总伸长率均值 (%)",
+          "variant": "agt",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
+    "code": "rebar-mech-super-ratio",
+    "name": "超强比界面",
+    "description": "实测屈服/标准屈服联立计算（2026-11-10 人裁，从 rebar-mech-yield-ratio 拆分）",
+    "version": 2,
+    "config": {
+      "fields": [
+        {
+          "field": "superRatioTable",
+          "type": "table",
+          "label": "超强比测定",
+          "rows": 2,
+          "columns": [
+            {
+              "field": "superRatios",
+              "label": "超强比",
+              "mode": "computed",
+              "algorithm": "auto_calc_ratio",
+              "variant": "super_ratio",
+              "decimals": 2
+            },
+            {
+              "field": "req",
+              "label": "标准要求",
+              "mode": "req_select"
+            }
+          ],
+          "showLabel": false
+        }
+      ],
+      "computed": [
+        {
+          "field": "mean",
+          "algorithm": "auto_calc_ratio",
+          "from": [
+            "gaugeLengths",
+            "ratios"
+          ],
+          "label": "超强比均值",
+          "variant": "super_ratio",
+          "showDisplay": false
+        }
+      ],
+      "params": {}
+    },
+    "createdAt": "",
+    "updatedAt": ""
   }
 ]

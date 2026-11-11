@@ -54,6 +54,9 @@ export interface SchemaField {
   rowExtras?: SchemaRowExtra[];
   /** 越限红显（结构化列形态）：column 命中 rule 时该格标红；0/未填不标 */
   highlight?: SchemaTableHighlight;
+  /** false = 不渲染字段小标题（机械表格卡用：卡头已命名，表题重复——
+   * 2026-11-11 用户裁定）。label 仍必填（parseField 契约 + aria 备用）。 */
+  showLabel?: boolean;
 }
 
 /**
