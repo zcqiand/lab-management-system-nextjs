@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): 维度依赖机器门落地（REQ-2026-038 T-5 **方案 A**，2026-11-11 人裁
+  「先走 A；依赖须标准分析」）：`src/seeds/parameter-dimension-deps.ts` 写死
+  GB 1499.2-2024 依赖表（表6 力学=仅牌号 / 表7 弯曲=牌号+规格 / 表4 重量=仅规格 /
+  等级·型号·筛径全参数禁填），`tests/seeds/param-dimension-deps.test.ts` 三不变式
+  （fixtures 面 + DB 种子面无越维 + 机器门真的拦，锚 M06.F06.I01，red-first 红→绿）。
+  只对已分析标准设门；升级方案 B（依赖表搬进检测参数种子、全家族共用）动 shared
+  契约须人批，后置。本门可拦下本次全部 Φ22/一级 污染行于造数时刻。
 - fix(seeds): 钢筋力学技术要求剥 spec/grade（2026-11-11 人裁定：力学性能只跟牌号，
   规格与等级必须空；grade 对 GB 1499.2 全参数清空，spec 仅弯曲/重量类保留）。
   根因 git 考古：污染来自已删 msw 仓模板克隆式造数（E 牌号行 remark 留痕
