@@ -1,0 +1,124 @@
+// 一致性测试（批 2）：spec §批2——解析批 1 填充的种子表达式，喂同一组输入，
+// 与 REGISTRY 代码结果逐位对照。公式原文取自 vendor 种子（公式被改即红）。
+// 用例 4 = GB/T 8170 偏差钉住（spec §9-1 已确认偏差）：引擎五成双 / 现行代码 half-up。
+// 批 3a 修 half-up 时：code 断言 1.13 → 1.12，本用例转为全等价（开门钥匙）。
+import { describe, expect, it } from "vitest";
+import vendorCalcMethods from "../../../vendor/msw/src/seeds/inspection-calculation-method.json";
+import { REGISTRY } from "@/features/data-entry/models/algorithms";
+import type { AlgorithmContext } from "@/features/data-entry/models/algorithms";
+import { evaluateFormula } from "@/lib/calc-engine/evaluate";
+import type { CalcOutput } from "@/lib/calc-engine/types";
+
+type Row = Record<string, unknown>;
+
+// 从 vendor 种子取 formula 原文（parameter + sortOrder 选普通行，非机械连接重复行）。
+function vendorFormula(parameter: string, sortOrder: number): string {
+  const row = (vendorCalcMethods as Row[]).find(
+    (r) => r.inspectionParameterCode === parameter && r.sortOrder === sortOrder,
+  );
+  if (!row || typeof row.formula !== "string" || row.formula.length === 0) {
+    throw new Error(`vendor formula missing for ${parameter} sort=${sortOrder}`);
+  }
+  return row.formula;
+}
+
+function ctx(overrides: Partial<AlgorithmContext>): AlgorithmContext {
+  return {
+    values: {},
+    params: {},
+    specimenCount: 2,
+    techReq: undefined,
+    techReqId: "",
+    techReqLabel: "",
+    crossRecord: undefined,
+    ...overrides,
+  };
+}
+
+function engineStrengths(
+  formula: string,
+  contexts: Record<string, number>[],
+): CalcOutput {
+  return evaluateFormula({ formula, contexts });
+}
+
+/** 双侧非全零哨兵（防双双挂零假绿）。 */
+function expectNonZero(values: unknown[]): void {
+  expect(values.some((v) => typeof v === "number" && v > 0)).toBe(true);
+}
+
+describe("一致性：种子公式 × REGISTRY 代码", () => {
+  it("用例1 强度：steel_tensile 逐位等价", () => {
+    const loads = [82.4, 96.15, 63.8];
+    const dias = [25, 25, 25];
+    const code = REGISTRY["steel_tensile"]!(
+      ctx({ values: { loads, diameters: dias }, specimenCount: 3 }),
+    );
+    const engine = engineStrengths(vendorFormula("IP-0087", 4), [
+      { Fm: 82400, d: 25 },
+      { Fm: 96150, d: 25 },
+      { Fm: 63800, d: 25 },
+    ]);
+    const codeStrengths = code.data["strengths"] as unknown[];
+    expect(codeStrengths).toEqual(engine.strengths);
+    expectNonZero(codeStrengths);
+  });
+
+  it("用例2 强屈比：yield_ratio 联立自动逐位等价", () => {
+    const t = [561.1, 583.6];
+    const y = [412.3, 445.2];
+    const code = REGISTRY["yield_ratio"]!(
+      ctx({ crossRecord: { tensileStrengths: t, yieldStrengths: y }, specimenCount: 2 }),
+    );
+    const engine = engineStrengths(vendorFormula("IP-0559", 9), [
+      { Rm: 561.1, ReH: 412.3 },
+      { Rm: 583.6, ReH: 445.2 },
+    ]);
+    const codeStrengths = code.data["strengths"] as unknown[];
+    expect(codeStrengths).toEqual(engine.strengths);
+    expectNonZero(codeStrengths);
+  });
+
+  it("用例3 超强比：super_ratio 联立自动逐位等价", () => {
+    const y = [412.3, 445.2];
+    const code = REGISTRY["super_ratio"]!(
+      ctx({
+        crossRecord: { yieldStrengths: y, specStandardYield: 400 },
+        specimenCount: 2,
+      }),
+    );
+    const engine = engineStrengths(vendorFormula("IP-0560", 10), [
+      { ReH: 412.3, ReH_spec: 400 },
+      { ReH: 445.2, ReH_spec: 400 },
+    ]);
+    // super_ratio 的 data 键 = superRatios（2026-11-10 人裁：与 yield_ratio strengths 防撞键）
+    const codeStrengths = code.data["superRatios"] as unknown[];
+    expect(codeStrengths).toEqual(engine.strengths);
+    expectNonZero(codeStrengths);
+  });
+
+  it("用例4 偏差钉住：1.125 五成双=1.12 vs half-up=1.13（批 3a 修 half-up 后 code 断言改 1.12）", () => {
+    // 强屈比 tie：Rm=450/ReH=400 精确 1.125
+    const engine = engineStrengths(vendorFormula("IP-0559", 9), [{ Rm: 450, ReH: 400 }]);
+    expect(engine.strengths).toEqual([1.12]);
+    const code = REGISTRY["yield_ratio"]!(
+      ctx({
+        crossRecord: { tensileStrengths: [450], yieldStrengths: [400] },
+        specimenCount: 1,
+      }),
+    );
+    expect(code.data["strengths"]).toEqual([1.13]);
+    // 超强比 tie：ReH=405/ReH_spec=360 同 1.125
+    const engineSuper = engineStrengths(vendorFormula("IP-0560", 10), [
+      { ReH: 405, ReH_spec: 360 },
+    ]);
+    expect(engineSuper.strengths).toEqual([1.12]);
+    const codeSuper = REGISTRY["super_ratio"]!(
+      ctx({
+        crossRecord: { yieldStrengths: [405], specStandardYield: 360 },
+        specimenCount: 1,
+      }),
+    );
+    expect(codeSuper.data["superRatios"]).toEqual([1.13]);
+  });
+});
