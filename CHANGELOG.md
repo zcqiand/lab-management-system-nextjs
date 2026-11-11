@@ -3,6 +3,24 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(calc-engine): 批2 公式一致性测试 + 引擎内核（spec
+  `docs/superpowers/specs/2026-11-11-calc-engine-design.md` §3.1/§3.2/§5/§8）——
+  内核四文件 `src/lib/calc-engine/`（types/§5 API 形状、functions/PI+ROUND_HALF_EVEN
+  GB/T 8170 五成双、parser/递归下降文法 ^右结合大小写敏感 fail-fast 带位置、
+  evaluate/null 语义错误路径 禁 eval 自研遍历器）；单元测试 15 用例（文法/函数/
+  错误路径/epsilon 浮点噪声）；一致性测试 `tests/lib/calc-engine/consistency.test.ts`
+  四用例：公式原文取自 vendor 种子（公式被改即红），引擎×REGISTRY 三参数逐位
+  等价 + 偏差钉住（1.125：引擎 1.12 五成双 / 现行代码 1.13 half-up，spec §9-1
+  已确认偏差）——批 3a 修 half-up 时 code 断言 1.13→1.12 转全等价（开门钥匙）。
+  连带清偿批 1 终审延账：generated 镜像回填 vendor 缺口 5 行（IP-0190/0226/0227/
+  0456/0577，e793209 拷贝时点即缺）；不变式测试防假绿护栏（全文件 multiset 键补
+  reportNameCode + 绝对计数 20/11 + formula 全域扫描）。引擎 mean=有效组全精度
+  均值不修约（展示口径批 3a 人审）。
+- chore(seeds): RECEIPT-FM-0017 retest_mode double→none（2026-11-11 用户裁定「WS-2026-F0017
+  数据改成非复验报告」）：live lab_dev 已 PUT 落库（round-trip 验过）；种子双侧
+  （src/seeds + shared byte-copy）同改，防下次 seed:db 翻回。vendor receipts 镜像
+  本为空数组（receipts 不进 vendor），无 camel 面。FM-0017 录入卡将走基础版
+  （非 -retest 变体）。
 - fix(data-entry): 反向弯曲界面修复——IP-0152 旧占位链退役（2026-11-11 用户报障
   「反向弯曲界面没有改过来」）：RN-102-1 下 IP-0152 同时挂旧占位链
   （→rebar-mech-tensile，2026-01-01 时代占位）与新模板卡链（→rebar-reverse-bend），
