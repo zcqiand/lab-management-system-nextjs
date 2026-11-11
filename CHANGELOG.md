@@ -485,6 +485,27 @@ specialties 200），病灶在前端注入链——
 
 ### 兄弟仓同步清单（「同步其他仓」照单回放，不依赖会话记忆）
 
+**种子面回放（2026-11-12 批新增：批1 formula + IP-0152 链退役 + 三新卡 + FM-0017）**
+
+- **适用仓**：消费 shared/seeds 的 lab 家族各仓（contract-test / e2e / react / vue /
+  angular / aspnetcore / springboot / rails / fastapi / laravel / go / ktor / django /
+  miniprogram / android / harmonyos / flutter / react-native / swift）。shared SSOT
+  侧已收口（`fc6f6c2` IP-0152 / `0033182` calc-methods 补欠账 / `fd52a2c` FM-0017），
+  各仓从 shared 重灌后核对：
+  1. `inspection_calculation_methods`：IP-0086/0087/0559/0560 formula 列定稿表达式 +
+     rounding_rule 文案改写「GB/T 8170 修约到 N（五成双）」+ 新增
+     `IP-0086|2|3`、`IP-0087|2|4` 两普通拉伸行（快照滞后面）。
+  2. `inspection_param_interfaces`：IP-0152 旧占位链（→rebar-mech-tensile）退役；
+     弯曲性能 / 反向弯曲 / 重量偏差三新卡 + RN-102-1 三 links；`IP-0153` verified
+     ±5.5 技术要求行。
+  3. `sample_receipts`：FM-0017 `retest_mode` double→none（非复验报告）。
+  4. 测试锚翻转：断言旧占位链 / 手选评定 / retest double 形状的测试须同口径翻转
+     （翻转清单见上方 [Unreleased] 各条目原文）。
+- **不回放项**：calc-engine 内核 + 一致性测试（nextjs 独有实现）；WEAVIATE 三键 env
+  契约（消费 Weaviate 的仓另立批次补）；`_work/` 全部过程件。
+- **预期态（2026-11-12 人裁）**：其他仓尚未回放，gate --all 对这些仓的红是预期，
+  非事故；回放批另起，照本清单逐仓执行。
+
 以下挂点均为 2026-11-07 当轮 grep 实测：
 
 **legacy-client token 注入修复（2026-11-09 批新增）**
