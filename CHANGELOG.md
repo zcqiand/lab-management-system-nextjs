@@ -3,6 +3,17 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): 批1 钢筋域 calc 行 formula 填充（2026-11-11 人审定稿表达式，spec
+  `docs/superpowers/specs/2026-11-11-calc-engine-design.md` §3.3）——IP-0086/0087
+  `ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)`、IP-0559 `ROUND_HALF_EVEN(Rm / ReH, 2)`、
+  IP-0560 `ROUND_HALF_EVEN(ReH / ReH_spec, 2)`；rounding_rule 同步改写为
+  「GB/T 8170 修约到 N（五成双）」文案（formula 唯一执行真源，本列降为文档）。
+  三镜像同步（vendor 灌库真源 / generated / src/seeds 快照）+ 漂移收口：快照补
+  IP-0086|2|3 与 IP-0087|2|4 普通拉伸行（vendor 自 msw 收容即有、快照 dump 滞后）。
+  种子不变式测试 `tests/seeds/calc-method-formula.test.ts` 三用例（逐字断言/行集
+  多重集/域外行不受扰）为批 2 引擎一致性校验前置。lab_dev 已重灌验证 formula 落库
+  （seeder dedupe 保最全行，普通行不入库属既有行为）。Weaviate 导入预览与键登记表
+  为 `_work/weaviate-preview/` 过程件，不提交。
 - chore(env): WEAVIATE_URL / WEAVIATE_API_KEY / WEAVIATE_COLLECTION 三键进 env 契约
   （2026-11-11 人裁「三键进 .env.example」）：.env.local 先行出现三键（Weaviate
   向量库技术要求导入探索），L0.5 拦下 example 外 key——三份进仓 env
