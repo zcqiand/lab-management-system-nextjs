@@ -1,34 +1,35 @@
 {
-  "current_task": "FM-0017 非复验收官（WS-2026-F0017）；批1/批2 calc-engine 并行批已收口；余 T-2b 人批",
+  "current_task": "标准推导生成管线设计待人批（specs/2026-11-12-standard-generation-design.md，builder-check 七问在 open_questions）；批 2 已收官，nextjs+shared 双仓绿，其他仓红=预期态",
   "done": [
-    "FM-0017 retest_mode double→none（2026-11-11 用户裁定「数据改成非复验报告」）：live lab_dev PUT 落库 round-trip 验过；种子双侧 byte-equal（src/seeds + shared fd52a2c）；nextjs 337bd44；vendor receipts 镜像本为空数组无 camel 面",
-    "反向弯曲界面修复收官（IP-0152 旧占位链退役，d0681cb）+ 三卡批 + env WEAVIATE 三键进契约（均前批）",
-    "并行会话批1（calc formula 填充）延账自清：26bff97 generated 五行回填+不变式防假绿护栏",
-    "并行会话批2（calc-engine 内核+一致性测试）收口：84c0c94 内核 + 8fab265 一致性测试",
-    "门禁双仓 L0-L5 全绿（nextjs 空载六跑方绿——前五跑均被并行会话 WIP 挡：批1 红测试瞬态、批2 格式×2/L3 类型错位×2；批2 的 L1 格式我代跑过 prettier --write 三次，纯机械零内容变更",
-    "suite gitlink 已推进双仓（本 handoff 同批落 suite 提交）"
+    "批 2 引擎内核+一致性测试 L0-L5 全绿（内核 84c0c94：src/lib/calc-engine/ 四文件；一致性 8fab265：tests/lib/calc-engine/consistency.test.ts 四用例，引擎×REGISTRY 三参数逐位等价 + 1.125 偏差钉住；收口 c830739）",
+    "兄弟仓种子面回放清单入 nextjs CHANGELOG（ce28982）：calc 行 formula+rounding 文案+2 新拉伸行 / IP-0152 链退役+三新卡+IP-0153 verified 行 / retest_mode none / 测试锚翻转——其他仓回放批照单执行",
+    "lab-shared 绿（HEAD fd52a2c，SSOT 侧收口 fc6f6c2+0033182+fd52a2c 由并行会话落），suite gitlink 已推进",
+    "gate --all 18 FAIL 定性收口（2026-11-12 人裁）：其他仓红=预期态（未回放 shared 推进），非事故；本仓+shared 绿；harmonyos L1 秒挂=codelinter 前置指纹；contract-test L2=--all 全停互斥；saas L5.inventory GET /admin/users 0挂=疑假红（saas-nextjs 已实现，--all 态漏扫）",
+    "suite e90985b：四份 docs 入库（calc spec/两批 plan/生成管线 spec）+ nextjs gitlink ce28982；根目录 nothing 杂物（gitlink diff dump）已清",
+    "标准推导生成管线设计稿落盘并过 builder-check（specs/2026-11-12-standard-generation-design.md）"
   ],
   "next": [
-    "T-2b 人批：reviewed → verified（70 行；批后进下拉/自动评定）",
-    "报告模板 data binding：新三卡的 sections 路径（report-template 面）另批",
-    "dev fixtures 内存态持久化路线待人裁（seed:db 落 PG 或 fixtures 落盘）",
-    "Weaviate 向量库技术要求导入真立项时走需求流程转正（env 三键已进契约）"
+    "第一步：人批生成管线设计稿七问（见 open_questions）——答完写进 spec 再走 writing-plans（批A：语义键字典+模板骨架×N）",
+    "批 3a 引擎接线（PLAN.md 迭代方向，前置已达成）：DynamicFormRenderer 按 calc 行 formula 非空改派发引擎；修 half-up→五成双时 consistency.test.ts 用例 4 code 断言 1.13→1.12",
+    "其他仓种子面回放批：照 nextjs CHANGELOG「兄弟仓同步清单（2026-11-12）」逐仓执行"
   ],
   "open_questions": [
-    "同模式疑点未裁定：IP-0560（超强比）RN-102-1 被旧链 →rebar-mech-yield-ratio 遮蔽（super-ratio 卡只有 global 链）；IP-0097（最大力总伸长率）RN-102-1 →elongation 遮蔽 global agt 卡——用户只报了反向弯曲，这两个是否也要换卡待人裁",
-    "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore",
-    "fixtures getTestRecord(id) 对 POST 新建记录 404（list 能见、id 路由查不到），值得另批查",
-    ".env.local 三键 WEAVIATE_* 键来源（另一个 Weaviate 探索会话？）未确认"
+    "①P2/P3 抽取内核 = 锚规则确定性 vs LLM 抽取（决定 LLM 依赖/env/成本/确定性）",
+    "②§6 验收基准方向：人工产物为准 vs 标准推导为准——屈服 IP-0086 人裁「录最大力 Fm」与 GB/T 228.1 FeH 口径存在方向性冲突，从标准重生成必然不一致",
+    "③标准换版通路：P1-c 双源交叉「与现行 verified 不一致即拒收」会拒掉合法换版限值——换版 = 新 version 行 + 旧行随 standard status=superseded 退役？",
+    "④无 REGISTRY 锚的新参数（P2 回归锚只护已有算法）首参数谁背书——首标准 100% 抽检兜住还是另设首例人核",
+    "⑤特殊评定分支（弯曲 4d 类）：LLM 产代码（须衔接机械门）vs 人工手写注册物（生成器只产分支候选+条文引用）",
+    "⑥生成物入 shared/seeds 的治理衔接：每标准一次 shared commit 人批（ADR-0042 白名单外）vs 扩白名单另立 ADR",
+    "⑦A/B/C 档键分级表全仓无定义，spec §6 验收依赖它——我可自裁补进 spec，批准后随批 A 落"
   ],
   "dont": [
-    "并行会话在同一工作区落 WIP 时门禁必被挡（L1 格式/L3 类型）：先 git status 分辨谁的在途文件，别当自己的红来修；等对方 commit 后复跑",
-    "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server（两道缓存独立陈旧）",
-    "dev server 数据是内存态：重启=用户已录数据全丢；刷缓存重启前先告知用户",
-    "TaskStop 杀 dev server 只杀 npm 壳，node 子进程成孤儿占 5201——重启前 Get-NetTCPConnection 查 5201 杀 PID",
-    "gate 全过但 [FAIL] L4 且 vitest 报 Errors N=forks worker 启动超时=负载假红：先杀 dev server 空载复跑再定性",
-    "重定向写 _work 日志有时被 pre_bash_guard 误拒（启发式认成 scripts/）——run_in_background 不落文件即可",
-    "gate.py 在 suite 根：在仓目录里跑 python scripts/gate.py 会 Errno 2 exit 2（环境错非门红）",
-    "打开 docx 模板后记得删 ~$ 锁文件，否则 shared 模板 parity 门假红",
-    "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判"
+    "其他仓 gate 红=预期态（未回放 shared 推进），勿隔离复跑/重建 DB 去「修」它——回放批照 CHANGELOG 清单走",
+    "不动其他仓（2026-11-12 用户明令，等回放批）；shared 仓已收口勿再碰",
+    "gate --all 负载假红指纹仍有效：单仓隔离复跑仍红才是真红；本次 10 仓复跑仍红但已被人裁定性为预期",
+    "写入通道 mojibake 前科：长 CJK payload Write 后必须回验（grep 关键句）；确定性 CJK 走 ASCII 脚本+canonical JSON",
+    "vitest「No test files found / no tests」常是 global-setup 崩的下游症状，别当根因修",
+    "vendor 种子改后 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server；TaskStop 杀壳留 node 孤儿占 5201，重启前查 PID",
+    "gate.py 在 suite 根跑，仓目录里跑会 Errno 2 exit 2（环境错非门红）",
+    "打开 docx 模板后删 ~$ 锁文件，否则 shared 模板 parity 门假红"
   ]
 }
