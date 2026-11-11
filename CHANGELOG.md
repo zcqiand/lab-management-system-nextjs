@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(data-entry): 反向弯曲界面修复——IP-0152 旧占位链退役（2026-11-11 用户报障
+  「反向弯曲界面没有改过来」）：RN-102-1 下 IP-0152 同时挂旧占位链
+  （→rebar-mech-tensile，2026-01-01 时代占位）与新模板卡链（→rebar-reverse-bend），
+  resolveInterfaceByParam 同层先登记者胜出（pool[0]）→ 旧链排前抢走解析，反向弯曲
+  一直渲染成抗拉表格卡。四镜像删旧链（shared/seeds ↔ src/seeds byte-equal +
+  generated/vendor camel；26/26/27/26 行）；resolveInterfaceByParam.test.ts 增真种子
+  回归锚三支（IP-0152/0155/0153 → 三新卡；red-first：红证恰 IP-0152 一条）。
+  shared 同 commit 字拷 26 行。
 - feat(seeds): 批1 钢筋域 calc 行 formula 填充（2026-11-11 人审定稿表达式，spec
   `docs/superpowers/specs/2026-11-11-calc-engine-design.md` §3.3）——IP-0086/0087
   `ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)`、IP-0559 `ROUND_HALF_EVEN(Rm / ReH, 2)`、

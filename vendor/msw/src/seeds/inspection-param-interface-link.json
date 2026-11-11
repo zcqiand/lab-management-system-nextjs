@@ -88,14 +88,6 @@
     "inspectionStandardCode": null
   },
   {
-    "inspectionParameterCode": "IP-0152",
-    "paramInterfaceCode": "rebar-mech-tensile",
-    "reportNameCode": "RN-102-1",
-    "createdAt": "",
-    "updatedAt": "",
-    "inspectionStandardCode": null
-  },
-  {
     "inspectionParameterCode": "IP-0559",
     "paramInterfaceCode": "rebar-mech-yield-ratio",
     "reportNameCode": "RN-102-1",

@@ -1,5 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
+import seedInterfaces from "../../../../src/seeds/inspection_param_interfaces.json";
+import seedLinks from "../../../../src/seeds/inspection_param_interface_links.json";
 
 /**
  * ADR-0056 第二波契约：componentPath / sortOrder / link.config 全部退役，
@@ -147,5 +149,36 @@ describe("resolveInterfaceByParam 作用域特异性（第二波裁定）", () =
     // 都不命中 → 通用兜底
     const r3 = resolveInterfaceByParam(ifaces2, links2, "RN-X");
     expect((r3["IP-9"]!.config as { tier: string }).tier).toBe("generic");
+  });
+});
+
+/**
+ * 真种子回归（2026-11-11 用户报障「反向弯曲界面没有改过来」）：
+ * RN-102-1 下 IP-0152 同时存在旧占位链（→rebar-mech-tensile，2026-01-01 时代）
+ * 与新模板卡链（→rebar-reverse-bend）——同层先登记者胜出，旧链排在前面抢走解析，
+ * 反向弯曲一直渲染成抗拉表格卡。裁定：反向弯曲按报告模板独立建卡，旧占位链退役。
+ */
+describe("真种子：RN-102-1 三新卡解析（2026-11-11 用户裁定批回归锚）", () => {
+  const ifaces = (
+    seedInterfaces as { code: string; version: number; config: unknown }[]
+  ).map((r) => ({ code: r.code, version: r.version, config: r.config })) as never[];
+  const links = (seedLinks as unknown as Record<string, string>[]).map((r) => ({
+    inspectionParameterCode: r["inspection_parameter_code"],
+    paramInterfaceCode: r["param_interface_code"],
+    reportNameCode: r["report_name_code"] || undefined,
+    inspectionStandardCode: r["inspection_standard_code"] || undefined,
+  })) as never[];
+
+  it("IP-0152 反向弯曲 → rebar-reverse-bend（旧占位链 rebar-mech-tensile 不再遮蔽）", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0152"]!.interfaceCode).toBe("rebar-reverse-bend");
+  });
+  it("IP-0155 弯曲性能 → rebar-bend（全局焊接链不被 RN-102-1 命中）", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0155"]!.interfaceCode).toBe("rebar-bend");
+  });
+  it("IP-0153 重量偏差 → rebar-weight-deviation", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0153"]!.interfaceCode).toBe("rebar-weight-deviation");
   });
 });

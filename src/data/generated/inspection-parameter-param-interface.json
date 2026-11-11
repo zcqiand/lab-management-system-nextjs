@@ -76,19 +76,6 @@
     "updatedAt": ""
   },
   {
-    "inspectionParameterCode": "IP-0152",
-    "paramInterfaceCode": "rebar-mech-tensile",
-    "reportNameCode": "RN-102-1",
-    "config": {
-      "formulaKey": "passthrough",
-      "specimenCount": 3,
-      "inputLabel": "反向弯曲形变 (mm)",
-      "valueLabel": "反向弯曲 (mm)"
-    },
-    "createdAt": "",
-    "updatedAt": ""
-  },
-  {
     "inspectionParameterCode": "IP-0559",
     "paramInterfaceCode": "rebar-mech-yield-ratio",
     "reportNameCode": "RN-102-1",
