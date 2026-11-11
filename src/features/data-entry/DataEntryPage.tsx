@@ -37,6 +37,7 @@ import type {
 import { DynamicFormRenderer } from "./DynamicFormRenderer";
 import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
 import { strengthsFromRecordResult } from "./models/rebar-mechanics";
+import { paramLabel, standardLabels } from "../receipts/detailLabels";
 import { useReportNameInterfaces } from "./models/reportNameInterface";
 import { parseFormSchema } from "./models/schema";
 
@@ -502,6 +503,22 @@ export function EntryModal({
                   )}
                   {selectedSample && (
                     <>
+                      {/* 接样单三行依据信息（2026-11-11 用户裁定，展示同接样单详情页）：
+                          判定依据/检测依据按 code+标准名称显示；检测参数按名称显示 */}
+                      <div className="text-xs text-gray-500 leading-relaxed">
+                        判定依据：
+                        {standardLabels(receipt.judgmentBasis, standards)}
+                      </div>
+                      <div className="text-xs text-gray-500 leading-relaxed">
+                        检测依据：
+                        {standardLabels(receipt.testingBasis, standards)}
+                      </div>
+                      <div className="text-xs text-gray-500 leading-relaxed">
+                        检测参数：
+                        {parameters
+                          .map((p) => paramLabel(p.code, parameters))
+                          .join("、") || "—"}
+                      </div>
                       <div className="text-xs text-gray-500 leading-relaxed">
                         当前样品：<b>{selectedSample.sampleCode ?? "—"}</b>
                         {selectedSample.sampleName &&

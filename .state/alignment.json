@@ -713,7 +713,8 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/task-assignment/TaskAssignmentCancel.dom.test.tsx::任务安排页 3 锚点存在"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/task-assignment/TaskAssignmentCancel.dom.test.tsx::任务安排页 3 锚点存在",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/report-name-judgment-basis.test.ts::每个报告名称 role=JUDGMENT 的挂链标准 ≤ 1"
       ],
       "entry": [
         "src/features/task-assignment/TaskAssignmentPage.tsx"
@@ -825,6 +826,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::footer「保存」按钮挂 M03.F03.I02 + 点击触发 PUT",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测依据/检测参数（标准带名称、参数按名称显示）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 提交触发 onSubmit with 表单值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 模式: 标题\"新建样品\"，表单为空",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::edit 模式: 填充 initialValues",

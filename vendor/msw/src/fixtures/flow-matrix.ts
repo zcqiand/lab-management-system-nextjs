@@ -69,6 +69,33 @@ const TENANT = "acme";
 const DATA_ENTRY_IDX = STAGES.indexOf("data_entry");
 const ISSUANCE_IDX = STAGES.indexOf("issuance");
 
+/**
+ * FM 样品 牌号/等级/型号 演示值（2026-11-11 用户裁定：数据录入样品行此前只有规格）。
+ * 取值源 = 该报告名称挂链对象的技术要求行首个非空字段（_work/fill-fm-sample-fields.py
+ * 派生），与 src/seeds/samples.json FM 行同源。手工裁定两处：
+ *   - RN-102-1 model=热轧带肋 / RN-102-2 model=直螺纹套筒（技术要求无型号行，
+ *     原材产品形/接头工艺型号人定演示值）；
+ *   - RN-105-1 只留 C30 / RN-105-2 只留 P6（强度/抗渗各自的型号位，首行派生会互串）。
+ */
+const FM_SAMPLE_TRAITS: Record<
+  string,
+  { brand?: string; grade?: string; model?: string }
+> = {
+  "RN-101": { grade: "42.5", model: "P·O 42.5" },
+  "RN-102-1": { brand: "HRB400", grade: "一级", model: "热轧带肋" },
+  "RN-102-2": { brand: "HRB400", grade: "一级", model: "直螺纹套筒" },
+  "RN-102-3": { brand: "HRB400", grade: "一级" },
+  "RN-103-1": { grade: "Ⅰ类" },
+  "RN-103-2": { grade: "Ⅰ类" },
+  "RN-103-3": { grade: "Ⅰ类" },
+  "RN-103-4": { grade: "Ⅰ类" },
+  "RN-105-1": { model: "C30" },
+  "RN-105-2": { grade: "P6" },
+  "RN-109-1": { grade: "高速/一级公路" },
+  "RN-109-2": { grade: "高速/一级公路" },
+  "RN-109-3": { grade: "高速/一级公路" },
+};
+
 export interface FlowMatrixDeps {
   contracts: Contract[];
   reportNames: InspectionReportName[];
@@ -92,7 +119,8 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
     deps.parameters.find((p) => p.code === code)?.name ?? code;
 
   for (const [rIdx, rn] of deps.reportNames.entries()) {
-    const contract = deps.contracts[rIdx % Math.max(1, deps.contracts.length)] ?? deps.contracts[0];
+    const contract =
+      deps.contracts[rIdx % Math.max(1, deps.contracts.length)] ?? deps.contracts[0];
     if (!contract || !rn?.code) continue;
 
     const paramCodes = deps.reportNameParameters
@@ -173,7 +201,9 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
           mainEquipment: doTest ? "万能试验机 WAW-1000" : "",
           testOperator: doTest ? testOperator : "",
           testStartDate: doTest ? commissionDate : "",
-          testEndDate: doTest ? `2026-07-${String(((n + 2) % 26) + 1).padStart(2, "0")}` : "",
+          testEndDate: doTest
+            ? `2026-07-${String(((n + 2) % 26) + 1).padStart(2, "0")}`
+            : "",
           originalRecordNo: doTest ? `JL-2026-F${pad}` : "",
           remark: STAGE_REMARK[stage],
           judgmentBasis: [...judgmentBasis], // 委托书级字段：状态无关，receiving/task_assignment 也填
@@ -203,8 +233,7 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
           // 规格覆写（2026-11-10 人裁，与 shared seeds samples.json 的 FM 覆写同源）：
           // pad 8 = RN-102-1 钢筋力学（Φ8），pad 17 = RN-102-2 机械连接（Φ25）——
           // 渲染器「公称直径」readonly 列取 sample.specification。
-          const specification =
-            n === 8 ? "Φ8" : n === 17 ? "Φ25" : "标准试样";
+          const specification = n === 8 ? "Φ8" : n === 17 ? "Φ25" : "标准试样";
           // 混凝土强度/抗渗（RN-105-1/-105-2）：养护条件/龄期已迁 ext（界面 schema 驱动）
           const ext: Record<string, string> =
             rn.code === "RN-105-1" || rn.code === "RN-105-2"
@@ -216,10 +245,10 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
             receiptId: `RECEIPT-FM-${pad}`,
             sampleCode: `YP-2026-F${pad}-01`,
             sampleName: `${rn.name}试样`,
-            model: "",
+            model: FM_SAMPLE_TRAITS[rn.code]?.model ?? "",
             specification,
-            grade: "",
-            brand: "",
+            grade: FM_SAMPLE_TRAITS[rn.code]?.grade ?? "",
+            brand: FM_SAMPLE_TRAITS[rn.code]?.brand ?? "",
             manufacturer: "某厂",
             structuralPart: `${rn.name}检测部位-${i}`,
             representQuantity: "1 组",

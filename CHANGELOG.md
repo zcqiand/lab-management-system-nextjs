@@ -5,6 +5,36 @@
 ## [Unreleased]
 - chore(rename): 系统显示名统一（suite 全家族批）——「实验室管理系统」→「建筑工程实验室管理系统」；「身份平台」名称位（标题/品牌/包描述/UI 标签）→「SaaS 多租户多应用身份平台」，行文短称保留。同批兄弟仓同节奏提交。
 
+### Changed — 判定依据单值（种子收口）+ 数据录入样品卡补依据三行与样品四要素（2026-11-11 用户裁定）
+
+- **判定依据单值（种子面）**：每个报告名称 role=JUDGMENT 只挂一个主产品标准
+  （PICK 表 28 个 RN，_work/trim-judgment-basis.py 过程件；检测依据 TESTING
+  不动——试验方法本就多条）。三镜像同步：shared/seeds（SSOT byte-copy 源）、
+  src/seeds、vendor/msw seeds；sample_receipts judgment_basis 数组随 PICK 收敛
+  （175 行）。flow-matrix 派生面零改动（judgmentBasis 本就由 junction 派生）。
+  不变式测试 tests/seeds/report-name-judgment-basis.test.ts（M03.F02.I01）锁单值。
+  live 实证：WS-2026-F0017 判定依据=['GB 1499.2-2024']，217 单多判定依据清零。
+- **样品卡补三行**：数据录入弹窗「当前样品」行之前新增 判定依据/检测依据/
+  检测参数 三行（展示同接样单详情页：standardLabels code+名称；参数按名称
+  显示「、」连接）。红先行（DataEntryActions M03.F03.I02 锚 1 红）。
+- **FM 样品补 牌号/等级/型号**：此前只有规格（UI 条件渲染，空值不显）——
+  flow-matrix 新增 FM_SAMPLE_TRAITS（按 rn.code 取值，派生源=挂链对象技术要求
+  行首非空字段，_work/fill-fm-sample-fields.py 与 src/seeds/samples.json FM 行
+  同源）。人裁覆写：RN-102-1 model=热轧带肋 / RN-102-2 model=直螺纹套筒
+  （技术要求无型号行）；RN-105-1 只留 C30 / RN-105-2 只留 P6（首行派生互串）。
+  live 实证：F0017 样品 = HRB400/一级/热轧带肋/Φ25。
+- 坑位（ fingerprints）：① seed:db 与 /api/samples 双数据源——receipts 走
+  lab_dev DB、samples 走 fixtures 内存快照，改 fixtures 必须重启 dev server
+  **且 rm -rf .next**（file: 依赖陈旧副本 × .next 缓存指纹，nextjs-ledger 在案，
+  本次二踩）；② CAT-SMK-001 烟测类别在 flow-matrix 矩阵内占 pad 1-7
+  （31×7=217 非 210），pad→RN 换算须用全序——flow-matrix 头注释「pad 8/17」
+  规格覆写锚位已随烟测入阵漂移一位（pad 8 现为 RN-101 水泥 Φ8 挂 double
+  retest，挂账待重锚）。
+- 测试：gate L0-L5 exit 0（L2 一次红：不变式测试未用 it 导入，已修）。
+- **兄弟仓同步清单**：① 判定依据单值种子收口（shared seeds 是 SSOT，react/vue
+  等消费仓 seeds byte-copy 需 --apply 同步）；② 数据录入样品卡三行+候选过滤
+  react/vue 同口径回放。
+
 ### Changed — 数据录入技术要求候选按 标准/牌号/等级/规格/型号 过滤（2026-11-11 用户裁定）
 
 - **过滤规则**：技术要求候选（标准要求下拉/技术要求下拉）不再只按参数过滤——

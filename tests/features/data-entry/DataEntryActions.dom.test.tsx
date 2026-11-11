@@ -96,6 +96,50 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
     },
   );
 
+  fnTest(
+    ["M03.F03.I02"],
+    "样品卡上方显示 判定依据/检测依据/检测参数（标准带名称、参数按名称显示）",
+    async () => {
+      // 2026-11-11 用户裁定：数据录入弹窗当前样品行之前补接样单三行依据信息，
+      // 与接样单详情页同款展示（standardLabels 带 code+名称；参数按名称显示）。
+      server.use(
+        http.get("*/api/inspection/parameters*", () =>
+          HttpResponse.json({
+            items: [
+              { code: "IP-0086", name: "屈服强度", canonicalName: "屈服强度" },
+              { code: "IP-0087", name: "抗拉强度", canonicalName: "抗拉强度" },
+            ],
+            total: 2,
+          }),
+        ),
+        http.get("*/api/inspection/standards*", () =>
+          HttpResponse.json({
+            items: [
+              { code: "GB 1499.2-2024", name: "钢筋混凝土用钢 第2部分" },
+              { code: "GB/T 228.1-2021", name: "金属材料 拉伸试验 第1部分" },
+              { code: "GB/T 232-2010", name: "金属材料 弯曲试验方法" },
+            ],
+          }),
+        ),
+      );
+      const RECEIPT_FULL = {
+        ...MOCK_RECEIPT,
+        judgmentBasis: ["GB 1499.2-2024"],
+        testingBasis: ["GB/T 228.1-2021", "GB/T 232-2010"],
+        testParameters: ["IP-0086", "IP-0087"],
+      };
+      const { container } = render(
+        <EntryModal receipt={RECEIPT_FULL} onClose={() => {}} />,
+      );
+      await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+      const text = container.textContent ?? "";
+      expect(text).toContain("判定依据：GB 1499.2-2024 钢筋混凝土用钢 第2部分");
+      expect(text).toContain("检测依据：GB/T 228.1-2021 金属材料 拉伸试验 第1部分");
+      expect(text).toContain("GB/T 232-2010 金属材料 弯曲试验方法");
+      expect(text).toContain("检测参数：屈服强度、抗拉强度");
+    },
+  );
+
   // footer「接样单整体结论 改判/应用改判」UI 已人裁移除（2026-11-10，M03.F03.I11 锚随 UI 退役，
   // 功能树废弃走 /tree-change 流程）——不再有对应测试。
 
