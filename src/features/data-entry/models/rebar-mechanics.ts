@@ -50,11 +50,13 @@ export function round2(n: number): number {
 /**
  * 抗拉/屈服强度 R = 4000·F / (π·d²)；F 单位 kN，d 单位 mm。
  * d≤0 或 F≤0 → 0（按未填处理）。GB/T 228.1 拉伸/屈服同一 UI 口径（力/公称面积）。
+ * 修约：强度性能值修约至 1 MPa（整数位，2026-11-12 用户裁定，与老系统报告口径
+ * 对齐）。.5 精确 half 的五成双归批 3a 引擎接线统一（现行 Math.round=half-up）。
  */
 export function strengthFromLoad(loadKn: number, diameterMm: number): number {
   if (!Number.isFinite(loadKn) || loadKn <= 0) return 0;
   if (!Number.isFinite(diameterMm) || diameterMm <= 0) return 0;
-  return round1((4000 * loadKn) / (Math.PI * diameterMm ** 2));
+  return Math.round((4000 * loadKn) / (Math.PI * diameterMm ** 2));
 }
 
 /** 每组 载荷(kN) + 直径 → 强度(MPa)。 */

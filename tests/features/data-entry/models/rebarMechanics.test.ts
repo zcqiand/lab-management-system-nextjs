@@ -12,16 +12,19 @@ import {
 } from "@/features/data-entry/models/rebar-mechanics";
 
 describe("rebarMechanics 强度计算", () => {
-  it("strengthFromLoad = 4000·F/(π·d²)，圆整 0.1", () => {
-    // 4000*100/(π*20²) = 400000/1256.637 = 318.31 → 318.3
-    expect(strengthFromLoad(100, 20)).toBe(318.3);
+  it("strengthFromLoad = 4000·F/(π·d²)，修约至 1 MPa（整数位，2026-11-12 用户裁定）", () => {
+    // 4000*100/(π*20²) = 400000/1256.637 = 318.31 → 318
+    expect(strengthFromLoad(100, 20)).toBe(318);
+    // WS-2026-F0017 实测：358.2kN/Φ32 = 445.37 → 445；360.6kN/Φ32 = 448.47 → 448
+    expect(strengthFromLoad(358.2, 32)).toBe(445);
+    expect(strengthFromLoad(360.6, 32)).toBe(448);
   });
   it("载荷或直径 ≤0 → 0", () => {
     expect(strengthFromLoad(0, 20)).toBe(0);
     expect(strengthFromLoad(100, 0)).toBe(0);
   });
   it("computeStrengths 逐组计算，缺项为 0", () => {
-    expect(computeStrengths([100, 0], 20)).toEqual([318.3, 0]);
+    expect(computeStrengths([100, 0], 20)).toEqual([318, 0]);
   });
 });
 

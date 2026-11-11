@@ -186,7 +186,8 @@ const steelTensile: AlgorithmFn = (ctx) => {
     diameter = num1(ctx.params["diameter"]);
     strengths = loads.map((l) => strengthFromLoad(l, diameter));
   }
-  const mean = meanOf(strengths, round1);
+  // 均值同为强度性能值 → 整数位（2026-11-12 用户裁定修约至 1 MPa；逐组已整数，均值随行）
+  const mean = meanOf(strengths, Math.round);
   const data: Record<string, unknown> = {
     diameter,
     techReqId: ctx.techReqId,

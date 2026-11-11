@@ -43,6 +43,7 @@ export function steelTensileCard(slots: SteelTensileSlots): unknown {
             label: `${label} (MPa)`,
             mode: "computed",
             algorithm: "steel_tensile",
+            decimals: 0,
           },
           { field: "req", label: "标准要求", mode: "req_select" },
         ],

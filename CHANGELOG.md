@@ -3,6 +3,20 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(data-entry): 强度修约收口至整数位——显示层与均值补齐（2026-11-12 用户裁定
+  「修约至 1 MPa（保留 0 位小数）」第二批）：首批只改了 `strengthFromLoad`
+  （318 等）与 calc-method formula `(…,0)` 四镜像，本轮门禁暴露两处消费面未跟上——
+  ① 种子 rebar-mech-* steel_tensile **列级** computed 无 `decimals` 键，渲染器
+  `toFixed(c.decimals ?? 1)` 兜底 1 位 → 上屏「204.0」；四镜像（src snake /
+  generated camel / vendor camel / shared SSOT）列级 8 处补 `"decimals": 0`
+  （顶层 mean 9 处 `showDisplay:false` 不渲染不动）；② `algorithms.ts` steelTensile
+  均值 `meanOf(strengths, round1)` → `Math.round`（均值同为强度性能值，整数随行；
+  weldingTensile 1 位不动——JGJ/T 27 焊接抗拉不属本裁定范围，另批候选）。
+  同步：批A `steelTensileCard` 模板 strengths 列补 `decimals: 0`（深等价锚
+  card-templates.test 八卡全绿）；DOM 测试钉值更新（203.7→204 / 509.3→509，
+  含测试名与 toBeCloseTo→toBe）；红证与首批共享（red.json 2026-11-12T07:27）。
+  老系统对照注记：其显示规则无单一自洽口径（448.47→450 疑 5 MPa 档、
+  630.58→630 疑截断），本仓按 GB/T 228.1 惯例整数修约。
 - feat(standard-gen): 批A 生成器三资产（spec `xr-code-suite/docs/superpowers/specs/2026-11-12-standard-generation-design.md`
   §3/§7/§9，plan 同日批A）——零运行时行为变更，纯资产+测试：① 语义键字典
   `src/data/semantic-dictionary.json` 钢筋域 8 术语（含四组校验测试：形状/alias

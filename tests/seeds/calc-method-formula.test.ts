@@ -9,11 +9,11 @@ import snapshotCalcMethods from "../../src/seeds/inspection_calculation_methods.
 
 const EXPECTED: Record<string, { formula: string; roundingRule: string }> = {
   "IP-0086": {
-    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)",
+    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)",
     roundingRule: "GB/T 8170 修约到 1（五成双）",
   },
   "IP-0087": {
-    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)",
+    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)",
     roundingRule: "GB/T 8170 修约到 1（五成双）",
   },
   "IP-0559": {

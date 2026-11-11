@@ -411,7 +411,7 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
       />,
     );
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
-    // 4000·260/(π·25²) ≈ 529.7 ≥ minValue 17 → 合格（meanOf 滤零，未填行不进均值）
+    // 4000·260/(π·25²) ≈ 529.7 → 整数修约 530 ≥ minValue 17 → 合格（meanOf 滤零，未填行不进均值）
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     const last = onChange.mock.calls.at(-1)![0] as {
       verdict?: string;

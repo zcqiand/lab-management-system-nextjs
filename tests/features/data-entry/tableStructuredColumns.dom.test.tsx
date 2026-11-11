@@ -39,7 +39,8 @@ function makeProps(over: Partial<Parameters<typeof DynamicFormRenderer>[0]> = {}
   } as Parameters<typeof DynamicFormRenderer>[0];
 }
 
-// R = 4000·F/(π·d²)：F=100kN, d=25mm → 4000*100/(π*625) ≈ 203.7
+// R = 4000·F/(π·d²)：F=100kN, d=25mm → 4000*100/(π*625) ≈ 203.7 → 整数修约 204
+//（2026-11-12 用户裁定：强度性能值修约至 1 MPa，种子列 decimals:0）
 const YIELD_SCHEMA = {
   fields: [
     {
@@ -55,6 +56,7 @@ const YIELD_SCHEMA = {
           label: "屈服强度 (MPa)",
           mode: "computed",
           algorithm: "steel_tensile",
+          decimals: 0,
         },
         { field: "req", label: "标准要求", mode: "static", text: "≥400" },
       ],
@@ -92,7 +94,7 @@ describe("table 结构化列渲染", () => {
     expect(container.querySelectorAll("tbody tr")).toHaveLength(2);
   });
 
-  it("逐行计算：录 F=100kN/d=25mm → 该行强度 ≈203.7，另一行仍 -", async () => {
+  it("逐行计算：录 F=100kN/d=25mm → 该行强度 204（整数修约），另一行仍 -", async () => {
     const onChange = vi.fn();
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ config: YIELD_SCHEMA, onChange })} />,
@@ -106,7 +108,7 @@ describe("table 结构化列渲染", () => {
     await new Promise((r) => setTimeout(r, 0));
     const row1 = container.querySelectorAll("tbody tr")[0]!;
     const row2 = container.querySelectorAll("tbody tr")[1]!;
-    expect(row1.textContent).toContain("203.7");
+    expect(row1.textContent).toContain("204");
     expect(row2.textContent).toContain("-");
     // data 形状：按列数组存（报表模板 record:CODE:<col> 路径可直取）
     const last = onChange.mock.calls.at(-1)?.[0] as {
@@ -115,10 +117,10 @@ describe("table 结构化列渲染", () => {
     const t = last.ext["yieldTable"]!;
     expect(t.loads).toEqual([100, 0]);
     expect(t.diameters).toEqual([25, 0]);
-    expect(t.strengths![0]).toBeCloseTo(203.7, 0);
+    expect(t.strengths).toEqual([204, 0]);
   });
 
-  it("highlight 越限红显：203.7 < 400 标红，≥400 退红", async () => {
+  it("highlight 越限红显：204 < 400 标红，509 ≥ 400 退红", async () => {
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ config: YIELD_SCHEMA })} />,
     );
@@ -137,7 +139,7 @@ describe("table 结构化列渲染", () => {
     });
     await new Promise((r) => setTimeout(r, 0));
     row1 = container.querySelectorAll("tbody tr")[0]!;
-    expect(row1.textContent).toContain("509.3");
+    expect(row1.textContent).toContain("509");
     expect(row1.querySelector(".text-red-600")).toBeNull();
   });
 

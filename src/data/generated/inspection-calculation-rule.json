@@ -34,7 +34,7 @@
     "sortOrder": 3,
     "createdAt": "",
     "updatedAt": "",
-    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -47,7 +47,7 @@
     "sortOrder": 4,
     "createdAt": "",
     "updatedAt": "",
-    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P1",
@@ -168,7 +168,7 @@
     "sortOrder": 16,
     "createdAt": "",
     "updatedAt": "",
-    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -182,7 +182,7 @@
     "sortOrder": 17,
     "createdAt": "",
     "updatedAt": "",
-    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P5",
