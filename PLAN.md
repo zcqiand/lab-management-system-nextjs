@@ -4,7 +4,18 @@
 
 ## 待办
 
-（空——批 2 连带修已清偿）
+（空——批 2 连带修已清偿；批 A 三资产已收官进本仓，后续批次移交 suite 侧推进）
+
+## 生成管线批次移交（2026-11-12 批 A 收官）
+
+- 批 B（P1 技术要求全自动改造：import-rebar-tech-req.py 升机械验证组 + 直入
+  verified + 换版版本行通路）——spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-12-standard-generation-design.md` §4/§7
+- 批 C（P2+P3 生成器：消费批 A 三资产 + 批 2 引擎；锚规则抽取为主 + LLM 复检）——
+  消费面：`semantic-dictionary.json` terms[].configField/formulaKey、
+  `standard-extract-anchors.json` rules[].target/titlePattern、
+  `card-templates.ts` 六族模板函数
+- 批 D（抽检报告 + 拒收分类汇总 + 差异表输出）
 
 ## 执行裁定（2026-11-12 批 2 执行中）
 

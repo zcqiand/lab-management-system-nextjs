@@ -3,6 +3,23 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批A 生成器三资产（spec `xr-code-suite/docs/superpowers/specs/2026-11-12-standard-generation-design.md`
+  §3/§7/§9，plan 同日批A）——零运行时行为变更，纯资产+测试：① 语义键字典
+  `src/data/semantic-dictionary.json` 钢筋域 8 术语（含四组校验测试：形状/alias
+  全域唯一跨 domain/configField 落地 param-interface/formulaKey 落地 vendor
+  calc-method 排除 ROUND_HALF_EVEN/PI；断后标距→gaugeLengths 按 spec §3 纠正
+  plan 表的 elongations，现行 elongation/agt 卡实测落键）；② 抽取锚规则
+  `src/data/standard-extract-anchors.json` 钢筋试点五规则（力学性能/重量偏差表→
+  technical_requirements，试件/强度/修约 prose→calc_method 三目标）；③ 卡模板骨架
+  `src/lib/standard-gen/card-templates.ts` 六族（steelTensile/elongation/
+  yieldRatio/superRatio/rebarBend/weightDeviation），C 档工程键固化、A/B 档槽位，
+  验收=模板+现行槽位值 deep-equal 现行种子卡 config 八卡全命中
+  （tensile/yield 双断言验单模板成立；superRatio 加锚超 plan 最低要求）。
+  槽位裁定：steelTensile 加 loadsLabel（采集列 label 不可从词干推导）；
+  elongation highlightMin optional 缺省不落键（人工产物无 highlight）；
+  specimenCount 为 A 档来源值不落 config 键（retest rows=4=翻倍策略与试件数解耦）。
+  批 B（P1 全自动）/批 C（P2+P3 生成器）/批 D（抽检报告）消费本批资产，移交
+  suite PLAN.md。
 - chore(seeds): SAMPLE-FM-0017（YP-2026-F0017-01）牌号 HRB400→HRB400E、规格 Φ25→Φ32
   （2026-11-12 用户裁定）：live 内存面已 PUT 落库（python UTF-8 请求体，curl Git Bash
   ANSI 码页发出 U+FFFD mojibake 一次、当场回验码点修复）；种子双侧 byte-equal 同改；
