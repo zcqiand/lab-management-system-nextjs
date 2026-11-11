@@ -1,0 +1,67 @@
+{
+  "version": 1,
+  "domains": {
+    "rebar": {
+      "label": "钢筋",
+      "terms": [
+        {
+          "term": "最大力",
+          "aliases": ["最大荷载", "抗拉荷重"],
+          "configField": "loads",
+          "formulaKey": "Fm",
+          "unit": "kN",
+          "note": "抗拉卡语义"
+        },
+        {
+          "term": "屈服荷重",
+          "aliases": ["上屈服荷载", "ReH荷载"],
+          "configField": "loads",
+          "formulaKey": "Fm",
+          "unit": "kN",
+          "note": "屈服卡语义（同一 loads 列，不同卡不同语义）"
+        },
+        {
+          "term": "公称直径",
+          "aliases": ["直径"],
+          "configField": "diameters",
+          "formulaKey": "d",
+          "unit": "mm"
+        },
+        {
+          "term": "断后标距",
+          "aliases": ["Lu"],
+          "configField": "gaugeLengths",
+          "unit": "mm",
+          "note": "断后伸长率卡"
+        },
+        {
+          "term": "弯曲结果",
+          "aliases": ["裂纹观察"],
+          "configField": "results",
+          "note": "弯曲卡 select 列"
+        },
+        {
+          "term": "试样长度",
+          "aliases": ["试样长度1-5"],
+          "configField": "lengths1",
+          "unit": "mm",
+          "note": "weight_deviation 卡装配为 lengths1..5 五单元素列（模板骨架职责）"
+        },
+        {
+          "term": "实际总重",
+          "aliases": ["实际总重量"],
+          "configField": "actualWeights",
+          "unit": "g",
+          "note": "weight_deviation 卡"
+        },
+        {
+          "term": "理论重量",
+          "aliases": ["理论重量(每米)"],
+          "configField": "theoryWeights",
+          "unit": "g/mm",
+          "note": "per-m 理论重量 ρ"
+        }
+      ]
+    }
+  }
+}
