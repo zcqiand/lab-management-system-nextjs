@@ -3,6 +3,24 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(data-entry): 机械性能表格卡自动评定修复（2026-11-11 用户报障「保存了但没有
+  自动评定」）：rebar-mech-* 表格卡 config 只有列级 computed（逐行算强度），顶层无
+  computed → schema.computed 派发从不发生 → 算法域 verdict 产物永不进 outputs，
+  单项评定恒「未评定」、requirement 文本也不落。修两件（red-first，红证
+  `expected undefined to be '合格'`）：
+  ① DynamicFormRenderer 派发 computed 前把表格列袋提升为顶层键
+   （hoistTableBags：values["strengthTable"]={loads:[...]} → ctx.values["loads"]），
+   持久化形状不变；算法域零改动（steel_tensile/elongation/比值本就产 verdict）。
+  ② 种子给 12 张机械表格卡补顶层 computed（yield/tensile/连接件×2 及 4 retest=
+   steel_tensile；elongation/agt=elongation(+variant agt)；强屈比/超强比=
+   yield_ratio/super_ratio）——shared/seeds SSOT → src/seeds byte-copy →
+   vendor/msw + src/data/generated camel 镜像四方同步（byte-equal 验过）。
+  覆盖测试 DynamicFormRenderer.dom.test.tsx 表格卡顶层 computed 自动评定两支。
+  **指纹加固**：vendor 种子改后 node_modules file: 副本 + .next 缓存双重陈旧——
+  rm -rf node_modules/@lab && npm install 且 rm -rf .next 后重启 dev server，
+  live 探针（native-login + GET /api/param-interfaces）config.computed=True 过。
+  挂账：rebar-mech-agt/super-ratio 两卡历史缺 created_at/updated_at 且不在
+  src/data/generated（本批不扩，维持现状）。
 - feat(receipts): 录入面除「检测依据」+ 复验方式接线（2026-11-11 用户裁定
   「录入检测结果不要检测依据，增加复验，详情信息增加复验」）：
   ① 数据录入样品卡不再显示检测依据，通用参数卡「检测依据」下拉已除（3 格：

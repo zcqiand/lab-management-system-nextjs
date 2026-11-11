@@ -37,6 +37,26 @@ function numToInput(v: number): string | number {
   return v === 0 ? "" : v;
 }
 
+/** 结构化表格列袋提升（2026-11-11 未评定修复）：机械表格卡（rebar-mech-*）数据按
+ * 列袋存 values["strengthTable"]={loads:[...],diameters:[...]}，而算法域读顶层键
+ * （ctx.values["loads"]）。派发 schema.computed 前提升为顶层视图——只影响派发
+ * 入参，持久化形状不变（emitWith 落库仍从原 values 出发，算法产物另行合并）。 */
+function hoistTableBags(
+  values: Record<string, unknown>,
+  fields: SchemaField[],
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...values };
+  for (const f of fields) {
+    if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+    const bag = out[f.field];
+    if (typeof bag !== "object" || bag === null || Array.isArray(bag)) continue;
+    for (const [k, arr] of Object.entries(bag as Record<string, unknown>)) {
+      if (Array.isArray(arr)) out[k] = arr;
+    }
+  }
+  return out;
+}
+
 // —— 通用采集卡（无 schema 回退；DefaultParamCard 的契约正确版） ——
 
 function GenericParamCard({
@@ -249,7 +269,7 @@ function SchemaForm({
     () =>
       schema.computed.map((c) =>
         runAlgorithm(c, {
-          values,
+          values: hoistTableBags(values, schema.fields),
           params: schema.params,
           specimenCount: calcRule?.specimenCount ?? 0,
           techReq: selReq,
@@ -277,7 +297,7 @@ function SchemaForm({
       // 与 emit 相同的合并逻辑，但基于 nextValues 计算（keystroke 同步，不用 stale closure）
       const nextOutputs = schema.computed.map((c) =>
         runAlgorithm(c, {
-          values: nextValues,
+          values: hoistTableBags(nextValues, schema.fields),
           params: schema.params,
           specimenCount: calcRule?.specimenCount ?? 0,
           techReq: selReq,

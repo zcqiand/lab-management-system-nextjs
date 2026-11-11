@@ -348,6 +348,93 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
   });
 });
 
+describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）", () => {
+  // 用户场景（2026-11-11）：屈服强度表格卡录完荷载保存，单项评定恒「未评定」——
+  // 机械性能表格卡 interface config 没有顶层 computed，schema.computed 派发从不
+  // 发生（算法域 verdict 产物永远不进 outputs）。修复两件：
+  // ① 渲染层派发 computed 前把表格列袋提升为顶层键（算法读 ctx.values["loads"]
+  //    等顶层键，表格卡数据存 values["strengthTable"]={loads:[...]}）；
+  // ② 种子给机械表格卡补顶层 computed（SSOT shared/seeds 三镜像同步）。
+  const yieldTopComputed = {
+    fields: [
+      {
+        field: "strengthTable",
+        type: "table",
+        label: "力学结构化表",
+        rows: 2,
+        columns: [
+          { field: "loads", label: "荷载 (kN)", mode: "input" },
+          {
+            field: "diameters",
+            label: "公称直径 (mm)",
+            mode: "readonly",
+            source: "sample.specification",
+          },
+          {
+            field: "strengths",
+            label: "强度 (MPa)",
+            mode: "computed",
+            algorithm: "steel_tensile",
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+      },
+    ],
+    params: {},
+    computed: [
+      {
+        field: "mean",
+        algorithm: "steel_tensile",
+        from: ["loads"],
+        label: "屈服强度均值 (MPa)",
+      },
+    ],
+  };
+
+  it("录完荷载 → 顶层 computed 派发，onChange 上报 verdict（≥minValue → 合格）", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          onChange,
+          config: yieldTopComputed,
+          techReqs: [REQ],
+          sampleSpecification: "Φ25",
+        })}
+      />,
+    );
+    const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
+    // 4000·260/(π·25²) ≈ 529.7 ≥ minValue 17 → 合格（meanOf 滤零，未填行不进均值）
+    fireEvent.change(loads[0]!, { target: { value: "260" } });
+    const last = onChange.mock.calls.at(-1)![0] as {
+      verdict?: string;
+      requirement?: string;
+    };
+    expect(last.verdict).toBe("合格");
+    // needsTechReq=true（steel_tensile）→ requirement 文本随卡上报
+    expect((last.requirement ?? "").length).toBeGreaterThan(0);
+  });
+
+  it("卡片头部评定位显示自动评定（不再是恒「未评定」）", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          onChange,
+          config: yieldTopComputed,
+          techReqs: [REQ],
+          sampleSpecification: "Φ25",
+        })}
+      />,
+    );
+    const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
+    fireEvent.change(loads[0]!, { target: { value: "260" } });
+    expect(screen.getByText("合格")).toBeInTheDocument();
+    // 均值 display 行（顶层 computed 的 label：display）
+    expect(screen.getByText(/屈服强度均值 \(MPa\)：/)).toBeInTheDocument();
+  });
+});
+
 describe("比值表格跨记录预填（强屈比/超强比，2026-11-10 人裁）", () => {
   const ratioConfig = {
     fields: [
