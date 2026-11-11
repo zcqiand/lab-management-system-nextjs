@@ -1,37 +1,22 @@
 {
-  "schema": 1,
-  "project": "lab-management-system-nextjs",
-  "current_task": "钢筋四接口结构化拆分批（2026-11-10 人裁第二波）+ M06.F09 树注册 + L5 悬空 6 ID 收口，三仓（shared 680fa3c / nextjs 596892c / contract-test a31ae9a）已提交未推送",
+  "current_task": "REQ-2026-038 钢筋试点：污染行已剥（spec/grade 只跟牌号裁定落种子）；根因记录落 shared REQ §6",
   "done": [
-    "四界面结构化拆分：断后伸长率/最大力总伸长率（原始标距|断后标距 input → computed，elongation 标距口径 gaugeLengths/fractureLengths→(Lu-L0)/L0×100，agt=elongation+variant）；强屈比/超强比拆两卡（yield_ratio / auto_calc_ratio+super_ratio variant 只吃屈服/spec，数据键 superRatios）",
-    "渲染器修复：readonly 公称直径列 sample.specification 预填 0 值覆写（initValues 零填充使 while-pad 永不触发的死 bug）；computed 单元格 decimals 可配（比值 2 位）；比值表 crossRecord 跨记录预填 useEffect（specimenCount=rows，arr[ri]!==0 跳过）",
-    "DataEntryPage MIRROR_PARAMS 退役（界面拆分后 IP-0150→IP-0097 镜像不成立）；改判 UI（M03.F03.I11）与 extFields 编辑器（M06.F07.I08 使用面）随批退役",
-    "种子三镜像 byte-identical（shared ↔ src/seeds ↔ generated/vendor）：rebar-mech-elongation 换 elongationTable + 新增 rebar-mech-agt/super-ratio 两接口 + IP-0097/IP-0560 两 link（24/24）；node_modules msw 重拷 + lab_dev seed:db 重灌",
-    "M06.F09（报告名称级样品扩展属性界面 I01-I07）人批注册 shared 树 + tsp 挂锚 + GET /links ADR-0034 §3 豁免（suite EXEMPT_PREFIXES 扩，suite b37800c）",
-    "L5 悬空 6 ID 收口（人裁改引用，非补登记）：删除按钮指各资源 DELETE op（F02.I04/F04.I04/F07.I05/F08.I05）、关联管理指 link op（F02.I05/I07）；3 UI 文件 + 3 测试文件锚 + design-function-map 同步（含 F04.I04 误挂 standard↔parameter 纠正为 F03.I05）",
-    "contract-test 同 commit 补 report-name-interfaces 读/写两测试文件，SSOT 覆盖 127/127（coverage 脚本 exit 0）；CT 单测模式 78 绿",
-    "live 探活：interfaces total=24，IP-0150/IP-0097/IP-0559/IP-0560 四参数 links 全对",
-    "测试：rebarExtInterfaces ×7 + 渲染器结构化/跨记录预填 dom；全量 TRACE_MAP=1 vitest 546 绿（80 文件）；nextjs gate exit 0 门禁全绿（含 L5）；shared gate exit 0",
-    "gen:shared marker 刷到 shared HEAD；CHANGELOG 三仓 [Unreleased] 落批（shared 侧一度 CJK 采样写坏两处已读盘回验修复）",
-    "seeds-parity 追平（80e0f21）：本批种子直写展开形 × nextjs L1 prettier 90 列规范形双夹击红——shared seeds 按 nextjs .prettierrc 规范形格式化后 byte-copy（2fdc56e 先例）；shared/nextjs gate 双双 exit 0 复验"
+    "根因 git 考古收口：污染来自已删 msw 仓模板克隆造数（E 行 remark「继承非 E 基值」留痕）×四级拷贝零语义检查存活 4 个月；三层真因+T-5 维度依赖声明提案落 shared REQ-2026-038 §6（commit 9d13d52）",
+    "修复落地：vendor 84 行 + src/seeds 9 行剥 spec/grade（弯曲/重量保 spec，表7/表4 语义）；prettier+byte-copy shared；seed:db 后 lab_dev P2 残留=0；fixtures 三件套（node_modules 刷新+rm .next+重启）验证干净（commit 222ca82，suite 15d5509）",
+    "导入管线结构修复重跑：上次编辑吞了 for brand 循环头（屈服/抗拉 add 丢失、brand 未定义），已重建表6块；70 草稿全 HIGH（表6=40/表7=27/表4=3），E 牌号 A=— 生效；_work/rebar-import-review.md 待人核（T-2）",
+    "双仓 gate L0-L5 全绿"
   ],
   "next": [
-    "兄弟仓回放队列（本批 + ADR-0055/0056 + rename 三层欠账）：先 lab aspnetcore（gate --all L3/L4 红：LabDbContextSchemaTest timestamptz vs varchar = entity 未回放 ADR-0055）→ springboot（起不来，同一根因）→ react/vue gen-shared marker 刷新 → 再轮 saas 侧",
-    "contract-test gate L2 §3 红：等上述四仓 gen-shared 回放后自愈；回放顺序照 nextjs CHANGELOG [Unreleased] 同步清单",
-    "下次 vendor/msw 种子再变：rm -rf node_modules/@lab/management-system-msw + npm install + rm -rf .next 三连（lock 变了才重拷，lock 没变也要手动）"
+    "T-2 人核：人过 _work/rebar-import-review.md（70 行全 HIGH，Agt 行带双版对照标注），裁后并入 shared seeds（draft 态）→ 三镜像 → seed:db",
+    "T-5 提案待人裁：参数维度依赖声明 + 种子机器不变式（越维赋值=红），批准后实现进 seeds 校验门"
   ],
   "open_questions": [
-    "gate --all exit 2（23 仓绿 + 实质红 2：lab-django L1 格式 / lab-go L4 测试；其余 NO-VERDICT=并行负载下进程级崩溃假红，隔离复跑定性；--all 并行度是否设上限待人裁）——实质红全部是 sibling replay 欠账非本批引入，回放批次要不要单开一批人裁排期？",
-    "改判 UI（M03.F03.I11）与 extFields 编辑器（M06.F07.I08 使用面）随批退役但树未动——废弃走 /tree-change 永远人裁，下批要不要正式翻状态？"
+    "弯曲类行（IP-0152/0155）spec=Φ6~25 段保留是否符合业务口径（表7 直径段语义），人核时一并裁",
+    "T-5 维度依赖声明做在哪个面：seeds 校验脚本 vs 检测参数种子加维度依赖字段（动 shared 契约，须人批）"
   ],
   "dont": [
-    "不要硬闯 2-way live CT：springboot/aspnetcore 在 ADR-0055 timestamptz rebaseline 后 entity 未回放，springboot 起不来（Schema-validation: created_at timestamptz vs varchar）——先回放再对比",
-    "不要给 CT 测试 describe 标题前插注释行：SSOT coverage 解析器 describe.skipIf(\\(...\\)\\(\\s*['\\`\"] 吃不了注释，标题会被漏计成 gap",
-    "TDD 红先纪律：本批部分锁测试是事后补的（实现先于测试），下批恢复 red-first（redcheck.py）",
-    "时间列写入禁止空串兜底（'' 现为 PG 22007 非法输入）；字典/目录表查询禁止按 tenant_id 过滤（列已退役）"
-  ],
-  "active_branch": "master",
-  "last_session_at": "2026-11-11",
-  "last_session_summary": "钢筋四接口结构化拆分收官：算法标距口径/agt/super_ratio + 渲染器三修 + M06.F09 树注册 + 悬空 6 ID 改引用收口 + CT 127/127；三仓提交未推送，nextjs/shared gate 全绿",
-  "history": []
+    "别再按屈服等级族归属 Agt/维度——按牌号 E 后缀判（族归属已两次证错：我的草稿+msw 原始行）",
+    "别信 _work 脚本一次编辑后的结构——上批就因编辑吞循环头损坏，跑之前先看行数与锚审计",
+    "别用 API 验 tech-req（401+fixtures 面）——直接查 lab_dev DB（psycopg2 127.0.0.1:54321）+ node_modules fixture 副本"
+  ]
 }
