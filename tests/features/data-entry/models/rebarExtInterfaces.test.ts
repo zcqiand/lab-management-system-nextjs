@@ -65,6 +65,24 @@ describe("elongation 标距口径", () => {
     );
     expect(out.data["strengths"]).toEqual([10, 0]);
   });
+
+  it("断后伸长率修约至 0.5% 档（2026-11-12 用户裁定：产品标准习惯，速查表 A=0.5%）", () => {
+    // 12.4 → 12.5；13.2 → 13.0（0.5 档落格；旧 round1 会得 12.4/13.2）
+    const out = runAlgorithm(
+      {
+        field: "strengths",
+        algorithm: "elongation",
+        from: ["gaugeLengths", "fractureLengths"],
+        label: "断后伸长率 (%)",
+      },
+      {
+        ...baseCtx,
+        values: { gaugeLengths: [100, 100], fractureLengths: [112.4, 113.2] },
+      },
+    );
+    expect(out.data["strengths"]).toEqual([12.5, 13]);
+    expect(out.data["mean"]).toBe(13);
+  });
 });
 
 describe("agt 最大力总伸长率（variant 派发）", () => {
@@ -81,6 +99,21 @@ describe("agt 最大力总伸长率（variant 派发）", () => {
     );
     expect(out.data["strengths"]).toEqual([9, 12]);
     expect(out.data["mean"]).toBe(10.5);
+  });
+
+  it("agt 修约保持 0.1%（2026-11-12 用户裁定：GB/T 1499.2 产品标准优先，9.26→9.3）", () => {
+    // 不随断后伸长率的 0.5% 档走（两卡同算法不同 variant，修约分档）
+    const out = runAlgorithm(
+      {
+        field: "strengths",
+        algorithm: "elongation",
+        variant: "agt",
+        from: ["gaugeLengths", "fractureLengths"],
+        label: "最大力总伸长率 (%)",
+      },
+      { ...baseCtx, values: { gaugeLengths: [100], fractureLengths: [109.26] } },
+    );
+    expect(out.data["strengths"]).toEqual([9.3]);
   });
 });
 

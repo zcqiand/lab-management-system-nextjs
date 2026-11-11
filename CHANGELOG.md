@@ -3,6 +3,15 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(data-entry): 延伸率修约分档（2026-11-12 用户裁定：GB/T 1499.2 产品标准优先于
+  GB/T 228.1 基底）——**断后伸长率 A 修约至 0.5% 档**（原 round1 0.1%；速查表
+  产品标准习惯 0.5%），**Agt 最大力总延伸率保持 0.1%**（抗震钢筋习惯 9.26→9.3，
+  现行实现已符合钉住）。实现：`elongationBy(rounder)` 算法核抽取，A=roundHalf
+  （新导出，0.5 档）/ Agt=round1 分档派发；均值随各自档位。种子文档行同步四镜像
+  （src snake / generated camel / vendor camel / shared SSOT）：IP-0150 修约到
+  1%→0.5%（旧值与速查表不符一并纠）、IP-0151 修约到 0.5%→0.1%。红-first：
+  rebarExtInterfaces 两用例（12.4→12.5/13.2→13.0 红；agt 9.26→9.3 不变钉），
+  red.json 2026-11-12T07:49。屈服点延伸率 Ae 无卡未实现，不涉。
 - fix(data-entry): 强度修约收口至整数位——显示层与均值补齐（2026-11-12 用户裁定
   「修约至 1 MPa（保留 0 位小数）」第二批）：首批只改了 `strengthFromLoad`
   （318 等）与 calc-method formula `(…,0)` 四镜像，本轮门禁暴露两处消费面未跟上——

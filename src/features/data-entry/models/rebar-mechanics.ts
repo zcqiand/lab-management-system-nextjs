@@ -42,6 +42,11 @@ export function round1(n: number): number {
   return Math.round(n * 10) / 10;
 }
 
+/** 圆整 0.5（0.5 档）。断后伸长率 A 产品标准习惯口径（2026-11-12 用户裁定速查表）。 */
+export function roundHalf(n: number): number {
+  return Math.round(n * 2) / 2;
+}
+
 /** 圆整 0.01（强屈比 / 超强比）。 */
 export function round2(n: number): number {
   return Math.round(n * 100) / 100;

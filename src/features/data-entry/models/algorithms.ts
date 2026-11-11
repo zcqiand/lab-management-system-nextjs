@@ -17,6 +17,7 @@ import {
   ratioTensileOverYield,
   ratioMeasuredOverSpec,
   round2,
+  roundHalf,
   strengthFromLoad,
 } from "./rebar-mechanics";
 import { tensileStrength } from "./rebar-welding";
@@ -230,34 +231,46 @@ const weldingTensile: AlgorithmFn = (ctx) => {
   };
 };
 
-/** 断后伸长率（passthrough %）：录入值 → 均值；data.loads 保持旧 RebarMechResult 键。 */
-const elongation: AlgorithmFn = (ctx) => {
-  // 标距口径优先（2026-11-10 人裁：原始标距/断后标距 录入 → 逐行 (Lu-L0)/L0×100）；
-  // 无标距输入回退手输百分比（旧卡兼容）。
-  const l0 = firstFromNumbers(ctx, ["gaugeLengths"]);
-  const lu = firstFromNumbers(ctx, ["fractureLengths"]);
-  const hasLengths = l0.some((v) => v > 0) && lu.some((v) => v > 0);
-  const strengths = hasLengths
-    ? l0.map((v, i) => (v > 0 && (lu[i] ?? 0) > 0 ? round1(((lu[i]! - v) / v) * 100) : 0))
-    : firstFromNumbers(ctx, ["elongations", "loads"]).map((v) => (v > 0 ? round1(v) : 0));
-  const mean = meanOf(strengths, round1);
-  return {
-    data: {
-      techReqId: ctx.techReqId,
-      techReqLabel: ctx.techReqLabel,
-      loads: hasLengths ? lu : firstFromNumbers(ctx, ["elongations", "loads"]),
-      strengths,
-      mean,
-    },
-    display: mean === undefined ? "—" : String(mean),
-    verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    needsTechReq: true,
+/** 延伸率算法核：标距口径优先（(Lu-L0)/L0×100），无标距回退手输百分比；
+ * 修约档由 rounder 决定——断后伸长率 A=0.5% 档 / Agt=0.1% 档（2026-11-12 用户裁定，
+ * GB/T 1499.2 产品标准优先于 GB/T 228.1 基底的 0.5%）。 */
+const elongationBy =
+  (rounder: (n: number) => number): AlgorithmFn =>
+  (ctx) => {
+    // 标距口径优先（2026-11-10 人裁：原始标距/断后标距 录入 → 逐行 (Lu-L0)/L0×100）；
+    // 无标距输入回退手输百分比（旧卡兼容）。
+    const l0 = firstFromNumbers(ctx, ["gaugeLengths"]);
+    const lu = firstFromNumbers(ctx, ["fractureLengths"]);
+    const hasLengths = l0.some((v) => v > 0) && lu.some((v) => v > 0);
+    const strengths = hasLengths
+      ? l0.map((v, i) =>
+          v > 0 && (lu[i] ?? 0) > 0 ? rounder(((lu[i]! - v) / v) * 100) : 0,
+        )
+      : firstFromNumbers(ctx, ["elongations", "loads"]).map((v) =>
+          v > 0 ? rounder(v) : 0,
+        );
+    const mean = meanOf(strengths, rounder);
+    return {
+      data: {
+        techReqId: ctx.techReqId,
+        techReqLabel: ctx.techReqLabel,
+        loads: hasLengths ? lu : firstFromNumbers(ctx, ["elongations", "loads"]),
+        strengths,
+        mean,
+      },
+      display: mean === undefined ? "—" : String(mean),
+      verdict: autoVerdict(mean, ctx.techReq) || undefined,
+      needsTechReq: true,
+    };
   };
-};
 
-/** 最大力总伸长率 Agt：与断后伸长率同标距口径（variant 派发，algorithm 落 elongation 枚举）。 */
+/** 断后伸长率 A：修约至 0.5%（产品标准习惯，2026-11-12 用户裁定速查表）。 */
+const elongation: AlgorithmFn = elongationBy(roundHalf);
+
+/** 最大力总延伸率 Agt：与断后伸长率同标距口径（variant 派发，algorithm 落 elongation 枚举）；
+ * 修约保持 0.1%（GB/T 1499.2 抗震钢筋习惯，2026-11-12 用户裁定）。 */
 const agt: AlgorithmFn = (ctx) => {
-  const out = elongation(ctx);
+  const out = elongationBy(round1)(ctx);
   return { ...out, data: { ...out.data, agt: true } };
 };
 
