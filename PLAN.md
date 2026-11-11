@@ -4,15 +4,18 @@
 
 ## 待办
 
-- **批 2（引擎一致性校验）连带修**（2026-11-11 批1 终审 Important×2，人裁延至批 2）：
-  ① generated 镜像 `src/data/generated/inspection-calculation-rule.json` 仅 15 行，
-  缺 sorts 18-22 五条非 P2 行（IP-0190/0226/0227/0456/0577，自 msw 收容 2cb61b6 即缺；
-  种子不变式用例 2 的 multiset 限定 P2 域故不可见）——扩 multiset 断言到全文件 + 回填
-  或白名单登记；批 3a 引擎若信 generated 真源会静默丢行。
-  ② 不变式测试空转绿护栏：normalize() 键漂移时 p2() 过滤成空集、三用例假绿——加
-  绝对计数护栏（每镜像 p2() 行数 === 11）。连带 minors：multiset 键补 reportNameCode、
-  用例 3 扩全域扫描。
+（空——批 2 连带修已清偿）
+
+## 执行裁定（2026-11-12 批 2 执行中）
+
+- **引擎 mean 口径**（plan 拍板，批 3a 装配器人审时复核）：mean = 有效组全精度均值，
+  引擎不再修约；展示/报告口径由调用侧决定（spec §3.2「中间值不修约」推论）。
+- **-3^2 = -9**：一元负号作用于幂（数学惯例），`power()` 折叠负号实现。
+- **super_ratio data 键 = superRatios**（既有 2026-11-10 人裁，一致性测试对照时复认）。
 
 ## 迭代方向
 
-- （待补）
+- **批 3a 引擎接线**（前置 = 本批全绿已达成）：DynamicFormRenderer 内按 calc 行
+  （formula 非空）改派发到引擎；修 half-up → 五成双时同步更新
+  `tests/lib/calc-engine/consistency.test.ts` 用例 4 的 code 断言（1.13→1.12）；
+  装配器 + 消费切点形状按 spec §4.3/§10。
