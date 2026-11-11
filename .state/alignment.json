@@ -850,6 +850,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::技术要求候选按 标准/牌号/等级/规格/型号 过滤（行未设置牌号/等级/规格/型号=通配）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/concretePermeabilityReachability.dom.test.tsx::EntryModal 打开 RC-2024-0712-02 渲染 concrete-permeability 卡（含「抗渗等级」label）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/dataEntryModelDispatch.dom.test.tsx::按参数界面 schema 派发渲染",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/dataEntrySampleSwitchIsolation.dom.test.tsx::S1 保存后切回 S1 看不到 dirty 值（已落库清掉）",
