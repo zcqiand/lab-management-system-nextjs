@@ -79,9 +79,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       name,
       keys: p2(rows).map(key).sort(),
     }));
-    const [vendorSet, generatedSet, snapshotSet] = sets;
-    expect(vendorSet.keys).toEqual(generatedSet.keys);
-    expect(generatedSet.keys).toEqual(snapshotSet.keys);
+    expect(sets.length).toBe(3);
+    expect(sets[1]!.keys).toEqual(sets[0]!.keys);
+    expect(sets[2]!.keys).toEqual(sets[1]!.keys);
   });
 
   it("用例3：域外同算法键行（IP-0150/0151/0152/0153/0155）formula 仍为 null/缺失", () => {
