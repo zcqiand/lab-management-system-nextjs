@@ -1,24 +1,24 @@
 {
-  "current_task": "机械性能表格卡自动评定修复收官（2026-11-11 用户报障）；REQ-2026-038 余 T-2b 人批转 verified",
+  "current_task": "表格卡右上角自动评定收敛批收官（showDisplay:false+手选兜底化）；REQ-2026-038 余 T-2b 人批",
   "done": [
-    "根因：rebar-mech-* 表格卡 interface config 无顶层 computed → schema.computed 派发从不发生 → 算法域 verdict 恒不产出（单项评定恒「未评定」，requirement 文本也不落）。算法本身早就支持（steel_tensile/elongation/比值都产 verdict）——只差派发入口",
-    "修复两件：① DynamicFormRenderer 派发 computed 前把表格列袋提升为顶层键（hoistTableBags：values[strengthTable]={loads:[...]} → ctx.values[loads]），持久化形状不变；② 种子 12 张机械表格卡补顶层 computed（shared SSOT dc23eeb → src byte-copy → vendor/msw + src/data/generated 四镜像 byte-equal）",
-    "red-first：红证 `expected undefined to be '合格'` → 绿；DynamicFormRenderer.dom.test.tsx 新两支；双仓 gate L0-L5 全绿；trace 562+1",
-    "指纹加固（连续两次命中）：vendor 种子改后 node_modules file: 副本与 .next 缓存双重陈旧——rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server；live 探针（native-login + GET /api/param-interfaces）config.computed=True 过",
-    "commits: shared dc23eeb / nextjs b41af40 / suite gitlink 071fdbc"
+    "用户裁定追补：不要「屈服强度均值 (MPa)：—」行、不要手选单项评定——只要右上角自动评定。落地：schema.ts 顶层 computed 新可选键 showDisplay（false 不渲染 display 行，verdict/落库照常），12 张机械表格卡种子置 false（shared SSOT→src byte-copy→vendor+generated 四镜像 byte-equal）",
+    "手选单项评定兜底化：只在「无技术要求可自动（!selReq）」或「已输入但自动判不了（hasAnyInput）」时出现；自动可达的空卡与已自动判定不显示（水泥卡「无技术要求回退手选」锚保持过）",
+    "red-first：红证「空卡出现手选下拉」→绿；DynamicFormRenderer.dom.test.tsx 右上角评定测试重写（verdict 合格+无均值行+无手选）",
+    "模板 parity 门假红根因清除：7 处 Word 锁残留 ~$2_*.docx（shared assets + 6 消费位）已删——打开 docx 后残留的属主锁会被 parity 当漂移、把 docx 计数顶到 31",
+    "双仓 gate L0-L5 全绿；trace 562+1；live 探针 config.computed=True + showDisplay=False",
+    "commits: shared 7a93a67 / nextjs 8ea7001 / suite gitlink 本批"
   ],
   "next": [
-    "T-2b 人批：reviewed → verified（人批后 reviewed 的牌号行进入 reqOptions 才参与下拉；当前下拉只显示 verified 行=HRB400 ≥400）",
-    "T-4 可选：扩 GB 1499.1-2024 / GB 13788-2024 / JGJ 107-2016 维度分析",
-    "方案 B 后置：dimensionDeps 进 shared 检测参数种子（须人批）"
+    "T-2b 人批：reviewed → verified（批后各牌号行进标准要求下拉参与自动评定；当前下拉只有 HRB400 ≥400 verified 行）",
+    "T-4 可选扩标准维度分析；方案 B（dimensionDeps 进 shared 种子）待人批"
   ],
   "open_questions": [
-    "挂账：rebar-mech-agt/super-ratio 两卡历史缺 created_at/updated_at 且不在 src/data/generated（本批不扩，维持现状）"
+    "挂账：rebar-mech-agt/super-ratio 两卡历史缺时间戳且不在 src/data/generated；Word 锁文件未加 gitignore（模板目录 .gitignore 增 ~$* 可另批）"
   ],
   "dont": [
-    "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server——两道缓存各自独立陈旧，只刷一道 live 仍旧形状",
-    "seed:db 吃 node_modules file: 副本——vendor/src seeds 改后同样先刷 node_modules 再 seed:db",
-    "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判",
-    "redcheck 只吃一个 pattern 参数——两目录用正则"
+    "vendor 种子改后必须 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server（两道缓存独立陈旧）",
+    "打开 docx 模板后记得删 ~$ 锁文件，否则 shared 模板 parity 门假红",
+    "seed:db 吃 node_modules file: 副本——seeds 改后先刷 node_modules",
+    "别按屈服等级族归属 Agt/维度——按牌号 E 后缀判"
   ]
 }
