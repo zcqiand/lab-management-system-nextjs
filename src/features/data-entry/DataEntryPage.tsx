@@ -547,9 +547,29 @@ export function EntryModal({
                           .filter((sp) => sp.inspectionParameterCode === p.code)
                           .map((sp) => standardByCode.get(sp.inspectionStandardCode))
                           .filter((s): s is InspectionStandard => !!s);
-                        const reqOptions = techReqs.filter(
-                          (r) => r.inspectionParameterCode === p.code,
+                        // 2026-11-11 用户裁定：技术要求候选按 标准/牌号/等级/规格/型号 过滤。
+                        // 标准取记录已选检测依据；无记录（schema 卡无依据下拉）时回退该参数
+                        // 唯一挂链依据（多条挂链=歧义不过滤）。牌号/等级/规格/型号须与样品
+                        // 一致；技术要求行未设置（空）= 通配不过滤。
+                        const paramStdCodes = new Set(
+                          stdParams
+                            .filter((sp) => sp.inspectionParameterCode === p.code)
+                            .map((sp) => sp.inspectionStandardCode),
                         );
+                        const basisStd =
+                          rec?.standardCode ||
+                          (paramStdCodes.size === 1 ? [...paramStdCodes][0]! : "");
+                        const reqOptions = techReqs.filter((r) => {
+                          if (r.inspectionParameterCode !== p.code) return false;
+                          if (basisStd && r.judgmentStandardCode !== basisStd)
+                            return false;
+                          if (r.brand && r.brand !== selectedSample.brand) return false;
+                          if (r.grade && r.grade !== selectedSample.grade) return false;
+                          if (r.spec && r.spec !== selectedSample.specification)
+                            return false;
+                          if (r.model && r.model !== selectedSample.model) return false;
+                          return true;
+                        });
                         return (
                           <div key={p.code}>
                             <DynamicFormRenderer

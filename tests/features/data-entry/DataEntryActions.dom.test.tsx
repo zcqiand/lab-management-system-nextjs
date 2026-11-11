@@ -98,4 +98,101 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
 
   // footer「接样单整体结论 改判/应用改判」UI 已人裁移除（2026-11-10，M03.F03.I11 锚随 UI 退役，
   // 功能树废弃走 /tree-change 流程）——不再有对应测试。
+
+  fnTest(
+    ["M03.F03.I03"],
+    "技术要求候选按 标准/牌号/等级/规格/型号 过滤（行未设置牌号/等级/规格/型号=通配）",
+    async () => {
+      // 2026-11-11 用户裁定：屈服强度等卡的标准要求下拉不再全量平铺——
+      // 标准按记录已选依据（无记录时回退该参数唯一挂链依据），牌号/等级/规格/型号
+      // 与样品一致才保留；技术要求行四项任一未设置 = 通配不过滤。
+      const SAMPLE_TYPED = {
+        ...MOCK_SAMPLE,
+        brand: "HRB400",
+        grade: "一级",
+        specification: "Φ25",
+        model: "",
+      };
+      server.use(
+        http.get("*/api/samples*", () =>
+          HttpResponse.json({ items: [SAMPLE_TYPED], total: 1 }),
+        ),
+        // 只出一个参数卡（IP-0086 屈服强度），走无界面 schema 的通用采集卡回退
+        http.get("*/api/param-interfaces*", () =>
+          HttpResponse.json({ items: [], total: 0 }),
+        ),
+        http.get("*/api/param-interfaces/links*", () =>
+          HttpResponse.json({ items: [], total: 0 }),
+        ),
+        http.get("*/api/inspection/parameters*", () =>
+          HttpResponse.json({
+            items: [{ code: "IP-0086", name: "屈服强度", canonicalName: "屈服强度" }],
+            total: 1,
+          }),
+        ),
+        http.get("*/api/inspection/links/standard-parameter*", () =>
+          HttpResponse.json({
+            items: [
+              {
+                inspectionParameterCode: "IP-0086",
+                inspectionStandardCode: "GB 1499.2-2024",
+              },
+            ],
+            total: 1,
+          }),
+        ),
+        http.get("*/api/technical-requirements*", () =>
+          HttpResponse.json([
+            {
+              id: "tr-a",
+              inspectionObjectCode: "OBJ-SP02-P1",
+              inspectionParameterCode: "IP-0086",
+              judgmentStandardCode: "GB 1499.2-2024",
+              brand: "HRB400",
+              grade: "一级",
+              spec: "Φ22",
+              comparison: "≥",
+              minValue: 400,
+              verificationStatus: "verified",
+            },
+            {
+              id: "tr-b",
+              inspectionObjectCode: "OBJ-SP02-P1",
+              inspectionParameterCode: "IP-0086",
+              judgmentStandardCode: "GB 1499.2-2024",
+              comparison: "≥",
+              minValue: 400,
+              verificationStatus: "verified",
+            },
+            {
+              id: "tr-c",
+              inspectionObjectCode: "OBJ-SP02-P1",
+              inspectionParameterCode: "IP-0086",
+              judgmentStandardCode: "GB 1499.2-2024",
+              brand: "HRB600",
+              comparison: "≥",
+              minValue: 600,
+              verificationStatus: "verified",
+            },
+            {
+              id: "tr-d",
+              inspectionObjectCode: "OBJ-SP02-P1",
+              inspectionParameterCode: "IP-0086",
+              judgmentStandardCode: "GB 1499.1-2024",
+              comparison: "≥",
+              minValue: 300,
+              verificationStatus: "verified",
+            },
+          ]),
+        ),
+      );
+      render(<EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />);
+      await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+      const sel = (await screen.findByLabelText("技术要求")) as HTMLSelectElement;
+      await waitFor(() => expect(sel.options.length).toBeGreaterThan(1));
+      const texts = Array.from(sel.options).map((o) => o.textContent);
+      // 只剩通配行 tr-b（标准=唯一挂链依据；Φ22 规格行 / HRB600 牌号行 / GB 1499.1 依据行全滤掉）
+      expect(texts).toEqual(["—", "≥ 400"]);
+    },
+  );
 });
