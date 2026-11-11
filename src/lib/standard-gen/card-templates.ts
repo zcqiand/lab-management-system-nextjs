@@ -70,15 +70,17 @@ export type ElongationSlots = BaseSlots & {
   variant?: "agt";
   /** A 档：越限高亮阈值；现行人工卡无 highlight，缺省不落键（人工产物为准） */
   highlightMin?: number;
+  /** A 档：表格行数（终审 finding 1 开槽，spec §9 rows 属 A 档标准可推导） */
+  rows: number;
 };
 
 export function elongationCard(slots: ElongationSlots): unknown {
-  const { label, variant, highlightMin } = slots;
+  const { label, variant, highlightMin, rows } = slots;
   const table: Record<string, unknown> = {
     field: variant === "agt" ? "agtTable" : "elongationTable",
     type: "table",
     label: `${label}测定`,
-    rows: 2,
+    rows,
     columns: [
       { field: "gaugeLengths", label: "原始标距 (mm)", mode: "input" },
       { field: "fractureLengths", label: "断后标距 (mm)", mode: "input" },
@@ -113,17 +115,20 @@ export function elongationCard(slots: ElongationSlots): unknown {
   };
 }
 
-export type RatioSlots = BaseSlots;
+export type RatioSlots = BaseSlots & {
+  /** A 档：表格行数（终审 finding 1 开槽） */
+  rows: number;
+};
 
 export function yieldRatioCard(slots: RatioSlots): unknown {
-  const { label } = slots;
+  const { label, rows } = slots;
   return {
     fields: [
       {
         field: "ratioTable",
         type: "table",
         label: `${label}测定`,
-        rows: 2,
+        rows,
         columns: [
           {
             field: "strengths",
@@ -151,14 +156,14 @@ export function yieldRatioCard(slots: RatioSlots): unknown {
 }
 
 export function superRatioCard(slots: RatioSlots): unknown {
-  const { label } = slots;
+  const { label, rows } = slots;
   return {
     fields: [
       {
         field: "superRatioTable",
         type: "table",
         label: `${label}测定`,
-        rows: 2,
+        rows,
         columns: [
           {
             field: "superRatios",
@@ -192,10 +197,12 @@ export type RebarBendSlots = {
   label: string;
   /** B 档：结果 select 候选（如 无裂纹/裂纹） */
   options: string[];
+  /** A 档：表格行数（终审 finding 1 开槽；同 variant 的 reverse-bend 卡 rows=1 已证非恒值） */
+  rows: number;
 };
 
 export function rebarBendCard(slots: RebarBendSlots): unknown {
-  const { label, options } = slots;
+  const { label, options, rows } = slots;
   return {
     fields: [
       {
@@ -203,7 +210,7 @@ export function rebarBendCard(slots: RebarBendSlots): unknown {
         type: "table",
         label,
         showLabel: false,
-        rows: 2,
+        rows,
         columns: [
           { field: "bendDiameters", label: "弯心直径 (mm)", mode: "input" },
           { field: "results", label: "弯曲结果", mode: "select", options },
@@ -227,10 +234,12 @@ export function rebarBendCard(slots: RebarBendSlots): unknown {
 export type WeightDeviationSlots = {
   /** 表头 label（现行卡为「重量偏差 (%)」）；均值 label 同值 */
   label: string;
+  /** A 档：表格行数（终审 finding 1 开槽） */
+  rows: number;
 };
 
 export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
-  const { label } = slots;
+  const { label, rows } = slots;
   return {
     fields: [
       {
@@ -238,7 +247,7 @@ export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
         type: "table",
         label,
         showLabel: false,
-        rows: 1,
+        rows,
         columns: [
           ...[1, 2, 3, 4, 5].map((i) => ({
             field: `lengths${i}`,

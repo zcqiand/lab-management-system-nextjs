@@ -16,6 +16,11 @@
   `standard-extract-anchors.json` rules[].target/titlePattern、
   `card-templates.ts` 六族模板函数
 - 批 D（抽检报告 + 拒收分类汇总 + 差异表输出）
+- 终审移交三件（2026-11-12 批 A 终审）：① welding 形态（steel_tensile/welding_tensile、
+  manual/welding_bend）模板未覆盖，批 C 接管前补槽或扩族；② decimals/computed[].from[]
+  为 B 档人裁固化（深等价锚=人裁记录），换版遇不同修约位数 → 差异表人裁 → 届时加槽位；
+  ③ 字典匹配语义钉死精确匹配（alias 有子串歧义：直径 ⊂ 弯心直径/公称直径），
+  批 C 查找实现禁 contains，并补 alias 非空校验（终审 deferred minor）。
 
 ## 执行裁定（2026-11-12 批 2 执行中）
 

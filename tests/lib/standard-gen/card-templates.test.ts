@@ -68,7 +68,11 @@ describe("card-templates", () => {
   });
 
   it("elongationCard: 断后伸长率代表卡深等价 + 三断言", () => {
-    const config = elongationCard({ specimenCount: 2, label: "断后伸长率" });
+    const config = elongationCard({
+      specimenCount: 2,
+      label: "断后伸长率",
+      rows: 2,
+    });
     assertSchemaAndRegistry("elongationCard", config);
     expect(config).toEqual(currentConfig("rebar-mech-elongation"));
   });
@@ -78,31 +82,44 @@ describe("card-templates", () => {
       specimenCount: 2,
       label: "最大力总伸长率",
       variant: "agt",
+      rows: 2,
     });
     assertSchemaAndRegistry("elongationCard(agt)", config);
     expect(config).toEqual(currentConfig("rebar-mech-agt"));
   });
 
   it("yieldRatioCard: 强屈比代表卡深等价 + 三断言", () => {
-    const config = yieldRatioCard({ specimenCount: 2, label: "强屈比" });
+    const config = yieldRatioCard({
+      specimenCount: 2,
+      label: "强屈比",
+      rows: 2,
+    });
     assertSchemaAndRegistry("yieldRatioCard", config);
     expect(config).toEqual(currentConfig("rebar-mech-yield-ratio"));
   });
 
   it("superRatioCard: 超强比代表卡深等价 + 三断言", () => {
-    const config = superRatioCard({ specimenCount: 2, label: "超强比" });
+    const config = superRatioCard({
+      specimenCount: 2,
+      label: "超强比",
+      rows: 2,
+    });
     assertSchemaAndRegistry("superRatioCard", config);
     expect(config).toEqual(currentConfig("rebar-mech-super-ratio"));
   });
 
   it("rebarBendCard: 弯曲代表卡深等价 + 三断言", () => {
-    const config = rebarBendCard({ label: "弯曲性能", options: ["无裂纹", "裂纹"] });
+    const config = rebarBendCard({
+      label: "弯曲性能",
+      options: ["无裂纹", "裂纹"],
+      rows: 2,
+    });
     assertSchemaAndRegistry("rebarBendCard", config);
     expect(config).toEqual(currentConfig("rebar-bend"));
   });
 
   it("weightDeviationCard: 重量偏差代表卡深等价 + 三断言", () => {
-    const config = weightDeviationCard({ label: "重量偏差 (%)" });
+    const config = weightDeviationCard({ label: "重量偏差 (%)", rows: 1 });
     assertSchemaAndRegistry("weightDeviationCard", config);
     expect(config).toEqual(currentConfig("rebar-weight-deviation"));
   });
