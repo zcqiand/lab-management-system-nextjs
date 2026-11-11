@@ -220,11 +220,12 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
     expect(disp?.textContent).toContain("抗压强度 (MPa)：50");
   });
 
-  it("无技术要求：回退手选单项评定", () => {
+  it("无技术要求：不出手选单项评定（2026-11-11 用户裁定全线退役），保持未评定", () => {
     render(
       <DynamicFormRenderer {...makeProps({ techReqs: [], config: compressSchema })} />,
     );
-    expect(screen.getByLabelText("单项评定")).toBeInTheDocument();
+    expect(screen.queryByLabelText("单项评定")).toBeNull();
+    expect(screen.getByText("未评定")).toBeInTheDocument();
   });
 
   it("readOnly：输入吞掉 onChange", () => {

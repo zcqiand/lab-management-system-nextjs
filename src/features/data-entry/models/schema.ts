@@ -69,7 +69,7 @@ export interface SchemaField {
 export interface SchemaTableColumn {
   field: string;
   label: string;
-  mode: "input" | "computed" | "static" | "readonly" | "req_select";
+  mode: "input" | "computed" | "static" | "readonly" | "req_select" | "select";
   /** computed 列：算法派发键（与 SchemaComputed.variant/algorithm 同域） */
   algorithm?: string;
   /** computed 列：算法域派发键（优先于 algorithm；如 super_ratio） */
@@ -78,6 +78,8 @@ export interface SchemaTableColumn {
   decimals?: number;
   /** static 列：固定文本 */
   text?: string;
+  /** select 列：选项（如弯曲结果 无裂纹/裂纹；存 string[]，2026-11-11 弯曲卡） */
+  options?: string[];
   /**
    * readonly 列取值来源（2026-11-10 人裁）：目前仅 "sample.specification"——
    * 渲染器从样品 specification 解析数值（Φ8/8 等写法）逐行预填，输入灰化。

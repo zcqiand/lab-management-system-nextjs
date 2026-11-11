@@ -23,8 +23,6 @@ import {
 import { requirementLabel } from "./models/requirement";
 import { sieveColumns } from "./models/gradation";
 
-const VERDICT_OPTIONS = ["合格", "不合格", "符合", "不符合"] as const;
-
 /** 只读灰化样式（与退役卡一致：read-only/disabled 双形态）。 */
 const numCls =
   "w-28 border rounded px-2 py-1 text-sm read-only:bg-gray-50 read-only:text-gray-500";
@@ -71,7 +69,6 @@ function GenericParamCard({
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
   const inputVal = rec?.result ?? "";
   const reqVal = rec?.requirement ?? "";
-  const verdictVal = rec?.verdict ?? "";
   const passLabel = () => {
     if (!rec) return <span className="text-gray-400">未录入</span>;
     if (rec.verdict === "合格" || rec.verdict === "符合")
@@ -89,7 +86,7 @@ function GenericParamCard({
         </span>
         <span className="text-xs">{passLabel()}</span>
       </div>
-      <div className="grid grid-cols-4 gap-x-3 gap-y-1 text-xs">
+      <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
         <div>
           <label className="block text-gray-500 mb-0.5">技术要求</label>
           <select
@@ -117,23 +114,8 @@ function GenericParamCard({
             className={txtCls}
           />
         </div>
-        <div>
-          <label className="block text-gray-500 mb-0.5">单项评定</label>
-          <select
-            aria-label="单项评定"
-            value={verdictVal}
-            onChange={(e) => onChange({ verdict: e.target.value })}
-            disabled={readOnly}
-            className={`w-full ${selCls}`}
-          >
-            <option value="">未评定</option>
-            {VERDICT_OPTIONS.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </div>
+        {/* 单项评定手选已全线退役（2026-11-11 用户裁定「都不要」）——通用卡同样
+            不出手选，评定保持算法域/既有落库值。 */}
       </div>
     </div>
   );
@@ -180,9 +162,15 @@ function SchemaForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅 resetKey 变化时重置
   }, [resetKey]);
 
+  // 技术要求候选按当前参数过滤（通用卡同款口径；此前未过滤会把屈服 ≥400 喂给
+  // 伸长率卡造成错误自动判定——2026-11-11 随「单项评定全线退役」一并修正）
   const reqOptions = useMemo(
-    () => techReqs.filter((r) => r.verificationStatus === "verified"),
-    [techReqs],
+    () =>
+      techReqs.filter(
+        (r) =>
+          r.verificationStatus === "verified" && r.inspectionParameterCode === p.code,
+      ),
+    [techReqs, p.code],
   );
   const dataTechReqId =
     typeof record?.ext?.["techReqId"] === "string"
@@ -284,28 +272,9 @@ function SchemaForm({
   const autoVerdict = outputs.find(
     (o) => o.verdict === "合格" || o.verdict === "不合格",
   )?.verdict;
-  const manualVerdictOptions = outputs.find(
-    (o) => !o.verdict && o.manualVerdict,
-  )?.manualVerdict;
   const needsTechReq = outputs.some((o) => o.needsTechReq);
   const lockInputs = outputs.some((o) => o.lockInputs);
   const warning = outputs.find((o) => o.warning)?.warning;
-  // 卡内是否已有输入（2026-11-11 用户裁定：自动可达的卡，未输入前不出手选评定——
-  // 手选只在「无技术要求可自动」或「已输入但自动判不了」时兜底出现）
-  const hasAnyInput = Object.values(values).some((v) => {
-    if (typeof v === "string") return v !== "";
-    if (Array.isArray(v))
-      return v.some(
-        (x) => (typeof x === "number" && x > 0) || (typeof x === "string" && x !== ""),
-      );
-    if (typeof v === "object" && v !== null)
-      return Object.values(v as Record<string, unknown>).some(
-        (arr) => Array.isArray(arr) && arr.some((x) => typeof x === "number" && x > 0),
-      );
-    return false;
-  });
-  const showManualVerdict =
-    !autoVerdict && !!manualVerdictOptions && (!selReq || hasAnyInput);
   // 卡内已有逐行「标准要求」列（req_select）→ 底部技术要求下拉不重复渲染
   const hasReqSelectColumn = schema.fields.some(
     (f) =>
@@ -562,15 +531,16 @@ function SchemaForm({
         );
       }
       case "table": {
-        // 结构化列形态（SchemaTableColumn[]）：手输列 + 逐行计算列 + 静态列 + 越限红显
+        // 结构化列形态（SchemaTableColumn[]）：手输列 + 逐行计算列 + 静态列
+        // + select 列（string，2026-11-11 弯曲卡）+ 越限红显
         if (Array.isArray(f.columns)) {
           const sCols = f.columns;
           const rows = f.rows ?? 2;
           const bag = (
             typeof values[f.field] === "object" && values[f.field] !== null
-              ? { ...(values[f.field] as Record<string, number[]>) }
+              ? { ...(values[f.field] as Record<string, (number | string)[]>) }
               : {}
-          ) as Record<string, number[]>;
+          ) as Record<string, (number | string)[]>;
           // readonly 列预填（2026-11-10 人裁）：source "sample.specification" →
           // 从样品规格原文解析数值（Φ8 / φ8 / 8 / HRB400E Φ8 等写法），逐行同值。
           const specNum = parseSpecNumber(sampleSpecification);
@@ -579,9 +549,11 @@ function SchemaForm({
             const arr = Array.isArray(bag[c.field]) ? [...bag[c.field]!] : [];
             while (arr.length < rows) {
               arr.push(
-                c.mode === "readonly" && c.source === "sample.specification"
-                  ? specNum
-                  : 0,
+                c.mode === "select"
+                  ? ""
+                  : c.mode === "readonly" && c.source === "sample.specification"
+                    ? specNum
+                    : 0,
               );
             }
             // initValuesFromSchema 对所有列先零填充到 rows，上面的 while 分支对新纪录
@@ -624,7 +596,7 @@ function SchemaForm({
             }
           };
           const setStructuredCell = (colField: string, ri: number, v: number) => {
-            const nextBag: Record<string, number[]> = {
+            const nextBag: Record<string, (number | string)[]> = {
               ...bag,
               [colField]: (bag[colField] ?? Array(rows).fill(0)).map((x, i) =>
                 i === ri ? v : x,
@@ -675,6 +647,20 @@ function SchemaForm({
             }
             updateValue(f.field, nextBag);
           };
+          // select 列（string）：改选不触发列内重算——评定走顶层 computed 派发
+          const setStructuredCellStr = (colField: string, ri: number, v: string) => {
+            updateValue(f.field, {
+              ...bag,
+              [colField]: (bag[colField] ?? Array(rows).fill("")).map((x, i) =>
+                i === ri ? v : x,
+              ),
+            });
+          };
+          // 数值列取值（袋被 select 列加宽成 number|string，input/computed 列恒数值）
+          const numAt = (colField: string, ri: number): number => {
+            const v = bag[colField]?.[ri];
+            return typeof v === "number" ? v : 0;
+          };
           return (
             <div key={f.field} className="text-xs space-y-2">
               {f.showLabel !== false && (
@@ -723,10 +709,40 @@ function SchemaForm({
                                 type="number"
                                 step="0.1"
                                 aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                                value={numToInput(bag[c.field]?.[ri] ?? 0)}
+                                value={numToInput(numAt(c.field, ri))}
                                 readOnly
                                 className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
                               />
+                            </td>
+                          );
+                        // select 列（2026-11-11 弯曲卡）：行内 select，值存 string[]
+                        if (c.mode === "select")
+                          return (
+                            <td
+                              key={c.field}
+                              className="border border-gray-300 px-1 py-1 text-center"
+                            >
+                              <select
+                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                value={
+                                  typeof bag[c.field]?.[ri] === "string"
+                                    ? (bag[c.field]?.[ri] as string)
+                                    : ""
+                                }
+                                onChange={(e) => {
+                                  if (readOnly) return;
+                                  setStructuredCellStr(c.field, ri, e.target.value);
+                                }}
+                                disabled={readOnly}
+                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
+                              >
+                                <option value="">——</option>
+                                {(c.options ?? []).map((opt) => (
+                                  <option key={opt} value={opt}>
+                                    {opt}
+                                  </option>
+                                ))}
+                              </select>
                             </td>
                           );
                         if (c.mode === "req_select")
@@ -755,7 +771,7 @@ function SchemaForm({
                             </td>
                           );
                         if (c.mode === "computed") {
-                          const v = bag[c.field]?.[ri] ?? 0;
+                          const v = numAt(c.field, ri);
                           return (
                             <td
                               key={c.field}
@@ -778,7 +794,7 @@ function SchemaForm({
                               type="number"
                               step="0.1"
                               aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                              value={numToInput(bag[c.field]?.[ri] ?? 0)}
+                              value={numToInput(numAt(c.field, ri))}
                               onChange={(e) =>
                                 setStructuredCell(
                                   c.field,
@@ -952,28 +968,8 @@ function SchemaForm({
         );
       })}
 
-      {showManualVerdict && (
-        <div className="text-xs">
-          <label className="text-gray-500 mr-1">单项评定</label>
-          <select
-            aria-label="单项评定"
-            value={record?.verdict ?? ""}
-            onChange={(e) => {
-              if (readOnly) return;
-              onChange({ verdict: e.target.value });
-            }}
-            disabled={readOnly}
-            className={selCls}
-          >
-            <option value="">未评定</option>
-            {manualVerdictOptions.map((v) => (
-              <option key={v} value={v}>
-                {v}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
+      {/* 单项评定手选已全线退役（2026-11-11 用户裁定「都不要」）：评定只走
+          算法域自动判定（右上角评定位），判不了保持「未评定」。 */}
     </div>
   );
 }

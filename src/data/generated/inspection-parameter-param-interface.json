@@ -191,5 +191,26 @@
     "reportNameCode": "RN-109-3",
     "createdAt": "",
     "updatedAt": ""
+  },
+  {
+    "inspectionParameterCode": "IP-0155",
+    "paramInterfaceCode": "rebar-bend",
+    "reportNameCode": "RN-102-1",
+    "createdAt": "2026-11-11T00:00:00Z",
+    "updatedAt": "2026-11-11T00:00:00Z"
+  },
+  {
+    "inspectionParameterCode": "IP-0152",
+    "paramInterfaceCode": "rebar-reverse-bend",
+    "reportNameCode": "RN-102-1",
+    "createdAt": "2026-11-11T00:00:00Z",
+    "updatedAt": "2026-11-11T00:00:00Z"
+  },
+  {
+    "inspectionParameterCode": "IP-0153",
+    "paramInterfaceCode": "rebar-weight-deviation",
+    "reportNameCode": "RN-102-1",
+    "createdAt": "2026-11-11T00:00:00Z",
+    "updatedAt": "2026-11-11T00:00:00Z"
   }
 ]

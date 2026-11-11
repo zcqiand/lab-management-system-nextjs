@@ -31,8 +31,7 @@ import { computeCompactionDegree, computeCompactionPeak } from "./soil";
 import type { CrossRecordInput } from "./types";
 import { type FormSchema, type SchemaComputed, type SchemaField } from "./schema";
 
-/** 手动评定可选项（强度/比值/焊接类卡的回退评定）。 */
-export const MANUAL_VERDICTS = ["合格", "不合格"] as const;
+/** 手动评定可选项（2026-11-11 用户裁定：单项评定手选已全线退役，仅存留类型注释）。 */
 
 /** 渲染层维护的「一行表格输入」状态（table 字段，如颗粒级配）。 */
 export interface TableRowState {
@@ -63,8 +62,6 @@ export interface AlgorithmOutput {
   warning?: string;
   /** 自动单项评定；"" 视为未判定 */
   verdict?: "合格" | "不合格" | "";
-  /** 无自动判定时可手选的评定项 */
-  manualVerdict?: readonly string[];
   /** 需要技术要求选择器（data 里落 techReqId/techReqLabel，requirement 文本上报） */
   needsTechReq?: boolean;
   /** 联立自动模式下输入锁定（比值卡 autoMode） */
@@ -140,7 +137,6 @@ function gb17671(kind: "compress" | "flexural"): AlgorithmFn {
       display: res.mean === undefined ? "—" : String(res.mean),
       warning: res.invalid ? "离群值超 ±10%，按 GB/T 17671 结果作废" : undefined,
       verdict: autoVerdict(res.mean, ctx.techReq) || undefined,
-      manualVerdict: MANUAL_VERDICTS,
       needsTechReq: true,
     };
   };
@@ -205,7 +201,6 @@ const steelTensile: AlgorithmFn = (ctx) => {
     data,
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    manualVerdict: MANUAL_VERDICTS,
     needsTechReq: true,
   };
 };
@@ -230,7 +225,6 @@ const weldingTensile: AlgorithmFn = (ctx) => {
     },
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    manualVerdict: MANUAL_VERDICTS,
     needsTechReq: true,
   };
 };
@@ -256,7 +250,6 @@ const elongation: AlgorithmFn = (ctx) => {
     },
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    manualVerdict: MANUAL_VERDICTS,
     needsTechReq: true,
   };
 };
@@ -290,7 +283,6 @@ const superRatio: AlgorithmFn = (ctx) => {
     },
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    manualVerdict: MANUAL_VERDICTS,
     needsTechReq: true,
   };
 };
@@ -324,7 +316,6 @@ const yieldRatio: AlgorithmFn = (ctx) => {
     },
     display: mean === undefined ? "—" : String(mean),
     verdict: autoVerdict(mean, ctx.techReq) || undefined,
-    manualVerdict: MANUAL_VERDICTS,
     needsTechReq: true,
     lockInputs: auto !== null,
   };
@@ -363,7 +354,61 @@ const weldingBend: AlgorithmFn = (ctx) => {
     data: { angles, results },
     display: overall || "—",
     verdict: overall || undefined,
-    manualVerdict: MANUAL_VERDICTS,
+  };
+};
+
+/**
+ * 钢筋弯曲/反向弯曲（GB/T 232，2026-11-11 用户裁定按报告模板建卡）：
+ * 逐行 弯曲结果 select（无裂纹/裂纹）→ 任一裂纹=不合格，全部无裂纹=合格，未填完=未判定。
+ * 评定不依赖技术要求行（无裂纹即合格是标准原文语义），无手选出口。
+ */
+const rebarBend: AlgorithmFn = (ctx) => {
+  const raw = ctx.values["results"];
+  const results = Array.isArray(raw)
+    ? raw.map((x) => (typeof x === "string" ? x : ""))
+    : [];
+  const overall = results.some((r) => r === "裂纹")
+    ? "不合格"
+    : results.length > 0 && results.every((r) => r === "无裂纹")
+      ? "合格"
+      : "";
+  return {
+    data: { results },
+    display: overall || "—",
+    verdict: overall || undefined,
+  };
+};
+
+/**
+ * 重量偏差（GB 1499.2-2024 表7，2026-11-11 用户裁定按报告模板建卡）：
+ * dev = (W实际 − ρ·ΣL) / (ρ·ΣL) × 100（ρ=理论重量 g/mm，L=试样长度合计）。
+ * 表格卡单行形态：lengths1..5 + actualWeights + theoryWeights 皆为单元素序列
+ * （列袋提升后逐键直取）；range 技术要求（±5.5/±4.5/±3.5）走 autoVerdict。
+ * 模板实证：L=3091, W=18985, ρ=6.31 → dev=-2.7（结果圆整 1 位小数）。
+ */
+const weightDeviation: AlgorithmFn = (ctx) => {
+  const lens = ["lengths1", "lengths2", "lengths3", "lengths4", "lengths5"].map(
+    (k) => firstFromNumbers(ctx, [k])[0] ?? 0,
+  );
+  const totalLength = lens.reduce((a, b) => a + (b > 0 ? b : 0), 0);
+  const actualWeight = firstFromNumbers(ctx, ["actualWeights"])[0] ?? 0;
+  const theoryWeight = firstFromNumbers(ctx, ["theoryWeights"])[0] ?? 0;
+  const theoryTotal = theoryWeight * totalLength;
+  const dev =
+    totalLength > 0 && actualWeight > 0 && theoryTotal > 0
+      ? Math.round(((actualWeight - theoryTotal) / theoryTotal) * 1000) / 10
+      : undefined;
+  return {
+    data: {
+      lengths: lens,
+      lengthsTotal: totalLength,
+      actualWeight,
+      theoryWeight,
+      weightDeviation: dev,
+    },
+    display: dev === undefined ? "—" : String(dev),
+    verdict: autoVerdict(dev, ctx.techReq) || undefined,
+    needsTechReq: true,
   };
 };
 
@@ -484,6 +529,8 @@ export const REGISTRY: Record<string, AlgorithmFn> = {
   auto_calc_ratio: yieldRatio,
   permeability_grade: permeabilityGrade,
   welding_bend: weldingBend,
+  rebar_bend: rebarBend,
+  weight_deviation: weightDeviation,
   gradation,
   compaction_peak: compactionPeak,
   compaction_degree: compactionDegree,
@@ -639,7 +686,7 @@ export function initValuesFromSchema(
         break;
       }
       case "table": {
-        // 结构化列形态（input/computed/static）：data[field] = { <col>: number[] }
+        // 结构化列形态（input/computed/static/select）：data[field] = { <col>: (number|string)[] }
         if (Array.isArray(f.columns)) {
           const rows = f.rows ?? 2;
           const src = (
@@ -649,10 +696,14 @@ export function initValuesFromSchema(
           ) as DataBag;
           const outBag: DataBag = {};
           for (const c of f.columns) {
+            if (typeof c !== "object" || c === null) continue;
             const prev = Array.isArray(src[c.field]) ? (src[c.field] as unknown[]) : [];
-            const arr = Array.from({ length: rows }, (_, i) =>
-              typeof prev[i] === "number" && Number.isFinite(prev[i]) ? prev[i] : 0,
-            );
+            const arr = Array.from({ length: rows }, (_, i) => {
+              if (c.mode === "select") return typeof prev[i] === "string" ? prev[i] : "";
+              return typeof prev[i] === "number" && Number.isFinite(prev[i])
+                ? prev[i]
+                : 0;
+            });
             outBag[c.field] = arr;
           }
           out[f.field] = outBag;

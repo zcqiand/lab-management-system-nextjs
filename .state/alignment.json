@@ -826,7 +826,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::footer「保存」按钮挂 M03.F03.I02 + 点击触发 PUT",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测参数 + 复验方式，不显示检测依据（2026-11-11 用户裁定）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::样品卡上方显示 判定依据/检测参数，不显示检测依据与复验方式（2026-11-11 用户裁定，复验方式同日追加裁掉）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 提交触发 onSubmit with 表单值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::create 模式: 标题\"新建样品\"，表单为空",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::edit 模式: 填充 initialValues",
@@ -1458,7 +1458,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数 card 只读：select/输入框 disabled（详情页只读模式）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数显示为 名称(单位)，无 IP- 前缀",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按 receipt.testParameters 过滤（IP-9999 不在白名单 → 不显示）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0001 走 default 卡（3 格，检测依据下拉已除）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0001 走 default 卡（2 格，检测依据/单项评定均已除）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPageFn.dom.test.tsx::详情页 3 锚点挂上",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：命中报告名称显示简称",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：老 categoryCode 找不到回退显示原编码",

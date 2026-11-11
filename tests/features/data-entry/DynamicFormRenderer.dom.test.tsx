@@ -46,7 +46,9 @@ function makeProps(
   over: Partial<Parameters<typeof DynamicFormRenderer>[0]> = {},
 ): Parameters<typeof DynamicFormRenderer>[0] {
   return {
-    parameter: param("IP-X"),
+    // 缺省参数 code 与 REQ.inspectionParameterCode 对齐（2026-11-11 起 reqOptions
+    // 按当前参数过滤——通用卡同款口径，防跨参数技术要求误喂自动判定）
+    parameter: param("IP-0556"),
     record: undefined,
     sampleId: "s1",
     standards: [],
@@ -349,6 +351,45 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
   });
 });
 
+// 屈服强度表格卡 fixture（带顶层 computed；模块级供多个 describe 复用）
+const yieldTopComputed = {
+  fields: [
+    {
+      field: "strengthTable",
+      type: "table",
+      label: "屈服强度测定",
+      showLabel: false,
+      rows: 2,
+      columns: [
+        { field: "loads", label: "荷载 (kN)", mode: "input" },
+        {
+          field: "diameters",
+          label: "公称直径 (mm)",
+          mode: "readonly",
+          source: "sample.specification",
+        },
+        {
+          field: "strengths",
+          label: "强度 (MPa)",
+          mode: "computed",
+          algorithm: "steel_tensile",
+        },
+        { field: "req", label: "标准要求", mode: "req_select" },
+      ],
+    },
+  ],
+  params: {},
+  computed: [
+    {
+      field: "mean",
+      algorithm: "steel_tensile",
+      from: ["loads"],
+      label: "屈服强度均值 (MPa)",
+      showDisplay: false,
+    },
+  ],
+};
+
 describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）", () => {
   // 用户场景（2026-11-11）：屈服强度表格卡录完荷载保存，单项评定恒「未评定」——
   // 机械性能表格卡 interface config 没有顶层 computed，schema.computed 派发从不
@@ -356,43 +397,6 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
   // ① 渲染层派发 computed 前把表格列袋提升为顶层键（算法读 ctx.values["loads"]
   //    等顶层键，表格卡数据存 values["strengthTable"]={loads:[...]}）；
   // ② 种子给机械表格卡补顶层 computed（SSOT shared/seeds 三镜像同步）。
-  const yieldTopComputed = {
-    fields: [
-      {
-        field: "strengthTable",
-        type: "table",
-        label: "屈服强度测定",
-        showLabel: false,
-        rows: 2,
-        columns: [
-          { field: "loads", label: "荷载 (kN)", mode: "input" },
-          {
-            field: "diameters",
-            label: "公称直径 (mm)",
-            mode: "readonly",
-            source: "sample.specification",
-          },
-          {
-            field: "strengths",
-            label: "强度 (MPa)",
-            mode: "computed",
-            algorithm: "steel_tensile",
-          },
-          { field: "req", label: "标准要求", mode: "req_select" },
-        ],
-      },
-    ],
-    params: {},
-    computed: [
-      {
-        field: "mean",
-        algorithm: "steel_tensile",
-        from: ["loads"],
-        label: "屈服强度均值 (MPa)",
-        showDisplay: false,
-      },
-    ],
-  };
 
   it("录完荷载 → 顶层 computed 派发，onChange 上报 verdict（≥minValue → 合格）", () => {
     const onChange = vi.fn();
@@ -460,6 +464,180 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     expect(screen.queryByLabelText("技术要求")).toBeNull();
     // 逐行标准要求下拉仍在（req_select 列，aria=`第 N 行 标准要求`）
     expect(screen.getAllByLabelText(/第 \d+ 行 标准要求/).length).toBeGreaterThan(0);
+  });
+});
+
+describe("单项评定手选全线退役（2026-11-11 用户裁定「都不要」）", () => {
+  // 有无技术要求、自动可达与否，一律不出手选——评定只走算法域自动判定，
+  // 判不了保持「未评定」。水泥卡旧锚「无技术要求回退手选」随裁定废止。
+  it("伸长率卡（无本参数 verified 技术要求）：输入后也不出手选，保持未评定", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          onChange,
+          config: yieldTopComputed,
+          techReqs: [{ ...REQ, inspectionParameterCode: "IP-别的参数" }],
+          sampleSpecification: "Φ25",
+        })}
+      />,
+    );
+    const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
+    fireEvent.change(loads[0]!, { target: { value: "260" } });
+    expect(screen.queryByLabelText("单项评定")).toBeNull();
+    expect(screen.getByText("未评定")).toBeInTheDocument();
+  });
+
+  it("通用采集卡：不出单项评定下拉（两格：技术要求/检测结果）", () => {
+    render(<DynamicFormRenderer {...makeProps({})} />);
+    expect(screen.queryByLabelText("单项评定")).toBeNull();
+    expect(screen.getByLabelText("技术要求")).toBeInTheDocument();
+    expect(screen.getByText("检测结果")).toBeInTheDocument();
+  });
+});
+
+describe("弯曲性能卡（rebar-bend，2026-11-11 用户裁定按报告模板建卡）", () => {
+  const bendConfig = {
+    fields: [
+      {
+        field: "bendTable",
+        type: "table",
+        label: "弯曲性能",
+        showLabel: false,
+        rows: 2,
+        columns: [
+          { field: "bendDiameters", label: "弯心直径 (mm)", mode: "input" },
+          {
+            field: "results",
+            label: "弯曲结果",
+            mode: "select",
+            options: ["无裂纹", "裂纹"],
+          },
+        ],
+      },
+    ],
+    computed: [
+      {
+        field: "bendVerdict",
+        algorithm: "manual",
+        variant: "rebar_bend",
+        from: ["results"],
+        label: "弯曲性能评定",
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+
+  it("select 列渲染行内下拉（无裂纹/裂纹），全无裂纹 → 自动合格", () => {
+    const onChange = vi.fn();
+    render(<DynamicFormRenderer {...makeProps({ onChange, config: bendConfig })} />);
+    const sels = screen.getAllByLabelText(/第 \d+ 行 弯曲结果/) as HTMLSelectElement[];
+    expect(sels).toHaveLength(2);
+    expect(Array.from(sels[0]!.options).map((o) => o.textContent)).toContain("无裂纹");
+    for (const s of sels) fireEvent.change(s, { target: { value: "无裂纹" } });
+    const last = onChange.mock.calls.at(-1)![0] as { verdict?: string };
+    expect(last.verdict).toBe("合格");
+    expect(screen.getByText("合格")).toBeInTheDocument();
+  });
+
+  it("任一行裂纹 → 自动不合格", () => {
+    const onChange = vi.fn();
+    render(<DynamicFormRenderer {...makeProps({ onChange, config: bendConfig })} />);
+    const sels = screen.getAllByLabelText(/第 \d+ 行 弯曲结果/) as HTMLSelectElement[];
+    fireEvent.change(sels[0]!, { target: { value: "无裂纹" } });
+    fireEvent.change(sels[1]!, { target: { value: "裂纹" } });
+    const last = onChange.mock.calls.at(-1)![0] as { verdict?: string };
+    expect(last.verdict).toBe("不合格");
+  });
+});
+
+describe("重量偏差卡（rebar-weight-deviation，2026-11-11 用户裁定按报告模板建卡）", () => {
+  // 模板实证数字：长度 595/599/604/599/694（Σ3091）、实际总重 18985g、
+  // 理论重量 6.31g/mm → dev = (18985−6.31×3091)/(6.31×3091)×100 ≈ −2.7。
+  const weightConfig = {
+    fields: [
+      {
+        field: "weightTable",
+        type: "table",
+        label: "重量偏差 (%)",
+        showLabel: false,
+        rows: 1,
+        columns: [
+          { field: "lengths1", label: "试样长度1 (mm)", mode: "input" },
+          { field: "lengths2", label: "试样长度2 (mm)", mode: "input" },
+          { field: "lengths3", label: "试样长度3 (mm)", mode: "input" },
+          { field: "lengths4", label: "试样长度4 (mm)", mode: "input" },
+          { field: "lengths5", label: "试样长度5 (mm)", mode: "input" },
+          { field: "actualWeights", label: "试样实际总重量 (g)", mode: "input" },
+          { field: "theoryWeights", label: "理论重量 (g/mm)", mode: "input" },
+          { field: "req", label: "技术要求", mode: "req_select" },
+          {
+            field: "weightDeviation",
+            label: "检测结果 (%)",
+            mode: "computed",
+            algorithm: "manual",
+            variant: "weight_deviation",
+            decimals: 1,
+          },
+        ],
+      },
+    ],
+    computed: [
+      {
+        field: "weightDeviation",
+        algorithm: "manual",
+        variant: "weight_deviation",
+        from: [
+          "lengths1",
+          "lengths2",
+          "lengths3",
+          "lengths4",
+          "lengths5",
+          "actualWeights",
+          "theoryWeights",
+        ],
+        label: "重量偏差 (%)",
+        showDisplay: false,
+      },
+    ],
+    params: {},
+  };
+  const RANGE_REQ = {
+    ...REQ,
+    inspectionParameterCode: "IP-0556",
+    comparison: "range",
+    valueType: "range",
+    minValue: -3.5,
+    maxValue: 3.5,
+  } as InspectionTechnicalRequirement;
+
+  it("模板数字 → 检测结果列 −2.7，±3.5 range 内 → 自动合格", () => {
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps({ onChange, config: weightConfig, techReqs: [RANGE_REQ] })}
+      />,
+    );
+    const set = (label: RegExp, value: string) => {
+      const el = screen.getByLabelText(label) as HTMLInputElement;
+      fireEvent.change(el, { target: { value } });
+    };
+    set(/第 1 行 试样长度1/, "595");
+    set(/第 1 行 试样长度2/, "599");
+    set(/第 1 行 试样长度3/, "604");
+    set(/第 1 行 试样长度4/, "599");
+    set(/第 1 行 试样长度5/, "694");
+    set(/第 1 行 试样实际总重量/, "18985");
+    set(/第 1 行 理论重量/, "6.31");
+    const last = onChange.mock.calls.at(-1)![0] as {
+      verdict?: string;
+      ext?: Record<string, unknown>;
+    };
+    expect(last.verdict).toBe("合格");
+    // 列内逐行重算产物进表格袋（检测结果 −2.7，decimals 1）
+    const bag = (last.ext?.["weightTable"] ?? {}) as Record<string, number[]>;
+    expect(bag["weightDeviation"]?.[0]).toBeCloseTo(-2.7, 5);
   });
 });
 
@@ -567,25 +745,21 @@ describe("onChange 上报 verdict / readOnly 灰化", () => {
 });
 
 describe("无 config / 无 fields → 通用采集卡回退", () => {
-  it("渲染三格：技术要求 / 检测结果 / 单项评定；检测依据下拉已除（2026-11-11 用户裁定）", () => {
+  it("渲染两格：技术要求 / 检测结果；单项评定已退役、检测依据已除（2026-11-11 用户裁定）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: undefined })} />);
     expect(screen.queryByText("检测依据")).not.toBeInTheDocument();
     expect(screen.getByText("技术要求")).toBeInTheDocument();
     expect(screen.getByText("检测结果")).toBeInTheDocument();
-    expect(screen.getByText("单项评定")).toBeInTheDocument();
+    expect(screen.queryByText("单项评定")).toBeNull();
   });
 
-  it("通用卡：录检测结果 + 单项评定 → onChange 上报 result/verdict", () => {
+  it("通用卡：录检测结果 → onChange 上报 result（判定不再手选，走自动/详情面）", () => {
     const onChange = vi.fn();
     render(<DynamicFormRenderer {...makeProps({ config: undefined, onChange })} />);
     fireEvent.change(screen.getByPlaceholderText("录入检测结果"), {
       target: { value: "18.2" },
     });
-    fireEvent.change(screen.getAllByLabelText("单项评定")[0]!, {
-      target: { value: "合格" },
-    });
     const calls = onChange.mock.calls.map((c) => c[0]);
     expect(calls.some((p) => (p as { result?: string }).result === "18.2")).toBe(true);
-    expect(calls.some((p) => (p as { verdict?: string }).verdict === "合格")).toBe(true);
   });
 });

@@ -3,6 +3,42 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(env): WEAVIATE_URL / WEAVIATE_API_KEY / WEAVIATE_COLLECTION 三键进 env 契约
+  （2026-11-11 人裁「三键进 .env.example」）：.env.local 先行出现三键（Weaviate
+  向量库技术要求导入探索），L0.5 拦下 example 外 key——三份进仓 env
+  （example/production/test）同步补键集合严格相等（值一律占位，真值只留 gitignored
+  的 .env.local）+ deploy 脚本 append_if_missing 三键（L0.5 第二刀：example 声明的
+  key deploy 必须会写，线上 env-file 由 CI 自举）。当前无代码消费，属占位契约键；
+  Weaviate 导入真立项时按需求流程转正。
+- feat(data-entry): 弯曲性能/反向弯曲/重量偏差三卡按报告模板建卡 + 单项评定手选
+  全线退役 + 录入卡排序（2026-11-11 用户裁定批，四裁定一批）：
+  ① **单项评定手选全线退役**（用户「单项评定可选择的这个都不要，我看到还有好几个
+  有」）：DynamicFormRenderer 两卡全撤——schema 卡（有无 verified 技术要求、自动
+  可达与否一律不出手选，判不了保持「未评定」，算法域判定为唯一出口）与通用采集卡
+  （grid-cols-4→2，技术要求/检测结果两格）。`manualVerdict` 字段与 MANUAL_VERDICTS
+  常量从算法域整体删除（7 算法 emissions 一并）。测试四处翻转（cementStrength
+  「无技术要求回退手选」锚废止；dataEntryModelDispatch 就绪探针改「技术要求」锚+
+  计数 1→0；DynamicFormRenderer 通用卡三格→两格+verdict onChange 改 result-only；
+  ReceiptDetailPage 默认卡 3 格→2 格、readonly select ≥2→≥1）。
+  ② **三卡按报告模板建卡**（用户 Word 模板截图：弯曲性能 2 行弯心直径+弯曲结果；
+  反向弯曲 1 行同列；重量偏差(%) 长度×5/实际总重/理论重量/技术要求/检测结果）：
+  algorithms.ts 新 `rebar_bend`（results 任一裂纹=不合格、全无裂纹=合格、未录完=
+  ""；零 techReq 依赖）与 `weight_deviation`（dev=(W−ρΣL)/(ρΣL)×100 保留 1 位，
+  needsTechReq=true 走 range 自动判定；模板实证数字 L=3091/W=18985/ρ=6.31→−2.7
+  verified）入 REGISTRY。schema.ts 列模式增 `select`（options 由种子携带，string[]
+  袋加宽、setStructuredCellStr 不触发列内重算——评定走顶层 computed 洅萃校验链）；
+  种子三新卡三 RN-102-1 links + IP-0153 verified ±5.5 回填（SSOT shared/seeds →
+  src/seeds byte-copy byte-equal → vendor+generated camel 同节奏；消费仓 tech-req
+  camel 镜像 verified 行本就 ±5.5 无需改）。新测 4 支（bend select 渲染+自动合格/
+  不合格、weight −2.7+range 合格、退役两支、退役锚翻转 4 处）。
+  ③ **录入卡排序**（用户指定序：屈服→抗拉→最大力总伸长率→断后伸长率→强屈比→
+  超强比→弯曲性能→反向弯曲→重量偏差）：DataEntryPage
+  REBAR_ENTRY_ORDER 稳定排序（非家族码 rank 1000+ 保字典序，全局 dict sort_order
+  未动——148-155 已被其他参数连续占用，全局重排拒过）。
+  覆盖测试：DynamicFormRenderer.dom.test.tsx 新 describe 三组、cementStrength/
+  dataEntryModelDispatch/ReceiptDetailPage 翻转。挂账：报告模板 data binding
+  （新卡 sections 路径）另批；dev fixtures 内存态（重启=用户已录数据全丢）仍待
+  用户裁持久化路线。
 
 - fix(data-entry): 机械性能表格卡自动评定修复（2026-11-11 用户报障「保存了但没有
   自动评定」）：rebar-mech-* 表格卡 config 只有列级 computed（逐行算强度），顶层无

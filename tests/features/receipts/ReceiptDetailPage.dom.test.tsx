@@ -230,9 +230,10 @@ describe("接样单详情页", () => {
         },
         { timeout: 5000 },
       );
-      // 3 个 select 都应该 disabled（只读：技术要求 / 单项评定 + 头部筛选用 select）
+      // select 都应该 disabled（只读：技术要求下拉；单项评定手选已退役 2026-11-11，
+      // 只剩这一个 select）
       const selects = document.querySelectorAll("select");
-      expect(selects.length).toBeGreaterThanOrEqual(2);
+      expect(selects.length).toBeGreaterThanOrEqual(1);
       for (const s of Array.from(selects)) {
         expect((s as HTMLSelectElement).disabled).toBe(true);
       }
@@ -247,7 +248,7 @@ describe("接样单详情页", () => {
 
   fnTest(
     ["M03.F09.I02"],
-    "检测数据按参数界面派发：IP-0001 走 default 卡（3 格，检测依据下拉已除）",
+    "检测数据按参数界面派发：IP-0001 走 default 卡（2 格，检测依据/单项评定均已除）",
     async () => {
       renderDetail();
       // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
@@ -258,15 +259,16 @@ describe("接样单详情页", () => {
         },
         { timeout: 5000 },
       );
-      // default 卡的 3 项 label：技术要求 / 检测结果 / 单项评定
-      // （检测依据已除——页面头部「检测依据：」带冒号是 SPAN，exact 不匹配）
+      // default 卡的 2 项 label：技术要求 / 检测结果（单项评定手选已全线退役
+      // 2026-11-11 用户裁定；检测依据已除——页面头部「检测依据：」带冒号是 SPAN，
+      // exact 不匹配）
       expect(screen.queryAllByText("检测依据", { exact: true }).length).toBe(0);
       expect(screen.queryAllByText("技术要求", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("检测结果", { exact: true }).length).toBe(1);
-      expect(screen.queryAllByText("单项评定", { exact: true }).length).toBe(1);
+      expect(screen.queryAllByText("单项评定", { exact: true }).length).toBe(0);
       // 头部「检测依据：」仍在（检测依据留在接样单/详情面）
       expect(screen.getByText(/检测依据：/)).toBeTruthy();
-      // 单项评定 select 应含「合格」（option 列表 + selected value 都会出现）
+      // 已保存的「合格」判定仍以文本呈现（passLabel span，非手选 select）
       expect(screen.getAllByText("合格").length).toBeGreaterThanOrEqual(1);
     },
   );

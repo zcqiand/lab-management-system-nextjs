@@ -156,6 +156,26 @@ export function EntryModal({
         const allowed = new Set(receipt.testParameters);
         paramList = paramList.filter((p) => allowed.has(p.code));
       }
+      // 钢筋力学家族录入卡展示序（2026-11-11 用户裁定）：屈服→抗拉→Agt→断后伸长率
+      // →强屈比→超强比→弯曲性能→反向弯曲→重量偏差。字典全局 sort_order 段位不连续
+      // （86/87/97/150/152/153/155/559/560，148-155 已被其他参数占满），整段重排会
+      // 扰动全局字典序——展示序在录入面局部承载，族外参数保持字典序（稳定排序）。
+      const REBAR_ENTRY_ORDER = [
+        "IP-0086",
+        "IP-0087",
+        "IP-0097",
+        "IP-0150",
+        "IP-0559",
+        "IP-0560",
+        "IP-0155",
+        "IP-0152",
+        "IP-0153",
+      ];
+      const entryRank = (code: string) => {
+        const i = REBAR_ENTRY_ORDER.indexOf(code);
+        return i === -1 ? REBAR_ENTRY_ORDER.length + 1000 : i;
+      };
+      paramList = [...paramList].sort((a, b) => entryRank(a.code) - entryRank(b.code));
       setSamples(sampList);
       setRecords(recList);
       setParameters(paramList);
