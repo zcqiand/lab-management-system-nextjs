@@ -29,11 +29,12 @@
     "testingStandardCode": "GB/T 228.1-2021",
     "algorithmType": "steel_tensile",
     "specimenCount": 2,
-    "roundingRule": "修约到 1",
+    "roundingRule": "GB/T 8170 修约到 1（五成双）",
     "remark": "屈服强度",
     "sortOrder": 3,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -41,11 +42,12 @@
     "testingStandardCode": "GB/T 228.1-2021",
     "algorithmType": "steel_tensile",
     "specimenCount": 2,
-    "roundingRule": "修约到 1",
+    "roundingRule": "GB/T 8170 修约到 1（五成双）",
     "remark": "抗拉强度",
     "sortOrder": 4,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P1",
@@ -76,11 +78,12 @@
     "testingStandardCode": "GB/T 228.1-2021",
     "algorithmType": "auto_calc_ratio",
     "specimenCount": 2,
-    "roundingRule": "修约到 0.01",
+    "roundingRule": "GB/T 8170 修约到 0.01（五成双）",
     "remark": "强屈比=抗拉强度/屈服强度",
     "sortOrder": 9,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(Rm / ReH, 2)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -88,11 +91,12 @@
     "testingStandardCode": "GB/T 228.1-2021",
     "algorithmType": "auto_calc_ratio",
     "specimenCount": 2,
-    "roundingRule": "修约到 0.01",
+    "roundingRule": "GB/T 8170 修约到 0.01（五成双）",
     "remark": "超强比=实测屈服/标准屈服",
     "sortOrder": 10,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(ReH / ReH_spec, 2)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -159,11 +163,12 @@
     "reportNameCode": "RN-102-2",
     "algorithmType": "steel_tensile",
     "specimenCount": 3,
-    "roundingRule": "修约到 1",
+    "roundingRule": "GB/T 8170 修约到 1（五成双）",
     "remark": "机械连接接头抗拉强度（3 件 + 断裂位置）",
     "sortOrder": 16,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P2",
@@ -172,10 +177,11 @@
     "reportNameCode": "RN-102-2",
     "algorithmType": "steel_tensile",
     "specimenCount": 3,
-    "roundingRule": "修约到 1",
+    "roundingRule": "GB/T 8170 修约到 1（五成双）",
     "remark": "机械连接接头屈服强度（3 件，无断裂位置）",
     "sortOrder": 17,
     "createdAt": "",
-    "updatedAt": ""
+    "updatedAt": "",
+    "formula": "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 1)"
   }
 ]
