@@ -49,7 +49,10 @@ const seedRow = (over: Partial<InterfaceSeedRow> = {}): InterfaceSeedRow => ({
   ...over,
 });
 
-const OPTS = { allowedFormulaKeys: ["Rm", "ReH", "ReH_spec", "Fm", "d"] };
+const OPTS = {
+  allowedFormulaKeys: ["Rm", "ReH", "ReH_spec", "Fm", "d"],
+  domain: "rebar",
+};
 
 function firstRejection(result: { rejected: { reason: string; detail: string }[] }) {
   const rej = result.rejected[0];
@@ -125,6 +128,27 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
     expect("version" in item).toBe(false);
     expect(item.config).toBeDefined();
     expect(item.terms).toHaveLength(1);
+  });
+
+  // 批E Task 1（多域化首扫）：域参数化——TERM_UNMAPPED 查字典必须走显式 domain，
+  // 禁默认兜底（2026-11-13 人裁：全域按序机械扫，域1=水泥）。
+  it("②e opts 缺 domain → throw（fail-fast，禁静默回退 rebar）", () => {
+    expect(() =>
+      runInterfaceConfigGate([cand()], [], {
+        allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      } as never),
+    ).toThrow();
+  });
+
+  it("②f domain 无此域时 rebar 已知术语被拒 TERM_UNMAPPED（反证 lookup 走 opts.domain 而非硬编码 rebar）", () => {
+    const result = runInterfaceConfigGate([cand()], [], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      domain: "nonexistent",
+    });
+    expect(result.enabled).toHaveLength(0);
+    const rej = firstRejection(result);
+    expect(rej.reason).toBe("TERM_UNMAPPED");
+    expect(rej.detail).toContain("最大力");
   });
 });
 

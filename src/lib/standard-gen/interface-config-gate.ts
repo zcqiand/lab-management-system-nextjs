@@ -42,6 +42,8 @@ export interface InterfaceDiffEntry {
 
 export interface InterfaceGateOptions {
   allowedFormulaKeys?: string[];
+  /** 字典域（批E Task 1 多域化）：必填显式，禁默认兜底——TERM_UNMAPPED 查此域 terms */
+  domain: string;
 }
 
 export interface InterfaceGateItem {
@@ -137,8 +139,10 @@ export function diffAgainstCurated(
 export function runInterfaceConfigGate(
   candidates: InterfaceCandidate[],
   curatedRows: InterfaceSeedRow[],
-  opts?: InterfaceGateOptions,
+  opts: InterfaceGateOptions,
 ): InterfaceGateResult {
+  // 批E Task 1：域显式必传（禁默认兜底）——缺 domain 即契约失败
+  if (!opts?.domain) throw new Error("InterfaceGateOptions.domain 必传（禁默认域兜底）");
   void curatedRows; // baseline 对照在 pipeline 层 diffAgainstCurated；门层不消费
   const dict = loadSemanticDictionary();
   const allowedKeys = opts?.allowedFormulaKeys ?? [];
@@ -181,7 +185,9 @@ export function runInterfaceConfigGate(
     if (candidate.confidence === "MED") medCount += 1;
 
     // TERM_UNMAPPED：任一 term 字典精确查找未命中
-    const unmapped = candidate.terms.filter((t) => !lookupTerm(dict, "rebar", t.term));
+    const unmapped = candidate.terms.filter(
+      (t) => !lookupTerm(dict, opts.domain, t.term),
+    );
     if (unmapped.length > 0) {
       reject(
         "TERM_UNMAPPED",
