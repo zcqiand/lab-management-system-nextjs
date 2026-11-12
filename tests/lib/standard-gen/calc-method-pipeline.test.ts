@@ -47,8 +47,16 @@ const stampCalc = (maxBase: number) => (r: CalcMethodSeedRow, now: string) => ({
 
 describe("mergeAppendOnly（批C Task 5）", () => {
   it("⑥ 同键已存在 → skip 且原行逐键不动（含 remark/sort_order）", () => {
-    const existing = row({ inspection_parameter_code: "IP-9999", sort_order: 30, remark: "原备注" });
-    const incoming = row({ inspection_parameter_code: "IP-9999", sort_order: 0, remark: "生成备注" });
+    const existing = row({
+      inspection_parameter_code: "IP-9999",
+      sort_order: 30,
+      remark: "原备注",
+    });
+    const incoming = row({
+      inspection_parameter_code: "IP-9999",
+      sort_order: 0,
+      remark: "生成备注",
+    });
     const result = mergeAppendOnly(
       [incoming],
       [row({ sort_order: 10 }), existing],

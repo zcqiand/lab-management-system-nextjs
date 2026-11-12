@@ -12,7 +12,10 @@ import {
   assembleInterfaceConfig,
   type InterfaceCandidate,
 } from "@/lib/standard-gen/interface-config-assembler";
-import { lookupTerm, loadSemanticDictionary } from "@/lib/standard-gen/semantic-dictionary";
+import {
+  lookupTerm,
+  loadSemanticDictionary,
+} from "@/lib/standard-gen/semantic-dictionary";
 import type { GateRejection } from "@/lib/standard-gen/tech-req-gate";
 
 // 重导出（消费仓测试 import 路径锚 gate 模块；TS2459：仅 import 不重导出，外部取不到）
@@ -29,10 +32,7 @@ export interface InterfaceSeedRow {
 }
 
 export type InterfaceRejectionReason =
-  | "PROVENANCE_INCOMPLETE"
-  | "CONFIDENCE_LOW"
-  | "TERM_UNMAPPED"
-  | "ENGINE_INVALID";
+  "PROVENANCE_INCOMPLETE" | "CONFIDENCE_LOW" | "TERM_UNMAPPED" | "ENGINE_INVALID";
 
 export interface InterfaceDiffEntry {
   path: string;
@@ -262,15 +262,21 @@ export function runInterfaceConfigPipeline(
     fresh.push(item);
   }
 
-  const merge = mergeAppendOnly(fresh, currentRows, interfaceKey, now, (item, stampNow) => ({
-    code: item.code,
-    name: item.name,
-    description: item.description,
-    config: item.config,
-    version: item.version,
-    created_at: stampNow,
-    updated_at: stampNow,
-  }));
+  const merge = mergeAppendOnly(
+    fresh,
+    currentRows,
+    interfaceKey,
+    now,
+    (item, stampNow) => ({
+      code: item.code,
+      name: item.name,
+      description: item.description,
+      config: item.config,
+      version: item.version,
+      created_at: stampNow,
+      updated_at: stampNow,
+    }),
+  );
 
   return {
     rows: merge.rows,

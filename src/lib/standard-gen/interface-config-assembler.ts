@@ -130,10 +130,8 @@ const BUILDERS: Record<string, SlotsBuilder> = {
 };
 
 /** 九键映射八函数（elongation/elongation_agt 同落 elongationCard）；未知键查表 miss 由调用方 throw */
-export const TEMPLATE_FAMILIES: Record<string, (slots: never) => unknown> = BUILDERS as Record<
-  string,
-  (slots: never) => unknown
->;
+export const TEMPLATE_FAMILIES: Record<string, (slots: never) => unknown> =
+  BUILDERS as Record<string, (slots: never) => unknown>;
 
 /** 按 templateKey 组装 slots 调模板函数；未知 templateKey / 必需槽位缺失 → throw */
 export function assembleInterfaceConfig(candidate: InterfaceCandidate): unknown {

@@ -107,7 +107,8 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
       ).reason,
     ).toBe("SANITY_INVALID");
     expect(
-      firstRejection(runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS)).reason,
+      firstRejection(runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS))
+        .reason,
     ).toBe("SANITY_INVALID");
     expect(
       firstRejection(
@@ -141,32 +142,26 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     const pass = runCalcMethodGate([cand(genRow())], OPTS);
     expect(pass.rejected).toHaveLength(0);
     expect(pass.accepted).toHaveLength(1);
-    const mismatch = runCalcMethodGate(
-      [cand(genRow())],
-      {
-        allowedFormulaKeys: OPTS.allowedFormulaKeys,
-        regression: (code) =>
-          code === "IP-0559"
-            ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [1.13] }]
-            : undefined,
-      },
-    );
+    const mismatch = runCalcMethodGate([cand(genRow())], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      regression: (code) =>
+        code === "IP-0559"
+          ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [1.13] }]
+          : undefined,
+    });
     const rej = firstRejection(mismatch);
     expect(rej.reason).toBe("REGRESSION_MISMATCH");
     expect(rej.detail).toContain("1.12");
     expect(rej.detail).toContain("1.13");
     expect(rej.detail).toContain("ROUND_HALF_EVEN(Rm / ReH, 2)");
     // 哨兵：expected [null]（引擎产数值 ≠ null）→ 拒；引擎产出 null 的 case 也不得静默过门
-    const sentinel = runCalcMethodGate(
-      [cand(genRow())],
-      {
-        allowedFormulaKeys: OPTS.allowedFormulaKeys,
-        regression: (code) =>
-          code === "IP-0559"
-            ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }]
-            : undefined,
-      },
-    );
+    const sentinel = runCalcMethodGate([cand(genRow())], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      regression: (code) =>
+        code === "IP-0559"
+          ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }]
+          : undefined,
+    });
     expect(firstRejection(sentinel).reason).toBe("REGRESSION_MISMATCH");
   });
 
@@ -188,14 +183,13 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
       runCalcMethodGate([cand(genRow(), "LOW")], OPTS),
       runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS),
       runCalcMethodGate([cand(genRow({ formula: "Rm /" }))], OPTS),
-      runCalcMethodGate(
-        [cand(genRow())],
-        {
-          allowedFormulaKeys: OPTS.allowedFormulaKeys,
-          regression: (code) =>
-            code === "IP-0559" ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }] : undefined,
-        },
-      ),
+      runCalcMethodGate([cand(genRow())], {
+        allowedFormulaKeys: OPTS.allowedFormulaKeys,
+        regression: (code) =>
+          code === "IP-0559"
+            ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }]
+            : undefined,
+      }),
     ];
     const reasons = results.map((r) => firstRejection(r).reason);
     expect(reasons).toEqual([

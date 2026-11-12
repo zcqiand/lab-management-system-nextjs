@@ -9,7 +9,10 @@ import {
   type AstNode,
 } from "@/lib/calc-engine/parser";
 import { evaluateFormula } from "@/lib/calc-engine/evaluate";
-import type { CandidateConfidence, GateRejection } from "@/lib/standard-gen/tech-req-gate";
+import type {
+  CandidateConfidence,
+  GateRejection,
+} from "@/lib/standard-gen/tech-req-gate";
 
 // ---------- 种子行与 candidate 形状（13 键 snake_case，种子实测行逐字） ----------
 
@@ -179,14 +182,9 @@ export function runCalcMethodGate(
       ["rounding_rule", row.rounding_rule],
       ["remark", row.remark],
     ];
-    const badText = textCols.find(
-      ([, v]) => v !== null && typeof v !== "string",
-    );
+    const badText = textCols.find(([, v]) => v !== null && typeof v !== "string");
     if (badText) {
-      reject(
-        "SANITY_INVALID",
-        `${badText[0]} 须 string|null: ${String(badText[1])}`,
-      );
+      reject("SANITY_INVALID", `${badText[0]} 须 string|null: ${String(badText[1])}`);
       continue;
     }
 

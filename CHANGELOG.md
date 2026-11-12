@@ -3,6 +3,18 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批C P2+P3 生成器（spec §4.2/§4.3，plan 2026-11-12-standard-gen-batchC）——
+  计算方法/参数界面 config 双管线收官：① 语义字典查找与校验（exact 全等，禁 contains，
+  公称直径精确命中/弯心直径拒收语义）；② calc-method 引擎门（checkFormulaEngine 白名单
+  复验）+ 13 键种子行 shape fail-fast + 回归锚（引擎↔REGISTRY 逐位等价，REGRESSION_MISMATCH
+  捕获公式面 N vs REGISTRY 面 kN 单位约定分叉——首个真实捕获，人裁面挂账批 D）；
+  ③ interface-config 门（溯源→置信→TERM_UNMAPPED→引擎门防御层）+ 逐键差异表
+  （diffAgainstCurated 数组 `fields[0].rows` 路径）+ append-only（同键 skip+差异表，
+  批内预去重）；④ 双 CLI（`npm run calc-method:import` / `npm run interface-config:import`，
+  dry-run 默认，报告落 _work/）；⑤ 回放验收：P2 11 candidates skip=7/reject=4（mismatch 有据）、
+  P3 13 candidates skip=4/reject=3/acceptedNew=6（v2/v3 现行行被 v1 键回放视为新键——
+  版本感知回放挂账批 D）。LLM 复检另批挂账（批C 纯确定性，2026-11-12 人裁）。
+  差异表（人裁输入）：`_work/interface-config-import-report.md`。
 - fix(data-entry): 焊接抗拉强度修约至 1 MPa 整数位（2026-11-12 用户裁定：JGJ/T 27-2014
   §3 引 GB/T 228.1，修约遵循 GB/T 8170 四舍六入五成双）——`tensileStrength` 与
   `meanOfSpecimen`（3 试件算术均值，无 ±10% 剔除，均值同为强度性能值整数随行）

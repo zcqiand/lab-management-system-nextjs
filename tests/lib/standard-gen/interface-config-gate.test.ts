@@ -62,9 +62,7 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
     const result = runInterfaceConfigGate(
       [
         cand({
-          terms: [
-            { term: "弯心直径", clause: "表6", sourcePage: 10, sourceHash: "h" },
-          ],
+          terms: [{ term: "弯心直径", clause: "表6", sourcePage: 10, sourceHash: "h" }],
         }),
       ],
       [],
@@ -81,7 +79,12 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
       [
         cand({
           terms: [
-            { term: "最大力", clause: "表6", sourcePage: undefined as unknown as number, sourceHash: "h" },
+            {
+              term: "最大力",
+              clause: "表6",
+              sourcePage: undefined as unknown as number,
+              sourceHash: "h",
+            },
           ],
         }),
       ],
@@ -92,9 +95,10 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
   });
 
   it("②b LOW 拒 / MED 过门 medCount=1", () => {
-    expect(firstRejection(runInterfaceConfigGate([cand({ confidence: "LOW" })], [], OPTS)).reason).toBe(
-      "CONFIDENCE_LOW",
-    );
+    expect(
+      firstRejection(runInterfaceConfigGate([cand({ confidence: "LOW" })], [], OPTS))
+        .reason,
+    ).toBe("CONFIDENCE_LOW");
     const med = runInterfaceConfigGate([cand({ confidence: "MED" })], [], OPTS);
     expect(med.enabled).toHaveLength(1);
     expect(med.medCount).toBe(1);

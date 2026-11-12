@@ -122,7 +122,10 @@ export function lookupTerm(
 }
 
 /** 域内全部 formulaKey 非空值去重（引擎门 allowedKeys 源）。未知域 → []。 */
-export function dictionaryFormulaKeys(dict: SemanticDictionary, domain: string): string[] {
+export function dictionaryFormulaKeys(
+  dict: SemanticDictionary,
+  domain: string,
+): string[] {
   const d = dict.domains[domain];
   if (!d) return [];
   return [...new Set(d.terms.map((t) => t.formulaKey).filter((k): k is string => !!k))];
