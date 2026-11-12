@@ -182,3 +182,37 @@ describe("真种子：RN-102-1 三新卡解析（2026-11-11 用户裁定批回�
     expect(r["IP-0153"]!.interfaceCode).toBe("rebar-weight-deviation");
   });
 });
+
+/**
+ * 真种子回归（2026-11-12 用户裁定「同批清理」）：2026-11-10 拆卡波只加了新卡链
+ * 没删旧占位链，同 IP-0152 模式——同层先登记者胜出，旧链抢走解析：
+ *  - IP-0560 超强比：旧链 →rebar-mech-yield-ratio（2026-01-01，错绑强屈比卡）
+ *    遮蔽新链 →rebar-mech-super-ratio（2026-11-10）；
+ *  - IP-0097 最大力总延伸率：旧链 →rebar-mech-elongation（错绑断后伸长率卡）
+ *    遮蔽新链 →rebar-mech-agt。
+ * 裁定：旧占位链退役，两参数各归各的新卡。
+ */
+describe("真种子：拆卡旧占位链清理（IP-0560/IP-0097，2026-11-12 回归锚）", () => {
+  const ifaces = (
+    seedInterfaces as { code: string; version: number; config: unknown }[]
+  ).map((r) => ({ code: r.code, version: r.version, config: r.config })) as never[];
+  const links = (seedLinks as unknown as Record<string, string>[]).map((r) => ({
+    inspectionParameterCode: r["inspection_parameter_code"],
+    paramInterfaceCode: r["param_interface_code"],
+    reportNameCode: r["report_name_code"] || undefined,
+    inspectionStandardCode: r["inspection_standard_code"] || undefined,
+  })) as never[];
+
+  it("IP-0560 超强比 → rebar-mech-super-ratio（旧占位链 rebar-mech-yield-ratio 不再遮蔽）", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0560"]!.interfaceCode).toBe("rebar-mech-super-ratio");
+  });
+  it("IP-0097 最大力总延伸率 → rebar-mech-agt（旧占位链 rebar-mech-elongation 不再遮蔽）", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0097"]!.interfaceCode).toBe("rebar-mech-agt");
+  });
+  it("IP-0559 强屈比不受影响 → 仍 rebar-mech-yield-ratio", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
+    expect(r["IP-0559"]!.interfaceCode).toBe("rebar-mech-yield-ratio");
+  });
+});

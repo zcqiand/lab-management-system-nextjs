@@ -72,14 +72,6 @@
     "inspectionStandardCode": null
   },
   {
-    "inspectionParameterCode": "IP-0097",
-    "paramInterfaceCode": "rebar-mech-elongation",
-    "reportNameCode": "RN-102-1",
-    "createdAt": "",
-    "updatedAt": "",
-    "inspectionStandardCode": null
-  },
-  {
     "inspectionParameterCode": "IP-0150",
     "paramInterfaceCode": "rebar-mech-elongation",
     "reportNameCode": "RN-102-1",
@@ -89,14 +81,6 @@
   },
   {
     "inspectionParameterCode": "IP-0559",
-    "paramInterfaceCode": "rebar-mech-yield-ratio",
-    "reportNameCode": "RN-102-1",
-    "createdAt": "",
-    "updatedAt": "",
-    "inspectionStandardCode": null
-  },
-  {
-    "inspectionParameterCode": "IP-0560",
     "paramInterfaceCode": "rebar-mech-yield-ratio",
     "reportNameCode": "RN-102-1",
     "createdAt": "",

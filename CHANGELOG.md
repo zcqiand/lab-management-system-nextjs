@@ -3,6 +3,25 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(data-entry): 焊接抗拉强度修约至 1 MPa 整数位（2026-11-12 用户裁定：JGJ/T 27-2014
+  §3 引 GB/T 228.1，修约遵循 GB/T 8170 四舍六入五成双）——`tensileStrength` 与
+  `meanOfSpecimen`（3 试件算术均值，无 ±10% 剔除，均值同为强度性能值整数随行）
+  `round1` → `Math.round`；`algorithms.ts` weldingTensile 均值同步
+  `meanOf(strengths, Math.round)`（上批注记「另批候选」兑现）。红-first：
+  rebarWelding.dom 五钉翻整数（509.3→509/547.1→547/Φ22 重算 [710.3,705.1,715.6]→
+  [710,705,716]/均值 710/均值判定），red.json 2026-11-12T09:21。.5 精确 half 的
+  五成双归批 3a 引擎接线统一（现行 Math.round=half-up，挂账不变）。
+- fix(data-entry): 拆卡旧占位链清理——IP-0560/IP-0097 同款 link 遮蔽（2026-11-12
+  用户裁定「同批清理」，与 IP-0152 旧链退役同模式）：2026-11-10 拆卡波只加新卡链
+  没删旧占位链，同层先登记者胜出，旧链抢走解析——IP-0560 超强比旧链
+  →rebar-mech-yield-ratio（2026-01-01 错绑强屈比卡）遮蔽 →rebar-mech-super-ratio；
+  IP-0097 最大力总延伸率旧链 →rebar-mech-elongation（错绑断后伸长率卡）遮蔽
+  →rebar-mech-agt。四镜像删 2 行（src snake / generated camel / vendor camel /
+  shared SSOT，24/25/24/24 行；IP-0559 强屈比链不动）。红-first：
+  resolveInterfaceByParam 真种子三锚（IP-0560→super-ratio / IP-0097→agt /
+  IP-0559→yield-ratio 不受影响），红证与焊接整数批共享（red.json
+  2026-11-12T09:21）。需 `npm run seed:db` 后上屏生效（live 入库数据被 TRUNCATE
+  重建，需重录）。
 - feat(standard-gen): 批B P1 技术要求全自动改造（spec §4/§5/§7/§8，plan 同日批B）
   ——「抽取→机械验证组→verified 直入种子镜像」全自动链 + 换版版本行通路：
   ① `tech-req-gate.ts` 机械验证组（溯源完整/数值 sanity/置信复检 LOW 拒 MED 旗标/
