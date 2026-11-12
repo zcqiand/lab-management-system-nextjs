@@ -43,8 +43,16 @@ export interface TechReqCandidate {
   conflicts?: string;
 }
 
+// 批C 扩族：ENGINE_INVALID（计算方法引擎门）/ REGRESSION_MISMATCH（回归锚）——
+// GateRejection 是三条管线共用拒收形状，reason 联合在此收口。
 export type RejectionReason =
-  "PROVENANCE_INCOMPLETE" | "SANITY_INVALID" | "CONFIDENCE_LOW" | "CROSS_SOURCE_MISMATCH";
+  | "PROVENANCE_INCOMPLETE"
+  | "SANITY_INVALID"
+  | "CONFIDENCE_LOW"
+  | "CROSS_SOURCE_MISMATCH"
+  | "ENGINE_INVALID"
+  | "REGRESSION_MISMATCH"
+  | "TERM_UNMAPPED";
 
 export interface GateRejection {
   key: string;

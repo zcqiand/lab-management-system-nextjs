@@ -180,7 +180,7 @@ export function runCalcMethodGate(
       ["remark", row.remark],
     ];
     const badText = textCols.find(
-      ([name, v]) => v !== null && typeof v !== "string",
+      ([, v]) => v !== null && typeof v !== "string",
     );
     if (badText) {
       reject(

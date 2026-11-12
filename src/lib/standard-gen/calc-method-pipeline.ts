@@ -11,6 +11,9 @@ import {
 } from "@/lib/standard-gen/calc-method-gate";
 import type { GateRejection } from "@/lib/standard-gen/tech-req-gate";
 
+// 重导出（消费仓测试 import 路径锚 pipeline 模块；TS2459：仅 import 不重导出，外部取不到）
+export type { CalcMethodCandidate, CalcMethodSeedRow };
+
 export interface CalcMethodPipelineReport {
   acceptedNew: number;
   skippedExisting: number;
@@ -26,15 +29,15 @@ export interface CalcMethodPipelineReport {
  * 键集判重与计数。批内同键不去重检查由 gate/pipeline 侧 candidates 语义承担（P2 门
  * 逐条独立，重复 candidate 若同键会双双 append——P3 消费时用 Set 预去重，见 Task 8）。
  */
-export function mergeAppendOnly<T>(
+export function mergeAppendOnly<T, R>(
   candidates: T[],
-  currentRows: T[],
-  keyOf: (row: T) => string,
+  currentRows: R[],
+  keyOf: (row: T | R) => string,
   now: string,
-  stamp: (row: T, now: string) => T,
-): { rows: T[]; acceptedNew: number; skippedExisting: number } {
+  stamp: (row: T, now: string) => R,
+): { rows: R[]; acceptedNew: number; skippedExisting: number } {
   const existingKeys = new Set(currentRows.map(keyOf));
-  const appended: T[] = [];
+  const appended: R[] = [];
   let acceptedNew = 0;
   let skippedExisting = 0;
   for (const row of candidates) {
