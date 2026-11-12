@@ -2,6 +2,13 @@ import { describe, expect, it } from "vitest";
 import dictionary from "../../../src/data/semantic-dictionary.json";
 import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
 import calcMethodSeed from "../../../vendor/msw/src/seeds/inspection-calculation-method.json";
+import {
+  dictionaryFormulaKeys,
+  loadSemanticDictionary,
+  lookupTerm,
+  validateDictionary,
+  type SemanticDictionary,
+} from "@/lib/standard-gen/semantic-dictionary";
 
 type TermEntry = {
   term: string;
@@ -114,5 +121,68 @@ describe("semantic-dictionary", () => {
         ).toBe(true);
       }
     }
+  });
+});
+
+// 批C Task 3：字典查找/校验函数（exact 全等，禁 contains——直径 ⊂ 弯心直径/公称直径）。
+describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
+  const dict = loadSemanticDictionary();
+
+  it("① lookupTerm 精确命中: alias「直径」→ 公称直径条目；term「屈服强度」→ 新比值术语", () => {
+    const byAlias = lookupTerm(dict, "rebar", "直径");
+    expect(byAlias?.term).toBe("公称直径");
+    expect(byAlias?.formulaKey).toBe("d");
+    const rm = lookupTerm(dict, "rebar", "抗拉强度");
+    expect(rm?.formulaKey).toBe("Rm");
+    expect(rm?.unit).toBe("MPa");
+    const reh = lookupTerm(dict, "rebar", "屈服强度");
+    expect(reh?.formulaKey).toBe("ReH");
+    const rehSpec = lookupTerm(dict, "rebar", "标准屈服强度");
+    expect(rehSpec?.formulaKey).toBe("ReH_spec");
+  });
+
+  it("② contains 负例: 「弯心直径」「最大力总延伸率」不命中任何条目（Ruling：公称直径本身是 term，移为精确命中正例）", () => {
+    expect(lookupTerm(dict, "rebar", "弯心直径")).toBeUndefined();
+    expect(lookupTerm(dict, "rebar", "最大力总延伸率")).toBeUndefined();
+    // 精确全等正例：term 本身逐字命中
+    expect(lookupTerm(dict, "rebar", "公称直径")?.term).toBe("公称直径");
+    expect(lookupTerm(dict, "rebar", "不存在的词")).toBeUndefined();
+    // 未知域 → undefined（不炸）
+    expect(lookupTerm(dict, "nonexistent", "直径")).toBeUndefined();
+  });
+
+  it("③ validateDictionary: 空 alias / 重复 term / alias 跨条重复 / configField 空 → 违例清单", () => {
+    const bad: SemanticDictionary = {
+      version: 1,
+      domains: {
+        rebar: {
+          label: "钢筋",
+          terms: [
+            { term: "甲", aliases: ["", "乙"], configField: "loads" },
+            { term: "甲", aliases: [], configField: "loads" },
+            { term: "丙", aliases: ["乙"], configField: "" },
+          ],
+        },
+      },
+    };
+    const violations = validateDictionary(bad);
+    expect(violations.length).toBeGreaterThanOrEqual(4);
+    expect(violations.some((v) => v.includes("甲"))).toBe(true);
+    expect(violations.some((v) => v.includes("丙"))).toBe(true);
+  });
+
+  it("④ dictionaryFormulaKeys(rebar) = Fm/d/Rm/ReH/ReH_spec 五键去重", () => {
+    expect(dictionaryFormulaKeys(dict, "rebar").sort()).toEqual([
+      "Fm",
+      "ReH",
+      "ReH_spec",
+      "Rm",
+      "d",
+    ]);
+    expect(dictionaryFormulaKeys(dict, "nonexistent")).toEqual([]);
+  });
+
+  it("⑤ 现行 JSON 无违例（validateDictionary 结果空）", () => {
+    expect(validateDictionary(dict)).toEqual([]);
   });
 });

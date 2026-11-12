@@ -60,6 +60,29 @@
           "configField": "theoryWeights",
           "unit": "g/mm",
           "note": "per-m 理论重量 ρ"
+        },
+        {
+          "term": "抗拉强度",
+          "aliases": ["抗拉强度Rm"],
+          "configField": "strengths",
+          "formulaKey": "Rm",
+          "unit": "MPa",
+          "note": "比值公式分子（MPa 强度值，非 kN 荷重——与最大力 Fm 分辨）"
+        },
+        {
+          "term": "屈服强度",
+          "aliases": ["上屈服强度ReH"],
+          "configField": "strengths",
+          "formulaKey": "ReH",
+          "unit": "MPa"
+        },
+        {
+          "term": "标准屈服强度",
+          "aliases": ["特征屈服强度"],
+          "configField": "strengths",
+          "formulaKey": "ReH_spec",
+          "unit": "MPa",
+          "note": "超强比分母（技术要求限值回填）"
         }
       ]
     }
