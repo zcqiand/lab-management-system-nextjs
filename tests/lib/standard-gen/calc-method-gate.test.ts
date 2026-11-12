@@ -117,6 +117,25 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     ).toBe("SANITY_INVALID");
   });
 
+  it("③b formula 型空公式 → SANITY_INVALID（终审建议项2：空串/null 跳双门直落坏卡）", () => {
+    expect(
+      firstRejection(
+        runCalcMethodGate(
+          [cand(genRow({ algorithm_type: "formula", formula: "" }))],
+          OPTS,
+        ),
+      ).reason,
+    ).toBe("SANITY_INVALID");
+    expect(
+      firstRejection(
+        runCalcMethodGate(
+          [cand(genRow({ algorithm_type: "formula", formula: null }))],
+          OPTS,
+        ),
+      ).reason,
+    ).toBe("SANITY_INVALID");
+  });
+
   it("④ 引擎门：语法坏公式 → ENGINE_INVALID；formula null → 放行且不触回归锚", () => {
     expect(
       firstRejection(runCalcMethodGate([cand(genRow({ formula: "Fm +" }))], OPTS)).reason,
@@ -154,7 +173,7 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     expect(rej.detail).toContain("1.12");
     expect(rej.detail).toContain("1.13");
     expect(rej.detail).toContain("ROUND_HALF_EVEN(Rm / ReH, 2)");
-    // 哨兵：expected [null]（引擎产数值 ≠ null）→ 拒；引擎产出 null 的 case 也不得静默过门
+    // 哨兵：expected [null]（引擎产数值 ≠ null）→ 拒；引擎侧产出 null 的 case 归 ⑤c（一律拒，expected null 语义批D 人裁）
     const sentinel = runCalcMethodGate([cand(genRow())], {
       allowedFormulaKeys: OPTS.allowedFormulaKeys,
       regression: (code) =>
@@ -163,6 +182,21 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
           : undefined,
     });
     expect(firstRejection(sentinel).reason).toBe("REGRESSION_MISMATCH");
+  });
+
+  it("⑤c 引擎组越界产出 null + expected null → 拒 REGRESSION_MISMATCH（终审建议项1：both-null 不得静默等价）", () => {
+    // expected 比引擎产出多一组：gi=1 引擎侧 null（组越界/键缺失语义），expected 侧也 null——
+    // valuesEqual both-null=true 会静默放行，引擎侧 null 一律拒（expected null 语义批D 人裁）
+    const result = runCalcMethodGate([cand(genRow())], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      regression: (code) =>
+        code === "IP-0559"
+          ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [1.12, null] }]
+          : undefined,
+    });
+    const rej = firstRejection(result);
+    expect(rej.reason).toBe("REGRESSION_MISMATCH");
+    expect(rej.detail).toContain("null");
   });
 
   it("⑤b regression 未提供 / 新参数无 cases → 放行（裁定④ 纯抽检兜底）", () => {

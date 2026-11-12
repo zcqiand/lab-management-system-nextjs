@@ -116,7 +116,10 @@ function assertCandidateShape(candidate: CalcMethodCandidate): void {
   }
 }
 
-/** 逐位等价：双方 null，或双 finite 数值且 ===（NaN/Infinity 不算等） */
+/**
+ * 逐位等价（回归锚循环内 got 已先行非 null，both-null 分支不可达，保留为数值比较兜底）：
+ * 双 finite 数值且 ===（NaN/Infinity 不算等）。
+ */
 function valuesEqual(a: number | null, b: number | null): boolean {
   if (a === null && b === null) return true;
   if (a === null || b === null) return false;
@@ -125,9 +128,9 @@ function valuesEqual(a: number | null, b: number | null): boolean {
 
 /**
  * 机械验证组，门序：a 溯源（evidence 非空）→ b 置信（LOW 拒/MED 过门计数）→
- * d sanity（algorithm_type 七枚举、specimen_count ≥1 整数、四文本列 string|null）→
+ * d sanity（algorithm_type 七枚举、formula 型须非空公式、specimen_count ≥1 整数、四文本列 string|null）→
  * e 引擎门（formula 非空时 checkFormulaEngine，失败 ENGINE_INVALID；null 跳过引擎与回归）→
- * c 回归锚（逐 case 逐位等价，任一不等 REGRESSION_MISMATCH；无 cases 放行）。
+ * c 回归锚（逐 case 逐位等价，引擎侧 null 一律拒，任一不等 REGRESSION_MISMATCH；无 cases 放行）。
  * 形状坏 throw；accepted 行原样（calc 面无 verification_status 概念）。
  */
 export function runCalcMethodGate(
@@ -167,6 +170,17 @@ export function runCalcMethodGate(
     // d sanity
     if (!ALGORITHM_TYPES.includes(row.algorithm_type)) {
       reject("SANITY_INVALID", `algorithm_type 枚举外: "${row.algorithm_type}"`);
+      continue;
+    }
+    if (
+      row.algorithm_type === "formula" &&
+      (row.formula === null || row.formula === "")
+    ) {
+      // 终审建议项2：formula 型空公式会跳引擎门与回归锚直落坏卡，sanity 期先拒
+      reject(
+        "SANITY_INVALID",
+        `algorithm_type=formula 须携带非空 formula（现值 ${row.formula === null ? "null" : '""'}）`,
+      );
       continue;
     }
     if (!Number.isInteger(row.specimen_count) || row.specimen_count < 1) {
@@ -209,6 +223,16 @@ export function runCalcMethodGate(
           for (let gi = 0; gi < regCase.expected.length; gi += 1) {
             const got = result.strengths[gi] ?? null;
             const want = regCase.expected[gi] ?? null;
+            if (got === null) {
+              // 终审建议项1：引擎侧 null（键缺失/组越界）不得与 expected null both-null 静默等价——
+              // 一律拒；expected null 的语义（哨兵还是合法值）批D 真值回放人裁
+              reject(
+                "REGRESSION_MISMATCH",
+                `回归锚引擎产出 null：formula="${row.formula}" case#${ci} 组#${gi}（键缺失/组越界）`,
+              );
+              mismatched = true;
+              break;
+            }
             if (!valuesEqual(got, want)) {
               reject(
                 "REGRESSION_MISMATCH",

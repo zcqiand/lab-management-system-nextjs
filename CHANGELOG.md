@@ -15,6 +15,11 @@
   P3 13 candidates skip=4/reject=3/acceptedNew=6（v2/v3 现行行被 v1 键回放视为新键——
   版本感知回放挂账批 D）。LLM 复检另批挂账（批C 纯确定性，2026-11-12 人裁）。
   差异表（人裁输入）：`_work/interface-config-import-report.md`。
+- fix(standard-gen): 批C 终审修复两件——① 回归锚引擎侧 null（键缺失/组越界）一律拒
+  REGRESSION_MISMATCH（原 valuesEqual both-null=true 会静默等价放行；expected null
+  语义批 D 人裁）；② sanity 期拒 formula 型空公式（null/"" 原跳引擎门与回归锚直落
+  坏卡）。终审 deferred minor 两件记账：批内去重差异表条目缺位、validateDictionary
+  分支标签误标（批 D 顺手清）。
 - fix(data-entry): 焊接抗拉强度修约至 1 MPa 整数位（2026-11-12 用户裁定：JGJ/T 27-2014
   §3 引 GB/T 228.1，修约遵循 GB/T 8170 四舍六入五成双）——`tensileStrength` 与
   `meanOfSpecimen`（3 试件算术均值，无 ±10% 剔除，均值同为强度性能值整数随行）
