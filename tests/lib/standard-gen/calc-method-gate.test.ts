@@ -245,9 +245,12 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
   });
 });
 
-// 批D Task 1（裁定③）：真值回放值面守卫——`_work/regression-contexts-real.json`（实测锚首批）
-// 键形与值域 fail-fast。FORMULA_KEYS 镜像 scripts/calc-method-import.ts ADAPTERS 的
-// formulaKeys（该表私有不导出，此处钉契约；漂移即本测试红）。
+// 批D Task 1（裁定③）：真值回放值面守卫——`tests/fixtures/regression-contexts-real.json`
+// （实测锚首批，入库 fixture；终审修复：原读 _work/ 属 gitignored 过程件，fresh clone 必红，
+// 抽取端过程件不进测试面系批B/C 先例——fixture 钉首批真值，live 供货文件由 builder
+// fail-fast 在源头把守）。键形与值域 fail-fast。FORMULA_KEYS 镜像
+// scripts/calc-method-import.ts ADAPTERS 的 formulaKeys（该表私有不导出，此处钉契约；
+// 漂移即本测试红）。
 describe("真值供货 contexts 键形守卫（批D Task 1）", () => {
   const FORMULA_KEYS: Record<string, string[]> = {
     "IP-0086": ["Fm", "d"],
@@ -260,7 +263,12 @@ describe("真值供货 contexts 键形守卫（批D Task 1）", () => {
     string,
     { contexts: Record<string, number>[] }[]
   > => {
-    const file = resolve(process.cwd(), "_work", "regression-contexts-real.json");
+    const file = resolve(
+      process.cwd(),
+      "tests",
+      "fixtures",
+      "regression-contexts-real.json",
+    );
     return JSON.parse(readFileSync(file, "utf-8"));
   };
 

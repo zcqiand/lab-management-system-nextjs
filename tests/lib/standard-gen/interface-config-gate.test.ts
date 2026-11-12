@@ -165,7 +165,13 @@ describe("runInterfaceConfigPipeline · 版本感知回放（批D Task 3，裁�
   };
 
   it("① config 与现行行深度相等 → skip、现行行 version 不动、superseded 空", () => {
-    const existing = seedRow({ version: 3, config: assembledConfig() });
+    // 真全等 fixture：description 亦同（gate 产 description=label；终审修复后
+    // description 有差会正确判换版，不再静默 skip——见 ⑥b）
+    const existing = seedRow({
+      version: 3,
+      config: assembledConfig(),
+      description: "抗拉强度测定",
+    });
     const result = runInterfaceConfigPipeline([cand()], [existing], OPTS, NOW);
     expect(result.report.skippedExisting).toBe(1);
     expect(result.report.acceptedNew).toBe(0);
@@ -242,5 +248,55 @@ describe("runInterfaceConfigPipeline · 版本感知回放（批D Task 3，裁�
     expect(result.report.medCount).toBe(1); // Ruling：medCount 在门层计数（gate 先于编排去重跑），后到弃不入行但已过门计数
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]?.version).toBe(3);
+  });
+
+  // 终审 Important 修复（批D fix pass）：换版替换行会写 name/description（源于
+  // candidate.label），但 entries 只含 config 路径——人裁唯一输入的差异表看不见
+  // 名称面翻向。差异表必须含 name/description 键；反向同理：config 深等但 label
+  // 有差 → 亦有差异，走换版而非静默 skip。
+  it("⑥ config 有差且 label 亦变 → entries 含 name/description 键，换版行 name 随 candidate", () => {
+    const existing = seedRow({ version: 2 }); // name=抗拉强度测定 ≠ candidate label
+    const result = runInterfaceConfigPipeline(
+      [cand({ label: "钢筋抗拉强度测定" })],
+      [existing],
+      OPTS,
+      NOW,
+    );
+    const sup = result.report.superseded[0];
+    if (!sup) throw new Error("superseded 缺失");
+    const paths = sup.entries.map((e) => e.path);
+    expect(paths).toContain("name");
+    const nameEntry = sup.entries.find((e) => e.path === "name");
+    expect(nameEntry?.curated).toBe("抗拉强度测定");
+    expect(nameEntry?.generated).toBe("钢筋抗拉强度测定");
+    expect(result.rows[0]?.name).toBe("钢筋抗拉强度测定");
+  });
+
+  it("⑥b config 深等但 label 变 → 不再静默 skip：换版且 entries 含 name 键", () => {
+    const existing = seedRow({ version: 1, config: assembledConfig() });
+    const result = runInterfaceConfigPipeline(
+      [cand({ label: "钢筋抗拉强度测定" })],
+      [existing],
+      OPTS,
+      NOW,
+    );
+    expect(result.report.superseded).toHaveLength(1);
+    const sup = result.report.superseded[0];
+    if (!sup) throw new Error("superseded 缺失");
+    expect(sup.entries.map((e) => e.path)).toContain("name");
+    expect(result.rows[0]?.version).toBe(2);
+    expect(result.rows[0]?.name).toBe("钢筋抗拉强度测定");
+  });
+
+  it("⑥c 全等（config 深等 + label/description 同）→ 仍 skip（不变式回归）", () => {
+    const existing = seedRow({
+      version: 1,
+      config: assembledConfig(),
+      description: "抗拉强度测定",
+    });
+    const result = runInterfaceConfigPipeline([cand()], [existing], OPTS, NOW);
+    expect(result.report.skippedExisting).toBe(1);
+    expect(result.report.superseded).toHaveLength(0);
+    expect(result.rows[0]?.version).toBe(1);
   });
 });

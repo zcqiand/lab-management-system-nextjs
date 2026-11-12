@@ -272,6 +272,19 @@ export function runInterfaceConfigPipeline(
     }
 
     const entries = diffAgainstCurated(item.config, current.config);
+    // 终审修复（批D fix pass）：换版替换行写 name/description（源于 candidate），
+    // 差异表必须可见名称面翻向——否则人裁按「仅 config 有差」批准而名称已静默变。
+    // 反向同理：config 深等但 label/description 有差亦是差异，走换版而非静默 skip。
+    if (current.name !== item.name) {
+      entries.push({ path: "name", generated: item.name, curated: current.name });
+    }
+    if (current.description !== item.description) {
+      entries.push({
+        path: "description",
+        generated: item.description,
+        curated: current.description,
+      });
+    }
     if (entries.length === 0) {
       skippedExisting += 1;
       continue;
