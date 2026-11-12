@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   enrichNumericLimits,
+  limitKey,
   runTechReqGate,
   type CandidateConfidence,
   type TechReqCandidate,
@@ -135,10 +136,20 @@ describe("runTechReqGate · sanity", () => {
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
-  it("比值小数限值（≥1.25/≤1.30）unit 空 → 过门（spec 单位一致：比值无量纲，人工行同形状）", () => {
+  it("比值小数限值 unit 空、白名单外 → SANITY_INVALID（批B终审①收窄：豁免不再按 expression 形状全域放行）", () => {
     const result = runTechReqGate(
       [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
       [],
+    );
+    expect(result.accepted).toHaveLength(0);
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
+  });
+
+  it("比值小数限值 unit 空、白名单内 → 过门（ratioParamAllowlist；重量偏差类小数限值丢 unit 不再搭车）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
+      [],
+      { ratioParamAllowlist: ["IP-0086"] },
     );
     expect(result.rejected).toHaveLength(0);
     expect(result.accepted).toHaveLength(1);
@@ -228,6 +239,59 @@ describe("runTechReqGate · 拒收显式性", () => {
       expect(rej.key.length).toBeGreaterThan(0);
       expect(rej.parameterCode).toBe("IP-0086");
     }
+  });
+});
+
+describe("批B终审 deferred minor ①②③（2026-11-12 批C Task 1）", () => {
+  it("③ limitKey 从 gate 导出（单份实现，pipeline re-export）", () => {
+    expect(limitKey(genRow())).toBe("IP-0086|GB 1499.2-2024|HRB400|");
+  });
+
+  it("② baseline comparison `=` vs candidate `eq` 语义等价 → 不假拒 CROSS_SOURCE_MISMATCH", () => {
+    const base = genRow({
+      min_value: 400,
+      expression: "",
+      unit: "",
+      comparison: "=",
+      target_value: "400",
+      verification_status: "verified",
+      clause: "",
+      source_page: null,
+      source_hash: "",
+    });
+    const candidate = genRow({
+      min_value: 400,
+      expression: "",
+      unit: "MPa",
+      comparison: "eq",
+      target_value: "400",
+    });
+    const result = runTechReqGate([cand(candidate)], [base]);
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+  });
+
+  it("② 真不一致（min 500 vs 400）仍拒 CROSS_SOURCE_MISMATCH（归一不吃掉真差异）", () => {
+    const base = genRow({
+      min_value: 400,
+      expression: "",
+      unit: "",
+      comparison: "=",
+      target_value: "400",
+      verification_status: "verified",
+      clause: "",
+      source_page: null,
+      source_hash: "",
+    });
+    const candidate = genRow({
+      min_value: 500,
+      expression: "",
+      unit: "MPa",
+      comparison: "eq",
+      target_value: "500",
+    });
+    const result = runTechReqGate([cand(candidate)], [base]);
+    expect(firstRejection(result).reason).toBe("CROSS_SOURCE_MISMATCH");
   });
 });
 

@@ -91,8 +91,8 @@ const COMPARISONS = ["≥", "≤", "=", "range", "eq"];
 const VALUE_TYPES = ["numeric", "string", "range", "formula", "manual"];
 const CONFIDENCES: CandidateConfidence[] = ["HIGH", "MED", "LOW"];
 
-/** 键与 Task 2 limitKey 同规则：参数|标准|牌号|规格 */
-function limitKey(row: TechReqSeedRow): string {
+/** 键与 pipeline limitKey 同规则：参数|标准|牌号|规格（批C Task 1 ③单份导出，pipeline re-export） */
+export function limitKey(row: TechReqSeedRow): string {
   return `${row.inspection_parameter_code}|${row.judgment_standard_code}|${row.brand ?? ""}|${row.spec ?? ""}`;
 }
 
@@ -137,10 +137,11 @@ export function enrichNumericLimits(row: TechReqSeedRow): TechReqSeedRow {
   return out;
 }
 
-/** 语义限值四元组：unit/expression 不参与——人工 verified 行 unit="" 是历史形状 */
+/** 语义限值四元组：unit/expression 不参与——人工 verified 行 unit="" 是历史形状。
+ * comparison 归一 `eq`→`=`（批B终审②：两者语义等价，逐字比会假拒 CROSS_SOURCE_MISMATCH）。 */
 function semanticQuad(row: TechReqSeedRow): string {
   return [
-    row.comparison,
+    row.comparison === "eq" ? "=" : row.comparison,
     String(row.min_value),
     String(row.max_value),
     row.target_value,
@@ -159,10 +160,14 @@ function sanityRejection(row: TechReqSeedRow, detail: string): GateRejection {
 /**
  * 机械验证组。candidates 依序过 a 溯源 → d sanity → b 置信 → enrich → c 双源交叉；
  * accepted 行 verification_status 置 verified。形状坏 throw（CLI 层转非零退出）。
+ * opts.ratioParamAllowlist（批B终审①收窄）：比值 unit 豁免仅在白名单参数上生效
+ * （钢筋域现行 = IP-0559/IP-0560，CLI 调用侧传入）——重量偏差类小数限值丢 unit
+ * 不再按 expression 形状搭车放行。
  */
 export function runTechReqGate(
   candidates: TechReqCandidate[],
   curatedRows: TechReqSeedRow[],
+  opts?: { ratioParamAllowlist?: string[] },
 ): GateResult {
   const accepted: TechReqSeedRow[] = [];
   const rejected: GateRejection[] = [];
@@ -172,6 +177,9 @@ export function runTechReqGate(
     assertCandidateShape(candidate);
     const row = candidate.row;
     const key = limitKey(row);
+    const ratioExempt =
+      (opts?.ratioParamAllowlist ?? []).includes(row.inspection_parameter_code) &&
+      /^[≥≤]\d+\.\d+$/.test(row.expression);
 
     // a 溯源：clause 非空 + source_page 数 + source_hash 非空
     if (
@@ -207,11 +215,7 @@ export function runTechReqGate(
       );
       continue;
     }
-    if (
-      row.value_type !== "string" &&
-      row.unit.trim() === "" &&
-      !/^[≥≤]\d+\.\d+$/.test(row.expression)
-    ) {
+    if (row.value_type !== "string" && row.unit.trim() === "" && !ratioExempt) {
       rejected.push(
         sanityRejection(
           row,
@@ -252,7 +256,7 @@ export function runTechReqGate(
       (enriched.comparison === "≥" || enriched.comparison === "≤") &&
       enriched.min_value == null &&
       enriched.max_value == null &&
-      !/^[≥≤]\d+\.\d+$/.test(enriched.expression)
+      !ratioExempt
     ) {
       rejected.push(
         sanityRejection(

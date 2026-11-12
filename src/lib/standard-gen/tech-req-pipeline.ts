@@ -5,6 +5,7 @@
 // 旧行随标准 superseded 翻 rejected）。纯函数，无 IO 无 env（spec §4/§5）。
 
 import {
+  limitKey,
   runTechReqGate,
   type GateRejection,
   type TechReqCandidate,
@@ -27,10 +28,8 @@ export interface PipelineReport {
   rejected: GateRejection[];
 }
 
-/** 同键 = 参数|标准|牌号|规格（python 冲突检测同键先例；与 gate 内部同规则） */
-export function limitKey(row: TechReqSeedRow): string {
-  return `${row.inspection_parameter_code}|${row.judgment_standard_code}|${row.brand ?? ""}|${row.spec ?? ""}`;
-}
+/** 同键 = 参数|标准|牌号|规格（批C Task 1 ③单份实现收口：真身在 gate，此处 import 本地使用 + re-export 保持既有 import 面） */
+export { limitKey };
 
 /**
  * 裁定③退役翻转：status === "superseded" 的标准，名下 verified/reviewed 行翻
@@ -67,11 +66,12 @@ export function runTechReqPipeline(
   currentRows: TechReqSeedRow[],
   standards: StandardsSeedRow[],
   now: string,
+  opts?: { ratioParamAllowlist?: string[] },
 ): { rows: TechReqSeedRow[]; report: PipelineReport; accepted: TechReqSeedRow[] } {
   const curated = currentRows.filter(
     (r) => r.verification_status === "verified" || r.verification_status === "reviewed",
   );
-  const gate = runTechReqGate(candidates, curated);
+  const gate = runTechReqGate(candidates, curated, opts);
 
   const existingKeys = new Set(currentRows.map(limitKey));
   const maxSortOrder = currentRows.reduce((max, r) => Math.max(max, r.sort_order), 0);

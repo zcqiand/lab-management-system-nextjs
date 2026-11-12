@@ -62,12 +62,10 @@ let result: {
   accepted: TechReqSeedRow[];
 };
 try {
-  result = runTechReqPipeline(
-    candidates,
-    currentRows,
-    standards,
-    new Date().toISOString(),
-  );
+  result = runTechReqPipeline(candidates, currentRows, standards, new Date().toISOString(), {
+    // 批B终审①收窄：比值 unit 豁免仅白名单参数（钢筋域现行强屈比/超强比）
+    ratioParamAllowlist: ["IP-0559", "IP-0560"],
+  });
 } catch (e) {
   fail(`pipeline 契约失败: ${String(e)}`);
 }
@@ -102,7 +100,7 @@ mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "tech-req-import-report.md"), reportMd, "utf-8");
 writeFileSync(
   resolve(workDir, "tech-req-import-accepted.json"),
-  JSON.stringify(accepted, null, 2),
+  `${JSON.stringify(accepted, null, 2)}\n`,
   "utf-8",
 );
 
