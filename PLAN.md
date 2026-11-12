@@ -20,6 +20,14 @@
   换版退役通路已落纯函数（retireSuperseded）+ 测试，**实标换版首跑待新标准入库
   触发**；accepted.json 语义 = gate 过门行（merge 前，含被 append-only skip 的
   62+8=70 行），Task 5 对比脚本消费面，CLI 签名未变。
+  **批 B 终审 deferred minor 四件**（fix pass 未修，批 C/D 顺手清）：
+  ① 比值 unit 豁免按 expression 形状（^[≥≤]\d+\.\d+$）而非参数域，重量偏差类
+  小数限值丢 unit 也会放行——收窄候选=参数码白名单；
+  ② semanticQuad 对 comparison 逐字比，`=` 与 `eq` 语义等价但会假拒
+  CROSS_SOURCE_MISMATCH（当前形状对齐 rejected=0，属形状耦合）；
+  ③ limitKey 在 gate（私有）与 pipeline（导出）双份实现，漂移即键域分叉——
+  应单份导出复用；
+  ④ CLI accepted.json 无尾换行（种子回写有），纯一致性。
 - 终审移交三件（2026-11-12 批 A 终审）：① welding 形态（steel_tensile/welding_tensile、
   manual/welding_bend）模板未覆盖，批 C 接管前补槽或扩族；② decimals/computed[].from[]
   为 B 档人裁固化（深等价锚=人裁记录），换版遇不同修约位数 → 差异表人裁 → 届时加槽位；
