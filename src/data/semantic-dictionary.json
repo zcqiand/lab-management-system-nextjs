@@ -105,6 +105,25 @@
           "note": "焊接卡荷载面（与最大力/屈服荷重并列第三荷载词）"
         }
       ]
+    },
+    "ce": {
+      "label": "水泥",
+      "terms": [
+        {
+          "term": "抗压强度",
+          "aliases": [],
+          "configField": "strengths",
+          "unit": "MPa",
+          "note": "批E 域1 首扫：GB 175-2023 表5/7.4.3/8.6 锚（胶砂抗压，卡 cement-compress）"
+        },
+        {
+          "term": "抗折强度",
+          "aliases": [],
+          "configField": "strengths",
+          "unit": "MPa",
+          "note": "批E 域1 首扫：GB 175-2023 表5 锚（胶砂抗折，卡 cement-flexural）"
+        }
+      ]
     }
   }
 }

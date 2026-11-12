@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import dictionary from "../../../src/data/semantic-dictionary.json";
 import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
 import calcMethodSeed from "../../../vendor/msw/src/seeds/inspection-calculation-method.json";
+import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
 import {
   dictionaryFormulaKeys,
   loadSemanticDictionary,
@@ -202,5 +203,48 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     // 既有术语回归不破（精确匹配域未被新 term 破坏）
     expect(lookupTerm(dict, "rebar", "最大力")?.term).toBe("最大力");
     expect(lookupTerm(dict, "rebar", "最大荷载")?.term).toBe("最大力");
+  });
+
+  // 批E Task 2（多域化首扫·域1 水泥）：ce 域供货两件（Ruling E3 修订——语料锚定
+  // 且 configField 落现行水泥卡字段集合；forward 词/筛余词随水泥卡模板批挂账，
+  // 禁倒挂）。card-anchored: 抗压强度/抗折强度→strengths（GB 175 表5/7.4.3/8.6）。
+  it("⑦ ce 域存在且两件术语精确命中映射正确", () => {
+    const ce = dict.domains.ce;
+    if (!ce) throw new Error("ce 域存在");
+    expect(ce.label.length).toBeGreaterThan(0);
+    expect(ce.terms.map((t) => t.term).sort()).toEqual(["抗压强度", "抗折强度"]);
+    const compress = lookupTerm(dict, "ce", "抗压强度");
+    expect(compress?.configField).toBe("strengths");
+    expect(compress?.unit).toBe("MPa");
+    const flexural = lookupTerm(dict, "ce", "抗折强度");
+    expect(flexural?.configField).toBe("strengths");
+    expect(flexural?.unit).toBe("MPa");
+  });
+
+  it("⑧ ce 术语 configField 落现行水泥卡字段集合（cement-compress/flexural config 的 fields+columns）", () => {
+    const ce = dict.domains.ce;
+    if (!ce) throw new Error("ce 域存在");
+    const allCards = interfaceSeeds as { code: string; config: unknown }[];
+    const cementCards = allCards.filter((c) => c.code.startsWith("cement-"));
+    expect(cementCards.length).toBeGreaterThanOrEqual(2);
+    const cementFieldKeys = new Set<string>();
+    for (const card of cementCards) collectFieldKeys(card.config, cementFieldKeys);
+    for (const term of ce.terms) {
+      expect(
+        cementFieldKeys.has(term.configField),
+        `${term.term} -> ${term.configField} 不在现行水泥卡字段集合`,
+      ).toBe(true);
+    }
+  });
+
+  it("⑨ 跨域负例: rebar 域查水泥词 undefined / ce 域查 rebar 词 undefined", () => {
+    expect(lookupTerm(dict, "rebar", "抗压强度")).toBeUndefined();
+    expect(lookupTerm(dict, "rebar", "抗折强度")).toBeUndefined();
+    expect(lookupTerm(dict, "ce", "最大力")).toBeUndefined();
+    expect(lookupTerm(dict, "ce", "抗拉强度")).toBeUndefined();
+    // E1 同源禁令：ce 无 loads 面 term（GB/T 17671 不在语料，荷重词汇禁产）
+    expect(lookupTerm(dict, "ce", "荷重")).toBeUndefined();
+    expect(lookupTerm(dict, "ce", "筛余")).toBeUndefined();
+    expect(dictionaryFormulaKeys(dict, "ce")).toEqual([]);
   });
 });
