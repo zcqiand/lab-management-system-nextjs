@@ -171,8 +171,10 @@ export function buildFlowMatrix(deps: FlowMatrixDeps): {
         const doReport = stageIdx >= ISSUANCE_IDX; // issuance 起有报告编号/结论
 
         // 复验演示单（2026-11-10 retest_mode 批）：pad 8 = RN-102-1 receiving（屈服/抗拉
-        // 双倍复验录入 demo），pad 17 = RN-102-2 data_entry；其余默认 none。
-        const retestMode = n === 8 || n === 17 ? "double" : "none";
+        // 双倍复验录入 demo），其余默认 none。pad 17 原为 RN-102-2 复验 demo，2026-11-11
+        // 用户裁定 WS-2026-F0017 非复验报告（种子 JSON 双侧已改 none）——生成器同步摘除，
+        // 否则 seed:db 每次重灌把它翻回 double（2026-11-12 二次复发根因）。
+        const retestMode = n === 8 ? "double" : "none";
 
         receipts.push({
           id: `RECEIPT-FM-${pad}`,

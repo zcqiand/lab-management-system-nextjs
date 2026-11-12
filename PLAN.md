@@ -39,6 +39,15 @@
   `_work/interface-config-import-report.md`（人裁唯一输入，DIFF_CLEAN 非门槛）；
   版本感知回放（v2/v3 现行行被 v1 键回放视新键）挂账批 D；LLM 复检另批挂账
   （批C 纯确定性，2026-11-12 人裁）。
+- **批 D 三件人裁已锁（2026-11-12 用户批）**：① 单位分叉翻向=**公式面改 kN 语境**
+  （录入面 F=270→710 惯例与 REGISTRY ×1000 为多数派；种子公式 Fm 键语义改 kN，引擎不动，
+  批D 生成器按 kN 语境产出）；② 版本感知回放=**pipeline 按 code 查现行版**
+  （新行 version=现行+1 换版语义，接批B retireSuperseded；同 version 才 skip）；
+  ③ 真值回放=**批D 首任务值面种子化**（历史 test_records 提值载荷生成真
+  regression-contexts，替换字典合成值；expected null=无有效组照拒）。
+  差异表处置推荐（待人认）：welding-bend defaultValue 保留现行 90、reverse-bend label
+  保留现行「弯曲性能评定」（均工程产物非标准条文）；拒收 3 件走扩字典（强屈比/超强比/
+  最大荷重 term）后重抽回放证收敛。
 
 ## 执行裁定（2026-11-12 批 2 执行中）
 

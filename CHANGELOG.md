@@ -3,6 +3,16 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(seeds): RECEIPT-FM-0017 复验翻回根治——flow-matrix 生成器摘除 n===17 double
+  （2026-11-12 用户报障「YP-2026-F0017-01 数据又变成复验」，11-11 同题二次复发）：
+  11-11 修复只改种子 JSON 双侧（当时误判「receipts 不进 vendor」），漏了 seed:db
+  真数据源 `@lab/management-system-msw/fixtures` → `flow-matrix.ts` 硬编码
+  `n === 8 || n === 17 ? "double" : "none"`——每次重灌翻回。本批：生成器摘 17
+  （pad 8 双倍复验演示单保留）；不变式测试 tests/seeds/retest-mode-seeds.test.ts
+  三支（生成器 FM-0017=none / FM-0008=double / 静态 JSON none）red-first 钉住；
+  node_modules/@lab 重装刷新；live lab_dev 两行（含 -sso 镜像）UPDATE 翻 none
+  （TR-FM-0017 result 空，零数据损失）。教训：种子类改动以 fixtures 生成器面为准，
+  JSON 与生成器双侧同改。
 - feat(standard-gen): 批C P2+P3 生成器（spec §4.2/§4.3，plan 2026-11-12-standard-gen-batchC）——
   计算方法/参数界面 config 双管线收官：① 语义字典查找与校验（exact 全等，禁 contains，
   公称直径精确命中/弯心直径拒收语义）；② calc-method 引擎门（checkFormulaEngine 白名单
