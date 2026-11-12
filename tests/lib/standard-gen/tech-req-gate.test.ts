@@ -123,6 +123,16 @@ describe("runTechReqGate · sanity", () => {
     );
     expect(result.rejected[0].reason).toBe("SANITY_INVALID");
   });
+
+  it("比值小数限值（≥1.25/≤1.30）unit 空 → 过门（spec 单位一致：比值无量纲，人工行同形状）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
+      [],
+    );
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.accepted[0].min_value).toBeNull();
+  });
 });
 
 describe("runTechReqGate · 置信", () => {

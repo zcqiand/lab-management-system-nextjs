@@ -198,8 +198,17 @@ export function runTechReqGate(
       rejected.push(sanityRejection(row, `comparison=${row.comparison} 但 expression 为空`));
       continue;
     }
-    if (row.value_type !== "string" && row.unit.trim() === "") {
-      rejected.push(sanityRejection(row, `value_type=${row.value_type} 但 unit 为空`));
+    if (
+      row.value_type !== "string" &&
+      row.unit.trim() === "" &&
+      !/^[≥≤]\d+\.\d+$/.test(row.expression)
+    ) {
+      rejected.push(
+        sanityRejection(
+          row,
+          `value_type=${row.value_type} 但 unit 为空（比值小数限值除外）`,
+        ),
+      );
       continue;
     }
     if (row.min_value != null && row.max_value != null && row.min_value > row.max_value) {
