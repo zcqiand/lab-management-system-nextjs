@@ -242,3 +242,57 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     expect(calcMethodKey(genRow())).toBe("IP-0559|GB/T 228.1-2021");
   });
 });
+
+// 批D Task 1（裁定③）：真值回放值面守卫——`_work/regression-contexts-real.json`（实测锚首批）
+// 键形与值域 fail-fast。FORMULA_KEYS 镜像 scripts/calc-method-import.ts ADAPTERS 的
+// formulaKeys（该表私有不导出，此处钉契约；漂移即本测试红）。
+describe("真值供货 contexts 键形守卫（批D Task 1）", () => {
+  const FORMULA_KEYS: Record<string, string[]> = {
+    "IP-0086": ["Fm", "d"],
+    "IP-0087": ["Fm", "d"],
+    "IP-0559": ["Rm", "ReH"],
+    "IP-0560": ["ReH", "ReH_spec"],
+  };
+
+  const readRealContexts = (): Record<string, { contexts: Record<string, number>[] }[]> => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const path = require("node:path") as typeof import("node:path");
+    const file = path.resolve(process.cwd(), "_work", "regression-contexts-real.json");
+    return JSON.parse(fs.readFileSync(file, "utf-8"));
+  };
+
+  it("文件存在且至少 1 个参数有 contexts", () => {
+    const real = readRealContexts();
+    const params = Object.keys(real).filter((k) => (real[k]?.length ?? 0) > 0);
+    expect(params.length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("每个参数 contexts 键 ⊆ formulaKeys 且非空；值全为有限正数（禁毒值）", () => {
+    const real = readRealContexts();
+    for (const [code, groups] of Object.entries(real)) {
+      const allowed = FORMULA_KEYS[code];
+      if (!allowed) {
+        throw new Error(`未知参数码 ${code}（ADAPTERS 无此键）`);
+      }
+      for (const group of groups) {
+        expect(group.contexts.length, `${code} 组 contexts 非空`).toBeGreaterThan(0);
+        for (const ctx of group.contexts) {
+          const keys = Object.keys(ctx);
+          expect(keys.length, `${code} 组键非空`).toBeGreaterThan(0);
+          for (const k of keys) {
+            expect(
+              allowed.includes(k),
+              `${code} 键 ${k} ∉ ADAPTERS formulaKeys [${allowed.join(",")}]`,
+            ).toBe(true);
+          }
+          for (const [k, v] of Object.entries(ctx)) {
+            expect(
+              typeof v === "number" && Number.isFinite(v) && v > 0,
+              `${code}.${k} 必须是有限正数，got ${String(v)}`,
+            ).toBe(true);
+          }
+        }
+      }
+    }
+  });
+});
