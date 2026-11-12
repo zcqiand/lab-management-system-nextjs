@@ -75,14 +75,16 @@ function makeProps(over: Partial<ParamModelProps> = {}): ParamModelProps {
 }
 
 describe("tensileStrength（JGJ/T 27-2014 Rm=4000·F/(π·d²)）", () => {
-  it("d=25mm, F=270kN → 550.0 MPa（HRB400 实测典型值）", () => {
+  it("d=25mm, F=270kN → 550 MPa（HRB400 实测典型值）", () => {
     expect(tensileStrength(270, 25)).toBe(550);
   });
-  it("d=20mm, F=160kN → 509.3 MPa", () => {
-    expect(tensileStrength(160, 20)).toBe(509.3);
+  it("d=20mm, F=160kN → 509 MPa（2026-11-12 用户裁定：JGJ/T 27 引 GB/T 228.1，修约至 1 MPa 整数位）", () => {
+    // 509.30 → 509（旧 round1 得 509.3，数值巧合相同；整数位下不再带小数）
+    expect(tensileStrength(160, 20)).toBe(509);
   });
-  it("d=32mm, F=440kN → 547.1 MPa", () => {
-    expect(tensileStrength(440, 32)).toBe(547.1);
+  it("d=32mm, F=440kN → 547 MPa（整数修约）", () => {
+    // 547.06 → 547
+    expect(tensileStrength(440, 32)).toBe(547);
   });
   it("F=0 或 d=0 → 0（按未填）", () => {
     expect(tensileStrength(0, 25)).toBe(0);
@@ -95,27 +97,28 @@ describe("tensileStrength（JGJ/T 27-2014 Rm=4000·F/(π·d²)）", () => {
 });
 
 describe("recomputeStrengths + meanOfSpecimen", () => {
-  it("3 试件用硬编码 Φ22 后 strengths 跟着重算", () => {
-    // Φ22 (d=22mm): Rm = 4000·F/(π·22²)
-    // F=270 → 4000*270/(π*484) = 710.3
-    // F=268 → 4000*268/(π*484) = 705.0
-    // F=272 → 4000*272/(π*484) = 715.5
+  it("3 试件用硬编码 Φ22 后 strengths 跟着重算（整数修约）", () => {
+    // Φ22 (d=22mm): Rm = 4000·F/(π·22²) → 1 MPa 整数位（2026-11-12 用户裁定）
+    // F=270 → 4000*270/(π*484) = 710.3 → 710
+    // F=268 → 4000*268/(π*484) = 705.0 → 705
+    // F=272 → 4000*272/(π*484) = 715.5 → 716
     const spec: TensileSpecimen = {
       ...EMPTY_TENSILE,
       loads: [270, 268, 272],
     };
     const out = recomputeStrengths(spec);
-    expect(out.strengths[0]).toBe(710.3);
+    expect(out.strengths[0]).toBe(710);
     expect(out.strengths[1]).toBe(705);
-    expect(out.strengths[2]).toBe(715.5);
+    expect(out.strengths[2]).toBe(716);
   });
-  it("meanOfSpecimen 取有效 strength 的算术均值（无剔除，JGJ/T 27 无 ±10% 规则）", () => {
+  it("meanOfSpecimen 取有效 strength 的算术均值（无剔除，JGJ/T 27 无 ±10% 规则；均值整数随行）", () => {
     const spec: TensileSpecimen = {
       ...EMPTY_TENSILE,
       loads: [270, 268, 272],
       strengths: [710.3, 705, 715.6],
     };
-    expect(meanOfSpecimen(spec)).toBe(710.3);
+    // (710.3+705+715.6)/3 = 710.3 → 710
+    expect(meanOfSpecimen(spec)).toBe(710);
   });
   it("部分荷载缺失 → mean 仅算存在的", () => {
     const spec: TensileSpecimen = {
@@ -249,21 +252,21 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     expect(screen.getAllByLabelText(/断裂特征/)).toHaveLength(TRIAL_COUNT);
   });
 
-  it("输入 F=270kN ×3（Φ22 硬编码在 params）→ 抗拉强度均值 710.3 + onChange 上报 strengths", () => {
+  it("输入 F=270kN ×3（Φ22 硬编码在 params）→ 抗拉强度均值 710（整数）+ onChange 上报 strengths", () => {
     const onChange = vi.fn();
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA, onChange })} />,
     );
     const loadInputs = screen.getAllByLabelText(/最大荷重/);
     loadInputs.forEach((el) => fireEvent.change(el, { target: { value: "270" } }));
-    // d=22, F=270 → Rm = 710.3；均值同值；显示行「{label}：{display}」分跨两节点，取容器文本断言
+    // d=22, F=270 → Rm = 710（1 MPa 整数位）；均值同值；显示行「{label}：{display}」分跨两节点，取容器文本断言
     const disp = container.querySelector("div.text-xs.text-gray-600");
-    expect(disp?.textContent).toContain("抗拉强度 (MPa)：710.3");
+    expect(disp?.textContent).toContain("抗拉强度 (MPa)：710");
     const last = onChange.mock.calls.at(-1)![0] as {
       ext: { strengths?: number[]; mean?: number };
     };
-    expect(last.ext.strengths).toEqual([710.3, 710.3, 710.3]);
-    expect(last.ext.mean).toBe(710.3);
+    expect(last.ext.strengths).toEqual([710, 710, 710]);
+    expect(last.ext.mean).toBe(710);
   });
 
   it("均值 ≥ 技术要求 → 自动判 合格", () => {

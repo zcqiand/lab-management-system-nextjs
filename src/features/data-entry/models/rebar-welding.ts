@@ -68,19 +68,16 @@ export const EMPTY_BEND: BendSpecimen = {
   results: ["合格", "合格", "合格"],
 };
 
-/** 圆整 0.1（MPa）。 */
-function round1(n: number): number {
-  return Math.round(n * 10) / 10;
-}
-
 /**
  * 抗拉强度 Rm = 4000·F / (π·d²)；F 单位 kN，d 单位 mm。
  * d≤0 或 F≤0 → 0（按未填处理）。
+ * 修约：JGJ/T 27-2014 §3 引 GB/T 228.1 → 修约至 1 MPa 整数位（2026-11-12 用户裁定）。
+ * .5 精确 half 的五成双归批 3a 引擎接线统一（现行 Math.round=half-up）。
  */
 export function tensileStrength(loadKn: number, diameterMm: number): number {
   if (!Number.isFinite(loadKn) || loadKn <= 0) return 0;
   if (!Number.isFinite(diameterMm) || diameterMm <= 0) return 0;
-  return round1((4000 * loadKn) / (Math.PI * diameterMm ** 2));
+  return Math.round((4000 * loadKn) / (Math.PI * diameterMm ** 2));
 }
 
 /** 用 loads + 硬编码公称直径 REBAR_DIAMETER_MM 重算 strengths 并返回新试件。 */
@@ -95,11 +92,11 @@ export function recomputeStrengths(spec: TensileSpecimen): TensileSpecimen {
   };
 }
 
-/** 3 次强度的算术均值（无 ±10% 剔除——JGJ/T 27 无此规则）。 */
+/** 3 次强度的算术均值（无 ±10% 剔除——JGJ/T 27 无此规则）。均值同为强度性能值 → 整数随行。 */
 export function meanOfSpecimen(spec: TensileSpecimen): number | undefined {
   const valid = spec.strengths.filter((v) => Number.isFinite(v) && v > 0);
   if (valid.length === 0) return undefined;
-  return round1(valid.reduce((a, b) => a + b, 0) / valid.length);
+  return Math.round(valid.reduce((a, b) => a + b, 0) / valid.length);
 }
 
 /** 反解析 TensileRecord JSON（扁平结构：直径/技术要求 顶层，3 试件数组同层）；解析失败/空 → 空 TensileRecord。 */

@@ -212,7 +212,8 @@ const weldingTensile: AlgorithmFn = (ctx) => {
   const loads = firstFromNumbers(ctx, ["loads"]);
   const diameter = num1(ctx.params["diameter"]) || 22;
   const strengths = loads.map((l) => tensileStrength(l, diameter));
-  const mean = meanOf(strengths, round1);
+  // 均值同为强度性能值 → 整数随行（2026-11-12 用户裁定 JGJ/T 27 引 GB/T 228.1 修约 1 MPa）
+  const mean = meanOf(strengths, Math.round);
   const distances = numArr(ctx.values["fractureDistances"], loads.length);
   const features = strArr(ctx.values["fractureFeatures"], loads.length);
   return {
