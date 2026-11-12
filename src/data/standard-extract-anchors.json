@@ -46,35 +46,35 @@
     {
       "id": "ce-strength-method-prose",
       "target": "calc_method.formula",
-      "clauseKind": "prose",
+      "clauseKind": "clause",
       "titlePattern": "强度",
       "note": "批E 域1 水泥：GB 175-2023 7.4.3/8.6 强度方法段（按 GB/T 17671 进行；算法族引用非 formula 串，锚定位用）"
     },
     {
       "id": "ce-setting-time-prose",
       "target": "calc_method.specimen_count",
-      "clauseKind": "prose",
+      "clauseKind": "clause",
       "titlePattern": "凝结时间",
       "note": "批E 域1 水泥：GB/T 1346-2024 10.3/10.4 初凝/终凝测定段（人工读数面，IP-0001 manual 行锚）"
     },
     {
       "id": "ce-soundness-prose",
       "target": "calc_method.specimen_count",
-      "clauseKind": "prose",
+      "clauseKind": "clause",
       "titlePattern": "安定性",
       "note": "批E 域1 水泥：GB/T 1346-2024 11.4/12.4 沸煮安定性判定段（雷氏夹 2 试件/试饼 2 块）"
     },
     {
       "id": "ce-surface-area-prose",
       "target": "calc_method.formula",
-      "clauseKind": "prose",
+      "clauseKind": "clause",
       "titlePattern": "比表面积",
       "note": "批E 域1 水泥：GB/T 8074-2008 第8章 计算段（S=式(2)~(7) 算法族面）"
     },
     {
       "id": "ce-density-prose",
       "target": "calc_method.formula",
-      "clauseKind": "prose",
+      "clauseKind": "clause",
       "titlePattern": "密度",
       "note": "批E 域1 水泥：GB/T 208-2014 7 结果计算段（ρ=m/(V2-V1)，两次测定算术平均）"
     }

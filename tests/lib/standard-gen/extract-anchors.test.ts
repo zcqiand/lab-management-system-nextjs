@@ -8,7 +8,7 @@ type AnchorRule = {
     | "calc_method.specimen_count"
     | "calc_method.formula"
     | "calc_method.rounding_rule";
-  clauseKind: "table" | "prose";
+  clauseKind: "table" | "prose" | "clause";
   titlePattern: string;
   note?: string;
 };
@@ -20,7 +20,9 @@ const TARGETS = [
   "calc_method.rounding_rule",
 ] as const;
 
-const CLAUSE_KINDS = ["table", "prose"] as const;
+// "prose"=rebar 语料词表；"clause"=cement 语料词表（批E Task 4 修正：水泥
+// 语料 block_type 无 prose，条款正文为 clause）
+const CLAUSE_KINDS = ["table", "prose", "clause"] as const;
 
 const data = anchors as unknown as { version: number; rules: AnchorRule[] };
 
@@ -60,6 +62,25 @@ describe("standard-extract-anchors", () => {
       "ce-soundness-prose",
       "ce-surface-area-prose",
       "ce-density-prose",
+    ]);
+    // 水泥语料 block_type 实值（Task 4 实测）：条款正文=clause，表格=table——
+    // prose 是 rebar 语料词表，水泥锚禁用
+    const ce = data.rules.filter((r) => r.id.startsWith("ce-"));
+    for (const rule of ce) {
+      expect(
+        rule.clauseKind === "prose",
+        `${rule.id} 禁用 prose（水泥语料无此 block_type）`,
+      ).toBe(false);
+    }
+    expect(ce.filter((r) => r.clauseKind === "clause").map((r) => r.id)).toEqual([
+      "ce-strength-method-prose",
+      "ce-setting-time-prose",
+      "ce-soundness-prose",
+      "ce-surface-area-prose",
+      "ce-density-prose",
+    ]);
+    expect(ce.filter((r) => r.clauseKind === "table").map((r) => r.id)).toEqual([
+      "ce-strength-table",
     ]);
   });
 });
