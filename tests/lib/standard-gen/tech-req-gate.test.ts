@@ -1,0 +1,212 @@
+import { describe, expect, it } from "vitest";
+import {
+  enrichNumericLimits,
+  runTechReqGate,
+  type CandidateConfidence,
+  type TechReqCandidate,
+  type TechReqSeedRow,
+} from "@/lib/standard-gen/tech-req-gate";
+
+// fixture 值取自种子实测行（src/seeds/inspection_technical_requirements.json，
+// IP-0086 HRB400 @ GB 1499.2-2024）——25 键 snake_case。
+const genRow = (over: Partial<TechReqSeedRow> = {}): TechReqSeedRow => ({
+  inspection_object_code: "OBJ-SP01-P2",
+  inspection_parameter_code: "IP-0086",
+  judgment_standard_code: "GB 1499.2-2024",
+  conditions: "",
+  value_type: "numeric",
+  min_value: null,
+  max_value: null,
+  target_value: "",
+  expression: "≥400",
+  unit: "MPa",
+  comparison: "≥",
+  judgment_mode: "automatic",
+  verification_status: "draft",
+  clause: "表6",
+  source_page: 10,
+  source_hash: "c645c4a848ee34ae",
+  brand: "HRB400",
+  model: null,
+  grade: null,
+  spec: null,
+  sieve: "",
+  remark: "",
+  sort_order: 0,
+  created_at: "",
+  updated_at: "",
+  ...over,
+});
+
+// 人工 verified 行原样（unit ""/clause "" 是历史形状，不参与双源对比语义）。
+const baselineRow = (): TechReqSeedRow =>
+  genRow({
+    min_value: 400,
+    expression: "",
+    unit: "",
+    verification_status: "verified",
+    clause: "",
+    source_page: null,
+    source_hash: "",
+    sort_order: 1,
+    remark: "屈服强度下限",
+  });
+
+const cand = (
+  row: TechReqSeedRow,
+  confidence: CandidateConfidence = "HIGH",
+): TechReqCandidate => ({ row, confidence, evidence: "表6 屈服强度锚" });
+
+describe("enrichNumericLimits", () => {
+  it("≥整数 → 回填 min_value", () => {
+    const row = enrichNumericLimits(genRow({ expression: "≥400" }));
+    expect(row.min_value).toBe(400);
+    expect(row.max_value).toBeNull();
+  });
+
+  it("≤小数（≤1.30）→ 不回填（DDL integer，V014 挂账）", () => {
+    const row = enrichNumericLimits(genRow({ expression: "≤1.30", comparison: "≤" }));
+    expect(row.min_value).toBeNull();
+    expect(row.max_value).toBeNull();
+  });
+
+  it("区间（range）→ 不回填", () => {
+    const row = enrichNumericLimits(
+      genRow({ expression: "-5.5~+5.5", comparison: "range" }),
+    );
+    expect(row.min_value).toBeNull();
+    expect(row.max_value).toBeNull();
+  });
+
+  it("已填不覆盖", () => {
+    const row = enrichNumericLimits(genRow({ min_value: 350, expression: "≥400" }));
+    expect(row.min_value).toBe(350);
+  });
+});
+
+describe("runTechReqGate · 溯源", () => {
+  it.each([
+    ["clause 空", { clause: "" }],
+    ["source_page 缺", { source_page: null }],
+    ["source_hash 空", { source_hash: "" }],
+  ])("%s → PROVENANCE_INCOMPLETE", (_name, over) => {
+    const result = runTechReqGate([cand(genRow(over as Partial<TechReqSeedRow>))], []);
+    expect(result.accepted).toHaveLength(0);
+    expect(result.rejected).toHaveLength(1);
+    expect(result.rejected[0].reason).toBe("PROVENANCE_INCOMPLETE");
+  });
+});
+
+describe("runTechReqGate · sanity", () => {
+  it("枚举外 comparison → SANITY_INVALID", () => {
+    const result = runTechReqGate([cand(genRow({ comparison: "==" }))], []);
+    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+  });
+
+  it("eq 缺 target_value → SANITY_INVALID", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ comparison: "eq", expression: "", target_value: "" }))],
+      [],
+    );
+    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+  });
+
+  it("numeric 缺 unit → SANITY_INVALID", () => {
+    const result = runTechReqGate([cand(genRow({ unit: "" }))], []);
+    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+  });
+
+  it("min > max 双填 → SANITY_INVALID", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ min_value: 500, max_value: 400 }))],
+      [],
+    );
+    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+  });
+});
+
+describe("runTechReqGate · 置信", () => {
+  it("LOW → CONFIDENCE_LOW 拒收", () => {
+    const result = runTechReqGate([cand(genRow(), "LOW")], []);
+    expect(result.accepted).toHaveLength(0);
+    expect(result.rejected[0].reason).toBe("CONFIDENCE_LOW");
+  });
+
+  it("MED → 过门且 medCount === 1", () => {
+    const result = runTechReqGate([cand(genRow(), "MED")], []);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.rejected).toHaveLength(0);
+    expect(result.medCount).toBe(1);
+  });
+
+  it("HIGH → 过门 medCount === 0", () => {
+    const result = runTechReqGate([cand(genRow(), "HIGH")], []);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.medCount).toBe(0);
+  });
+});
+
+describe("runTechReqGate · 双源交叉", () => {
+  it("同键语义限值相等 → 过门且 status=verified", () => {
+    const result = runTechReqGate([cand(genRow())], [baselineRow()]);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.accepted[0].verification_status).toBe("verified");
+  });
+
+  it("同键 min 400 vs 500 → CROSS_SOURCE_MISMATCH 且 detail 含双方值", () => {
+    const conflict = { ...baselineRow(), min_value: 500 };
+    const result = runTechReqGate([cand(genRow())], [conflict]);
+    expect(result.accepted).toHaveLength(0);
+    expect(result.rejected[0].reason).toBe("CROSS_SOURCE_MISMATCH");
+    expect(result.rejected[0].detail).toContain("400");
+    expect(result.rejected[0].detail).toContain("500");
+  });
+
+  it("2018 baseline 不拦 2024 candidate（版本在标准码内天然隔离）", () => {
+    const old = { ...baselineRow(), judgment_standard_code: "GB 1499.2-2018", min_value: 500 };
+    const result = runTechReqGate([cand(genRow())], [old]);
+    expect(result.accepted).toHaveLength(1);
+    expect(result.accepted[0].min_value).toBe(400);
+  });
+
+  it("无同键 baseline（新键）→ 放行", () => {
+    const result = runTechReqGate([cand(genRow({ brand: "HRB500" }))], [baselineRow()]);
+    expect(result.accepted).toHaveLength(1);
+  });
+});
+
+describe("runTechReqGate · 拒收显式性", () => {
+  it("四 reason 每例 detail 非空", () => {
+    const results = [
+      runTechReqGate([cand(genRow({ clause: "" }))], []),
+      runTechReqGate([cand(genRow({ comparison: "==" }))], []),
+      runTechReqGate([cand(genRow(), "LOW")], []),
+      runTechReqGate([cand(genRow())], [{ ...baselineRow(), min_value: 500 }]),
+    ];
+    const reasons = results.map((r) => r.rejected[0].reason);
+    expect(reasons).toEqual([
+      "PROVENANCE_INCOMPLETE",
+      "SANITY_INVALID",
+      "CONFIDENCE_LOW",
+      "CROSS_SOURCE_MISMATCH",
+    ]);
+    for (const r of results) {
+      expect(r.rejected[0].detail.length).toBeGreaterThan(0);
+      expect(r.rejected[0].key.length).toBeGreaterThan(0);
+      expect(r.rejected[0].parameterCode).toBe("IP-0086");
+    }
+  });
+});
+
+describe("runTechReqGate · 契约 fail-fast", () => {
+  it("缺键 throw", () => {
+    const { clause: _clause, ...noClause } = genRow();
+    expect(() => runTechReqGate([cand(noClause as TechReqSeedRow)], [])).toThrow();
+  });
+
+  it("多键 throw", () => {
+    expect(() =>
+      runTechReqGate([cand({ ...genRow(), extra: 1 } as TechReqSeedRow)], []),
+    ).toThrow();
+  });
+});
