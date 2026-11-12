@@ -54,10 +54,11 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
     const code = REGISTRY["steel_tensile"]!(
       ctx({ values: { loads, diameters: dias }, specimenCount: 3 }),
     );
+    // 批D 裁定① 后 Fm 键语义=kN（与 REGISTRY loads 同语境，公式内 ×1000）
     const engine = engineStrengths(vendorFormula("IP-0087", 4), [
-      { Fm: 82400, d: 25 },
-      { Fm: 96150, d: 25 },
-      { Fm: 63800, d: 25 },
+      { Fm: 82.4, d: 25 },
+      { Fm: 96.15, d: 25 },
+      { Fm: 63.8, d: 25 },
     ]);
     const codeStrengths = code.data["strengths"] as unknown[];
     expect(codeStrengths).toEqual(engine.strengths);

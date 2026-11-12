@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   calcMethodKey,
@@ -254,11 +256,12 @@ describe("真值供货 contexts 键形守卫（批D Task 1）", () => {
     "IP-0560": ["ReH", "ReH_spec"],
   };
 
-  const readRealContexts = (): Record<string, { contexts: Record<string, number>[] }[]> => {
-    const fs = require("node:fs") as typeof import("node:fs");
-    const path = require("node:path") as typeof import("node:path");
-    const file = path.resolve(process.cwd(), "_work", "regression-contexts-real.json");
-    return JSON.parse(fs.readFileSync(file, "utf-8"));
+  const readRealContexts = (): Record<
+    string,
+    { contexts: Record<string, number>[] }[]
+  > => {
+    const file = resolve(process.cwd(), "_work", "regression-contexts-real.json");
+    return JSON.parse(readFileSync(file, "utf-8"));
   };
 
   it("文件存在且至少 1 个参数有 contexts", () => {
@@ -320,16 +323,22 @@ describe("公式面 kN 语境（批D Task 2）", () => {
   });
 
   it("② 防倒退字面量：种子面 steel_tensile 公式全含 Fm * 1000 且无旧 N 语境串头", () => {
-    const fs = require("node:fs") as typeof import("node:fs");
-    const path = require("node:path") as typeof import("node:path");
-    const file = path.resolve(process.cwd(), "src", "seeds", "inspection_calculation_methods.json");
-    const seeds = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+    const file = resolve(
+      process.cwd(),
+      "src",
+      "seeds",
+      "inspection_calculation_methods.json",
+    );
+    const seeds = JSON.parse(readFileSync(file, "utf-8")) as {
       formula: string;
       algorithm_type: string;
       inspection_parameter_code: string;
     }[];
     const rows = seeds.filter(
-      (r) => r.algorithm_type === "steel_tensile" && typeof r.formula === "string" && r.formula,
+      (r) =>
+        r.algorithm_type === "steel_tensile" &&
+        typeof r.formula === "string" &&
+        r.formula,
     );
     expect(rows.length).toBeGreaterThanOrEqual(4);
     for (const r of rows) {

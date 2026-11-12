@@ -3,6 +3,24 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批D 三裁定落地+收尾（plan 2026-11-12-standard-gen-batchD）——
+  ① **真值回放值面供货管线**（裁定③ 仓库实测锚起步）：`_work/real-value-supply.json`
+  （358.2/360.6 Φ32→445/448、270 Φ22→710）→ `_work/build-regression-contexts-real.py`
+  （FORMULA_KEYS 镜像 ADAPTERS，键形/值域 fail-fast exit 1）→ `_work/regression-contexts-real.json`；
+  真值回放 REGRESSION_MISMATCH 归零（批C 时 N/kN 单位分叉首个真实捕获，翻 kN 后归零）。
+  ② **公式面 kN 语境**（裁定①）：四镜像 formula `Fm*1000`（nextjs src/seeds、shared/seeds、
+  vendor/msw、data/generated）byte-equal，引擎/REGISTRY 不动；防倒退字面量测试
+  （steel_tensile 全含 `Fm * 1000`）；live Bearer 实测公式面已新。
+  ③ **interface-config 版本感知回放**（裁定②）：按 code 查现行行——无→v1 append；
+  深等→skip；有差→换版 version+1 原位替换（一行一码 version 递进），report.diffs→
+  report.superseded `{code, fromVersion, toVersion, entries}`，CLI 换版差异表
+  `### code v n→n+1` + cell() helper 修 undefined 炸串；批内去重 medCount 门层计数。
+  ④ **差异表处置**（裁定② 人裁三件）：扩字典 3 term（强屈比/超强比→superRatios 比值卡
+  computed 列、最大荷重→loads/Fm）收口批C 拒收三件，rejected=0；
+  welding-bend defaultValue 90 + reverse-bend label「弯曲性能评定」保留现行
+  （KEEP_CURRENT 剔除，不走换版通道）。⑤ L2 fix：批D 测试 require() → 静态 import
+  （4 errors 清零）；live 复测 seed:db 后公式面 kN 上屏面、version 面无回退
+  （27 行 {1,2,3}，welding-bend 维持 v1）。
 - fix(seeds): RECEIPT-FM-0017 复验翻回根治——flow-matrix 生成器摘除 n===17 double
   （2026-11-12 用户报障「YP-2026-F0017-01 数据又变成复验」，11-11 同题二次复发）：
   11-11 修复只改种子 JSON 双侧（当时误判「receipts 不进 vendor」），漏了 seed:db

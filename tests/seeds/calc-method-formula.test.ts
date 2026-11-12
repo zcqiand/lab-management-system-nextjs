@@ -1,4 +1,5 @@
-// 种子不变式（批1 公式填充，2026-11-11 人审定稿）：钢筋域 OBJ-SP01-P2 四参数
+// 种子不变式（批1 公式填充，2026-11-11 人审定稿；批D 裁定① 2026-11-12 Fm 键翻 kN
+// 语境——formula 串补 * 1000，四镜像同 commit）：钢筋域 OBJ-SP01-P2 四参数
 // （IP-0086/0087/0559/0560）的 calc 行 formula=定稿表达式、rounding_rule=新文案，
 // 三镜像逐字一致且行集一致；域外行 formula 不得被误伤。
 // 镜像真源方向：vendor（灌库）→ generated → src/seeds（快照）。
@@ -9,11 +10,11 @@ import snapshotCalcMethods from "../../src/seeds/inspection_calculation_methods.
 
 const EXPECTED: Record<string, { formula: string; roundingRule: string }> = {
   "IP-0086": {
-    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)",
+    formula: "ROUND_HALF_EVEN(Fm * 1000 / (PI() * d^2 / 4), 0)",
     roundingRule: "GB/T 8170 修约到 1（五成双）",
   },
   "IP-0087": {
-    formula: "ROUND_HALF_EVEN(Fm / (PI() * d^2 / 4), 0)",
+    formula: "ROUND_HALF_EVEN(Fm * 1000 / (PI() * d^2 / 4), 0)",
     roundingRule: "GB/T 8170 修约到 1（五成双）",
   },
   "IP-0559": {

@@ -13,8 +13,14 @@ import {
   type InterfaceDiffEntry,
   type InterfaceSeedRow,
 } from "../src/lib/standard-gen/interface-config-gate";
-import type { InterfaceCandidate, InterfaceGateOptions } from "../src/lib/standard-gen/interface-config-gate";
-import { dictionaryFormulaKeys, loadSemanticDictionary } from "../src/lib/standard-gen/semantic-dictionary";
+import type {
+  InterfaceCandidate,
+  InterfaceGateOptions,
+} from "../src/lib/standard-gen/interface-config-gate";
+import {
+  dictionaryFormulaKeys,
+  loadSemanticDictionary,
+} from "../src/lib/standard-gen/semantic-dictionary";
 
 function fail(message: string): never {
   console.error(`interface-config:import: ${message}`);
@@ -56,7 +62,12 @@ const opts: InterfaceGateOptions = {
 
 let result: ReturnType<typeof runInterfaceConfigPipeline>;
 try {
-  result = runInterfaceConfigPipeline(candidates, currentRows, opts, new Date().toISOString());
+  result = runInterfaceConfigPipeline(
+    candidates,
+    currentRows,
+    opts,
+    new Date().toISOString(),
+  );
 } catch (e) {
   fail(`pipeline 契约失败: ${String(e)}`);
 }
@@ -69,20 +80,32 @@ const cell = (v: unknown): string =>
 
 /** 换版差异表节：逐 code 一张 v n→n+1 | path | generated | curated 表 */
 function diffSection(
-  superseded: { code: string; fromVersion: number; toVersion: number; entries: InterfaceDiffEntry[] }[],
+  superseded: {
+    code: string;
+    fromVersion: number;
+    toVersion: number;
+    entries: InterfaceDiffEntry[];
+  }[],
 ): string[] {
   if (superseded.length === 0) return ["## 换版差异表", "", "（无换版行，无对照）", ""];
   const lines: string[] = ["## 换版差异表", ""];
   for (const d of superseded) {
     lines.push(`### ${d.code} v${d.fromVersion}→v${d.toVersion}`, "");
     if (d.entries.length === 0) {
-      lines.push("| path | generated | curated |", "|---|---|---|", "| - | - | （无差异） |", "");
+      lines.push(
+        "| path | generated | curated |",
+        "|---|---|---|",
+        "| - | - | （无差异） |",
+        "",
+      );
       continue;
     }
     lines.push(
       "| path | generated | curated |",
       "|---|---|---|",
-      ...d.entries.map((e) => `| ${e.path} | ${cell(e.generated)} | ${cell(e.curated)} |`),
+      ...d.entries.map(
+        (e) => `| ${e.path} | ${cell(e.generated)} | ${cell(e.curated)} |`,
+      ),
       "",
     );
   }
