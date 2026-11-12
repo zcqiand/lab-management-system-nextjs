@@ -12,7 +12,10 @@ import {
   runTechReqPipeline,
   type StandardsSeedRow,
 } from "../src/lib/standard-gen/tech-req-pipeline";
-import type { TechReqCandidate, TechReqSeedRow } from "../src/lib/standard-gen/tech-req-gate";
+import type {
+  TechReqCandidate,
+  TechReqSeedRow,
+} from "../src/lib/standard-gen/tech-req-gate";
 
 function fail(message: string): never {
   console.error(`tech-req:import: ${message}`);
@@ -42,7 +45,10 @@ if (positional.length !== 1) {
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
 const candidatesPath = resolve(process.cwd(), positional[0]);
-const techReqSeedPath = resolve(repoRoot, "src/seeds/inspection_technical_requirements.json");
+const techReqSeedPath = resolve(
+  repoRoot,
+  "src/seeds/inspection_technical_requirements.json",
+);
 const standardsSeedPath = resolve(repoRoot, "src/seeds/inspection_standards.json");
 const workDir = resolve(repoRoot, "_work");
 
@@ -56,7 +62,12 @@ let result: {
   accepted: TechReqSeedRow[];
 };
 try {
-  result = runTechReqPipeline(candidates, currentRows, standards, new Date().toISOString());
+  result = runTechReqPipeline(
+    candidates,
+    currentRows,
+    standards,
+    new Date().toISOString(),
+  );
 } catch (e) {
   fail(`pipeline 契约失败: ${String(e)}`);
 }
@@ -96,7 +107,9 @@ writeFileSync(
 );
 
 console.log(reportMd);
-console.log(`mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length}`);
+console.log(
+  `mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length}`,
+);
 
 if (write) {
   writeFileSync(techReqSeedPath, `${JSON.stringify(rows, null, 2)}\n`, "utf-8");

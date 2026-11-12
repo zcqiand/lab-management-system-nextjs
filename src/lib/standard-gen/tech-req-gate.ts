@@ -44,10 +44,7 @@ export interface TechReqCandidate {
 }
 
 export type RejectionReason =
-  | "PROVENANCE_INCOMPLETE"
-  | "SANITY_INVALID"
-  | "CONFIDENCE_LOW"
-  | "CROSS_SOURCE_MISMATCH";
+  "PROVENANCE_INCOMPLETE" | "SANITY_INVALID" | "CONFIDENCE_LOW" | "CROSS_SOURCE_MISMATCH";
 
 export interface GateRejection {
   key: string;
@@ -142,11 +139,21 @@ export function enrichNumericLimits(row: TechReqSeedRow): TechReqSeedRow {
 
 /** 语义限值四元组：unit/expression 不参与——人工 verified 行 unit="" 是历史形状 */
 function semanticQuad(row: TechReqSeedRow): string {
-  return [row.comparison, String(row.min_value), String(row.max_value), row.target_value].join("|");
+  return [
+    row.comparison,
+    String(row.min_value),
+    String(row.max_value),
+    row.target_value,
+  ].join("|");
 }
 
 function sanityRejection(row: TechReqSeedRow, detail: string): GateRejection {
-  return { key: limitKey(row), parameterCode: row.inspection_parameter_code, reason: "SANITY_INVALID", detail };
+  return {
+    key: limitKey(row),
+    parameterCode: row.inspection_parameter_code,
+    reason: "SANITY_INVALID",
+    detail,
+  };
 }
 
 /**
@@ -195,7 +202,9 @@ export function runTechReqGate(
       continue;
     }
     if (row.comparison !== "eq" && row.expression.trim() === "") {
-      rejected.push(sanityRejection(row, `comparison=${row.comparison} 但 expression 为空`));
+      rejected.push(
+        sanityRejection(row, `comparison=${row.comparison} 但 expression 为空`),
+      );
       continue;
     }
     if (
@@ -242,7 +251,10 @@ export function runTechReqGate(
         (r.verification_status === "verified" || r.verification_status === "reviewed") &&
         limitKey(r) === key,
     );
-    if (baselines.length > 0 && !baselines.some((b) => semanticQuad(b) === semanticQuad(enriched))) {
+    if (
+      baselines.length > 0 &&
+      !baselines.some((b) => semanticQuad(b) === semanticQuad(enriched))
+    ) {
       rejected.push({
         key,
         parameterCode: row.inspection_parameter_code,

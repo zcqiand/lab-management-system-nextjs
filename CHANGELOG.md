@@ -3,6 +3,26 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批B P1 技术要求全自动改造（spec §4/§5/§7/§8，plan 同日批B）
+  ——「抽取→机械验证组→verified 直入种子镜像」全自动链 + 换版版本行通路：
+  ① `tech-req-gate.ts` 机械验证组（溯源完整/数值 sanity/置信复检 LOW 拒 MED 旗标/
+  双源交叉语义限值四元组 comparison|min|max|target——unit/expression 不参与，
+  人工行 unit="" 历史形状；enrichNumericLimits ≥整数→min_value/≤整数→max_value，
+  小数与区间不回填 DDL integer V014 挂账；形状坏 throw fail-fast）；
+  ② `tech-req-pipeline.ts` 编排（gate→append-only merge 同键任何状态已存在一律
+  skip 禁覆盖→retireSuperseded 退役翻转：superseded 标准名下 verified/reviewed 翻
+  rejected，active 不动）+ result 增 accepted 供 CLI 落对比输入面；
+  ③ CLI `npm run tech-req:import -- <candidates> [--write]`（dry-run 默认落
+  `_work/tech-req-import-report.md` + accepted.json，--write 才回写种子；
+  文件缺失/JSON 坛/pipeline throw exit(1)）；
+  ④ 抽取端 `_work/import-rebar-tech-req.py` 输出改 TechReqCandidate[]（70 行
+  confidence/evidence 全保留，原 draft.json 丢弃置信形状退役）；
+  ⑤ 全链验收：70 candidates 全 HIGH → rejected=0 → append-only skip=70 →
+  compare-regen **DIFF_CLEAN**（regen 与 70 reviewed 人工产物语义全一致，
+  无差异表交人）。live 首跑真发现一枚：比值参数（强屈比/超强比）numeric+unit=""
+  被 sanity 误拒 8 行——spec §4-d 原文「单位一致」非「unit 必须非空」，比值小数
+  限值（^[≥≤]\d+\.\d+$）豁免，TDD 补钉。换版退役通路（superseded 驱动）本批
+  落纯函数与测试，实标换版首跑待新标准入库时触发。
 - fix(data-entry): 延伸率修约分档（2026-11-12 用户裁定：GB/T 1499.2 产品标准优先于
   GB/T 228.1 基底）——**断后伸长率 A 修约至 0.5% 档**（原 round1 0.1%；速查表
   产品标准习惯 0.5%），**Agt 最大力总延伸率保持 0.1%**（抗震钢筋习惯 9.26→9.3，
