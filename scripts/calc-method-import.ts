@@ -64,7 +64,9 @@ const positional = args.filter(
     a !== "--write" &&
     a !== "--regression" &&
     a !== "--domain" &&
-    i !== regressionIdx + 1 &&
+    // --regression 缺席时 regressionIdx=-1，-1+1=0 会误剔首个 positional（候选
+    // 文件路径）——仅在有该旗标时才剔其值位
+    (regressionIdx < 0 || i !== regressionIdx + 1) &&
     i !== domainIdx + 1,
 );
 if (positional.length !== 1) {
