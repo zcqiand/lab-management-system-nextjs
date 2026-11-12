@@ -290,3 +290,102 @@ export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
     params: {},
   };
 }
+
+// 焊接两形态扩族（批C Task 2）：平铺 series 形状（非 table 六族），
+// 验收锚 = 现行 rebar-welding-tensile / rebar-welding-bend config 深等价
+//（_work/welding-card-configs-dump.txt 字面量）。
+
+export type WeldingTensileSlots = {
+  /** B 档语义词干（如「抗拉强度」），computed 列 label 派生 `${label} (MPa)` */
+  label: string;
+  /** B 档：荷重采集列 label 词干（最大荷重 / 最大力） */
+  loadsLabel: string;
+  /** 试件数（number_series count） */
+  count: number;
+  /** C 档工程参数：母材公称直径（params.diameter，steel_tensile 计算输入） */
+  diameter: number;
+};
+
+export function weldingTensileCard(slots: WeldingTensileSlots): unknown {
+  const { label, loadsLabel, count, diameter } = slots;
+  return {
+    fields: [
+      {
+        field: "loads",
+        type: "number_series",
+        label: `${loadsLabel} (kN)`,
+        required: true,
+        count,
+        unit: "kN",
+      },
+      {
+        field: "fractureDistances",
+        type: "number_series",
+        label: "断口距 (mm)",
+        count,
+        unit: "mm",
+      },
+      {
+        field: "fractureFeatures",
+        type: "input_series",
+        label: "断裂特征",
+        count,
+      },
+    ],
+    computed: [
+      {
+        field: "strengths",
+        algorithm: "steel_tensile",
+        variant: "welding_tensile",
+        from: ["loads"],
+        label: `${label} (MPa)`,
+      },
+    ],
+    params: { diameter },
+  };
+}
+
+export type WeldingBendSlots = {
+  /** B 档：弯曲结果 select 候选（如 合格/不合格） */
+  options: string[];
+  /** 试件数（series count） */
+  count: number;
+  /** C 档工程键：弯曲角度缺省（现行卡 90） */
+  angleDefault: number;
+  /** C 档工程键：弯曲结果缺省（现行卡 合格） */
+  resultDefault: string;
+};
+
+export function weldingBendCard(slots: WeldingBendSlots): unknown {
+  const { options, count, angleDefault, resultDefault } = slots;
+  return {
+    fields: [
+      {
+        field: "angles",
+        type: "number_series",
+        label: "弯曲角度 (°)",
+        required: true,
+        count,
+        defaultValue: angleDefault,
+        unit: "°",
+      },
+      {
+        field: "results",
+        type: "select_series",
+        label: "弯曲结果",
+        count,
+        defaultValue: resultDefault,
+        options,
+      },
+    ],
+    computed: [
+      {
+        field: "verdictDraft",
+        algorithm: "manual",
+        variant: "welding_bend",
+        from: ["results"],
+        label: "弯曲性能评定",
+      },
+    ],
+  };
+}

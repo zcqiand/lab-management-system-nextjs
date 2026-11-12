@@ -11,6 +11,8 @@ import {
   superRatioCard,
   rebarBendCard,
   weightDeviationCard,
+  weldingTensileCard,
+  weldingBendCard,
 } from "@/lib/standard-gen/card-templates";
 import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
 
@@ -122,5 +124,93 @@ describe("card-templates", () => {
     const config = weightDeviationCard({ label: "重量偏差 (%)", rows: 1 });
     assertSchemaAndRegistry("weightDeviationCard", config);
     expect(config).toEqual(currentConfig("rebar-weight-deviation"));
+  });
+});
+
+// 焊接两形态扩族（批C Task 2）：fixture = _work/welding-card-configs-dump.txt
+// 现行 config 字面量（焊接卡是平铺 number_series/input_series/select_series 形状，
+// 非 table 六族形状——schema/REGISTRY 断言不适用，deep-equal 为验收锚）。
+describe("welding 扩族（批C Task 2）", () => {
+  it("weldingTensileCard: 焊接抗拉卡深等价现行 rebar-welding-tensile config", () => {
+    const config = weldingTensileCard({
+      label: "抗拉强度",
+      loadsLabel: "最大荷重",
+      count: 3,
+      diameter: 22,
+    });
+    expect(config).toEqual({
+      fields: [
+        {
+          field: "loads",
+          type: "number_series",
+          label: "最大荷重 (kN)",
+          required: true,
+          count: 3,
+          unit: "kN",
+        },
+        {
+          field: "fractureDistances",
+          type: "number_series",
+          label: "断口距 (mm)",
+          count: 3,
+          unit: "mm",
+        },
+        {
+          field: "fractureFeatures",
+          type: "input_series",
+          label: "断裂特征",
+          count: 3,
+        },
+      ],
+      computed: [
+        {
+          field: "strengths",
+          algorithm: "steel_tensile",
+          variant: "welding_tensile",
+          from: ["loads"],
+          label: "抗拉强度 (MPa)",
+        },
+      ],
+      params: { diameter: 22 },
+    });
+  });
+
+  it("weldingBendCard: 焊接弯曲卡深等价现行 rebar-welding-bend config（无 params 键）", () => {
+    const config = weldingBendCard({
+      options: ["合格", "不合格"],
+      count: 3,
+      angleDefault: 90,
+      resultDefault: "合格",
+    });
+    expect(config).toEqual({
+      fields: [
+        {
+          field: "angles",
+          type: "number_series",
+          label: "弯曲角度 (°)",
+          required: true,
+          count: 3,
+          defaultValue: 90,
+          unit: "°",
+        },
+        {
+          field: "results",
+          type: "select_series",
+          label: "弯曲结果",
+          count: 3,
+          defaultValue: "合格",
+          options: ["合格", "不合格"],
+        },
+      ],
+      computed: [
+        {
+          field: "verdictDraft",
+          algorithm: "manual",
+          variant: "welding_bend",
+          from: ["results"],
+          label: "弯曲性能评定",
+        },
+      ],
+    });
   });
 });
