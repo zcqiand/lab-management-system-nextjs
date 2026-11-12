@@ -78,19 +78,25 @@ export function runTechReqPipeline(
 
   let acceptedNew = 0;
   let skippedExisting = 0;
+  let nextSortOrder = maxSortOrder + 10;
   const appended: TechReqSeedRow[] = [];
   for (const row of gate.accepted) {
-    if (existingKeys.has(limitKey(row))) {
+    const key = limitKey(row);
+    // append-only：同键任何状态已存在 → skip；键集含批内已 append（批内同键不去重
+    // 会产出互相矛盾的 verified 行——终审 I-1）
+    if (existingKeys.has(key)) {
       skippedExisting += 1;
       continue;
     }
+    existingKeys.add(key);
     acceptedNew += 1;
     appended.push({
       ...row,
-      sort_order: maxSortOrder + 10,
+      sort_order: nextSortOrder,
       created_at: now,
       updated_at: now,
     });
+    nextSortOrder += 10;
   }
 
   const merged = [...currentRows, ...appended];

@@ -243,6 +243,26 @@ export function runTechReqGate(
 
     const enriched = enrichNumericLimits(row);
 
+    // post-enrich 不变量（终审 I-2）：≥/≤ 数值限值行 enrich 后仍无机读限值且
+    // expression 不是小数限值（比值域豁免，V014 挂账）→ 显式拒收，禁静默过门
+    //（runtime specStandardYield 读 minValue，静默缺限值=强屈比联立断）。
+    // 抽取端变体形状（"≥ 400"/"≥400MPa"）在此拦下，修形状重跑。
+    if (
+      enriched.value_type === "numeric" &&
+      (enriched.comparison === "≥" || enriched.comparison === "≤") &&
+      enriched.min_value == null &&
+      enriched.max_value == null &&
+      !/^[≥≤]\d+\.\d+$/.test(enriched.expression)
+    ) {
+      rejected.push(
+        sanityRejection(
+          enriched,
+          `数值限值 enrich 未命中（expression="${enriched.expression}"）——runtime 限值形状将回归，修抽取端形状后重跑`,
+        ),
+      );
+      continue;
+    }
+
     // c 双源交叉：baseline = 同 judgment_standard_code 内 verified/reviewed 且同键；
     // 只比语义限值四元组；同键无 baseline → 放行
     const baselines = curatedRows.filter(

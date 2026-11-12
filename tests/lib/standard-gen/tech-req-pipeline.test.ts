@@ -38,7 +38,10 @@ const genRow = (over: Partial<TechReqSeedRow> = {}): TechReqSeedRow => ({
   ...over,
 });
 
-const cand = (row: TechReqSeedRow, confidence: "HIGH" | "MED" | "LOW" = "HIGH"): TechReqCandidate => ({
+const cand = (
+  row: TechReqSeedRow,
+  confidence: "HIGH" | "MED" | "LOW" = "HIGH",
+): TechReqCandidate => ({
   row,
   confidence,
   evidence: "表6 锚",
@@ -89,8 +92,18 @@ const currentRows = (): TechReqSeedRow[] => [
 ];
 
 const standards = (): StandardsSeedRow[] => [
-  { code: "GB 1499.2-2024", name: "钢筋混凝土用钢 第2部分", version: "2024", status: "active" },
-  { code: "GB 1499.1-2017", name: "钢筋混凝土用钢 第1部分", version: "2017", status: "superseded" },
+  {
+    code: "GB 1499.2-2024",
+    name: "钢筋混凝土用钢 第2部分",
+    version: "2024",
+    status: "active",
+  },
+  {
+    code: "GB 1499.1-2017",
+    name: "钢筋混凝土用钢 第1部分",
+    version: "2017",
+    status: "superseded",
+  },
 ];
 
 describe("limitKey", () => {
@@ -127,7 +140,12 @@ describe("retireSuperseded", () => {
 describe("runTechReqPipeline · append-only merge", () => {
   it("同键已存在 verified → skip 且原行逐键不动", () => {
     const original = currentRows()[0];
-    const { rows, report } = runTechReqPipeline([cand(genRow())], currentRows(), standards(), NOW);
+    const { rows, report } = runTechReqPipeline(
+      [cand(genRow())],
+      currentRows(),
+      standards(),
+      NOW,
+    );
     expect(report.skippedExisting).toBe(1);
     const kept = rows.find((r) => r.remark === "人工行");
     if (!kept) throw new Error("原行丢失");
@@ -138,7 +156,12 @@ describe("runTechReqPipeline · append-only merge", () => {
     const rowsWithDraft = [
       genRow({ verification_status: "draft", sort_order: 300, remark: "在库草稿" }),
     ];
-    const { report } = runTechReqPipeline([cand(genRow())], rowsWithDraft, standards(), NOW);
+    const { report } = runTechReqPipeline(
+      [cand(genRow())],
+      rowsWithDraft,
+      standards(),
+      NOW,
+    );
     expect(report.skippedExisting).toBe(1);
     expect(report.acceptedNew).toBe(0);
   });
@@ -158,6 +181,32 @@ describe("runTechReqPipeline · append-only merge", () => {
     expect(appended.created_at).toBe(NOW);
     expect(appended.updated_at).toBe(NOW);
     expect(appended.min_value).toBe(400);
+  });
+
+  it("多新键批内 append：sort_order 批内递增（265/275），不并列", () => {
+    const { rows, report } = runTechReqPipeline(
+      [cand(genRow({ brand: "HRB500" })), cand(genRow({ brand: "HRB600" }))],
+      currentRows(),
+      standards(),
+      NOW,
+    );
+    expect(report.acceptedNew).toBe(2);
+    const h500 = rows.find((r) => r.brand === "HRB500");
+    const h600 = rows.find((r) => r.brand === "HRB600");
+    if (!h500 || !h600) throw new Error("append 行丢失");
+    expect(h500.sort_order).toBe(265);
+    expect(h600.sort_order).toBe(275);
+  });
+
+  it("批内同键重复 candidate → 第二条 skip（append-only 批内不破）", () => {
+    const { report } = runTechReqPipeline(
+      [cand(genRow({ brand: "HRB500" })), cand(genRow({ brand: "HRB500" }))],
+      currentRows(),
+      standards(),
+      NOW,
+    );
+    expect(report.acceptedNew).toBe(1);
+    expect(report.skippedExisting).toBe(1);
   });
 });
 

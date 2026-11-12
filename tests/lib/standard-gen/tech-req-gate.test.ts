@@ -144,6 +144,13 @@ describe("runTechReqGate · sanity", () => {
     expect(result.accepted).toHaveLength(1);
     expect(firstAccepted(result).min_value).toBeNull();
   });
+
+  it("变体 expression（「≥ 400」带空格）整数限值 enrich 不命中 → SANITY_INVALID（暗门封堵）", () => {
+    const result = runTechReqGate([cand(genRow({ expression: "≥ 400" }))], []);
+    expect(result.accepted).toHaveLength(0);
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
+    expect(firstRejection(result).detail).toContain("≥ 400");
+  });
 });
 
 describe("runTechReqGate · 置信", () => {
