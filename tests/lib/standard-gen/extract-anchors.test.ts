@@ -47,4 +47,19 @@ describe("standard-extract-anchors", () => {
       seen.add(rule.id);
     }
   });
+
+  // 批E Task 3（域1 水泥锚供货）：ce 前缀六规则——形状由既有用例兜，此处钉
+  // 存在性与四标准覆盖（GB 175 强度面 / GB/T 1346 凝结·安定 / GB/T 8074 比表
+  // 面积 / GB/T 208 密度）。
+  it("ce 规则六件存在且覆盖四在库标准面", () => {
+    const ceIds = data.rules.filter((r) => r.id.startsWith("ce-")).map((r) => r.id);
+    expect(ceIds).toEqual([
+      "ce-strength-table",
+      "ce-strength-method-prose",
+      "ce-setting-time-prose",
+      "ce-soundness-prose",
+      "ce-surface-area-prose",
+      "ce-density-prose",
+    ]);
+  });
 });
