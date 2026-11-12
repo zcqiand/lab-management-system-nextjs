@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { checkFormulaEngine } from "@/lib/standard-gen/calc-method-gate";
+import {
+  calcMethodKey,
+  checkFormulaEngine,
+  runCalcMethodGate,
+  type CalcMethodCandidate,
+  type CalcMethodSeedRow,
+} from "@/lib/standard-gen/calc-method-gate";
 
 // 批C Task 4：P2 引擎门三检（语法/函数白名单→FORMULA_PARSE_ERROR、上下文键→CONTEXT_KEY_UNKNOWN）。
 // parser 解析期已拒未知函数（validateCall），故④归 FORMULA_PARSE_ERROR 而非键检。
@@ -32,5 +38,179 @@ describe("checkFormulaEngine · 引擎门（批C Task 4）", () => {
     const failure = checkFormulaEngine("Fm", []);
     expect(failure?.code).toBe("CONTEXT_KEY_UNKNOWN");
     expect(failure?.detail).toContain("Fm");
+  });
+});
+
+// 批C Task 5：P2 计算方法门（a 溯源→b 置信→d sanity→e 引擎→c 回归锚）。
+// Ruling（ledger Task 5）：13 键种子行无 clause/source_page/source_hash——溯源检落
+// candidate.evidence 非空；fixture 值取种子实测行 IP-0559（auto_calc_ratio）。
+const genRow = (over: Partial<CalcMethodSeedRow> = {}): CalcMethodSeedRow => ({
+  inspection_object_code: "OBJ-SP01-P2",
+  inspection_parameter_code: "IP-0559",
+  testing_standard_code: "GB/T 228.1-2021",
+  report_name_code: null,
+  algorithm_type: "auto_calc_ratio",
+  specimen_count: 2,
+  formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
+  conditions: null,
+  rounding_rule: "GB/T 8170 修约到 0.01（五成双）",
+  remark: "强屈比=抗拉强度/屈服强度",
+  sort_order: 9,
+  created_at: "2026-01-01T00:00:00Z",
+  updated_at: "2026-01-01T00:00:00Z",
+  ...over,
+});
+
+const cand = (
+  row: CalcMethodSeedRow,
+  confidence: CalcMethodCandidate["confidence"] = "HIGH",
+  evidence = "表9 强屈比公式锚",
+): CalcMethodCandidate => ({ row, confidence, evidence });
+
+const OPTS = {
+  allowedFormulaKeys: ["Rm", "ReH", "ReH_spec", "Fm", "d"],
+  regression: (code: string) =>
+    code === "IP-0559"
+      ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [1.12] as (number | null)[] }]
+      : undefined,
+};
+
+function firstRejection(result: { rejected: { reason: string; detail: string }[] }) {
+  const rej = result.rejected[0];
+  if (!rej) throw new Error("预期拒收缺失");
+  return rej;
+}
+
+describe("runCalcMethodGate · 门序（批C Task 5）", () => {
+  it("① 溯源：evidence 空串 → PROVENANCE_INCOMPLETE（Ruling：种子无溯源列，落 evidence）", () => {
+    const result = runCalcMethodGate([cand(genRow(), "HIGH", "")], OPTS);
+    expect(result.accepted).toHaveLength(0);
+    expect(firstRejection(result).reason).toBe("PROVENANCE_INCOMPLETE");
+  });
+
+  it("② 置信：LOW 拒 / MED 过门 medCount=1 / HIGH 过门 medCount=0", () => {
+    expect(firstRejection(runCalcMethodGate([cand(genRow(), "LOW")], OPTS)).reason).toBe(
+      "CONFIDENCE_LOW",
+    );
+    const med = runCalcMethodGate([cand(genRow(), "MED")], OPTS);
+    expect(med.accepted).toHaveLength(1);
+    expect(med.medCount).toBe(1);
+    const high = runCalcMethodGate([cand(genRow(), "HIGH")], OPTS);
+    expect(high.accepted).toHaveLength(1);
+    expect(high.medCount).toBe(0);
+  });
+
+  it("③ sanity：algorithm_type 枚举外拒 / specimen_count 0 拒 / formula 非字符串拒", () => {
+    expect(
+      firstRejection(
+        runCalcMethodGate([cand(genRow({ algorithm_type: "not_real" }))], OPTS),
+      ).reason,
+    ).toBe("SANITY_INVALID");
+    expect(
+      firstRejection(runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS)).reason,
+    ).toBe("SANITY_INVALID");
+    expect(
+      firstRejection(
+        runCalcMethodGate([cand(genRow({ formula: 42 as unknown as string }))], OPTS),
+      ).reason,
+    ).toBe("SANITY_INVALID");
+  });
+
+  it("④ 引擎门：语法坏公式 → ENGINE_INVALID；formula null → 放行且不触回归锚", () => {
+    expect(
+      firstRejection(runCalcMethodGate([cand(genRow({ formula: "Fm +" }))], OPTS)).reason,
+    ).toBe("ENGINE_INVALID");
+    const spy = () => {
+      throw new Error("formula null 不应触回归锚");
+    };
+    const result = runCalcMethodGate([cand(genRow({ formula: null }), "HIGH", "")], {
+      allowedFormulaKeys: [],
+      regression: spy,
+    });
+    // 引擎门跳过，但溯源检（evidence ""）先行拒——两阶段各验各的
+    expect(firstRejection(result).reason).toBe("PROVENANCE_INCOMPLETE");
+    const passable = runCalcMethodGate([cand(genRow({ formula: null }))], {
+      allowedFormulaKeys: [],
+      regression: spy,
+    });
+    expect(passable.accepted).toHaveLength(1);
+    expect(passable.rejected).toHaveLength(0);
+  });
+
+  it("⑤ 回归锚：用例4 tie 数字 half-even 1.12 过门；half-up 1.13 拒 REGRESSION_MISMATCH；expected null 哨兵拒", () => {
+    const pass = runCalcMethodGate([cand(genRow())], OPTS);
+    expect(pass.rejected).toHaveLength(0);
+    expect(pass.accepted).toHaveLength(1);
+    const mismatch = runCalcMethodGate(
+      [cand(genRow())],
+      {
+        allowedFormulaKeys: OPTS.allowedFormulaKeys,
+        regression: (code) =>
+          code === "IP-0559"
+            ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [1.13] }]
+            : undefined,
+      },
+    );
+    const rej = firstRejection(mismatch);
+    expect(rej.reason).toBe("REGRESSION_MISMATCH");
+    expect(rej.detail).toContain("1.12");
+    expect(rej.detail).toContain("1.13");
+    expect(rej.detail).toContain("ROUND_HALF_EVEN(Rm / ReH, 2)");
+    // 哨兵：expected [null]（引擎产数值 ≠ null）→ 拒；引擎产出 null 的 case 也不得静默过门
+    const sentinel = runCalcMethodGate(
+      [cand(genRow())],
+      {
+        allowedFormulaKeys: OPTS.allowedFormulaKeys,
+        regression: (code) =>
+          code === "IP-0559"
+            ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }]
+            : undefined,
+      },
+    );
+    expect(firstRejection(sentinel).reason).toBe("REGRESSION_MISMATCH");
+  });
+
+  it("⑤b regression 未提供 / 新参数无 cases → 放行（裁定④ 纯抽检兜底）", () => {
+    const noRegression = runCalcMethodGate([cand(genRow())], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+    });
+    expect(noRegression.accepted).toHaveLength(1);
+    const newParam = runCalcMethodGate(
+      [cand(genRow({ inspection_parameter_code: "IP-0700" }))],
+      OPTS,
+    );
+    expect(newParam.accepted).toHaveLength(1);
+  });
+
+  it("⑧ 五 reason detail 均非空", () => {
+    const results = [
+      runCalcMethodGate([cand(genRow(), "HIGH", "")], OPTS),
+      runCalcMethodGate([cand(genRow(), "LOW")], OPTS),
+      runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS),
+      runCalcMethodGate([cand(genRow({ formula: "Rm /" }))], OPTS),
+      runCalcMethodGate(
+        [cand(genRow())],
+        {
+          allowedFormulaKeys: OPTS.allowedFormulaKeys,
+          regression: (code) =>
+            code === "IP-0559" ? [{ contexts: [{ Rm: 450, ReH: 400 }], expected: [null] }] : undefined,
+        },
+      ),
+    ];
+    const reasons = results.map((r) => firstRejection(r).reason);
+    expect(reasons).toEqual([
+      "PROVENANCE_INCOMPLETE",
+      "CONFIDENCE_LOW",
+      "SANITY_INVALID",
+      "ENGINE_INVALID",
+      "REGRESSION_MISMATCH",
+    ]);
+    for (const r of results) {
+      expect(firstRejection(r).detail.length).toBeGreaterThan(0);
+    }
+  });
+
+  it("calcMethodKey = 参数|试验标准", () => {
+    expect(calcMethodKey(genRow())).toBe("IP-0559|GB/T 228.1-2021");
   });
 });

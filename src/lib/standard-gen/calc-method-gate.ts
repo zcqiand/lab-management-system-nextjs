@@ -8,6 +8,228 @@ import {
   parseFormula,
   type AstNode,
 } from "@/lib/calc-engine/parser";
+import { evaluateFormula } from "@/lib/calc-engine/evaluate";
+import type { CandidateConfidence, GateRejection } from "@/lib/standard-gen/tech-req-gate";
+
+// ---------- 种子行与 candidate 形状（13 键 snake_case，种子实测行逐字） ----------
+
+/** calc 种子行 13 键（src/seeds/inspection_calculation_methods.json 行） */
+export interface CalcMethodSeedRow {
+  inspection_object_code: string;
+  inspection_parameter_code: string;
+  testing_standard_code: string;
+  report_name_code: string | null;
+  algorithm_type: string;
+  specimen_count: number;
+  formula: string | null;
+  conditions: string | null;
+  rounding_rule: string | null;
+  remark: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CalcMethodCandidate {
+  row: CalcMethodSeedRow;
+  confidence: CandidateConfidence;
+  /** 溯源证据（抽取端条文锚描述）；空串 → PROVENANCE_INCOMPLETE（种子行无溯源列，Ruling 落 candidate 级） */
+  evidence: string;
+}
+
+export interface RegressionCase {
+  contexts: Record<string, number>[];
+  expected: (number | null)[];
+}
+
+/** parameterCode → 历史回归锚用例；undefined = 新参数无历史（放行，裁定④ 纯抽检兜底） */
+export type RegressionLookup = (parameterCode: string) => RegressionCase[] | undefined;
+
+export interface CalcMethodGateOptions {
+  allowedFormulaKeys: string[];
+  regression?: RegressionLookup;
+}
+
+export interface CalcMethodGateResult {
+  accepted: CalcMethodSeedRow[];
+  rejected: GateRejection[];
+  medCount: number;
+}
+
+const CANONICAL_KEYS: readonly string[] = [
+  "inspection_object_code",
+  "inspection_parameter_code",
+  "testing_standard_code",
+  "report_name_code",
+  "algorithm_type",
+  "specimen_count",
+  "formula",
+  "conditions",
+  "rounding_rule",
+  "remark",
+  "sort_order",
+  "created_at",
+  "updated_at",
+];
+
+/** spec §9 卡模板七族对应的 algorithm_type 七枚举 */
+const ALGORITHM_TYPES: readonly string[] = [
+  "simple_avg",
+  "compressive_strength",
+  "flexural_strength",
+  "steel_tensile",
+  "formula",
+  "manual",
+  "auto_calc_ratio",
+];
+
+const CONFIDENCES: readonly string[] = ["HIGH", "MED", "LOW"];
+
+/** 行键 = 参数|试验标准 */
+export function calcMethodKey(row: CalcMethodSeedRow): string {
+  return `${row.inspection_parameter_code}|${row.testing_standard_code}`;
+}
+
+/** 契约 fail-fast：键集失配 / confidence 枚举外 / 非对象 → throw（批 B 同款） */
+function assertCandidateShape(candidate: CalcMethodCandidate): void {
+  if (candidate === null || typeof candidate !== "object") {
+    throw new Error("candidate 不是对象");
+  }
+  if (!CONFIDENCES.includes(candidate.confidence)) {
+    throw new Error(`confidence 枚举外: ${String(candidate.confidence)}`);
+  }
+  const row: unknown = candidate.row;
+  if (row === null || typeof row !== "object") {
+    throw new Error("candidate.row 不是对象");
+  }
+  const keys = Object.keys(row as Record<string, unknown>).sort();
+  const expected = [...CANONICAL_KEYS].sort();
+  if (keys.length !== expected.length || keys.some((k, i) => k !== expected[i])) {
+    const missing = expected.filter((k) => !keys.includes(k));
+    const extra = keys.filter((k) => !expected.includes(k));
+    throw new Error(
+      `种子行键集失配（缺 ${missing.join(",") || "无"} / 多 ${extra.join(",") || "无"}）`,
+    );
+  }
+}
+
+/** 逐位等价：双方 null，或双 finite 数值且 ===（NaN/Infinity 不算等） */
+function valuesEqual(a: number | null, b: number | null): boolean {
+  if (a === null && b === null) return true;
+  if (a === null || b === null) return false;
+  return Number.isFinite(a) && Number.isFinite(b) && a === b;
+}
+
+/**
+ * 机械验证组，门序：a 溯源（evidence 非空）→ b 置信（LOW 拒/MED 过门计数）→
+ * d sanity（algorithm_type 七枚举、specimen_count ≥1 整数、四文本列 string|null）→
+ * e 引擎门（formula 非空时 checkFormulaEngine，失败 ENGINE_INVALID；null 跳过引擎与回归）→
+ * c 回归锚（逐 case 逐位等价，任一不等 REGRESSION_MISMATCH；无 cases 放行）。
+ * 形状坏 throw；accepted 行原样（calc 面无 verification_status 概念）。
+ */
+export function runCalcMethodGate(
+  candidates: CalcMethodCandidate[],
+  opts: CalcMethodGateOptions,
+): CalcMethodGateResult {
+  const accepted: CalcMethodSeedRow[] = [];
+  const rejected: GateRejection[] = [];
+  let medCount = 0;
+
+  for (const candidate of candidates) {
+    assertCandidateShape(candidate);
+    const row = candidate.row;
+    const key = calcMethodKey(row);
+    const reject = (reason: GateRejection["reason"], detail: string): void => {
+      rejected.push({
+        key,
+        parameterCode: row.inspection_parameter_code,
+        reason,
+        detail,
+      });
+    };
+
+    // a 溯源（Ruling：13 键种子无 clause/source_page/source_hash，落 evidence 非空）
+    if (candidate.evidence.trim() === "") {
+      reject("PROVENANCE_INCOMPLETE", `溯源证据空：evidence=""（抽取端未带条文锚）`);
+      continue;
+    }
+
+    // b 置信
+    if (candidate.confidence === "LOW") {
+      reject("CONFIDENCE_LOW", `复检仍 LOW（evidence=${candidate.evidence}）`);
+      continue;
+    }
+    if (candidate.confidence === "MED") medCount += 1;
+
+    // d sanity
+    if (!ALGORITHM_TYPES.includes(row.algorithm_type)) {
+      reject("SANITY_INVALID", `algorithm_type 枚举外: "${row.algorithm_type}"`);
+      continue;
+    }
+    if (!Number.isInteger(row.specimen_count) || row.specimen_count < 1) {
+      reject(
+        "SANITY_INVALID",
+        `specimen_count 须 ≥1 整数: ${String(row.specimen_count)}`,
+      );
+      continue;
+    }
+    const textCols: [string, unknown][] = [
+      ["formula", row.formula],
+      ["conditions", row.conditions],
+      ["rounding_rule", row.rounding_rule],
+      ["remark", row.remark],
+    ];
+    const badText = textCols.find(
+      ([name, v]) => v !== null && typeof v !== "string",
+    );
+    if (badText) {
+      reject(
+        "SANITY_INVALID",
+        `${badText[0]} 须 string|null: ${String(badText[1])}`,
+      );
+      continue;
+    }
+
+    // e 引擎门：formula 空跳过引擎门与回归锚
+    if (row.formula !== null && row.formula !== "") {
+      const failure = checkFormulaEngine(row.formula, opts.allowedFormulaKeys);
+      if (failure) {
+        reject("ENGINE_INVALID", `${failure.code}: ${failure.detail}`);
+        continue;
+      }
+
+      // c 回归锚：cases undefined → 放行（新参数无历史）
+      const cases = opts.regression?.(row.inspection_parameter_code);
+      if (cases !== undefined) {
+        let mismatched = false;
+        for (let ci = 0; ci < cases.length && !mismatched; ci += 1) {
+          const regCase = cases[ci]!;
+          const result = evaluateFormula({
+            formula: row.formula,
+            contexts: regCase.contexts,
+          });
+          for (let gi = 0; gi < regCase.expected.length; gi += 1) {
+            const got = result.strengths[gi] ?? null;
+            const want = regCase.expected[gi] ?? null;
+            if (!valuesEqual(got, want)) {
+              reject(
+                "REGRESSION_MISMATCH",
+                `回归锚不等：formula="${row.formula}" 首个不等 case#${ci} 组#${gi} 引擎=${String(got)} vs expected=${String(want)}`,
+              );
+              mismatched = true;
+              break;
+            }
+          }
+        }
+        if (mismatched) continue;
+      }
+    }
+
+    accepted.push(row);
+  }
+
+  return { accepted, rejected, medCount };
+}
 
 export type EngineCheckFailureCode = "FORMULA_PARSE_ERROR" | "CONTEXT_KEY_UNKNOWN";
 
