@@ -1,0 +1,109 @@
+// 标准推导生成管线 · P1 版本行通路与编排（批 B Task 2）。
+// 编排序：机械门（curated = 现行 verified+reviewed 作双源 baseline）→
+// append-only merge（同键任何状态已存在 → skip 计数，禁覆盖——裁定②推论，
+// 防 runtime 限值形状回归）→ superseded 退役翻转（裁定③：换版=新 version 行，
+// 旧行随标准 superseded 翻 rejected）。纯函数，无 IO 无 env（spec §4/§5）。
+
+import {
+  runTechReqGate,
+  type GateRejection,
+  type TechReqCandidate,
+  type TechReqSeedRow,
+} from "@/lib/standard-gen/tech-req-gate";
+
+export interface StandardsSeedRow {
+  code: string;
+  name: string;
+  version: string;
+  status: string;
+  [k: string]: unknown;
+}
+
+export interface PipelineReport {
+  acceptedNew: number;
+  skippedExisting: number;
+  medCount: number;
+  retired: number;
+  rejected: GateRejection[];
+}
+
+/** 同键 = 参数|标准|牌号|规格（python 冲突检测同键先例；与 gate 内部同规则） */
+export function limitKey(row: TechReqSeedRow): string {
+  return `${row.inspection_parameter_code}|${row.judgment_standard_code}|${row.brand ?? ""}|${row.spec ?? ""}`;
+}
+
+/**
+ * 裁定③退役翻转：status === "superseded" 的标准，名下 verified/reviewed 行翻
+ * rejected、updated_at=now；active 不动；已 rejected/draft 不动（不重复翻、不翻草稿）。
+ */
+export function retireSuperseded(
+  rows: TechReqSeedRow[],
+  standards: StandardsSeedRow[],
+  now: string,
+): { rows: TechReqSeedRow[]; retired: number } {
+  const supersededCodes = new Set(
+    standards.filter((s) => s.status === "superseded").map((s) => s.code),
+  );
+  let retired = 0;
+  const out = rows.map((row) => {
+    if (
+      supersededCodes.has(row.judgment_standard_code) &&
+      (row.verification_status === "verified" || row.verification_status === "reviewed")
+    ) {
+      retired += 1;
+      return { ...row, verification_status: "rejected", updated_at: now };
+    }
+    return row;
+  });
+  return { rows: out, retired };
+}
+
+/**
+ * P1 编排：gate → append-only merge → retireSuperseded。
+ * 新键 append：sort_order = 现行 max+10、created_at=updated_at=now、verified。
+ */
+export function runTechReqPipeline(
+  candidates: TechReqCandidate[],
+  currentRows: TechReqSeedRow[],
+  standards: StandardsSeedRow[],
+  now: string,
+): { rows: TechReqSeedRow[]; report: PipelineReport } {
+  const curated = currentRows.filter(
+    (r) => r.verification_status === "verified" || r.verification_status === "reviewed",
+  );
+  const gate = runTechReqGate(candidates, curated);
+
+  const existingKeys = new Set(currentRows.map(limitKey));
+  const maxSortOrder = currentRows.reduce((max, r) => Math.max(max, r.sort_order), 0);
+
+  let acceptedNew = 0;
+  let skippedExisting = 0;
+  const appended: TechReqSeedRow[] = [];
+  for (const row of gate.accepted) {
+    if (existingKeys.has(limitKey(row))) {
+      skippedExisting += 1;
+      continue;
+    }
+    acceptedNew += 1;
+    appended.push({
+      ...row,
+      sort_order: maxSortOrder + 10,
+      created_at: now,
+      updated_at: now,
+    });
+  }
+
+  const merged = [...currentRows, ...appended];
+  const { rows, retired } = retireSuperseded(merged, standards, now);
+
+  return {
+    rows,
+    report: {
+      acceptedNew,
+      skippedExisting,
+      medCount: gate.medCount,
+      retired,
+      rejected: gate.rejected,
+    },
+  };
+}
