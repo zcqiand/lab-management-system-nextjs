@@ -185,4 +185,22 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
   it("⑤ 现行 JSON 无违例（validateDictionary 结果空）", () => {
     expect(validateDictionary(dict)).toEqual([]);
   });
+
+  // 批D Task 4：扩字典 3 term 收口批C 拒收三件（差异表处置人裁 2026-11-12）——
+  // 强屈比/超强比 → 比值卡 computed 列（configField=superRatios，无单一 formulaKey）；
+  // 最大荷重 → 荷载面（loads/Fm，焊接卡字段标签逐字，与最大力/屈服荷重并列第三荷载词）。
+  it("⑥ 批D 扩字典 3 term 精确命中且映射正确", () => {
+    const yieldRatio = lookupTerm(dict, "rebar", "强屈比");
+    expect(yieldRatio?.configField).toBe("superRatios");
+    expect(yieldRatio?.formulaKey).toBeUndefined();
+    const superRatio = lookupTerm(dict, "rebar", "超强比");
+    expect(superRatio?.configField).toBe("superRatios");
+    expect(superRatio?.formulaKey).toBeUndefined();
+    const maxLoad = lookupTerm(dict, "rebar", "最大荷重");
+    expect(maxLoad?.configField).toBe("loads");
+    expect(maxLoad?.formulaKey).toBe("Fm");
+    // 既有术语回归不破（精确匹配域未被新 term 破坏）
+    expect(lookupTerm(dict, "rebar", "最大力")?.term).toBe("最大力");
+    expect(lookupTerm(dict, "rebar", "最大荷载")?.term).toBe("最大力");
+  });
 });

@@ -6,7 +6,10 @@
       "terms": [
         {
           "term": "最大力",
-          "aliases": ["最大荷载", "抗拉荷重"],
+          "aliases": [
+            "最大荷载",
+            "抗拉荷重"
+          ],
           "configField": "loads",
           "formulaKey": "Fm",
           "unit": "kN",
@@ -14,7 +17,10 @@
         },
         {
           "term": "屈服荷重",
-          "aliases": ["上屈服荷载", "ReH荷载"],
+          "aliases": [
+            "上屈服荷载",
+            "ReH荷载"
+          ],
           "configField": "loads",
           "formulaKey": "Fm",
           "unit": "kN",
@@ -22,48 +28,62 @@
         },
         {
           "term": "公称直径",
-          "aliases": ["直径"],
+          "aliases": [
+            "直径"
+          ],
           "configField": "diameters",
           "formulaKey": "d",
           "unit": "mm"
         },
         {
           "term": "断后标距",
-          "aliases": ["Lu"],
+          "aliases": [
+            "Lu"
+          ],
           "configField": "gaugeLengths",
           "unit": "mm",
           "note": "断后伸长率卡"
         },
         {
           "term": "弯曲结果",
-          "aliases": ["裂纹观察"],
+          "aliases": [
+            "裂纹观察"
+          ],
           "configField": "results",
           "note": "弯曲卡 select 列"
         },
         {
           "term": "试样长度",
-          "aliases": ["试样长度1-5"],
+          "aliases": [
+            "试样长度1-5"
+          ],
           "configField": "lengths1",
           "unit": "mm",
           "note": "weight_deviation 卡装配为 lengths1..5 五单元素列（模板骨架职责）"
         },
         {
           "term": "实际总重",
-          "aliases": ["实际总重量"],
+          "aliases": [
+            "实际总重量"
+          ],
           "configField": "actualWeights",
           "unit": "g",
           "note": "weight_deviation 卡"
         },
         {
           "term": "理论重量",
-          "aliases": ["理论重量(每米)"],
+          "aliases": [
+            "理论重量(每米)"
+          ],
           "configField": "theoryWeights",
           "unit": "g/mm",
           "note": "per-m 理论重量 ρ"
         },
         {
           "term": "抗拉强度",
-          "aliases": ["抗拉强度Rm"],
+          "aliases": [
+            "抗拉强度Rm"
+          ],
           "configField": "strengths",
           "formulaKey": "Rm",
           "unit": "MPa",
@@ -71,18 +91,44 @@
         },
         {
           "term": "屈服强度",
-          "aliases": ["上屈服强度ReH"],
+          "aliases": [
+            "上屈服强度ReH"
+          ],
           "configField": "strengths",
           "formulaKey": "ReH",
           "unit": "MPa"
         },
         {
           "term": "标准屈服强度",
-          "aliases": ["特征屈服强度"],
+          "aliases": [
+            "特征屈服强度"
+          ],
           "configField": "strengths",
           "formulaKey": "ReH_spec",
           "unit": "MPa",
           "note": "超强比分母（技术要求限值回填）"
+        },
+        {
+          "term": "强屈比",
+          "aliases": [
+            "屈强比"
+          ],
+          "configField": "superRatios",
+          "note": "强屈比卡语义（Rm/ReH 比值，无单一 formulaKey）"
+        },
+        {
+          "term": "超强比",
+          "aliases": [],
+          "configField": "superRatios",
+          "note": "超强比卡语义（ReH/ReH_spec 比值，无单一 formulaKey）"
+        },
+        {
+          "term": "最大荷重",
+          "aliases": [],
+          "configField": "loads",
+          "formulaKey": "Fm",
+          "unit": "kN",
+          "note": "焊接卡荷载面（与最大力/屈服荷重并列第三荷载词）"
         }
       ]
     }
