@@ -3,6 +3,21 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批E 多域化首扫域1 水泥（plan 2026-11-13-standard-gen-batchE-cement，
+  dry-run 收批、--write 留批F 人裁）——① `--domain <域键>` 两 CLI 与门显式必传
+  （禁默认域兜底），InterfaceGateOptions.domain 必填 throw；② 字典 ce 域供货两件
+  （抗压强度/抗折强度→strengths，GB 175 表5 锚；forward 词禁倒挂挂账水泥卡模板批）；
+  ③ 锚规则 ce- 六件（强度表/强度方法/凝结时间/安定性/比表面积/密度），Task 4 live
+  抽取实测修正 clauseKind：水泥语料 block_type 无 prose，五锚 prose→clause（测试钉
+  禁 prose + 词表分组）；④ 抽取端 `_work/import-cement-calc-methods.py` live 产
+  4 候选（IP-0001/IP-0003×2 键命中 skip + IP-0002 安定性 manual×2 新行提案 MED），
+  主锚=标题行短命中、途经段收旁证、0 主锚 exit 1；interface 链按 E1 裁定零候选
+  书面报阻（BUILDERS 无水泥模板，live term_hits 落盘留证）；⑤ calc CLI 修
+  positional 误剔（--regression 缺席时 regressionIdx=-1 误剔候选文件路径，批D
+  恒带旗标未暴露）；⑥ dry-run 机械门：acceptedNew=1 / skippedExisting=3
+  （IP-0003 两锚同键双 skip，E2 键判重推论）/ rejected=0，人裁报告双件
+  `_work/calc-method-import-report-cement.md` / `_work/interface-config-import-report-cement.md`。
+  挂账：水泥 12 部缺库语料补给面（GB/T 17671-2021 核心）+ 水泥卡模板批。
 - feat(standard-gen): 批D 三裁定落地+收尾（plan 2026-11-12-standard-gen-batchD）——
   ① **真值回放值面供货管线**（裁定③ 仓库实测锚起步）：`_work/real-value-supply.json`
   （358.2/360.6 Φ32→445/448、270 Φ22→710）→ `_work/build-regression-contexts-real.py`
