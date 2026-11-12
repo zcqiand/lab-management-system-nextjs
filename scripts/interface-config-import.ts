@@ -63,12 +63,18 @@ try {
 
 const { rows, report } = result;
 
-/** 差异表节：逐 code 一张 path | generated | curated 表（entries 全空 → 一行「无差异」） */
-function diffSection(diffs: { code: string; entries: InterfaceDiffEntry[] }[]): string[] {
-  if (diffs.length === 0) return ["## 逐键差异表", "", "（无同键已存在行，无对照）", ""];
-  const lines: string[] = ["## 逐键差异表", ""];
-  for (const d of diffs) {
-    lines.push(`### ${d.code}`, "");
+/** 差异表单元格：undefined（单侧键缺失）→ "undefined" 字面，JSON.stringify(undefined) 返回 undefined 会炸 .replace */
+const cell = (v: unknown): string =>
+  v === undefined ? "undefined" : JSON.stringify(v).replace(/\|/g, "\\|");
+
+/** 换版差异表节：逐 code 一张 v n→n+1 | path | generated | curated 表 */
+function diffSection(
+  superseded: { code: string; fromVersion: number; toVersion: number; entries: InterfaceDiffEntry[] }[],
+): string[] {
+  if (superseded.length === 0) return ["## 换版差异表", "", "（无换版行，无对照）", ""];
+  const lines: string[] = ["## 换版差异表", ""];
+  for (const d of superseded) {
+    lines.push(`### ${d.code} v${d.fromVersion}→v${d.toVersion}`, "");
     if (d.entries.length === 0) {
       lines.push("| path | generated | curated |", "|---|---|---|", "| - | - | （无差异） |", "");
       continue;
@@ -76,10 +82,7 @@ function diffSection(diffs: { code: string; entries: InterfaceDiffEntry[] }[]): 
     lines.push(
       "| path | generated | curated |",
       "|---|---|---|",
-      ...d.entries.map(
-        (e) =>
-          `| ${e.path} | ${JSON.stringify(e.generated).replace(/\|/g, "\\|")} | ${JSON.stringify(e.curated).replace(/\|/g, "\\|")} |`,
-      ),
+      ...d.entries.map((e) => `| ${e.path} | ${cell(e.generated)} | ${cell(e.curated)} |`),
       "",
     );
   }
@@ -108,7 +111,7 @@ const reportMd = [
       )
     : ["| - | - | （无拒收） |"]),
   "",
-  ...diffSection(report.diffs),
+  ...diffSection(report.superseded),
 ].join("\n");
 
 mkdirSync(workDir, { recursive: true });

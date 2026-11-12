@@ -296,3 +296,51 @@ describe("真值供货 contexts 键形守卫（批D Task 1）", () => {
     }
   });
 });
+
+// 批D Task 2（裁定①）：公式面 kN 语境——种子 formula 的 Fm 键语义从 N 改 kN（公式串补
+// * 1000），引擎/REGISTRY 不动。kN 锚钉新语义，字面量钉防倒退（回翻旧串即红）。
+describe("公式面 kN 语境（批D Task 2）", () => {
+  const KN_FORMULA = "ROUND_HALF_EVEN(Fm * 1000 / (PI() * d^2 / 4), 0)";
+
+  it("① kN 锚：新公式 + {Fm:92.5, d:25} → 引擎 188 过门（= 4000×92.5/(π×625) 整数修约）", () => {
+    const row = genRow({
+      inspection_parameter_code: "IP-0086",
+      algorithm_type: "steel_tensile",
+      formula: KN_FORMULA,
+    });
+    const result = runCalcMethodGate([cand(row)], {
+      allowedFormulaKeys: OPTS.allowedFormulaKeys,
+      regression: (code) =>
+        code === "IP-0086"
+          ? [{ contexts: [{ Fm: 92.5, d: 25 }], expected: [188] }]
+          : undefined,
+    });
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+  });
+
+  it("② 防倒退字面量：种子面 steel_tensile 公式全含 Fm * 1000 且无旧 N 语境串头", () => {
+    const fs = require("node:fs") as typeof import("node:fs");
+    const path = require("node:path") as typeof import("node:path");
+    const file = path.resolve(process.cwd(), "src", "seeds", "inspection_calculation_methods.json");
+    const seeds = JSON.parse(fs.readFileSync(file, "utf-8")) as {
+      formula: string;
+      algorithm_type: string;
+      inspection_parameter_code: string;
+    }[];
+    const rows = seeds.filter(
+      (r) => r.algorithm_type === "steel_tensile" && typeof r.formula === "string" && r.formula,
+    );
+    expect(rows.length).toBeGreaterThanOrEqual(4);
+    for (const r of rows) {
+      expect(
+        r.formula.includes("Fm * 1000"),
+        `${r.inspection_parameter_code} formula 缺 kN 语境（Fm * 1000）：${r.formula}`,
+      ).toBe(true);
+      expect(
+        r.formula.startsWith("ROUND_HALF_EVEN(Fm /"),
+        `${r.inspection_parameter_code} formula 仍是旧 N 语境串：${r.formula}`,
+      ).toBe(false);
+    }
+  });
+});

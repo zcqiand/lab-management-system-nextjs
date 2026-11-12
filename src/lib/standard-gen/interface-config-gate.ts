@@ -1,13 +1,13 @@
-// 标准推导生成管线 · P3 参数界面 config 机械验证组 + 编排（批C Task 8）。
+// 标准推导生成管线 · P3 参数界面 config 机械验证组 + 编排（批C Task 8；批D Task 3 版本感知回放）。
 // 门序：溯源（terms 每条 clause/sourcePage/sourceHash 全非空）→ 置信（LOW 拒/MED
 // 过门计数）→ TERM_UNMAPPED（term 经字典精确查找未命中 → 拒）→ 引擎门（config 深遍历
 // 收集 formula 字符串逐个过 checkFormulaEngine——现行八族模板无 formula 列，此门为
-// formula 族模板的防御层）。编排：gate → append-only（mergeAppendOnly 复用 Task 5；
-// 同键已存在 → skip + diffAgainstCurated 全量差异进 report，不静默覆盖）。
+// formula 族模板的防御层）。编排（裁定② 版本感知）：gate 产 content（无 version）→
+// 管线按 code 查现行行：无 → v1 append；config 深等 → skip；有差异 → 换版 v+1 原位
+// 替换 + 差异逐键进 report.superseded（不静默覆盖）。
 // 纯函数，无 IO 无 env（spec §4.3/§5）。
 
 import { checkFormulaEngine } from "@/lib/standard-gen/calc-method-gate";
-import { mergeAppendOnly } from "@/lib/standard-gen/calc-method-pipeline";
 import {
   assembleInterfaceConfig,
   type InterfaceCandidate,
@@ -49,7 +49,6 @@ export interface InterfaceGateItem {
   name: string;
   description: string;
   config: unknown;
-  version: number;
   terms: InterfaceCandidate["terms"];
 }
 
@@ -148,7 +147,7 @@ export function runInterfaceConfigGate(
   let medCount = 0;
 
   for (const candidate of candidates) {
-    const key = `${candidate.interfaceCode}|1`;
+    const key = candidate.interfaceCode;
     const parameterCode = candidate.parameterCode;
     const reject = (reason: GateRejection["reason"], detail: string): void => {
       rejected.push({ key, parameterCode, reason, detail });
@@ -206,7 +205,6 @@ export function runInterfaceConfigGate(
       name: candidate.label,
       description: candidate.label,
       config,
-      version: 1,
       terms: candidate.terms,
     });
   }
@@ -214,22 +212,27 @@ export function runInterfaceConfigGate(
   return { enabled, rejected, medCount };
 }
 
+export interface InterfaceSupersededEntry {
+  code: string;
+  fromVersion: number;
+  toVersion: number;
+  entries: InterfaceDiffEntry[];
+}
+
 export interface InterfacePipelineReport {
   acceptedNew: number;
   skippedExisting: number;
-  diffs: { code: string; entries: InterfaceDiffEntry[] }[];
+  superseded: InterfaceSupersededEntry[];
   rejected: GateRejection[];
   medCount: number;
 }
 
-/** 行键 = code|version */
-const interfaceKey = (row: { code: string; version: number }): string =>
-  `${row.code}|${row.version}`;
-
 /**
- * P3 编排：gate → append-only（批内同 interfaceCode 预去重——Task 5 Ruling 落实；
- * 同键已存在 → skip + 逐键差异表进 report，不静默覆盖——裁定② 差异表人裁输入）。
- * 新键 append：version=1、created_at=updated_at=now、name/description 取 candidate.label。
+ * P3 编排 · 版本感知回放（批D 裁定②）：gate 产 content（无 version），管线按 code 查
+ * 现行行定 version——无现行行 → v1 append；config 深等（diffAgainstCurated 空）→ skip；
+ * 有差异 → 换版：新行 version=现行+1 原位替换（一行一码，interface 无 status 列，
+ * version 递进 = 批B retireSuperseded 对应物，旧版随 +1 退位），差异逐键进
+ * report.superseded（不静默覆盖）。批内同 interfaceCode 预去重：后到弃、先到处理。
  */
 export function runInterfaceConfigPipeline(
   candidates: InterfaceCandidate[],
@@ -238,52 +241,66 @@ export function runInterfaceConfigPipeline(
   now: string,
 ): { rows: InterfaceSeedRow[]; report: InterfacePipelineReport } {
   const gate = runInterfaceConfigGate(candidates, currentRows, opts);
-  const existingKeys = new Set(currentRows.map(interfaceKey));
-  const diffs: { code: string; entries: InterfaceDiffEntry[] }[] = [];
+  const currentByCode = new Map(currentRows.map((r) => [r.code, r]));
+  const superseded: InterfaceSupersededEntry[] = [];
+  let acceptedNew = 0;
   let skippedExisting = 0;
-  const fresh: InterfaceGateItem[] = [];
+  const rows: InterfaceSeedRow[] = [...currentRows];
+  const seenCodes = new Set<string>();
 
   for (const item of gate.enabled) {
-    const key = interfaceKey(item);
-    if (existingKeys.has(key)) {
+    // 批内同 code 预去重：先到处理，后到弃（未进置信计数）
+    if (seenCodes.has(item.code)) {
       skippedExisting += 1;
-      const curated = currentRows.find((r) => interfaceKey(r) === key);
-      diffs.push({
+      continue;
+    }
+    seenCodes.add(item.code);
+
+    const current = currentByCode.get(item.code);
+    if (!current) {
+      acceptedNew += 1;
+      rows.push({
         code: item.code,
-        entries: diffAgainstCurated(item.config, curated?.config),
+        name: item.name,
+        description: item.description,
+        config: item.config,
+        version: 1,
+        created_at: now,
+        updated_at: now,
       });
       continue;
     }
-    // 批内同键预去重：第二个同键同章 skip（无 curated 行可对照，差异表记空）
-    if (fresh.some((f) => interfaceKey(f) === key)) {
+
+    const entries = diffAgainstCurated(item.config, current.config);
+    if (entries.length === 0) {
       skippedExisting += 1;
       continue;
     }
-    fresh.push(item);
-  }
-
-  const merge = mergeAppendOnly(
-    fresh,
-    currentRows,
-    interfaceKey,
-    now,
-    (item, stampNow) => ({
+    superseded.push({
       code: item.code,
+      fromVersion: current.version,
+      toVersion: current.version + 1,
+      entries,
+    });
+    const idx = rows.findIndex((r) => r.code === item.code);
+    const replaced = rows[idx];
+    if (!replaced) throw new Error(`现行行缺失: ${item.code}`);
+    rows[idx] = {
+      ...replaced,
       name: item.name,
       description: item.description,
       config: item.config,
-      version: item.version,
-      created_at: stampNow,
-      updated_at: stampNow,
-    }),
-  );
+      version: current.version + 1,
+      updated_at: now,
+    };
+  }
 
   return {
-    rows: merge.rows,
+    rows,
     report: {
-      acceptedNew: merge.acceptedNew,
+      acceptedNew,
       skippedExisting,
-      diffs,
+      superseded,
       rejected: gate.rejected,
       medCount: gate.medCount,
     },

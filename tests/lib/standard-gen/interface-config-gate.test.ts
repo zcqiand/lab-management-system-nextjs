@@ -114,7 +114,7 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
     expect(engineCheckConfig({ a: 1 }, OPTS.allowedFormulaKeys)).toBeNull();
   });
 
-  it("②d 合法 candidate → enabled 且含 code/name/description/config/version/terms", () => {
+  it("②d 合法 candidate → enabled 且含 code/name/description/config/terms（version 由管线按现行版定，门只产 content）", () => {
     const result = runInterfaceConfigGate([cand()], [], OPTS);
     expect(result.rejected).toHaveLength(0);
     expect(result.enabled).toHaveLength(1);
@@ -122,7 +122,7 @@ describe("runInterfaceConfigGate（批C Task 8）", () => {
     if (!item) throw new Error("enabled 行缺失");
     expect(item.code).toBe("rebar-mech-tensile");
     expect(item.name).toBe("抗拉强度测定");
-    expect(item.version).toBe(1);
+    expect("version" in item).toBe(false);
     expect(item.config).toBeDefined();
     expect(item.terms).toHaveLength(1);
   });
@@ -153,20 +153,49 @@ describe("diffAgainstCurated（批C Task 8）", () => {
   });
 });
 
-describe("runInterfaceConfigPipeline（批C Task 8）", () => {
-  it("④ 同 code+version 已存在 → skip + diffs 落 report 且原行逐键不动", () => {
-    const existing = seedRow();
+describe("runInterfaceConfigPipeline · 版本感知回放（批D Task 3，裁定②）", () => {
+  // 门产 content（无 version），管线按 code 查现行行定 version：
+  // 无现行行 → v1 append；config 深等 → skip；有差异 → 换版 v+1（interface 无 status 列，
+  // version 递进 = retireSuperseded 对应物，旧版随 +1 退位不留副本）。
+  const assembledConfig = (): unknown => {
+    const gate = runInterfaceConfigGate([cand()], [], OPTS);
+    const cfg = gate.enabled[0]?.config;
+    if (cfg === undefined) throw new Error("装配 config 缺失");
+    return cfg;
+  };
+
+  it("① config 与现行行深度相等 → skip、现行行 version 不动、superseded 空", () => {
+    const existing = seedRow({ version: 3, config: assembledConfig() });
     const result = runInterfaceConfigPipeline([cand()], [existing], OPTS, NOW);
     expect(result.report.skippedExisting).toBe(1);
     expect(result.report.acceptedNew).toBe(0);
+    expect(result.report.superseded).toHaveLength(0);
     expect(result.rows).toHaveLength(1);
     expect(result.rows[0]).toEqual(existing);
-    const diffRow = result.report.diffs.find((d) => d.code === "rebar-mech-tensile");
-    expect(diffRow).toBeDefined();
-    expect(diffRow?.entries.length).toBeGreaterThan(0);
   });
 
-  it("④b 新键 → append version=1 + 时间戳=now", () => {
+  it("② config 有差异 → 换版 v2→v3：新行 version=现行+1、旧 version 号消失、时间戳语义（created 留 updated=now）", () => {
+    const existing = seedRow({ version: 2 });
+    const result = runInterfaceConfigPipeline([cand()], [existing], OPTS, NOW);
+    expect(result.report.acceptedNew).toBe(0);
+    expect(result.report.superseded).toHaveLength(1);
+    const sup = result.report.superseded[0];
+    if (!sup) throw new Error("superseded 缺失");
+    expect(sup.code).toBe("rebar-mech-tensile");
+    expect(sup.fromVersion).toBe(2);
+    expect(sup.toVersion).toBe(3);
+    const versions = result.rows
+      .filter((r) => r.code === "rebar-mech-tensile")
+      .map((r) => r.version);
+    expect(versions).toEqual([3]);
+    const row = result.rows[0];
+    if (!row) throw new Error("换版行缺失");
+    expect(row.created_at).toBe("2026-01-01T00:00:00Z");
+    expect(row.updated_at).toBe(NOW);
+    expect(row.config).not.toEqual(existing.config);
+  });
+
+  it("③ 全新 code → append version=1 + 时间戳=now（④b 承接）", () => {
     const fresh = cand({
       interfaceCode: "rebar-welding-tensile",
       label: "焊接抗拉强度测定",
@@ -183,30 +212,35 @@ describe("runInterfaceConfigPipeline（批C Task 8）", () => {
     expect(appended.updated_at).toBe(NOW);
   });
 
-  it("⑤ 端到端：1 新键 HIGH + 1 同键已存在 → report 逐字段", () => {
-    const existing = seedRow({ code: "rebar-bend" });
-    const candidates = [
-      cand({ interfaceCode: "rebar-mech-tensile" }),
-      cand({
-        interfaceCode: "rebar-bend",
-        templateKey: "rebar_bend",
-        label: "弯曲性能",
-        options: ["无裂纹", "裂纹"],
-      }),
-    ];
-    const result = runInterfaceConfigPipeline(candidates, [existing], OPTS, NOW);
-    expect(result.report.acceptedNew).toBe(1);
-    expect(result.report.skippedExisting).toBe(1);
-    expect(result.report.medCount).toBe(0);
-    expect(result.report.rejected).toHaveLength(0);
-    expect(result.report.diffs).toHaveLength(1);
-    expect(result.rows).toHaveLength(2);
+  it("④ 不静默覆盖证明：superseded entries 逐键非空，报告可独立回答「v3→v4 改了什么」", () => {
+    const existing = seedRow({
+      version: 3,
+      config: { fields: [{ rows: 9, columns: [] }] },
+    });
+    const result = runInterfaceConfigPipeline([cand()], [existing], OPTS, NOW);
+    const sup = result.report.superseded[0];
+    if (!sup) throw new Error("superseded 缺失");
+    expect(sup.entries.length).toBeGreaterThan(0);
+    for (const e of sup.entries) {
+      expect(e.path.length).toBeGreaterThan(0);
+      expect("generated" in e && "curated" in e).toBe(true);
+    }
+    expect(sup.toVersion).toBe(4);
   });
 
-  it("⑤b 批内同 interfaceCode 两条 candidate → 第二条 skip（预去重，Task 5 Ruling 落实）", () => {
-    const result = runInterfaceConfigPipeline([cand(), cand()], [], OPTS, NOW);
-    expect(result.report.acceptedNew).toBe(1);
+  it("⑤ 批内同 interfaceCode 两条 candidate → 后到弃、先到处理（预去重，Task 5 Ruling 承接）", () => {
+    const existing = seedRow({ version: 2 });
+    const result = runInterfaceConfigPipeline(
+      [cand(), cand({ confidence: "MED" })],
+      [existing],
+      OPTS,
+      NOW,
+    );
+    expect(result.report.acceptedNew).toBe(0);
+    expect(result.report.superseded).toHaveLength(1);
     expect(result.report.skippedExisting).toBe(1);
+    expect(result.report.medCount).toBe(1); // Ruling：medCount 在门层计数（gate 先于编排去重跑），后到弃不入行但已过门计数
     expect(result.rows).toHaveLength(1);
+    expect(result.rows[0]?.version).toBe(3);
   });
 });

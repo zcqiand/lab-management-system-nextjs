@@ -1,35 +1,17 @@
 {
-  "current_task": "标准推导生成管线设计待人批（specs/2026-11-12-standard-generation-design.md，builder-check 七问在 open_questions）；批 2 已收官，nextjs+shared 双仓绿，其他仓红=预期态",
-  "done": [
-    "批 2 引擎内核+一致性测试 L0-L5 全绿（内核 84c0c94：src/lib/calc-engine/ 四文件；一致性 8fab265：tests/lib/calc-engine/consistency.test.ts 四用例，引擎×REGISTRY 三参数逐位等价 + 1.125 偏差钉住；收口 c830739）",
-    "兄弟仓种子面回放清单入 nextjs CHANGELOG（ce28982）：calc 行 formula+rounding 文案+2 新拉伸行 / IP-0152 链退役+三新卡+IP-0153 verified 行 / retest_mode none / 测试锚翻转——其他仓回放批照单执行",
-    "lab-shared 绿（HEAD fd52a2c，SSOT 侧收口 fc6f6c2+0033182+fd52a2c 由并行会话落），suite gitlink 已推进",
-    "gate --all 18 FAIL 定性收口（2026-11-12 人裁）：其他仓红=预期态（未回放 shared 推进），非事故；本仓+shared 绿；harmonyos L1 秒挂=codelinter 前置指纹；contract-test L2=--all 全停互斥；saas L5.inventory GET /admin/users 0挂=疑假红（saas-nextjs 已实现，--all 态漏扫）",
-    "suite e90985b：四份 docs 入库（calc spec/两批 plan/生成管线 spec）+ nextjs gitlink ce28982；根目录 nothing 杂物（gitlink diff dump）已清",
-    "标准推导生成管线设计稿落盘并过 builder-check（specs/2026-11-12-standard-generation-design.md）"
-  ],
-  "next": [
-    "第一步：人批生成管线设计稿七问（见 open_questions）——答完写进 spec 再走 writing-plans（批A：语义键字典+模板骨架×N）",
-    "批 3a 引擎接线（PLAN.md 迭代方向，前置已达成）：DynamicFormRenderer 按 calc 行 formula 非空改派发引擎；修 half-up→五成双时 consistency.test.ts 用例 4 code 断言 1.13→1.12",
-    "其他仓种子面回放批：照 nextjs CHANGELOG「兄弟仓同步清单（2026-11-12）」逐仓执行"
-  ],
-  "open_questions": [
-    "①P2/P3 抽取内核 = 锚规则确定性 vs LLM 抽取（决定 LLM 依赖/env/成本/确定性）",
-    "②§6 验收基准方向：人工产物为准 vs 标准推导为准——屈服 IP-0086 人裁「录最大力 Fm」与 GB/T 228.1 FeH 口径存在方向性冲突，从标准重生成必然不一致",
-    "③标准换版通路：P1-c 双源交叉「与现行 verified 不一致即拒收」会拒掉合法换版限值——换版 = 新 version 行 + 旧行随 standard status=superseded 退役？",
-    "④无 REGISTRY 锚的新参数（P2 回归锚只护已有算法）首参数谁背书——首标准 100% 抽检兜住还是另设首例人核",
-    "⑤特殊评定分支（弯曲 4d 类）：LLM 产代码（须衔接机械门）vs 人工手写注册物（生成器只产分支候选+条文引用）",
-    "⑥生成物入 shared/seeds 的治理衔接：每标准一次 shared commit 人批（ADR-0042 白名单外）vs 扩白名单另立 ADR",
-    "⑦A/B/C 档键分级表全仓无定义，spec §6 验收依赖它——我可自裁补进 spec，批准后随批 A 落"
-  ],
-  "dont": [
-    "其他仓 gate 红=预期态（未回放 shared 推进），勿隔离复跑/重建 DB 去「修」它——回放批照 CHANGELOG 清单走",
-    "不动其他仓（2026-11-12 用户明令，等回放批）；shared 仓已收口勿再碰",
-    "gate --all 负载假红指纹仍有效：单仓隔离复跑仍红才是真红；本次 10 仓复跑仍红但已被人裁定性为预期",
-    "写入通道 mojibake 前科：长 CJK payload Write 后必须回验（grep 关键句）；确定性 CJK 走 ASCII 脚本+canonical JSON",
-    "vitest「No test files found / no tests」常是 global-setup 崩的下游症状，别当根因修",
-    "vendor 种子改后 rm -rf node_modules/@lab + npm install 且 rm -rf .next 再重启 dev server；TaskStop 杀壳留 node 孤儿占 5201，重启前查 PID",
-    "gate.py 在 suite 根跑，仓目录里跑会 Errno 2 exit 2（环境错非门红）",
-    "打开 docx 模板后删 ~$ 锁文件，否则 shared 模板 parity 门假红"
-  ]
+    "current_task":  "批C 收官 + FM-0017 复验翻回 bugfix（flow-matrix 生成器漏网已修，live 库已翻 none）",
+    "done":  [
+                 "批C 双管线+终审修复全交付（nextjs c525fdd / suite 62af582 / spec e5eac0b）；批D 三裁定锁 PLAN.md",
+                 "FM-0017 复验翻回修复：根因=vendor flow-matrix.ts:175 硬编码 n===17→double，11-11 只改种子 JSON 漏了生成器；红测试 tests/seeds/retest-mode-seeds.test.ts 三不变式 RED→GREEN，node_modules/@lab 已重装，live 两行（含 -sso 镜像）UPDATE 翻 none（记录 result 空，零数据损失）"
+             ],
+    "next":  "① 用户上屏确认 YP-2026-F0017-01 显示非复验基础卡；② 批D 三件按 PLAN.md 已锁裁定推进；③ commit 本 bugfix（vendor+test+CHANGELOG）",
+    "open_questions":  [
+                           "批D 单位翻向=公式面改 kN / 版本回放=按 code 查现行版 / 真值回放=批D 首任务——均已锁，无悬置"
+                       ],
+    "dont":  [
+                 "session.json 禁 PowerShell Out-File -Encoding utf8 直写（BOM 炸 L0）——用 [IO.File]::WriteAllText + UTF8Encoding(False)",
+                 "改种子类数据时 seed:db 数据源=vendor flow-matrix fixtures 生成器，不是 src/seeds JSON——双侧必须同改（本次翻回事故根因）",
+                 "dev server 5201 后台在跑（task b3d8goobu）；TaskStop 孤儿杀 5201 前先查 PID",
+                 "gate.py 在 suite 根跑，仓目录里跑会 Errno 2 exit 2（环境错非门红）"
+             ]
 }
