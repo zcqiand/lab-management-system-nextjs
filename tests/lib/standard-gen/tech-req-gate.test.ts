@@ -57,6 +57,20 @@ const cand = (
   confidence: CandidateConfidence = "HIGH",
 ): TechReqCandidate => ({ row, confidence, evidence: "表6 屈服强度锚" });
 
+// noUncheckedIndexedAccess 守卫：断言前先取行，缺失即炸（批A rebar 同坑同方）
+function firstRejection(result: {
+  rejected: { reason: string; detail: string; key: string; parameterCode: string }[];
+}) {
+  const rej = result.rejected[0];
+  if (!rej) throw new Error("预期拒收缺失");
+  return rej;
+}
+function firstAccepted(result: { accepted: TechReqSeedRow[] }): TechReqSeedRow {
+  const acc = result.accepted[0];
+  if (!acc) throw new Error("预期过门行缺失");
+  return acc;
+}
+
 describe("enrichNumericLimits", () => {
   it("≥整数 → 回填 min_value", () => {
     const row = enrichNumericLimits(genRow({ expression: "≥400" }));
@@ -93,14 +107,14 @@ describe("runTechReqGate · 溯源", () => {
     const result = runTechReqGate([cand(genRow(over as Partial<TechReqSeedRow>))], []);
     expect(result.accepted).toHaveLength(0);
     expect(result.rejected).toHaveLength(1);
-    expect(result.rejected[0].reason).toBe("PROVENANCE_INCOMPLETE");
+    expect(firstRejection(result).reason).toBe("PROVENANCE_INCOMPLETE");
   });
 });
 
 describe("runTechReqGate · sanity", () => {
   it("枚举外 comparison → SANITY_INVALID", () => {
     const result = runTechReqGate([cand(genRow({ comparison: "==" }))], []);
-    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("eq 缺 target_value → SANITY_INVALID", () => {
@@ -108,20 +122,17 @@ describe("runTechReqGate · sanity", () => {
       [cand(genRow({ comparison: "eq", expression: "", target_value: "" }))],
       [],
     );
-    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("numeric 缺 unit → SANITY_INVALID", () => {
     const result = runTechReqGate([cand(genRow({ unit: "" }))], []);
-    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("min > max 双填 → SANITY_INVALID", () => {
-    const result = runTechReqGate(
-      [cand(genRow({ min_value: 500, max_value: 400 }))],
-      [],
-    );
-    expect(result.rejected[0].reason).toBe("SANITY_INVALID");
+    const result = runTechReqGate([cand(genRow({ min_value: 500, max_value: 400 }))], []);
+    expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("比值小数限值（≥1.25/≤1.30）unit 空 → 过门（spec 单位一致：比值无量纲，人工行同形状）", () => {
@@ -131,7 +142,7 @@ describe("runTechReqGate · sanity", () => {
     );
     expect(result.rejected).toHaveLength(0);
     expect(result.accepted).toHaveLength(1);
-    expect(result.accepted[0].min_value).toBeNull();
+    expect(firstAccepted(result).min_value).toBeNull();
   });
 });
 
@@ -139,7 +150,7 @@ describe("runTechReqGate · 置信", () => {
   it("LOW → CONFIDENCE_LOW 拒收", () => {
     const result = runTechReqGate([cand(genRow(), "LOW")], []);
     expect(result.accepted).toHaveLength(0);
-    expect(result.rejected[0].reason).toBe("CONFIDENCE_LOW");
+    expect(firstRejection(result).reason).toBe("CONFIDENCE_LOW");
   });
 
   it("MED → 过门且 medCount === 1", () => {
@@ -160,23 +171,27 @@ describe("runTechReqGate · 双源交叉", () => {
   it("同键语义限值相等 → 过门且 status=verified", () => {
     const result = runTechReqGate([cand(genRow())], [baselineRow()]);
     expect(result.accepted).toHaveLength(1);
-    expect(result.accepted[0].verification_status).toBe("verified");
+    expect(firstAccepted(result).verification_status).toBe("verified");
   });
 
   it("同键 min 400 vs 500 → CROSS_SOURCE_MISMATCH 且 detail 含双方值", () => {
     const conflict = { ...baselineRow(), min_value: 500 };
     const result = runTechReqGate([cand(genRow())], [conflict]);
     expect(result.accepted).toHaveLength(0);
-    expect(result.rejected[0].reason).toBe("CROSS_SOURCE_MISMATCH");
-    expect(result.rejected[0].detail).toContain("400");
-    expect(result.rejected[0].detail).toContain("500");
+    expect(firstRejection(result).reason).toBe("CROSS_SOURCE_MISMATCH");
+    expect(firstRejection(result).detail).toContain("400");
+    expect(firstRejection(result).detail).toContain("500");
   });
 
   it("2018 baseline 不拦 2024 candidate（版本在标准码内天然隔离）", () => {
-    const old = { ...baselineRow(), judgment_standard_code: "GB 1499.2-2018", min_value: 500 };
+    const old = {
+      ...baselineRow(),
+      judgment_standard_code: "GB 1499.2-2018",
+      min_value: 500,
+    };
     const result = runTechReqGate([cand(genRow())], [old]);
     expect(result.accepted).toHaveLength(1);
-    expect(result.accepted[0].min_value).toBe(400);
+    expect(firstAccepted(result).min_value).toBe(400);
   });
 
   it("无同键 baseline（新键）→ 放行", () => {
@@ -193,7 +208,7 @@ describe("runTechReqGate · 拒收显式性", () => {
       runTechReqGate([cand(genRow(), "LOW")], []),
       runTechReqGate([cand(genRow())], [{ ...baselineRow(), min_value: 500 }]),
     ];
-    const reasons = results.map((r) => r.rejected[0].reason);
+    const reasons = results.map((r) => firstRejection(r).reason);
     expect(reasons).toEqual([
       "PROVENANCE_INCOMPLETE",
       "SANITY_INVALID",
@@ -201,17 +216,21 @@ describe("runTechReqGate · 拒收显式性", () => {
       "CROSS_SOURCE_MISMATCH",
     ]);
     for (const r of results) {
-      expect(r.rejected[0].detail.length).toBeGreaterThan(0);
-      expect(r.rejected[0].key.length).toBeGreaterThan(0);
-      expect(r.rejected[0].parameterCode).toBe("IP-0086");
+      const rej = firstRejection(r);
+      expect(rej.detail.length).toBeGreaterThan(0);
+      expect(rej.key.length).toBeGreaterThan(0);
+      expect(rej.parameterCode).toBe("IP-0086");
     }
   });
 });
 
 describe("runTechReqGate · 契约 fail-fast", () => {
   it("缺键 throw", () => {
-    const { clause: _clause, ...noClause } = genRow();
-    expect(() => runTechReqGate([cand(noClause as TechReqSeedRow)], [])).toThrow();
+    const noClause: Record<string, unknown> = { ...genRow() };
+    delete noClause.clause;
+    expect(() =>
+      runTechReqGate([cand(noClause as unknown as TechReqSeedRow)], []),
+    ).toThrow();
   });
 
   it("多键 throw", () => {
