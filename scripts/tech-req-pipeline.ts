@@ -9,7 +9,6 @@
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
-  limitKey,
   runTechReqPipeline,
   type StandardsSeedRow,
 } from "../src/lib/standard-gen/tech-req-pipeline";
@@ -51,15 +50,18 @@ const candidates = readJson<TechReqCandidate[]>(candidatesPath, "candidates");
 const currentRows = readJson<TechReqSeedRow[]>(techReqSeedPath, "技术要求种子");
 const standards = readJson<StandardsSeedRow[]>(standardsSeedPath, "标准种子");
 
-let result: { rows: TechReqSeedRow[]; report: ReturnType<typeof runTechReqPipeline>["report"] };
+let result: {
+  rows: TechReqSeedRow[];
+  report: ReturnType<typeof runTechReqPipeline>["report"];
+  accepted: TechReqSeedRow[];
+};
 try {
   result = runTechReqPipeline(candidates, currentRows, standards, new Date().toISOString());
 } catch (e) {
   fail(`pipeline 契约失败: ${String(e)}`);
 }
 
-const { rows, report } = result;
-const currentKeys = new Set(currentRows.map(limitKey));
+const { rows, report, accepted } = result;
 
 const reportMd = [
   "# tech-req:import 机械门报告",
@@ -89,11 +91,7 @@ mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "tech-req-import-report.md"), reportMd, "utf-8");
 writeFileSync(
   resolve(workDir, "tech-req-import-accepted.json"),
-  JSON.stringify(
-    rows.filter((r) => !currentKeys.has(limitKey(r))),
-    null,
-    2,
-  ),
+  JSON.stringify(accepted, null, 2),
   "utf-8",
 );
 
