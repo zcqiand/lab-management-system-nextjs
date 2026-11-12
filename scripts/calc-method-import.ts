@@ -1,6 +1,7 @@
 // calc-method:import CLI（批C Task 6）——薄 IO 包装，业务逻辑零
 //（全部在 src/lib/standard-gen/calc-method-pipeline.ts 纯函数）。
-// 用法：npm run calc-method:import -- <candidates.json> [--regression <contexts.json>] [--write]
+// 用法：npm run calc-method:import -- <candidates.json> --domain <域键> [--regression <contexts.json>] [--write]
+// 批E Task 1 多域化：--domain 必传（禁默认兜底），缺参 exit 1。
 // 默认 dry-run：报告打 stdout + 落 _work/calc-method-import-report.md +
 // accepted 行落 _work/calc-method-import-accepted.json（尾换行），不改种子；
 // --write 才回写 src/seeds/inspection_calculation_methods.json（2 空格缩进 + 尾换行）。
@@ -13,9 +14,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import {
-  runCalcMethodPipeline,
-} from "../src/lib/standard-gen/calc-method-pipeline";
+import { runCalcMethodPipeline } from "../src/lib/standard-gen/calc-method-pipeline";
 import type {
   CalcMethodCandidate,
   CalcMethodGateOptions,
@@ -23,7 +22,10 @@ import type {
   RegressionCase,
   RegressionLookup,
 } from "../src/lib/standard-gen/calc-method-gate";
-import { dictionaryFormulaKeys, loadSemanticDictionary } from "../src/lib/standard-gen/semantic-dictionary";
+import {
+  dictionaryFormulaKeys,
+  loadSemanticDictionary,
+} from "../src/lib/standard-gen/semantic-dictionary";
 import { REGISTRY } from "../src/features/data-entry/models/algorithms";
 import type { AlgorithmContext } from "../src/features/data-entry/models/algorithms";
 
@@ -49,12 +51,25 @@ function readJson<T>(path: string, what: string): T {
 const args = process.argv.slice(2);
 const write = args.includes("--write");
 const regressionIdx = args.indexOf("--regression");
+const domainIdx = args.indexOf("--domain");
+// 批E Task 1：--domain 显式必传（禁默认兜底）——值取 argv 下一位，缺失/空串 fail
+const domainArg = domainIdx >= 0 ? args[domainIdx + 1] : undefined;
+if (typeof domainArg !== "string" || domainArg.trim() === "") {
+  fail(
+    "用法: npm run calc-method:import -- <candidates.json> --domain <域键> [--regression <contexts.json>] [--write]（--domain 必传，禁默认域兜底）",
+  );
+}
 const positional = args.filter(
-  (a, i) => a !== "--write" && a !== "--regression" && i !== regressionIdx + 1,
+  (a, i) =>
+    a !== "--write" &&
+    a !== "--regression" &&
+    a !== "--domain" &&
+    i !== regressionIdx + 1 &&
+    i !== domainIdx + 1,
 );
 if (positional.length !== 1) {
   fail(
-    "用法: npm run calc-method:import -- <candidates.json> [--regression <contexts.json>] [--write]",
+    "用法: npm run calc-method:import -- <candidates.json> --domain <域键> [--regression <contexts.json>] [--write]",
   );
 }
 
@@ -123,7 +138,7 @@ function expectedFromRegistry(
   for (const ctx of contexts) {
     const data = fn(ctx).data;
     const values = data["strengths"] ?? data["superRatios"];
-    out.push(Array.isArray(values) ? (values[0] as number | null) ?? null : null);
+    out.push(Array.isArray(values) ? ((values[0] as number | null) ?? null) : null);
   }
   return out;
 }
@@ -170,7 +185,7 @@ const regressionFile =
     : undefined;
 
 const opts: CalcMethodGateOptions = {
-  allowedFormulaKeys: dictionaryFormulaKeys(loadSemanticDictionary(), "rebar"),
+  allowedFormulaKeys: dictionaryFormulaKeys(loadSemanticDictionary(), domainArg),
   regression: buildRegression(regressionFile, candidates),
 };
 
@@ -212,11 +227,7 @@ mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "calc-method-import-report.md"), reportMd, "utf-8");
 writeFileSync(
   resolve(workDir, "calc-method-import-accepted.json"),
-  `${JSON.stringify(
-    result.rows.slice(currentRows.length),
-    null,
-    2,
-  )}\n`,
+  `${JSON.stringify(result.rows.slice(currentRows.length), null, 2)}\n`,
   "utf-8",
 );
 

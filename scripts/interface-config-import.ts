@@ -1,6 +1,7 @@
 // interface-config:import CLI（批C Task 8）——薄 IO 包装，业务逻辑零
 //（全部在 src/lib/standard-gen/interface-config-gate.ts 纯函数）。
-// 用法：npm run interface-config:import -- <candidates.json> [--write]
+// 用法：npm run interface-config:import -- <candidates.json> --domain <域键> [--write]
+// 批E Task 1 多域化：--domain 必传（禁默认兜底），缺参 exit 1。
 // 默认 dry-run：报告打 stdout + 落 _work/interface-config-import-report.md
 //（含逐键差异表——同键已存在行与生成 config 的全量对照，人裁输入），不改种子；
 // --write 才回写 src/seeds/inspection_param_interfaces.json（2 空格缩进 + 尾换行）。
@@ -43,9 +44,21 @@ function readJson<T>(path: string, what: string): T {
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
-const positional = args.filter((a) => a !== "--write");
+const domainIdx = args.indexOf("--domain");
+// 批E Task 1：--domain 显式必传（禁默认兜底）——值取 argv 下一位，缺失/空串 fail
+const domainArg = domainIdx >= 0 ? args[domainIdx + 1] : undefined;
+if (typeof domainArg !== "string" || domainArg.trim() === "") {
+  fail(
+    "用法: npm run interface-config:import -- <candidates.json> --domain <域键> [--write]（--domain 必传，禁默认域兜底）",
+  );
+}
+const positional = args.filter(
+  (a, i) => a !== "--write" && a !== "--domain" && i !== domainIdx + 1,
+);
 if (positional.length !== 1) {
-  fail("用法: npm run interface-config:import -- <candidates.json> [--write]");
+  fail(
+    "用法: npm run interface-config:import -- <candidates.json> --domain <域键> [--write]",
+  );
 }
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
@@ -57,7 +70,8 @@ const candidates = readJson<InterfaceCandidate[]>(candidatesPath, "candidates");
 const currentRows = readJson<InterfaceSeedRow[]>(seedPath, "参数界面种子");
 
 const opts: InterfaceGateOptions = {
-  allowedFormulaKeys: dictionaryFormulaKeys(loadSemanticDictionary(), "rebar"),
+  allowedFormulaKeys: dictionaryFormulaKeys(loadSemanticDictionary(), domainArg),
+  domain: domainArg,
 };
 
 let result: ReturnType<typeof runInterfaceConfigPipeline>;
