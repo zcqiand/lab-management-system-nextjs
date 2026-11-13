@@ -3,6 +3,16 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批F 水泥卡模板批——BUILDERS 补 `cement_compress`/`cement_flexural`
+  两键（cementCompressCard/cementFlexuralCard，GB/T 17671-2021 协议常数按 FT-2 模板固化），
+  InterfaceCandidate 加 `name`/`description` 行名/行描述槽位（FT-1 回退链
+  description ?? name ?? label，rebar 11 候选零变），抽取端解除 E1 书面报阻产 2 候选
+  （name/description 读现行种子行逐字，live GB 175-2023+GB/T 17671-2021 184 块，
+  compress 16 锚/flexural 8 锚，空 clause_id 块过滤）。gate dry-run **干净 skip 达成**：
+  acceptedNew=0 / skippedExisting=2 / superseded 无 / rejected=0 / medCount=0，
+  种子零改动；E1 报阻/E3 倒挂挂账翻面。测试 4 文件 +9 例全绿（红证据 gate L4 FAIL
+  ×2 取证），全门 L4 负载假红隔离复跑绿。
+  同步清单：shared 仓种子零改动无回放，shared gate 复跑留证。
 - feat(seeds): 批F 人裁落点——① IP-0002 安定性新行收批落盘（calc-method:import
   --domain ce --write，acceptedNew=1/skippedExisting=3/rejected=0，锚 OBJ-SP01-P1 ×
   GB 175-2023 manual×2）；② seed:db 重浇 lab_dev（人裁「重浇」）——重浇前发现
