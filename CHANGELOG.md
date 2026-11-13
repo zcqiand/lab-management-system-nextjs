@@ -3,6 +3,20 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): 批G 人裁落点——两链 `--write` 放行收批（2026-11-14 人裁：现行形状）。
+  tech-req acceptedNew=3（IP-0217 细度≥350 / IP-0001 凝结时间 manual / IP-0002 安定性
+  string，JC/T 600-2010，verified）/ rejected=19（全 SANITY_INVALID 小数类，V014 挂账
+  机器面）；calc acceptedNew=10（1345 筛余 / 176 化学分析四行 / 17671 试体·抗压·抗折 /
+  50081 弹模·劈裂）skip=5。镜像同步：calc 三镜像 +10 对齐（多重集护栏用例2 如实报警
+  后补齐，绝对计数护栏用例2b 21→31 随批改 4/4 绿）；**DB 灌库源=vendor fixtures 实锤**
+  （seed-db.ts 灌库读 vendor 非 src/seeds）——tech-req 3 行照 calc 同法追加进 vendor/
+  generated fixture（tenantId=acme 随文件习惯）；tech-req vendor/gen legacy 分叉集
+  （238→241/159→162）无护栏测试，收口挂账。seed:db 重浇（file: 陈旧副本指纹复发，
+  node_modules msw 副本确定性 cp）：tech_req **32→35**（JC/T 600 3 行 DB 实查在库，
+  dedupe 206 variant 行照旧）、calc **28**（IP-0003|17671 被 PK(obj,param) 吞——
+  calc 键缺 standard 维度挂账实锤，19+10-1）。全门 L0-L3/L5 绿 + L4 隔离复跑绿
+  （forks worker 起不来负载假红指纹，723/723 隔离全绿）。
+  同步清单：shared 仓 seeds byte-equal ×2 回放（见下条）。
 - feat(standard-gen): 批G 补锚导入批——tech-req 链域化（`runTechReqGate` opts 加
   `domain` 必传、缺/空 throw「禁默认域兜底」，CLI `--domain` 必传照批E 先例，23 既有
   用例迁参 + 新增 2 用例，121/121 绿）；ce 补锚 20 条（JC/T 600-2010 限值面 8：

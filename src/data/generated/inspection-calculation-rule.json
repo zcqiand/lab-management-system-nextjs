@@ -253,5 +253,119 @@
     "sortOrder": 32,
     "createdAt": "",
     "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 1345-2026",
+    "algorithmType": "simple_avg",
+    "specimenCount": 2,
+    "roundingRule": "保留至 0.01%",
+    "remark": "细度筛余（负压筛析 式1；7.2.1 两份平行平均）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0217"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 176-2025",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "remark": "烧失量（灼烧差减法 式27/校正法 式30；公式转录挂账，manual 面）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0218"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 176-2025",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "remark": "三氧化硫（硫酸钡称量法 式31；公式转录挂账，manual 面）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0008"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 176-2025",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "remark": "碱含量（火焰光度法 式42/43；6.36 原子吸收代用；公式转录挂账）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0007"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 176-2025",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "remark": "氯离子（硫氰酸铵容量法；公式转录挂账，manual 面）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0004"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 17671-2021",
+    "algorithmType": "simple_avg",
+    "specimenCount": 3,
+    "roundingRule": "修约到 0.1",
+    "remark": "胶砂强度（7.1 一锅胶砂成型三条试体）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0003"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 17671-2021",
+    "algorithmType": "compressive_strength",
+    "specimenCount": 3,
+    "roundingRule": "修约到 0.1",
+    "remark": "抗压强度（11.2.1 六测定值平均 ±10% 两级剔除）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0055"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "testingStandardCode": "GB/T 17671-2021",
+    "algorithmType": "flexural_strength",
+    "specimenCount": 3,
+    "roundingRule": "修约到 0.1",
+    "remark": "抗折强度（10.1 抗折测定）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0056"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P5",
+    "testingStandardCode": "GB/T 50081-2019",
+    "algorithmType": "manual",
+    "specimenCount": 1,
+    "remark": "静力受压弹性模量（式 7.0.5；公式转录挂账，manual 面）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0202"
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P5",
+    "testingStandardCode": "GB/T 50081-2019",
+    "algorithmType": "manual",
+    "specimenCount": 3,
+    "remark": "劈裂抗拉强度（9.0.5，0.637×2F/πA；公式转录挂账，manual 面）",
+    "sortOrder": 42,
+    "createdAt": "",
+    "updatedAt": "",
+    "inspectionParameterCode": "IP-0201"
   }
 ]

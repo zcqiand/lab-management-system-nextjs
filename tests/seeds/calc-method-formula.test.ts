@@ -94,8 +94,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
 
   it("用例2b：绝对计数护栏——每镜像全文件 21 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
     for (const [name, rows] of MIRRORS) {
-      // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）三镜像 +1 → 20→21
-      expect(rows.length, `${name} 全文件行数`).toBe(21);
+      // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）三镜像 +1 → 20→21；
+      // 2026-11-14 批G：人裁放行 --write，calc +10（ce 补锚导入）三镜像 → 21→31
+      expect(rows.length, `${name} 全文件行数`).toBe(31);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(11);
     }
   });
