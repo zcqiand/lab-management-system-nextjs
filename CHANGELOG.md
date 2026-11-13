@@ -3,6 +3,20 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): 批G 补锚导入批——tech-req 链域化（`runTechReqGate` opts 加
+  `domain` 必传、缺/空 throw「禁默认域兜底」，CLI `--domain` 必传照批E 先例，23 既有
+  用例迁参 + 新增 2 用例，121/121 绿）；ce 补锚 20 条（JC/T 600-2010 限值面 8：
+  6.1~6.8 七条款 + 表1 强度表；calc 面 12：GB/T 1345-2026 筛余 / GB/T 176-2025
+  烧失量·三氧化硫·碱·氯 / GB/T 17671-2021 试体·抗折·抗压 / GB/T 50081-2019 试件·
+  抗压·弹模·劈裂，titlePattern 全部经语料 dump 首行实测）；双抽取端：tech-req 端
+  产 22 行（对象码由 object_standards 推导不硬编码，JC/T 600 无绑定 IP 的氧化镁面
+  不硬凑出行），calc 端 +3 标准 +11 锚消费产 15 候选（键命中 skip 语义保留：
+  IP-0055|50081 现网键 → skippedExisting 面）。双链 dry-run：tech-req
+  acceptedNew=3 / rejected=19（全 SANITY_INVALID=V014 小数类，DDL integer 存不下
+  小数限值，预期拒收非故障）；calc acceptedNew=10 / skippedExisting=5 / medCount=2 /
+  rejected=0。**种子零改动**（本批禁 --write）；acceptedNew≥1 人裁停点挂起，回写待批。
+  extract-anchors.test ③ 期望 6→26（先红 gate L4 FAIL 后绿）；全 suite 121/121 绿。
+  同步清单：shared 仓种子零改动无回放，shared gate 复跑留证。
 - feat(standard-gen): 批F 水泥卡模板批——BUILDERS 补 `cement_compress`/`cement_flexural`
   两键（cementCompressCard/cementFlexuralCard，GB/T 17671-2021 协议常数按 FT-2 模板固化），
   InterfaceCandidate 加 `name`/`description` 行名/行描述槽位（FT-1 回退链
