@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(seeds): GB/T 200 种子升版 2017→2025（人裁常设令第二例，语料复测发现漂移——
+  用户补给语料为 2025 版，代替 200—2017，标准名不变）——inspection_standards 行
+  code/version + 接样单 testing_basis 7 处 + 对象标准/报告名标准关联表，五镜像同批
+  （src/seeds、shared/seeds、vendor/msw、data/generated）；全码替换零串扰（已验
+  引用面全为完整标准号）。语料覆盖更新：水泥 17 部种子清单 15 在库（新入库
+  200-2025/2015-2017/21372-2024/3183-2025，另 50123-2019 入库属土工面非水泥清单），
+  仍缺 4 部（JC/T 600-2010/JTG 3420-2020/TB 10424-2018/TB/T 3275-2018）。
+  同步清单：shared 仓同 commit 回放。
 - fix(seeds): GB/T 1345 种子升版 2005→2026（2026-11-13 人裁：2026 有效、2005 过期；
   「后续标准版本漂移都按此处理」= 语料现行版 > 种子旧版，in-place 升版）——
   inspection_standards 行 code/version 升 2026 + 接样单 testing_basis 14 处 +
