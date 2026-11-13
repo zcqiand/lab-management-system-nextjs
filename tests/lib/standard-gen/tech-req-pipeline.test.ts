@@ -145,6 +145,7 @@ describe("runTechReqPipeline · append-only merge", () => {
       currentRows(),
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.skippedExisting).toBe(1);
     const kept = rows.find((r) => r.remark === "人工行");
@@ -161,6 +162,7 @@ describe("runTechReqPipeline · append-only merge", () => {
       rowsWithDraft,
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.skippedExisting).toBe(1);
     expect(report.acceptedNew).toBe(0);
@@ -172,6 +174,7 @@ describe("runTechReqPipeline · append-only merge", () => {
       currentRows(),
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.acceptedNew).toBe(1);
     const appended = rows.find((r) => r.brand === "HRB500");
@@ -189,6 +192,7 @@ describe("runTechReqPipeline · append-only merge", () => {
       currentRows(),
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.acceptedNew).toBe(2);
     const h500 = rows.find((r) => r.brand === "HRB500");
@@ -204,6 +208,7 @@ describe("runTechReqPipeline · append-only merge", () => {
       currentRows(),
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.acceptedNew).toBe(1);
     expect(report.skippedExisting).toBe(1);
@@ -217,6 +222,7 @@ describe("runTechReqPipeline · 端到端", () => {
       currentRows(),
       standards(),
       NOW,
+      { domain: "rebar" },
     );
     expect(report.acceptedNew).toBe(1);
     expect(report.skippedExisting).toBe(1);

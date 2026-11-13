@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+// 批G Task 1 域化：domain 显式必传（禁默认域兜底），照批E interface/calc 先例
 import {
   enrichNumericLimits,
   limitKey,
@@ -105,7 +106,9 @@ describe("runTechReqGate · 溯源", () => {
     ["source_page 缺", { source_page: null }],
     ["source_hash 空", { source_hash: "" }],
   ])("%s → PROVENANCE_INCOMPLETE", (_name, over) => {
-    const result = runTechReqGate([cand(genRow(over as Partial<TechReqSeedRow>))], []);
+    const result = runTechReqGate([cand(genRow(over as Partial<TechReqSeedRow>))], [], {
+      domain: "rebar",
+    });
     expect(result.accepted).toHaveLength(0);
     expect(result.rejected).toHaveLength(1);
     expect(firstRejection(result).reason).toBe("PROVENANCE_INCOMPLETE");
@@ -114,7 +117,9 @@ describe("runTechReqGate · 溯源", () => {
 
 describe("runTechReqGate · sanity", () => {
   it("枚举外 comparison → SANITY_INVALID", () => {
-    const result = runTechReqGate([cand(genRow({ comparison: "==" }))], []);
+    const result = runTechReqGate([cand(genRow({ comparison: "==" }))], [], {
+      domain: "rebar",
+    });
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
@@ -122,17 +127,22 @@ describe("runTechReqGate · sanity", () => {
     const result = runTechReqGate(
       [cand(genRow({ comparison: "eq", expression: "", target_value: "" }))],
       [],
+      { domain: "rebar" },
     );
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("numeric 缺 unit → SANITY_INVALID", () => {
-    const result = runTechReqGate([cand(genRow({ unit: "" }))], []);
+    const result = runTechReqGate([cand(genRow({ unit: "" }))], [], { domain: "rebar" });
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
   it("min > max 双填 → SANITY_INVALID", () => {
-    const result = runTechReqGate([cand(genRow({ min_value: 500, max_value: 400 }))], []);
+    const result = runTechReqGate(
+      [cand(genRow({ min_value: 500, max_value: 400 }))],
+      [],
+      { domain: "rebar" },
+    );
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
@@ -140,6 +150,7 @@ describe("runTechReqGate · sanity", () => {
     const result = runTechReqGate(
       [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
       [],
+      { domain: "rebar" },
     );
     expect(result.accepted).toHaveLength(0);
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
@@ -149,7 +160,7 @@ describe("runTechReqGate · sanity", () => {
     const result = runTechReqGate(
       [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
       [],
-      { ratioParamAllowlist: ["IP-0086"] },
+      { ratioParamAllowlist: ["IP-0086"], domain: "rebar" },
     );
     expect(result.rejected).toHaveLength(0);
     expect(result.accepted).toHaveLength(1);
@@ -157,7 +168,9 @@ describe("runTechReqGate · sanity", () => {
   });
 
   it("变体 expression（「≥ 400」带空格）整数限值 enrich 不命中 → SANITY_INVALID（暗门封堵）", () => {
-    const result = runTechReqGate([cand(genRow({ expression: "≥ 400" }))], []);
+    const result = runTechReqGate([cand(genRow({ expression: "≥ 400" }))], [], {
+      domain: "rebar",
+    });
     expect(result.accepted).toHaveLength(0);
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
     expect(firstRejection(result).detail).toContain("≥ 400");
@@ -166,20 +179,20 @@ describe("runTechReqGate · sanity", () => {
 
 describe("runTechReqGate · 置信", () => {
   it("LOW → CONFIDENCE_LOW 拒收", () => {
-    const result = runTechReqGate([cand(genRow(), "LOW")], []);
+    const result = runTechReqGate([cand(genRow(), "LOW")], [], { domain: "rebar" });
     expect(result.accepted).toHaveLength(0);
     expect(firstRejection(result).reason).toBe("CONFIDENCE_LOW");
   });
 
   it("MED → 过门且 medCount === 1", () => {
-    const result = runTechReqGate([cand(genRow(), "MED")], []);
+    const result = runTechReqGate([cand(genRow(), "MED")], [], { domain: "rebar" });
     expect(result.accepted).toHaveLength(1);
     expect(result.rejected).toHaveLength(0);
     expect(result.medCount).toBe(1);
   });
 
   it("HIGH → 过门 medCount === 0", () => {
-    const result = runTechReqGate([cand(genRow(), "HIGH")], []);
+    const result = runTechReqGate([cand(genRow(), "HIGH")], [], { domain: "rebar" });
     expect(result.accepted).toHaveLength(1);
     expect(result.medCount).toBe(0);
   });
@@ -187,14 +200,14 @@ describe("runTechReqGate · 置信", () => {
 
 describe("runTechReqGate · 双源交叉", () => {
   it("同键语义限值相等 → 过门且 status=verified", () => {
-    const result = runTechReqGate([cand(genRow())], [baselineRow()]);
+    const result = runTechReqGate([cand(genRow())], [baselineRow()], { domain: "rebar" });
     expect(result.accepted).toHaveLength(1);
     expect(firstAccepted(result).verification_status).toBe("verified");
   });
 
   it("同键 min 400 vs 500 → CROSS_SOURCE_MISMATCH 且 detail 含双方值", () => {
     const conflict = { ...baselineRow(), min_value: 500 };
-    const result = runTechReqGate([cand(genRow())], [conflict]);
+    const result = runTechReqGate([cand(genRow())], [conflict], { domain: "rebar" });
     expect(result.accepted).toHaveLength(0);
     expect(firstRejection(result).reason).toBe("CROSS_SOURCE_MISMATCH");
     expect(firstRejection(result).detail).toContain("400");
@@ -207,13 +220,15 @@ describe("runTechReqGate · 双源交叉", () => {
       judgment_standard_code: "GB 1499.2-2018",
       min_value: 500,
     };
-    const result = runTechReqGate([cand(genRow())], [old]);
+    const result = runTechReqGate([cand(genRow())], [old], { domain: "rebar" });
     expect(result.accepted).toHaveLength(1);
     expect(firstAccepted(result).min_value).toBe(400);
   });
 
   it("无同键 baseline（新键）→ 放行", () => {
-    const result = runTechReqGate([cand(genRow({ brand: "HRB500" }))], [baselineRow()]);
+    const result = runTechReqGate([cand(genRow({ brand: "HRB500" }))], [baselineRow()], {
+      domain: "rebar",
+    });
     expect(result.accepted).toHaveLength(1);
   });
 });
@@ -221,10 +236,12 @@ describe("runTechReqGate · 双源交叉", () => {
 describe("runTechReqGate · 拒收显式性", () => {
   it("四 reason 每例 detail 非空", () => {
     const results = [
-      runTechReqGate([cand(genRow({ clause: "" }))], []),
-      runTechReqGate([cand(genRow({ comparison: "==" }))], []),
-      runTechReqGate([cand(genRow(), "LOW")], []),
-      runTechReqGate([cand(genRow())], [{ ...baselineRow(), min_value: 500 }]),
+      runTechReqGate([cand(genRow({ clause: "" }))], [], { domain: "rebar" }),
+      runTechReqGate([cand(genRow({ comparison: "==" }))], [], { domain: "rebar" }),
+      runTechReqGate([cand(genRow(), "LOW")], [], { domain: "rebar" }),
+      runTechReqGate([cand(genRow())], [{ ...baselineRow(), min_value: 500 }], {
+        domain: "rebar",
+      }),
     ];
     const reasons = results.map((r) => firstRejection(r).reason);
     expect(reasons).toEqual([
@@ -266,7 +283,7 @@ describe("批B终审 deferred minor ①②③（2026-11-12 批C Task 1）", () =
       comparison: "eq",
       target_value: "400",
     });
-    const result = runTechReqGate([cand(candidate)], [base]);
+    const result = runTechReqGate([cand(candidate)], [base], { domain: "rebar" });
     expect(result.rejected).toHaveLength(0);
     expect(result.accepted).toHaveLength(1);
   });
@@ -290,7 +307,7 @@ describe("批B终审 deferred minor ①②③（2026-11-12 批C Task 1）", () =
       comparison: "eq",
       target_value: "500",
     });
-    const result = runTechReqGate([cand(candidate)], [base]);
+    const result = runTechReqGate([cand(candidate)], [base], { domain: "rebar" });
     expect(firstRejection(result).reason).toBe("CROSS_SOURCE_MISMATCH");
   });
 });
@@ -300,13 +317,29 @@ describe("runTechReqGate · 契约 fail-fast", () => {
     const noClause: Record<string, unknown> = { ...genRow() };
     delete noClause.clause;
     expect(() =>
-      runTechReqGate([cand(noClause as unknown as TechReqSeedRow)], []),
+      runTechReqGate([cand(noClause as unknown as TechReqSeedRow)], [], {
+        domain: "rebar",
+      }),
     ).toThrow();
   });
 
   it("多键 throw", () => {
     expect(() =>
-      runTechReqGate([cand({ ...genRow(), extra: 1 } as TechReqSeedRow)], []),
+      runTechReqGate([cand({ ...genRow(), extra: 1 } as TechReqSeedRow)], [], {
+        domain: "rebar",
+      }),
     ).toThrow();
+  });
+});
+
+// 批G Task 1：域显式必传（禁默认域兜底）——缺/空 domain 即契约失败
+describe("runTechReqGate · 域化（批G Task 1）", () => {
+  it("缺 domain throw（消息含 domain）", () => {
+    expect(() => runTechReqGate([cand(genRow())], [])).toThrow(/domain/);
+  });
+  it("空串 domain throw", () => {
+    expect(() => runTechReqGate([cand(genRow())], [], { domain: "  " })).toThrow(
+      /domain/,
+    );
   });
 });

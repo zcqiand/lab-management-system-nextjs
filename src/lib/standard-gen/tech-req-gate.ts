@@ -175,11 +175,15 @@ function sanityRejection(row: TechReqSeedRow, detail: string): GateRejection {
 export function runTechReqGate(
   candidates: TechReqCandidate[],
   curatedRows: TechReqSeedRow[],
-  opts?: { ratioParamAllowlist?: string[] },
+  opts?: { ratioParamAllowlist?: string[]; domain: string },
 ): GateResult {
   const accepted: TechReqSeedRow[] = [];
   const rejected: GateRejection[] = [];
   let medCount = 0;
+
+  // 批G Task 1：域显式必传（禁默认兜底）——缺/空白串 domain 即契约失败
+  if (!opts?.domain || opts.domain.trim() === "")
+    throw new Error("TechReqGateOptions.domain 必传（禁默认域兜底）");
 
   for (const candidate of candidates) {
     assertCandidateShape(candidate);

@@ -1,6 +1,7 @@
 // tech-req:import CLI（批 B Task 3）——薄 IO 包装，业务逻辑零
 //（全部在 src/lib/standard-gen/tech-req-pipeline.ts 纯函数）。
-// 用法：npm run tech-req:import -- <candidates.json> [--write]
+// 用法：npm run tech-req:import -- <candidates.json> --domain <域键> [--write]
+// 批G Task 1 多域化：--domain 必传（禁默认兜底），缺参 exit 1。
 // 默认 dry-run：报告打 stdout + 落 _work/tech-req-import-report.md +
 // accepted 行落 _work/tech-req-import-accepted.json，不改种子；
 // --write 才回写种子（2 空格缩进 + 尾换行）。文件缺失/JSON 坏/pipeline throw
@@ -38,9 +39,19 @@ function readJson<T>(path: string, what: string): T {
 
 const args = process.argv.slice(2);
 const write = args.includes("--write");
-const positional = args.filter((a) => a !== "--write");
+const domainIdx = args.indexOf("--domain");
+// 批G Task 1：--domain 显式必传（禁默认兜底）——值取 argv 下一位，缺失/空串 fail
+const domainArg = domainIdx >= 0 ? args[domainIdx + 1] : undefined;
+if (typeof domainArg !== "string" || domainArg.trim() === "") {
+  fail(
+    "用法: npm run tech-req:import -- <candidates.json> --domain <域键> [--write]（--domain 必传，禁默认域兜底）",
+  );
+}
+const positional = args.filter(
+  (a, i) => a !== "--write" && a !== "--domain" && i !== domainIdx + 1,
+);
 if (positional.length !== 1) {
-  fail("用法: npm run tech-req:import -- <candidates.json> [--write]");
+  fail("用法: npm run tech-req:import -- <candidates.json> --domain <域键> [--write]");
 }
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
@@ -62,10 +73,17 @@ let result: {
   accepted: TechReqSeedRow[];
 };
 try {
-  result = runTechReqPipeline(candidates, currentRows, standards, new Date().toISOString(), {
-    // 批B终审①收窄：比值 unit 豁免仅白名单参数（钢筋域现行强屈比/超强比）
-    ratioParamAllowlist: ["IP-0559", "IP-0560"],
-  });
+  result = runTechReqPipeline(
+    candidates,
+    currentRows,
+    standards,
+    new Date().toISOString(),
+    {
+      domain: domainArg,
+      // 批B终审①收窄：比值 unit 豁免仅白名单参数（钢筋域现行强屈比/超强比）
+      ratioParamAllowlist: ["IP-0559", "IP-0560"],
+    },
+  );
 } catch (e) {
   fail(`pipeline 契约失败: ${String(e)}`);
 }
@@ -77,6 +95,7 @@ const reportMd = [
   "",
   `- 时间: ${new Date().toISOString()}`,
   `- candidates: ${candidatesPath}`,
+  `- domain: ${domainArg}`,
   `- acceptedNew: ${report.acceptedNew}`,
   `- skippedExisting: ${report.skippedExisting}`,
   `- medCount(MED 过门旗标): ${report.medCount}`,

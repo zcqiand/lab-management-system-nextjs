@@ -66,7 +66,7 @@ export function runTechReqPipeline(
   currentRows: TechReqSeedRow[],
   standards: StandardsSeedRow[],
   now: string,
-  opts?: { ratioParamAllowlist?: string[] },
+  opts?: { ratioParamAllowlist?: string[]; domain: string },
 ): { rows: TechReqSeedRow[]; report: PipelineReport; accepted: TechReqSeedRow[] } {
   const curated = currentRows.filter(
     (r) => r.verification_status === "verified" || r.verification_status === "reviewed",
