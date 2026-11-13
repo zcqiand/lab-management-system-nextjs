@@ -77,6 +77,146 @@
       "clauseKind": "clause",
       "titlePattern": "密度",
       "note": "批E 域1 水泥：GB/T 208-2014 7 结果计算段（ρ=m/(V2-V1)，两次测定算术平均）"
+    },
+    {
+      "id": "ce-jct600-mgo",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "氧化镁",
+      "note": "批G 补锚：JC/T 600-2010 6.1 氧化镁限值面"
+    },
+    {
+      "id": "ce-jct600-so3",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "三氧化硫",
+      "note": "批G 补锚：JC/T 600-2010 6.2 三氧化硫限值面"
+    },
+    {
+      "id": "ce-jct600-chloride",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "氯离子",
+      "note": "批G 补锚：JC/T 600-2010 6.3 氯离子限值面"
+    },
+    {
+      "id": "ce-jct600-surface-area",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "比表面积",
+      "note": "批G 补锚：JC/T 600-2010 6.4 比表面积限值面"
+    },
+    {
+      "id": "ce-jct600-setting-time",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "凝结时间",
+      "note": "批G 补锚：JC/T 600-2010 6.5 凝结时间限值面"
+    },
+    {
+      "id": "ce-jct600-soundness",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "安定性",
+      "note": "批G 补锚：JC/T 600-2010 6.6 安定性（沸煮法）限值面"
+    },
+    {
+      "id": "ce-jct600-alkali",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "碱含量",
+      "note": "批G 补锚：JC/T 600-2010 6.8 碱含量限值面"
+    },
+    {
+      "id": "ce-jct600-strength-table",
+      "target": "technical_requirements",
+      "clauseKind": "table",
+      "titlePattern": "强度",
+      "note": "批G 补锚：JC/T 600-2010 表1 强度等级限值面（ce-strength-table 同形）"
+    },
+    {
+      "id": "ce-1345-result",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "筛余",
+      "note": "批G 补锚：GB/T 1345-2026 7.1 结果计算（式1 筛余）+ 7.2 平行平均"
+    },
+    {
+      "id": "ce-176-loi",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "烧失量",
+      "note": "批G 补锚：GB/T 176-2025 6.3/6.4 烧失量测定（式27/校正法）"
+    },
+    {
+      "id": "ce-176-so3",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "三氧化硫",
+      "note": "批G 补锚：GB/T 176-2025 6.5 硫酸钡称量法（式31）+ 6.31~6.33 代用法"
+    },
+    {
+      "id": "ce-176-alkali",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "氧化钾",
+      "note": "批G 补锚：GB/T 176-2025 6.14 火焰光度法（式42/43）+ 6.36 原子吸收"
+    },
+    {
+      "id": "ce-176-chloride",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "氯离子的测定",
+      "note": "批G 补锚：GB/T 176-2025 6.34 硫氰酸铵容量法（代用法）"
+    },
+    {
+      "id": "ce-17671-specimen",
+      "target": "calc_method.specimen_count",
+      "clauseKind": "clause",
+      "titlePattern": "配合比",
+      "note": "批G 补锚：GB/T 17671-2021 7.1 一锅胶砂成型三条试体"
+    },
+    {
+      "id": "ce-17671-flexural",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "抗折强度的测定",
+      "note": "批G 补锚：GB/T 17671-2021 10.1 抗折强度测定"
+    },
+    {
+      "id": "ce-17671-compressive",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "抗压强度测定",
+      "note": "批G 补锚：GB/T 17671-2021 10.2 抗压强度测定 + 11.2.1 结果计算（>10% 剔除）"
+    },
+    {
+      "id": "ce-50081-specimen",
+      "target": "calc_method.specimen_count",
+      "clauseKind": "clause",
+      "titlePattern": "试件尺寸和数量",
+      "note": "批G 补锚：GB/T 50081-2019 5.0.2 立方体抗压试件每组3块"
+    },
+    {
+      "id": "ce-50081-compressive",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "抗压强度",
+      "note": "批G 补锚：GB/T 50081-2019 5.0.x 立方体 + 6.0.4 轴心抗压（尺寸换算系数）"
+    },
+    {
+      "id": "ce-50081-elastic",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "弹性模量",
+      "note": "批G 补锚：GB/T 50081-2019 7.0.5 静力受压弹性模量计算"
+    },
+    {
+      "id": "ce-50081-splitting",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "劈裂抗拉强度",
+      "note": "批G 补锚：GB/T 50081-2019 9.0.5 劈裂抗拉计算（0.637×2F/πA）"
     }
   ]
 }

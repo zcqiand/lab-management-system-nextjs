@@ -50,9 +50,9 @@ describe("standard-extract-anchors", () => {
     }
   });
 
-  // 批E Task 3（域1 水泥锚供货）：ce 前缀六规则——形状由既有用例兜，此处钉
-  // 存在性与四标准覆盖（GB 175 强度面 / GB/T 1346 凝结·安定 / GB/T 8074 比表
-  // 面积 / GB/T 208 密度）。
+  // 批E Task 3 六规则 + 批G Task 2 补锚 20 条（JC/T 600 限值面 8 / calc 面
+  // 12：GB/T 1345·176·17671·50081）——形状由既有用例兜，此处钉存在性与
+  // 覆盖面。titlePattern 均经语料 dump 首行实测（_work/cement-corpus-dump2.txt）。
   it("ce 规则六件存在且覆盖四在库标准面", () => {
     const ceIds = data.rules.filter((r) => r.id.startsWith("ce-")).map((r) => r.id);
     expect(ceIds).toEqual([
@@ -62,6 +62,26 @@ describe("standard-extract-anchors", () => {
       "ce-soundness-prose",
       "ce-surface-area-prose",
       "ce-density-prose",
+      "ce-jct600-mgo",
+      "ce-jct600-so3",
+      "ce-jct600-chloride",
+      "ce-jct600-surface-area",
+      "ce-jct600-setting-time",
+      "ce-jct600-soundness",
+      "ce-jct600-alkali",
+      "ce-jct600-strength-table",
+      "ce-1345-result",
+      "ce-176-loi",
+      "ce-176-so3",
+      "ce-176-alkali",
+      "ce-176-chloride",
+      "ce-17671-specimen",
+      "ce-17671-flexural",
+      "ce-17671-compressive",
+      "ce-50081-specimen",
+      "ce-50081-compressive",
+      "ce-50081-elastic",
+      "ce-50081-splitting",
     ]);
     // 水泥语料 block_type 实值（Task 4 实测）：条款正文=clause，表格=table——
     // prose 是 rebar 语料词表，水泥锚禁用
@@ -78,9 +98,29 @@ describe("standard-extract-anchors", () => {
       "ce-soundness-prose",
       "ce-surface-area-prose",
       "ce-density-prose",
+      "ce-jct600-mgo",
+      "ce-jct600-so3",
+      "ce-jct600-chloride",
+      "ce-jct600-surface-area",
+      "ce-jct600-setting-time",
+      "ce-jct600-soundness",
+      "ce-jct600-alkali",
+      "ce-1345-result",
+      "ce-176-loi",
+      "ce-176-so3",
+      "ce-176-alkali",
+      "ce-176-chloride",
+      "ce-17671-specimen",
+      "ce-17671-flexural",
+      "ce-17671-compressive",
+      "ce-50081-specimen",
+      "ce-50081-compressive",
+      "ce-50081-elastic",
+      "ce-50081-splitting",
     ]);
     expect(ce.filter((r) => r.clauseKind === "table").map((r) => r.id)).toEqual([
       "ce-strength-table",
+      "ce-jct600-strength-table",
     ]);
   });
 });
