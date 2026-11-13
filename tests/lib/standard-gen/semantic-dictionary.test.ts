@@ -10,6 +10,7 @@ import {
   validateDictionary,
   type SemanticDictionary,
 } from "@/lib/standard-gen/semantic-dictionary";
+import { TEMPLATE_FAMILIES } from "@/lib/standard-gen/interface-config-assembler";
 
 type TermEntry = {
   term: string;
@@ -246,5 +247,17 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     expect(lookupTerm(dict, "ce", "荷重")).toBeUndefined();
     expect(lookupTerm(dict, "ce", "筛余")).toBeUndefined();
     expect(dictionaryFormulaKeys(dict, "ce")).toEqual([]);
+  });
+
+  it("⑦b ce 词条 note 引用的 templateKey 已落地 BUILDERS（E3 倒挂解除收口）", () => {
+    const ce = dict.domains.ce!;
+    const keys = new Set(Object.keys(TEMPLATE_FAMILIES));
+    for (const t of ce.terms) {
+      const refs = t.note?.match(/cement-\w+/g) ?? [];
+      for (const ref of refs) {
+        expect(keys.has(ref.replace(/-/g, "_")), `note 引用 ${ref} 未落地 BUILDERS`).toBe(true);
+      }
+      expect(refs.length, `${t.term} note 应引用 templateKey`).toBeGreaterThan(0);
+    }
   });
 });

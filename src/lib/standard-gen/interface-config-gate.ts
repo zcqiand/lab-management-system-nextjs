@@ -208,8 +208,10 @@ export function runInterfaceConfigGate(
 
     enabled.push({
       code: candidate.interfaceCode,
-      name: candidate.label,
-      description: candidate.label,
+      // 批F FT-1：行名/行描述槽位显式优先，回退链 description ?? name ?? label
+      //（rebar 候选不供槽位 → 全落 label，行为零变）
+      name: candidate.name ?? candidate.label,
+      description: candidate.description ?? candidate.name ?? candidate.label,
       config,
       terms: candidate.terms,
     });

@@ -1,10 +1,12 @@
 // 标准推导生成管线 · P3 参数界面 config 装配器（批C Task 7）。
 // python 抽取端给扁平 A/B 档槽位，本模块按 templateKey 组装 slots 调卡模板函数
-//（card-templates 八函数）——C 档工程键（field 键名/组件类型/列组装/showLabel）
+//（card-templates 十函数）——C 档工程键（field 键名/组件类型/列组装/showLabel）
 // 全部由模板承载，装配器不猜任何键（spec §9）。
 // 纯函数，无 IO 无 env。未知 templateKey / 必需槽位缺失 → throw fail-fast。
 
 import {
+  cementCompressCard,
+  cementFlexuralCard,
   elongationCard,
   rebarBendCard,
   steelTensileCard,
@@ -23,6 +25,10 @@ export interface InterfaceCandidate {
   interfaceCode: string;
   templateKey: string;
   label: string;
+  /** 行名槽位（批F FT-1）：现行种子行 name；缺省 gate 回退 label */
+  name?: string;
+  /** 行描述槽位（批F FT-1）：现行种子行 description（算法链路文字）；缺省 gate 回退 name→label */
+  description?: string;
   specimenCount: number;
   rows?: number;
   highlightMin?: number;
@@ -127,9 +133,19 @@ const BUILDERS: Record<string, SlotsBuilder> = {
       resultDefault: c.resultDefault,
     });
   },
+  // 水泥两键（批F Task 2）：count/params 为 GB/T 17671-2021 协议常数已在模板固化
+  //（裁定 FT-2），装配器只透传 B 档语义词干 label；specimenCount 不消费。
+  cement_compress: (c) => {
+    if (!c.label) throw new Error(`${c.interfaceCode}: cement_compress 缺 label`);
+    return cementCompressCard({ label: c.label });
+  },
+  cement_flexural: (c) => {
+    if (!c.label) throw new Error(`${c.interfaceCode}: cement_flexural 缺 label`);
+    return cementFlexuralCard({ label: c.label });
+  },
 };
 
-/** 九键映射八函数（elongation/elongation_agt 同落 elongationCard）；未知键查表 miss 由调用方 throw */
+/** 十一键映射十函数（elongation/elongation_agt 同落 elongationCard）；未知键查表 miss 由调用方 throw */
 export const TEMPLATE_FAMILIES: Record<string, (slots: never) => unknown> =
   BUILDERS as Record<string, (slots: never) => unknown>;
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
+import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
 import {
   assembleInterfaceConfig,
   type InterfaceCandidate,
@@ -145,5 +146,35 @@ describe("assembleInterfaceConfig · 九键映射八函数（批C Task 7）", ()
   it("③ steel_tensile 缺 specimenCount 且 rows 未给 → throw（A 档缺源）", () => {
     const c = base({ specimenCount: undefined as unknown as number, rows: undefined });
     expect(() => assembleInterfaceConfig(c)).toThrow();
+  });
+});
+
+// 水泥两键（批F Task 2）：装配深等现行种子行 config（种子漂移即红，Review Focus 1 同款锚）。
+describe("cement 键装配（批F Task 2）", () => {
+  const seedRows = interfaceSeeds as { code: string; config: unknown }[];
+
+  it("cement_compress/cement_flexural：candidate 装配深等现行种子行 config", () => {
+    const compress = assembleInterfaceConfig({
+      parameterCode: "IP-0556", standardCode: "GB/T 17671-2021",
+      interfaceCode: "cement-compress", templateKey: "cement_compress",
+      label: "抗压强度", specimenCount: 6, terms: [], confidence: "HIGH", evidence: "测试",
+    });
+    expect(compress).toEqual(seedRows.find((r) => r.code === "cement-compress")!.config);
+    const flexural = assembleInterfaceConfig({
+      parameterCode: "IP-0555", standardCode: "GB/T 17671-2021",
+      interfaceCode: "cement-flexural", templateKey: "cement_flexural",
+      label: "抗折强度", specimenCount: 3, terms: [], confidence: "HIGH", evidence: "测试",
+    });
+    expect(flexural).toEqual(seedRows.find((r) => r.code === "cement-flexural")!.config);
+  });
+
+  it("cement 键缺 label → throw fail-fast（steel_tensile 缺 loadsLabel 同款）", () => {
+    expect(() =>
+      assembleInterfaceConfig({
+        parameterCode: "IP-0556", standardCode: "", interfaceCode: "cement-compress",
+        templateKey: "cement_compress", label: "", specimenCount: 6,
+        terms: [], confidence: "HIGH", evidence: "测试",
+      }),
+    ).toThrow();
   });
 });
