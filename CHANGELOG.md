@@ -3,6 +3,17 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): 批F 人裁落点——① IP-0002 安定性新行收批落盘（calc-method:import
+  --domain ce --write，acceptedNew=1/skippedExisting=3/rejected=0，锚 OBJ-SP01-P1 ×
+  GB 175-2023 manual×2）；② seed:db 重浇 lab_dev（人裁「重浇」）——重浇前发现
+  file: 依赖陈旧副本指纹复发：npm install 判 up-to-date 不重拷，node_modules 内
+  @lab/management-system-msw seeds 落后 vendor 6 文件（5 升版+calc），DB 灌出旧版
+  （1345-2005/200-2017）；处置=diff vendor↔node_modules src 树后确定性 cp 6 文件再浇，
+  重浇后 DB 验证 IP-0002 在库、1345-2026/200-2025 双升版到位、calc 19 行
+  （fixture 21 行=2 组报告级重复键被 DB PK 吞——PK 不含 report 维度，E2 键族新发现，
+  挂账不属本批）。语料终态：16/17 在库（JC/T 600-2010 x50 已入库），余 3 部
+  （JTG 3420-2020/TB 10424-2018/TB/T 3275-2018）人裁暂不补。
+  同步清单：shared 仓同 commit 回放（calc methods 种子 +IP-0002 行）。
 - fix(seeds): GB/T 200 种子升版 2017→2025（人裁常设令第二例，语料复测发现漂移——
   用户补给语料为 2025 版，代替 200—2017，标准名不变）——inspection_standards 行
   code/version + 接样单 testing_basis 7 处 + 对象标准/报告名标准关联表，五镜像同批

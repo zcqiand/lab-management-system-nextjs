@@ -242,5 +242,16 @@
     "sortOrder": 22,
     "createdAt": "",
     "updatedAt": ""
+  },
+  {
+    "inspectionObjectCode": "OBJ-SP01-P1",
+    "inspectionParameterCode": "IP-0002",
+    "testingStandardCode": "GB 175-2023",
+    "algorithmType": "manual",
+    "specimenCount": 2,
+    "remark": "安定性人工判定（沸煮法）",
+    "sortOrder": 32,
+    "createdAt": "",
+    "updatedAt": ""
   }
 ]

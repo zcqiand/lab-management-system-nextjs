@@ -92,9 +92,10 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(sets[2]!.keys, `${sets[2]!.name} vs ${sets[1]!.name}`).toEqual(sets[1]!.keys);
   });
 
-  it("用例2b：绝对计数护栏——每镜像全文件 20 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
+  it("用例2b：绝对计数护栏——每镜像全文件 21 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
     for (const [name, rows] of MIRRORS) {
-      expect(rows.length, `${name} 全文件行数`).toBe(20);
+      // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）三镜像 +1 → 20→21
+      expect(rows.length, `${name} 全文件行数`).toBe(21);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(11);
     }
   });
