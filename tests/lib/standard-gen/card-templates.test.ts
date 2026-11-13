@@ -13,8 +13,11 @@ import {
   weightDeviationCard,
   weldingTensileCard,
   weldingBendCard,
+  cementCompressCard,
+  cementFlexuralCard,
 } from "@/lib/standard-gen/card-templates";
 import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
+import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
 
 type Row = { code: string; config: unknown };
 
@@ -211,6 +214,45 @@ describe("welding 扩族（批C Task 2）", () => {
           label: "弯曲性能评定",
         },
       ],
+    });
+  });
+});
+
+// 水泥两形态扩族（批F Task 1）：GB/T 17671-2021 胶砂强度卡。验收锚双钉——
+// ① 种子行 live 深等（种子漂移即红，Review Focus 1）；② 字面量钉协议常数（FT-2）。
+describe("cement 扩族（批F Task 1）", () => {
+  const seedRows = interfaceSeeds as { code: string; config: unknown }[];
+
+  it("cementCompressCard: 深等现行 cement-compress 种子行 config", () => {
+    const curated = seedRows.find((r) => r.code === "cement-compress");
+    if (!curated) throw new Error("种子行缺失: cement-compress");
+    expect(cementCompressCard({ label: "抗压强度" })).toEqual(curated.config);
+  });
+
+  it("cementFlexuralCard: 深等现行 cement-flexural 种子行 config", () => {
+    const curated = seedRows.find((r) => r.code === "cement-flexural");
+    if (!curated) throw new Error("种子行缺失: cement-flexural");
+    expect(cementFlexuralCard({ label: "抗折强度" })).toEqual(curated.config);
+  });
+
+  it("协议常数钉：count 6/3、破坏荷载 (kN)、area 1600、span 100/width 40（字面量）", () => {
+    expect(cementCompressCard({ label: "抗压强度" })).toEqual({
+      fields: [
+        { field: "loads", type: "number_series", label: "破坏荷载 (kN)", required: true, count: 6, unit: "kN" },
+      ],
+      computed: [
+        { field: "strengths", algorithm: "compressive_strength", variant: "gb17671_compress", from: ["loads"], label: "抗压强度 (MPa)" },
+      ],
+      params: { area: 1600 },
+    });
+    expect(cementFlexuralCard({ label: "抗折强度" })).toEqual({
+      fields: [
+        { field: "loads", type: "number_series", label: "破坏荷载 (kN)", required: true, count: 3, unit: "kN" },
+      ],
+      computed: [
+        { field: "strengths", algorithm: "flexural_strength", variant: "gb17671_flexural", from: ["loads"], label: "抗折强度 (MPa)" },
+      ],
+      params: { span: 100, width: 40 },
     });
   });
 });

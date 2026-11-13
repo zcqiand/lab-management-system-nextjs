@@ -389,3 +389,63 @@ export function weldingBendCard(slots: WeldingBendSlots): unknown {
     ],
   };
 }
+
+// 水泥两形态（批F Task 1）：GB/T 17671-2021 胶砂强度卡。
+// 裁定 FT-2：count 6/3、采集列 label「破坏荷载 (kN)」、params（area 1600 /
+// span 100 / width 40）均为 GB/T 17671-2021 协议常数 → 模板固化不设槽。
+export type CementStrengthSlots = {
+  /** B 档：语义词干（抗压强度 / 抗折强度），派生 computed label `${label} (MPa)` */
+  label: string;
+};
+
+export function cementCompressCard(slots: CementStrengthSlots): unknown {
+  const { label } = slots;
+  return {
+    fields: [
+      {
+        field: "loads",
+        type: "number_series",
+        label: "破坏荷载 (kN)",
+        required: true,
+        count: 6,
+        unit: "kN",
+      },
+    ],
+    computed: [
+      {
+        field: "strengths",
+        algorithm: "compressive_strength",
+        variant: "gb17671_compress",
+        from: ["loads"],
+        label: `${label} (MPa)`,
+      },
+    ],
+    params: { area: 1600 },
+  };
+}
+
+export function cementFlexuralCard(slots: CementStrengthSlots): unknown {
+  const { label } = slots;
+  return {
+    fields: [
+      {
+        field: "loads",
+        type: "number_series",
+        label: "破坏荷载 (kN)",
+        required: true,
+        count: 3,
+        unit: "kN",
+      },
+    ],
+    computed: [
+      {
+        field: "strengths",
+        algorithm: "flexural_strength",
+        variant: "gb17671_flexural",
+        from: ["loads"],
+        label: `${label} (MPa)`,
+      },
+    ],
+    params: { span: 100, width: 40 },
+  };
+}
