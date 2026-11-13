@@ -155,15 +155,27 @@ describe("cement 键装配（批F Task 2）", () => {
 
   it("cement_compress/cement_flexural：candidate 装配深等现行种子行 config", () => {
     const compress = assembleInterfaceConfig({
-      parameterCode: "IP-0556", standardCode: "GB/T 17671-2021",
-      interfaceCode: "cement-compress", templateKey: "cement_compress",
-      label: "抗压强度", specimenCount: 6, terms: [], confidence: "HIGH", evidence: "测试",
+      parameterCode: "IP-0556",
+      standardCode: "GB/T 17671-2021",
+      interfaceCode: "cement-compress",
+      templateKey: "cement_compress",
+      label: "抗压强度",
+      specimenCount: 6,
+      terms: [],
+      confidence: "HIGH",
+      evidence: "测试",
     });
     expect(compress).toEqual(seedRows.find((r) => r.code === "cement-compress")!.config);
     const flexural = assembleInterfaceConfig({
-      parameterCode: "IP-0555", standardCode: "GB/T 17671-2021",
-      interfaceCode: "cement-flexural", templateKey: "cement_flexural",
-      label: "抗折强度", specimenCount: 3, terms: [], confidence: "HIGH", evidence: "测试",
+      parameterCode: "IP-0555",
+      standardCode: "GB/T 17671-2021",
+      interfaceCode: "cement-flexural",
+      templateKey: "cement_flexural",
+      label: "抗折强度",
+      specimenCount: 3,
+      terms: [],
+      confidence: "HIGH",
+      evidence: "测试",
     });
     expect(flexural).toEqual(seedRows.find((r) => r.code === "cement-flexural")!.config);
   });
@@ -171,9 +183,15 @@ describe("cement 键装配（批F Task 2）", () => {
   it("cement 键缺 label → throw fail-fast（steel_tensile 缺 loadsLabel 同款）", () => {
     expect(() =>
       assembleInterfaceConfig({
-        parameterCode: "IP-0556", standardCode: "", interfaceCode: "cement-compress",
-        templateKey: "cement_compress", label: "", specimenCount: 6,
-        terms: [], confidence: "HIGH", evidence: "测试",
+        parameterCode: "IP-0556",
+        standardCode: "",
+        interfaceCode: "cement-compress",
+        templateKey: "cement_compress",
+        label: "",
+        specimenCount: 6,
+        terms: [],
+        confidence: "HIGH",
+        evidence: "测试",
       }),
     ).toThrow();
   });

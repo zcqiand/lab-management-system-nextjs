@@ -255,7 +255,9 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     for (const t of ce.terms) {
       const refs = t.note?.match(/cement-\w+/g) ?? [];
       for (const ref of refs) {
-        expect(keys.has(ref.replace(/-/g, "_")), `note 引用 ${ref} 未落地 BUILDERS`).toBe(true);
+        expect(keys.has(ref.replace(/-/g, "_")), `note 引用 ${ref} 未落地 BUILDERS`).toBe(
+          true,
+        );
       }
       expect(refs.length, `${t.term} note 应引用 templateKey`).toBeGreaterThan(0);
     }

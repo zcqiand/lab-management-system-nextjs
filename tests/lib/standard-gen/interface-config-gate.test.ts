@@ -330,21 +330,35 @@ describe("runInterfaceConfigPipeline · 版本感知回放（批D Task 3，裁�
 // description ?? name ?? label——rebar 11 候选不供槽位，行为零变。
 describe("cement 槽位（批F Task 2）", () => {
   const mk = (over: Partial<InterfaceCandidate>): InterfaceCandidate => ({
-    parameterCode: "IP-0556", standardCode: "GB/T 17671-2021",
-    interfaceCode: "cement-compress", templateKey: "cement_compress",
-    label: "抗压强度", specimenCount: 6,
+    parameterCode: "IP-0556",
+    standardCode: "GB/T 17671-2021",
+    interfaceCode: "cement-compress",
+    templateKey: "cement_compress",
+    label: "抗压强度",
+    specimenCount: 6,
     terms: [{ term: "抗压强度", clause: "5.2.5", sourcePage: 1, sourceHash: "a" }],
-    confidence: "HIGH", evidence: "测试", ...over,
+    confidence: "HIGH",
+    evidence: "测试",
+    ...over,
   });
   const opts = { domain: "ce" };
 
   it("name/description 槽位：显式优先，回退链 description ?? name ?? label（rebar 零变）", () => {
     const full = runInterfaceConfigGate(
-      [mk({ name: "水泥胶砂抗压强度", description: "6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）" })],
-      [], opts,
+      [
+        mk({
+          name: "水泥胶砂抗压强度",
+          description:
+            "6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
+        }),
+      ],
+      [],
+      opts,
     );
     expect(full.enabled[0]!.name).toBe("水泥胶砂抗压强度");
-    expect(full.enabled[0]!.description).toBe("6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）");
+    expect(full.enabled[0]!.description).toBe(
+      "6 试件破坏荷载(kN) → 抗压强度(Rc=F/A) → ±10% 剔除均值 → 单项评定（GB/T 17671）",
+    );
     const nameOnly = runInterfaceConfigGate([mk({ name: "水泥胶砂抗压强度" })], [], opts);
     expect(nameOnly.enabled[0]!.description).toBe("水泥胶砂抗压强度");
     const noSlots = runInterfaceConfigGate([mk({})], [], opts);
@@ -356,20 +370,32 @@ describe("cement 槽位（批F Task 2）", () => {
     const seedRows = interfaceSeeds as unknown as InterfaceSeedRow[];
     const curated = seedRows.find((r) => r.code === "cement-compress")!;
     const mkRow = (name: string, description: string): InterfaceCandidate => ({
-      parameterCode: "IP-0556", standardCode: "GB/T 17671-2021",
-      interfaceCode: "cement-compress", templateKey: "cement_compress",
-      name, description, label: "抗压强度", specimenCount: 6,
+      parameterCode: "IP-0556",
+      standardCode: "GB/T 17671-2021",
+      interfaceCode: "cement-compress",
+      templateKey: "cement_compress",
+      name,
+      description,
+      label: "抗压强度",
+      specimenCount: 6,
       terms: [{ term: "抗压强度", clause: "5.2.5", sourcePage: 1, sourceHash: "a" }],
-      confidence: "HIGH", evidence: "测试",
+      confidence: "HIGH",
+      evidence: "测试",
     });
     const ok = runInterfaceConfigPipeline(
-      [mkRow(curated.name, curated.description)], seedRows, opts, "2026-11-13T00:00:00Z",
+      [mkRow(curated.name, curated.description)],
+      seedRows,
+      opts,
+      "2026-11-13T00:00:00Z",
     );
     expect(ok.report.skippedExisting).toBe(1);
     expect(ok.report.acceptedNew).toBe(0);
     expect(ok.report.superseded).toEqual([]);
     const badDesc = runInterfaceConfigPipeline(
-      [mkRow(curated.name, "描述不对")], seedRows, opts, "2026-11-13T00:00:00Z",
+      [mkRow(curated.name, "描述不对")],
+      seedRows,
+      opts,
+      "2026-11-13T00:00:00Z",
     );
     expect(badDesc.report.superseded).toHaveLength(1);
   });

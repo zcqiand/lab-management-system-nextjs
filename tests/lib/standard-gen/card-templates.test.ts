@@ -238,19 +238,45 @@ describe("cement 扩族（批F Task 1）", () => {
   it("协议常数钉：count 6/3、破坏荷载 (kN)、area 1600、span 100/width 40（字面量）", () => {
     expect(cementCompressCard({ label: "抗压强度" })).toEqual({
       fields: [
-        { field: "loads", type: "number_series", label: "破坏荷载 (kN)", required: true, count: 6, unit: "kN" },
+        {
+          field: "loads",
+          type: "number_series",
+          label: "破坏荷载 (kN)",
+          required: true,
+          count: 6,
+          unit: "kN",
+        },
       ],
       computed: [
-        { field: "strengths", algorithm: "compressive_strength", variant: "gb17671_compress", from: ["loads"], label: "抗压强度 (MPa)" },
+        {
+          field: "strengths",
+          algorithm: "compressive_strength",
+          variant: "gb17671_compress",
+          from: ["loads"],
+          label: "抗压强度 (MPa)",
+        },
       ],
       params: { area: 1600 },
     });
     expect(cementFlexuralCard({ label: "抗折强度" })).toEqual({
       fields: [
-        { field: "loads", type: "number_series", label: "破坏荷载 (kN)", required: true, count: 3, unit: "kN" },
+        {
+          field: "loads",
+          type: "number_series",
+          label: "破坏荷载 (kN)",
+          required: true,
+          count: 3,
+          unit: "kN",
+        },
       ],
       computed: [
-        { field: "strengths", algorithm: "flexural_strength", variant: "gb17671_flexural", from: ["loads"], label: "抗折强度 (MPa)" },
+        {
+          field: "strengths",
+          algorithm: "flexural_strength",
+          variant: "gb17671_flexural",
+          from: ["loads"],
+          label: "抗折强度 (MPa)",
+        },
       ],
       params: { span: 100, width: 40 },
     });
