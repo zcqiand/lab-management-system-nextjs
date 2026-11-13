@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(seeds): GB/T 1345 种子升版 2005→2026（2026-11-13 人裁：2026 有效、2005 过期；
+  「后续标准版本漂移都按此处理」= 语料现行版 > 种子旧版，in-place 升版）——
+  inspection_standards 行 code/version 升 2026 + 接样单 testing_basis 14 处 +
+  标准参数/对象标准/报告名标准关联表，五镜像同批（nextjs src/seeds、shared/seeds
+  bb 侧、vendor/msw、data/generated）；名锚定替换防误伤 GB/T 2419-2005 同版号行；
+  双仓全门绿（nextjs 全门首跑 L4 假红=双 dev server 负载，隔离复跑绿）。
+  同步清单：shared 仓同 commit 回放（seeds 五文件）。
 - feat(standard-gen): 批E 多域化首扫域1 水泥（plan 2026-11-13-standard-gen-batchE-cement，
   dry-run 收批、--write 留批F 人裁）——① `--domain <域键>` 两 CLI 与门显式必传
   （禁默认域兜底），InterfaceGateOptions.domain 必填 throw；② 字典 ce 域供货两件

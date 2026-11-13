@@ -8,7 +8,7 @@
   },
   {
     "reportNameCode": "RN-101",
-    "inspectionStandardCode": "GB/T 1345-2005",
+    "inspectionStandardCode": "GB/T 1345-2026",
     "role": "TESTING",
     "createdAt": "",
     "updatedAt": ""
@@ -547,7 +547,7 @@
   },
   {
     "reportNameCode": "RN-107-2",
-    "inspectionStandardCode": "GB/T 1345-2005",
+    "inspectionStandardCode": "GB/T 1345-2026",
     "role": "TESTING",
     "createdAt": "",
     "updatedAt": ""

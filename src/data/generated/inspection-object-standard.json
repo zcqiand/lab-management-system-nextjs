@@ -1296,7 +1296,7 @@
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P1",
-    "inspectionStandardCode": "GB/T 1345-2005",
+    "inspectionStandardCode": "GB/T 1345-2026",
     "role": "TESTING",
     "createdAt": "",
     "updatedAt": ""
@@ -2066,7 +2066,7 @@
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P7",
-    "inspectionStandardCode": "GB/T 1345-2005",
+    "inspectionStandardCode": "GB/T 1345-2026",
     "role": "TESTING",
     "createdAt": "",
     "updatedAt": ""
