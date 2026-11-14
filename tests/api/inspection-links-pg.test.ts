@@ -158,10 +158,13 @@ describe("inspection/links 4 域 db-queries（pg, lab_test）", { timeout: 90_00
       inspectionStandardCode: STD,
       inspectionParameterCode: IP,
     });
-    // 别名参数：standardCode → inspectionStandardCode 列（msw handler 同款）
+    // 别名参数：standardCode → inspectionStandardCode 列（msw handler 同款）。
+    // aliases 由调用方显式传（route 层注入；db 层未知键静默忽略——漏传=过滤失效
+    // 返回全表，全量并行时他 marker 行混入假红，2026-11-14 实录）
     const sp = await listInspectionLinksDb(
       "standard-parameter",
       new URLSearchParams({ standardCode: STD }),
+      { standardCode: "inspectionStandardCode" },
     );
     expect(sp.items).toHaveLength(1);
     expect(sp.items[0]!.inspectionParameterCode).toBe(IP);
