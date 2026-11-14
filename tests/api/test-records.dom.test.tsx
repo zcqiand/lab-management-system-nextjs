@@ -76,8 +76,11 @@ describe("test-records API (M03.F03.I08 / I09)", () => {
     ["M03.F03.I08"],
     "GET /api/test-records 按 sampleId 过滤 + 分页结构 {items,page,pageSize,total}",
     async () => {
-      // PG 自播种子：marker 记录保证非空过滤命中
-      const anyList = await GET(req("http://test/api/test-records"));
+      // PG 自播种子：marker 记录保证非空过滤命中。
+      // pageSize=200 显式放宽窗口：list 按 asc(id) 排序 + route 切前 20 条，
+      // MARK 行（__tr_dom_* 恒排 TR-FM-* 种子之后，151 行的第 151 位）在默认
+      // 首页窗口外——首屏窗口×测试数据累积假红族（e2e 指纹同源），这里取全量断言。
+      const anyList = await GET(req("http://test/api/test-records?pageSize=200"));
       expect(anyList.status).toBe(200);
       const seeded = ((await anyList.json()) as { items: Array<{ sampleId: string }> })
         .items;
