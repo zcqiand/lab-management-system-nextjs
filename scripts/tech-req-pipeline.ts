@@ -9,6 +9,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { STANDARDS_SEED_PATH, TECH_REQ_SEED_PATH } from "./seed-paths";
 import {
   runTechReqPipeline,
   type StandardsSeedRow,
@@ -56,11 +57,9 @@ if (positional.length !== 1) {
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
 const candidatesPath = resolve(process.cwd(), positional[0]);
-const techReqSeedPath = resolve(
-  repoRoot,
-  "src/seeds/inspection_technical_requirements.json",
-);
-const standardsSeedPath = resolve(repoRoot, "src/seeds/inspection_standards.json");
+// B1 Phase1：读写落点 = shared/seeds 唯一源（src/seeds 镜像不再回写）
+const techReqSeedPath = TECH_REQ_SEED_PATH;
+const standardsSeedPath = STANDARDS_SEED_PATH;
 const workDir = resolve(repoRoot, "_work");
 
 const candidates = readJson<TechReqCandidate[]>(candidatesPath, "candidates");

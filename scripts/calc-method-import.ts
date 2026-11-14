@@ -4,7 +4,7 @@
 // 批E Task 1 多域化：--domain 必传（禁默认兜底），缺参 exit 1。
 // 默认 dry-run：报告打 stdout + 落 _work/calc-method-import-report.md +
 // accepted 行落 _work/calc-method-import-accepted.json（尾换行），不改种子；
-// --write 才回写 src/seeds/inspection_calculation_methods.json（2 空格缩进 + 尾换行）。
+// --write 才回写 shared/seeds/inspection_calculation_methods.json（B1 Phase1 唯一源；2 空格缩进 + 尾换行）。
 // 文件缺失/JSON 坏/pipeline throw → stderr + exit(1)（fail-fast，无 env 兜底）。
 //
 // 回归锚接线：--regression 给 contexts JSON
@@ -14,6 +14,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { CALC_SEED_PATH } from "./seed-paths";
 import { runCalcMethodPipeline } from "../src/lib/standard-gen/calc-method-pipeline";
 import type {
   CalcMethodCandidate,
@@ -77,7 +78,8 @@ if (positional.length !== 1) {
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
 const candidatesPath = resolve(process.cwd(), positional[0] ?? "");
-const seedPath = resolve(repoRoot, "src/seeds/inspection_calculation_methods.json");
+// B1 Phase1：读写落点 = shared/seeds 唯一源（src/seeds 镜像不再回写）
+const seedPath = CALC_SEED_PATH;
 const workDir = resolve(repoRoot, "_work");
 
 const candidates = readJson<CalcMethodCandidate[]>(candidatesPath, "candidates");

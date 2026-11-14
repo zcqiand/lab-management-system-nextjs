@@ -4,11 +4,12 @@
 // 批E Task 1 多域化：--domain 必传（禁默认兜底），缺参 exit 1。
 // 默认 dry-run：报告打 stdout + 落 _work/interface-config-import-report.md
 //（含逐键差异表——同键已存在行与生成 config 的全量对照，人裁输入），不改种子；
-// --write 才回写 src/seeds/inspection_param_interfaces.json（2 空格缩进 + 尾换行）。
+// --write 才回写 shared/seeds/inspection_param_interfaces.json（B1 Phase1 唯一源；2 空格缩进 + 尾换行）。
 // 文件缺失/JSON 坏/pipeline throw → stderr + exit(1)（fail-fast，无 env 兜底）。
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { IFACE_SEED_PATH } from "./seed-paths";
 import {
   runInterfaceConfigPipeline,
   type InterfaceDiffEntry,
@@ -63,7 +64,8 @@ if (positional.length !== 1) {
 
 const repoRoot = resolve(dirname(import.meta.url.replace(/^file:\/\/\//, "")), "..");
 const candidatesPath = resolve(process.cwd(), positional[0] ?? "");
-const seedPath = resolve(repoRoot, "src/seeds/inspection_param_interfaces.json");
+// B1 Phase1：读写落点 = shared/seeds 唯一源（src/seeds 镜像不再回写）
+const seedPath = IFACE_SEED_PATH;
 const workDir = resolve(repoRoot, "_work");
 
 const candidates = readJson<InterfaceCandidate[]>(candidatesPath, "candidates");
