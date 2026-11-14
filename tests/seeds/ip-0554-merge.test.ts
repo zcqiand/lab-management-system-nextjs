@@ -77,9 +77,7 @@ describe("IP-0554 merge into IP-0006", () => {
           r.inspection_parameter_code === "IP-0006",
       ),
     ).toBe(true);
-    expect(
-      rows.some((r) => r.inspection_parameter_code === "IP-0554"),
-    ).toBe(false);
+    expect(rows.some((r) => r.inspection_parameter_code === "IP-0554")).toBe(false);
   });
 
   // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（三镜像：snake 种子 + vendor + generated）
@@ -91,13 +89,12 @@ describe("IP-0554 merge into IP-0006", () => {
     ];
     for (const [rel, shape] of mirrors) {
       const parsed = JSON.parse(readFileSync(here(rel), "utf8")) as Row[];
-      const stdKey = shape === "snake" ? "inspection_standard_code" : "inspectionStandardCode";
+      const stdKey =
+        shape === "snake" ? "inspection_standard_code" : "inspectionStandardCode";
       const paramKey =
         shape === "snake" ? "inspection_parameter_code" : "inspectionParameterCode";
       expect(
-        parsed.some(
-          (r) => r[stdKey] === "JC/T 600-2010" && r[paramKey] === "IP-0006",
-        ),
+        parsed.some((r) => r[stdKey] === "JC/T 600-2010" && r[paramKey] === "IP-0006"),
         `missing (JC/T 600-2010, IP-0006) in ${rel}`,
       ).toBe(true);
     }
