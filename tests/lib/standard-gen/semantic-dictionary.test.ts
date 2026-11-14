@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import dictionary from "../../../src/data/semantic-dictionary.json";
-import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
-import calcMethodSeed from "../../../vendor/msw/src/seeds/inspection-calculation-method.json";
-import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
+import { loadSharedSeedRaw } from "../../helpers/shared-seeds";
 import {
   dictionaryFormulaKeys,
   loadSemanticDictionary,
@@ -11,6 +9,12 @@ import {
   type SemanticDictionary,
 } from "@/lib/standard-gen/semantic-dictionary";
 import { TEMPLATE_FAMILIES } from "@/lib/standard-gen/interface-config-assembler";
+
+// B1 Phase4 Task 13：param-interface / calc-method 锚切 shared/seeds 唯一源
+// （vendor/generated 镜像退役；收集器为形状无关的值遍历，列名大小写不敏感）。
+const paramInterface = loadSharedSeedRaw("inspection_param_interfaces");
+const calcMethodSeed = loadSharedSeedRaw("inspection_calculation_methods");
+const interfaceSeeds = loadSharedSeedRaw("inspection_param_interfaces");
 
 type TermEntry = {
   term: string;

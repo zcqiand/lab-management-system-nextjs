@@ -1,7 +1,11 @@
 import { describe, it, expect } from "vitest";
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
-import seedInterfaces from "../../../../src/seeds/inspection_param_interfaces.json";
-import seedLinks from "../../../../src/seeds/inspection_param_interface_links.json";
+// B1 Phase4 Task 13：真种子段锚切 shared/seeds 唯一源（src/seeds 镜像退役），
+// snake 键形与下方 link 映射直接对应。
+import { loadSharedSeedRaw } from "../../../helpers/shared-seeds";
+
+const seedInterfaces = loadSharedSeedRaw("inspection_param_interfaces");
+const seedLinks = loadSharedSeedRaw("inspection_param_interface_links");
 
 /**
  * ADR-0056 第二波契约：componentPath / sortOrder / link.config 全部退役，

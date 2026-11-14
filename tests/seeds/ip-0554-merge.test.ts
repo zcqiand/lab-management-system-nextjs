@@ -2,10 +2,10 @@
 // 合并语义：IP-0554 与 IP-0006 同名同参（氧化镁，unit %）——凡 IP-0554 行改指
 // IP-0006，撞复合 PK 则 IP-0006 留、IP-0554 行删除（OBJ-SP01-P1 的
 // qualification_level 由 QUALIFIED 归 RESTRICTED，人裁已定「合为 IP-0006」）。
-// 本测试封两件事：1) 全产品面（种子 5 + vendor 4 + generated 4 + 模板 3）
-// 禁再出现 IP-0554 字面量；2) 正向锚（主档归一 / GB175 绑定迁移 / 撞键删除）。
-// 镜像真源方向（B1 Phase1 改）：shared/seeds 唯一源（管线直写）；src/seeds 与
-// vendor/generated 旧镜像面随 B1 Phase4 退役后从本测试面摘除。
+// 本测试封两件事：1) 全产品面（shared 5 + 模板 3）禁再出现 IP-0554 字面量；
+// 2) 正向锚（主档归一 / GB175 绑定迁移 / 撞键删除）。
+// B1 Phase4 Task 13：src/seeds 与 vendor/generated 旧镜像面已退役，从守卫清单
+// 摘除（头注释预授权）；守卫面收敛 shared/seeds + 模板。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -33,14 +33,6 @@ const GUARDED_FILES = [
   "../lab-management-system-shared/seeds/inspection_object_parameters.json",
   "../lab-management-system-shared/seeds/inspection_report_name_parameters.json",
   "../lab-management-system-shared/seeds/sample_receipts.json",
-  "vendor/msw/src/seeds/inspection-parameter.json",
-  "vendor/msw/src/seeds/inspection-object-parameter.json",
-  "vendor/msw/src/seeds/inspection-standard-parameter.json",
-  "vendor/msw/src/seeds/inspection-report-name-parameter.json",
-  "src/data/generated/inspection-parameter.json",
-  "src/data/generated/inspection-object-parameter.json",
-  "src/data/generated/inspection-standard-parameter.json",
-  "src/data/generated/inspection-report-name-parameter.json",
   "src/data/templates/101_水泥检测报告.inject.json",
   "vendor/msw/src/templates/101_水泥检测报告.inject.json",
   "src/data/templates/manifests.ts",
@@ -93,15 +85,13 @@ describe("IP-0554 merge into IP-0006", () => {
     expect(rows.some((r) => r.inspection_parameter_code === "IP-0554")).toBe(false);
   });
 
-  // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（三镜像：shared 唯一源 + vendor + generated）
-  it("JCT600 MgO binding added: (JC/T 600-2010, IP-0006) present in all three mirrors", () => {
+  // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（B1 Phase4：收敛 shared 唯一源单面）
+  it("JCT600 MgO binding added: (JC/T 600-2010, IP-0006) present in shared seed", () => {
     const mirrors: Array<[string, "snake" | "camel"]> = [
       [
         "../lab-management-system-shared/seeds/inspection_standard_parameters.json",
         "snake",
       ],
-      ["vendor/msw/src/seeds/inspection-standard-parameter.json", "camel"],
-      ["src/data/generated/inspection-standard-parameter.json", "camel"],
     ];
     for (const [rel, shape] of mirrors) {
       const parsed = JSON.parse(readFileSync(here(rel), "utf8")) as Row[];

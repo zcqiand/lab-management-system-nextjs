@@ -1,5 +1,6 @@
 // 卡模板骨架回归锚（批 A）：模板 + 现行槽位值 deep-equal 现行种子卡 config。
-// 锚源 = src/data/generated/inspection-param-interface.json（正式件镜像，非 _work 过程件）。
+// 锚源 = shared/seeds/inspection_param_interfaces.json（B1 Phase4 Task 13：
+// vendor/generated 镜像退役，锚切唯一源，config 值不变）。
 // 深等价失败键 = spec §9 分级表判档反例，禁放宽断言硬过。
 import { describe, expect, it } from "vitest";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
@@ -16,8 +17,10 @@ import {
   cementCompressCard,
   cementFlexuralCard,
 } from "@/lib/standard-gen/card-templates";
-import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
-import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
+import { loadSharedSeedRaw } from "../../helpers/shared-seeds";
+
+const paramInterface = loadSharedSeedRaw("inspection_param_interfaces");
+const interfaceSeeds = loadSharedSeedRaw("inspection_param_interfaces");
 
 type Row = { code: string; config: unknown };
 

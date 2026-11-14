@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
-import paramInterface from "../../../src/data/generated/inspection-param-interface.json";
-import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
+import { loadSharedSeedRaw } from "../../helpers/shared-seeds";
 import {
   assembleInterfaceConfig,
   type InterfaceCandidate,
@@ -8,6 +7,9 @@ import {
 
 // 批C Task 7：P3 config 装配器——每族一例复用批 A/Task 2 既有深等价锚槽位值，
 // 输出 deep-equal 现行种子卡 config（锚源同 card-templates.test.ts）。
+// B1 Phase4 Task 13：锚切 shared/seeds 唯一源（vendor/generated 镜像退役）。
+const paramInterface = loadSharedSeedRaw("inspection_param_interfaces");
+const interfaceSeeds = loadSharedSeedRaw("inspection_param_interfaces");
 
 type Row = { code: string; config: unknown };
 

@@ -331,9 +331,11 @@ describe("公式面 kN 语境（批D Task 2）", () => {
   });
 
   it("② 防倒退字面量：种子面 steel_tensile 公式全含 Fm * 1000 且无旧 N 语境串头", () => {
+    // B1 Phase4 Task 13：读 shared/seeds 唯一源（src/seeds 镜像退役）。
     const file = resolve(
       process.cwd(),
-      "src",
+      "..",
+      "lab-management-system-shared",
       "seeds",
       "inspection_calculation_methods.json",
     );

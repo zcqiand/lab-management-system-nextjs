@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import interfaceSeeds from "../../../src/seeds/inspection_param_interfaces.json";
+import { loadSharedSeedRaw } from "../../helpers/shared-seeds";
 import {
   diffAgainstCurated,
   engineCheckConfig,
@@ -8,6 +8,9 @@ import {
   type InterfaceCandidate,
   type InterfaceSeedRow,
 } from "@/lib/standard-gen/interface-config-gate";
+
+// B1 Phase4 Task 13：锚切 shared/seeds 唯一源（src/seeds 镜像退役）。
+const interfaceSeeds = loadSharedSeedRaw("inspection_param_interfaces");
 
 // 批C Task 8：P3 界面 config 门（溯源→置信→TERM_UNMAPPED→引擎门）+ 逐键差异表 + append-only。
 const NOW = "2026-11-12T10:00:00+08:00";

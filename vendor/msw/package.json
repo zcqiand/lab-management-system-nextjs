@@ -1,13 +1,12 @@
 {
   "name": "@lab/management-system-msw",
   "version": "0.1.0",
-  "description": "Lab Management System — MSW mock layer. Consumes shared OpenAPI and emits MSW handlers + cross-frontend fixture data.",
+  "description": "Lab Management System — MSW mock layer. Consumes shared OpenAPI and emits MSW handlers + minimal canned data for tests.",
   "type": "module",
   "main": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./handlers": "./src/handlers-array.ts",
-    "./fixtures": "./src/fixtures/seed.ts",
     "./templates": "./src/templates/index.ts",
     "./node": "./src/node.ts",
     "./lib/jwt-signer": "./src/lib/jwt-signer.ts"

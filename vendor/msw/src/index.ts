@@ -4,25 +4,6 @@
 // "@lab/management-system-msw/node" if you need it (test setup only).
 // ADR-0012 + v0.3.0: Service Worker mode 完全删除（msw/browser 不再 re-export）；
 // 浏览器侧 MSW 走 @mswjs/http-middleware 起的独立 HTTP server（src/server.ts）。
+// B1 Phase4 Task 13：fixtures 导出面删除（种子唯一源=shared/seeds，测试基建
+// = src/canned.ts 最小 canned 集）；包面只留 handlers/node/jwt-signer/templates。
 export { handlers } from "./handlers-array";
-export {
-  default as fixtures,
-  contracts,
-  sampleReceipts,
-  samples,
-  testRecords,
-  inspectionBrands,
-  inspectionModels,
-  inspectionSpecs,
-  inspectionGrades,
-  technicalRequirements,
-  inspectionSpecialties,
-  inspectionObjects,
-  inspectionParameters,
-  inspectionStandards,
-  inspectionCalculationMethods,
-  getContract,
-  getReceipt,
-  getSample,
-  getTestRecord,
-} from "./fixtures/seed";

@@ -3,20 +3,9 @@
 // 语义真相源是 tests/helpers/seed.ts 的 installShapeAdapters（REF 组件期望的
 // 响应形状 + 过滤参数族）：dictCrud 裸数组 → {items,total}、junction 过滤、
 // flow 完整流转语义。本文件把同一套语义下沉到 Next API route 层，供
-// src/app/api/**/route.ts 复用；数据仍来自 @lab/management-system-msw/fixtures
-// （in-memory，与 contracts 路由同款模式）。
+// src/app/api/**/route.ts 复用（B1 Phase4 Task 13：fixtures 依赖已撤，流转
+// helper 纯函数化，数据一律由调用方 route.ts 自行取数）。
 import { NextResponse } from "next/server";
-import {
-  sampleReceipts,
-  samples,
-  inspectionParameters,
-  inspectionObjects,
-  inspectionSpecialtyObjects,
-  inspectionObjectStandards,
-  inspectionObjectParameters,
-  inspectionStandardParameters,
-  getReceipt,
-} from "@lab/management-system-msw/fixtures";
 
 export const NOW = () => new Date().toISOString();
 
@@ -204,7 +193,7 @@ interface ReceiptRow {
   [k: string]: unknown;
 }
 
-/** submit/return/withdraw 单条流转（原地写 fixtures；语义同 Task 11 适配层）。 */
+/** submit/return/withdraw 单条流转（原地写传入行；语义同 Task 11 适配层）。 */
 export function applyFlowAction(
   r: ReceiptRow,
   action: FlowActionFull,
@@ -241,18 +230,3 @@ export function applyFlowAction(
   r.updatedAt = now;
   return { id: r.id, ok: true, flowStatus: r.flowStatus };
 }
-
-export function findReceipt(id: string): ReceiptRow | undefined {
-  return getReceipt(id) as ReceiptRow | undefined;
-}
-
-export {
-  sampleReceipts,
-  samples,
-  inspectionObjects,
-  inspectionParameters,
-  inspectionSpecialtyObjects,
-  inspectionObjectStandards,
-  inspectionObjectParameters,
-  inspectionStandardParameters,
-};
