@@ -1,6 +1,7 @@
 {
   "current_task": "批H 三件收官（V014 小数限值 + calc PK 补 standard 维度 + IP-0554 并入 IP-0006 + MgO 补绑）",
   "done": [
+    "CAT-SMK-001 冒烟行删除（2026-11-14 人裁，76e7a02）：四镜像删行 31→30 + 护栏转正（entryToReportChain 撤豁免 RED→GREEN）+ lab_dev 14 行陈旧委托单对齐 RN-101 后全库引用清零",
     "V014 消费侧收口：tech-req 门 enrich 正则收小数（≤3.5 等过门）+ seed-db NON_INT_TO_REMARK 撤除（cb2b8aa）",
     "V018 calc PK 补 standard 维度：shared 迁移 0009 已应用 lab_dev + seed-db dedupe 三键（7cb163b/c330aa0），IP-0003×17671 复活 DB 28→29",
     "IP-0554 并入 IP-0006 全产品面清零（18 引用，guard ip-0554-merge 5 用例封面）+ OBJ-SP01-P1 氧化镁 QUALIFIED→RESTRICTED（人裁语义：合为 IP-0006，现行行胜）",
