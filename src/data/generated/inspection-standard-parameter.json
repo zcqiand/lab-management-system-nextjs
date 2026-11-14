@@ -1026,6 +1026,12 @@
     "updatedAt": ""
   },
   {
+    "inspectionStandardCode": "JC/T 600-2010",
+    "inspectionParameterCode": "IP-0006",
+    "createdAt": "",
+    "updatedAt": ""
+  },
+  {
     "inspectionStandardCode": "TB 10424-2018",
     "inspectionParameterCode": "IP-0218",
     "createdAt": "",
