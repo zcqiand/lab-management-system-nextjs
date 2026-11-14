@@ -3,6 +3,9 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+
+- feat(samples+tech-req): 四码表下拉化+排版规格→型号→等级→牌号（批 I 人裁②渲染支）——SampleManagerModal 四内建列 ComboInput→DictSelect select 下拉（渲染层空占位「——」首项，不入字典/种子；既有值不在码表追加「当前值」项不静默清值）+表单/列表序改规格→型号→等级→牌号；TechnicalRequirementList 表单四字段下拉化（按所选检测项目过滤 inspectionObjectCode，未选项目仅占位）+列序同步；新增 2 dom 测试套 6 例（M03.F03.I02/M06.F06.I03/M06.F06.I01）；react/vue 镜像挂账另批（standard-gen HISTORY 挂账 8）。
+- chore(seeds): 样品界面配置支首批导入（批 I）——manifest `src/data/specimen-interface-manifest.json`（5 interfaces/5 links/四码表字典首批）+ specimen-config:import 管线（gate+pipeline 纯函数 + scripts/specimen-config-import.ts IO 壳）+ 种子护栏测试；--write 回写 shared/seeds 五文件见 shared 仓 c1fb72b。
 - fix(review): **B1 终审 fix pass**——①Important #1：param-interfaces/links 两处 mock
   dup 判定（vendor handlers-extra + seed.ts hub 适配层）删 reportNameCode 条件对齐 PG
   二元组（=PG PK），新守门 `param-interface-links-mock-dup.dom.test.ts` 双层各钉
@@ -34,7 +37,7 @@
   摘 dump-db/seed-db.ts 两行；4 处 stale 注释（require-tenant/setup/contracts-pg/receipts-pg）
   指向改 shared/scripts/seed-db.mjs。
 - feat(seeds): **B1 Phase2 Task6 灌库链换血收官**——① `seed:db` 薄壳化：`node
-  --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs`
+--env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs`
   （TS 灌库链退役，scripts/seed-db.ts 死代码零消费已实证、物理删除挂账人批——
   pre_bash_guard scripts/ 写保护）；② `seed:check` 新增（shared seed-drift-check.mjs，
   seed:db 后必跑）；③ lab_dev --reset 重灌 26 表 + drift clean（mirror=on）——FM-02xx
