@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(seeds): B1 Phase2 Task5 等值验证收官（过程件 _work/equiv-check.mjs + equiv-report.md，
+  临时库 lab_equiv_a/b 用完即 DROP）——26 表 12 全等（字典+junction 核心面逐行逐列等），
+  14 差分类三堆：a) SSO 租户镜像面缺失（ts 链 mirrorTenantScopedRows 2026-09-23 引入，
+  晚于 seeds 快照 dumped_at=2026-08-23）→ **Task6 前置件：shared mjs 补 tenant-mirror 步**
+  （SAAS_DEV_TENANT_ID env 注入）；b) fixtures 陈旧面（CAT-SMK-001 残留/param_interface_links
+  18 旧面/receipts 类别升版旧值，node_modules file: 陈旧副本指纹）——种子面全部胜出；
+  c) 时间戳列级差（canonical vs 真实导入时间戳）——shared 为准。裁定：dev/test/prod 重浇
+  收敛，shared 为准；无 CT SEED 常量反向冲突（SP-SMK-001 反被修复——fixtures 缺 CT 钉值）。
 - refactor(seeds): **种子唯一源改造 B1 Phase1 收官**（spec
   `docs/superpowers/specs/2026-11-14-seeds-single-source-b1-design.md`，suite 仓）——
   ① 三管线（tech-req/calc/interface）写路径切单源：落点直写
