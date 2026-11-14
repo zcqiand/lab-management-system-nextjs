@@ -1,16 +1,5 @@
 [
   {
-    "code": "CAT-SMK-001",
-    "name": "报告类别 smoke",
-    "fullName": null,
-    "templatePath": null,
-    "summaryName": null,
-    "description": null,
-    "sortOrder": 0,
-    "createdAt": "2026-08-18",
-    "updatedAt": "2026-08-18"
-  },
-  {
     "code": "RN-101",
     "name": "水泥",
     "fullName": "水泥检测报告",

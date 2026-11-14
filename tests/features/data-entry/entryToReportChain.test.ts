@@ -114,11 +114,9 @@ describe("录入卡 → 报告模板 取数链路", () => {
     );
     // 关联为空时 seedReceipt 的 testParameters 会是 undefined，
     // 数据录入弹窗会把全部 577 个参数铺开。
-    // CAT-SMK-001 是 PG 链路 smoke 种子行（无模板无参数，receipts-pg.test.ts 专用标记），
-    // 不参与报告类别契约校验。
-    const empty = RN.filter((r) => r.code !== "CAT-SMK-001")
-      .map((r) => r.code)
-      .filter((c) => !linked.has(c));
+    // 不设任何豁免：smoke 占位行（CAT-SMK-001，2026-11-14 人裁删除）已清出种子，
+    // 正式报告名称每行都必须有参数关联。
+    const empty = RN.map((r) => r.code).filter((c) => !linked.has(c));
     expect(empty).toEqual([]);
   });
 

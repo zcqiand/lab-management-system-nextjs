@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- refactor(seeds): 删报告名称冒烟占位行 CAT-SMK-001「报告类别 smoke」（2026-11-14 人裁）——
+  四镜像同步删行（src/seeds + src/data/generated + vendor/msw + shared 单源，31→30）；
+  entryToReportChain 撤 CAT-SMK-001 豁免过滤转护栏断言（每个报告名称须有参数关联，
+  RED 1/9→GREEN 16/16 含 receipts-pg）；lab_dev 14 行陈旧委托单（RECEIPT-FM-0001..0007
+  ×2 租户，旧版种子的类别残留）对齐现种子 RN-101 后删类别行，全库引用清零（lab_test
+  本净，receipts-pg 自给依赖不受影响）。全门 exit 0。
+  同步清单：shared seeds 单源同 commit 回放；contract-test seed.ts 删死常量
+  smokeReportName（声明未消费）。
 - feat(standard-gen): **批H 三件收官**（2026-11-14 人裁三条全落地）：① V014 消费侧收口——
   tech-req 门 enrich 正则放宽收小数（`≥11.0`/`≤3.5` 过门，带空格/单位变体仍拒），
   seed-db `NON_INT_TO_REMARK` 小数转写补丁撤除（实库 numeric(12,4) 直灌）；② calc PK 补
