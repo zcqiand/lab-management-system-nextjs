@@ -6,7 +6,7 @@
     "features": 26,
     "items": 160
   },
-  "warnings_total": 173,
+  "warnings_total": 172,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F01.I01",
@@ -51,7 +51,6 @@
       "M06.F04.I05",
       "M06.F04.I06",
       "M06.F04.I07",
-      "M06.F06.I03",
       "M06.F07.I03",
       "M06.F07.I08",
       "M06.F08.I03"
@@ -835,6 +834,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::必填校验: name 为空显示错误",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::必填校验: projectId 为空显示错误",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::点取消触发 onCancel",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::排版按 规格→型号→等级→牌号（表单字段序）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::新建样品表单：四字段是 select，首项「——」，选项来自码表",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::既有样品值不在码表：select 追加当前值项显示（不静默清值）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::createSample 失败后 error 填充",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::createSample 成功后追加到 list"
       ],
@@ -864,7 +866,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::抗渗报告三个样品块分别取到各自样品的数据",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::每个报告名称都关联了至少一个检测参数",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::砂浆抗压强度走试件轴且强度列 kyqd 有值",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数（实测值强断言；限值格数据面见批注）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::updateSample 不存在时 error 填充",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::updateSample 成功后 list 中对应项更新"
       ],
@@ -2409,6 +2411,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准节点渲染技术要求计数徽标（standardCounts）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::选中标准时 listFn 收到 objectCode（右侧按项目+标准双键过滤）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::右侧列表按选中项目+标准双键过滤 GET，检测参数列显示参数名称",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/techReqDictDropdown.dom.test.tsx::列表排版按 规格→型号→等级→牌号（列头序）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::DB 种子面（snake_case 原样）无越维赋值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::shared 唯一源面无越维赋值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::机器门真的拦：力学行带 spec / 重量行带 brand / 任意行带 grade 均报红",
@@ -2441,7 +2444,10 @@
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/techReqDictDropdown.dom.test.tsx::新建表单：四字段是 select，首项「——」，未选项目时仅占位",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/techReqDictDropdown.dom.test.tsx::选检测项目=钢材 → 牌号下拉只出钢材码表行（不串混凝土）"
+      ],
       "entry": []
     },
     "M06.F06.I04": {
@@ -2658,7 +2664,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::抗渗报告三个样品块分别取到各自样品的数据",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::模板 record:/srecord: 引用的参数都绑定了带 computed 的 schema",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::每个界面的 schema 都能被 parseFormSchema 解析，computed 派发键都在算法注册表内",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数（实测值强断言；限值格数据面见批注）"
       ],
       "entry": [
         "src/features/inspection-capability/ParamInterfaceList.tsx"
