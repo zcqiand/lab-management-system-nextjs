@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): **B1 Phase2 Task6 灌库链换血收官**——① `seed:db` 薄壳化：`node
+  --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs`
+  （TS 灌库链退役，scripts/seed-db.ts 死代码零消费已实证、物理删除挂账人批——
+  pre_bash_guard scripts/ 写保护）；② `seed:check` 新增（shared seed-drift-check.mjs，
+  seed:db 后必跑）；③ lab_dev --reset 重灌 26 表 + drift clean（mirror=on）——FM-02xx
+  14/14/10 行 fixtures-era 陈旧面清仓（Task5 裁定种子胜出落地）。env 契约：DATABASE_URL
+  /SAAS_TENANT_ID 来自 .env.local（本仓真源），node 直跑 mjs 不经 tsx。
 - chore(seeds): B1 Phase2 Task5 等值验证收官（过程件 _work/equiv-check.mjs + equiv-report.md，
   临时库 lab_equiv_a/b 用完即 DROP）——26 表 12 全等（字典+junction 核心面逐行逐列等），
   14 差分类三堆：a) SSO 租户镜像面缺失（ts 链 mirrorTenantScopedRows 2026-09-23 引入，
