@@ -10,7 +10,18 @@ export { toCamel, toSnake, rowToDto, dtoToRow, PG_TABLES } from "./db-map";
 // src/lib/api-helpers.ts applyFlowAction（flow 流转，2026-08-16 修订版）。
 // FK 列空串在库里是 null 不是 ''（seed 归一，carried ruling 3）：DTO 保持 null
 // 原样返回，不转回 ''。
-import { and, asc, eq, ne, desc, inArray, or, like, ilike, sql as dsql } from "drizzle-orm";
+import {
+  and,
+  asc,
+  eq,
+  ne,
+  desc,
+  inArray,
+  or,
+  like,
+  ilike,
+  sql as dsql,
+} from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db, schema } from "@/db";
 import { rowToDto as toDto, toCamel } from "./db-map";
@@ -1100,10 +1111,7 @@ export async function deleteContractDb(tenantId: string, id: string): Promise<bo
 // report-names links PG 先例（createReportNameLinkDb onConflictDoNothing 幂等）。
 // 四域 junction 表均全局共享无 tenant 列（2026-11-09 shared 六裁定同族）。
 export type InspectionLinkDomain =
-  | "object-parameter"
-  | "object-standard"
-  | "specialty-object"
-  | "standard-parameter";
+  "object-parameter" | "object-standard" | "specialty-object" | "standard-parameter";
 
 const INSPECTION_LINK_TABLES: Record<InspectionLinkDomain, PgTable> = {
   "object-parameter": schema.inspectionObjectParameters,
@@ -1146,7 +1154,10 @@ export async function listInspectionLinksDb(
     .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
   const rows = (
     conds.length
-      ? await db.select().from(t).where(and(...conds))
+      ? await db
+          .select()
+          .from(t)
+          .where(and(...conds))
       : await db.select().from(t)
   ) as Row[];
   const items = rows.map(linkRowToDto);
@@ -1166,10 +1177,11 @@ export async function createInspectionLinkDb(
   dto: Row,
 ): Promise<void> {
   const t = INSPECTION_LINK_TABLES[domain];
-  const vals = Object.fromEntries(
-    Object.entries(dto).filter(([k]) => k in t),
-  );
-  await db.insert(t).values(vals as never).onConflictDoNothing();
+  const vals = Object.fromEntries(Object.entries(dto).filter(([k]) => k in t));
+  await db
+    .insert(t)
+    .values(vals as never)
+    .onConflictDoNothing();
 }
 
 /** junction DELETE：query 全键等值删（未命中也幂等 204，由路由层持有）。
@@ -1194,7 +1206,11 @@ export async function deleteInspectionLinkDb(
 // 持有，本层只管行读写 + dup 判定（返回 boolean，路由层转 400）。
 export type InterfaceDictDomain = "param-interfaces" | "report-name-interfaces";
 
-const INTERFACE_DICT_TABLES: Record<InterfaceDictDomain, PgTable> = {
+// code/name 为两表共有列，类型面钉死供 keyword/eq 过滤直访（PgTable 泛型不带列型）
+const INTERFACE_DICT_TABLES: Record<
+  InterfaceDictDomain,
+  PgTable & { code: PgColumn; name: PgColumn }
+> = {
   "param-interfaces": schema.inspectionParamInterfaces,
   "report-name-interfaces": schema.inspectionReportNameInterfaces,
 };
@@ -1237,7 +1253,7 @@ export async function getInterfaceDictDb(
   code: string,
 ): Promise<Row | null> {
   const t = INTERFACE_DICT_TABLES[domain];
-  const rows = (await db.select().from(t).where(eq(t.code as PgColumn, code))) as Row[];
+  const rows = (await db.select().from(t).where(eq(t.code, code))) as Row[];
   return rows[0] ? interfaceRowToDto(rows[0]) : null;
 }
 
@@ -1265,14 +1281,12 @@ export async function updateInterfaceDictDb(
   patch: Row,
 ): Promise<Row | null> {
   const t = INTERFACE_DICT_TABLES[domain];
-  const vals: Row = Object.fromEntries(
-    Object.entries(patch).filter(([k]) => k in t),
-  );
+  const vals: Row = Object.fromEntries(Object.entries(patch).filter(([k]) => k in t));
   vals.updatedAt = new Date().toISOString();
   const rows = (await db
     .update(t)
     .set(vals as never)
-    .where(eq(t.code as PgColumn, code))
+    .where(eq(t.code, code))
     .returning()) as Row[];
   return rows[0] ? interfaceRowToDto(rows[0]) : null;
 }
@@ -1282,10 +1296,7 @@ export async function deleteInterfaceDictDb(
   code: string,
 ): Promise<boolean> {
   const t = INTERFACE_DICT_TABLES[domain];
-  const rows = await db
-    .delete(t)
-    .where(eq(t.code as PgColumn, code))
-    .returning();
+  const rows = await db.delete(t).where(eq(t.code, code)).returning();
   return rows.length > 0;
 }
 
@@ -1301,7 +1312,10 @@ export async function listInterfaceLinksDb(
     .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
   const rows = (
     conds.length
-      ? await db.select().from(t).where(and(...conds))
+      ? await db
+          .select()
+          .from(t)
+          .where(and(...conds))
       : await db.select().from(t)
   ) as Row[];
   return rows.map(interfaceRowToDto);
@@ -1317,9 +1331,7 @@ export async function createInterfaceLinkDb(
   const t = INTERFACE_LINK_TABLES[domain];
   const existing = await listInterfaceLinksDb(domain, row);
   const dup = existing.some((r) =>
-    dupKeys.every(
-      (k) => (r[k] ?? null) === (row[k] ?? null),
-    ),
+    dupKeys.every((k) => (r[k] ?? null) === (row[k] ?? null)),
   );
   if (dup) return false;
   const vals = Object.fromEntries(
@@ -1530,3 +1542,110 @@ export async function getSummaryStatsDb(tenantId: string): Promise<{
     sampleCount: counted[0]?.n ?? 0,
   };
 }
+
+// ———— test-records 域（B1 Phase3 9a 批5：/api/test-records 3 route fixtures → PG）————
+
+const trec = schema.testRecords;
+
+/** test_records 行 → DTO：summaryRowToDto 同款（null 键剔除 + Date→ISO）。 */
+function testRecordRowToDto(row: Row): Row {
+  return summaryRowToDto(row);
+}
+
+export interface ListTestRecordsQuery {
+  sampleId?: string;
+  /** receiptId 经 receipt→samples 归集 sampleIds（REF 语义；mock 版同） */
+  receiptId?: string;
+}
+
+/** 列表（tenant 隔离 + sampleId 精确 + receiptId 归集）。ORDER BY id 同 samples 域。 */
+export async function listTestRecordsDb(
+  tenantId: string,
+  q: ListTestRecordsQuery,
+): Promise<Row[]> {
+  const conds = [eq(trec.tenantId, tenantId)];
+  if (q.sampleId) conds.push(eq(trec.sampleId, q.sampleId));
+  if (q.receiptId) {
+    const sids = await db
+      .select({ id: smp.id })
+      .from(smp)
+      .where(eq(smp.receiptId, q.receiptId));
+    conds.push(
+      inArray(
+        trec.sampleId,
+        sids.map((r) => r.id),
+      ),
+    );
+  }
+  const rows = (await db
+    .select()
+    .from(trec)
+    .where(and(...conds))
+    .orderBy(asc(trec.id))) as Row[];
+  return rows.map(testRecordRowToDto);
+}
+
+/** 单条（tenant 隔离；他租户 id = null，route 层转 404）。 */
+export async function getTestRecordDb(tenantId: string, id: string): Promise<Row | null> {
+  const rows = (await db
+    .select()
+    .from(trec)
+    .where(and(eq(trec.id, id), eq(trec.tenantId, tenantId)))
+    .limit(1)) as Row[];
+  return rows[0] ? testRecordRowToDto(rows[0]) : null;
+}
+
+/** INSERT（route 组含 id 完整 DTO，id 保留路由 TR-<base36> 模式；tenantId 恒取 claim）。 */
+export async function createTestRecordDb(tenantId: string, dto: Row): Promise<Row> {
+  const values: Row = { tenantId };
+  for (const [k, v] of Object.entries(dto)) {
+    if (k === "tenantId") continue;
+    if (k in trec) values[k] = v;
+  }
+  const rows = (await db
+    .insert(trec)
+    .values(values as never)
+    .returning()) as Row[];
+  return testRecordRowToDto(rows[0]!);
+}
+
+/** PATCH 合并更新（id/tenantId 不可改写；updatedAt 服务端盖戳）。 */
+export async function updateTestRecordDb(
+  tenantId: string,
+  id: string,
+  patch: Row,
+): Promise<Row | null> {
+  const set: Row = { updatedAt: new Date().toISOString() };
+  for (const [k, v] of Object.entries(patch)) {
+    if (k === "id" || k === "tenantId") continue;
+    if (!(k in trec)) continue;
+    set[k] = v;
+  }
+  const rows = (await db
+    .update(trec)
+    .set(set as never)
+    .where(and(eq(trec.id, id), eq(trec.tenantId, tenantId)))
+    .returning()) as Row[];
+  return rows[0] ? testRecordRowToDto(rows[0]) : null;
+}
+
+/** 人工改判（M03.F03.I11）：verdict 整体覆盖 + updatedAt。 */
+export async function updateTestRecordVerdictDb(
+  tenantId: string,
+  id: string,
+  verdict: string,
+): Promise<Row | null> {
+  return updateTestRecordDb(tenantId, id, { verdict });
+}
+
+/** DELETE（幂等 boolean；tenant 隔离）。 */
+export async function deleteTestRecordDb(tenantId: string, id: string): Promise<boolean> {
+  const deleted = await db
+    .delete(trec)
+    .where(and(eq(trec.id, id), eq(trec.tenantId, tenantId)))
+    .returning({ id: trec.id });
+  return deleted.length > 0;
+}
+
+// ———— calc-methods / tech-req 域（批6）：见 db-queries-calc-techreq.ts（R6-1/2/3）
+export * from "./db-queries-calc-techreq";
