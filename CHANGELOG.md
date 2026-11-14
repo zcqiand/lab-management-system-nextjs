@@ -3,6 +3,19 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- refactor(seeds): **种子唯一源改造 B1 Phase1 收官**（spec
+  `docs/superpowers/specs/2026-11-14-seeds-single-source-b1-design.md`，suite 仓）——
+  ① 三管线（tech-req/calc/interface）写路径切单源：落点直写
+  `../lab-management-system-shared/seeds/`（scripts/seed-paths.ts 常量模块 + write-targets
+  护栏测试 RED→GREEN），src/seeds 快照停写；② 五护栏测试切锚 shared/seeds
+  （ip-0554-merge / calc-method-formula / retest-mode-seeds / param-dimension-deps /
+  report-name-judgment-basis，tests/helpers/shared-seeds.ts loader）；③
+  parameter-dimension-deps 搬 src/lib（src/seeds 生产面清零，Phase4 删目录无依赖）；
+  ④ seeds-parity 门退役（shared 仓同批：删 tests/seeds-parity.test.ts + ci.yml sibling
+  checkout 步 + ARCHITECTURE 摘引用）——镜像双写约定废除，shared/seeds 唯一手写源。
+  行集零变化（批H 终态 125/29/30 不动）。standard-gen SKILL runbook 改「--write →
+  shared/seeds 人批 diff → seed:db」。
+  同步清单：shared 仓 parity 门退役同 commit 回放。
 - refactor(seeds): 删报告名称冒烟占位行 CAT-SMK-001「报告类别 smoke」（2026-11-14 人裁）——
   四镜像同步删行（src/seeds + src/data/generated + vendor/msw + shared 单源，31→30）；
   entryToReportChain 撤 CAT-SMK-001 豁免过滤转护栏断言（每个报告名称须有参数关联，

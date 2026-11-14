@@ -15,7 +15,10 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const here = (rel: string) => resolve(HERE, "../..", rel);
 
 const snapshotParams = JSON.parse(
-  readFileSync(here("../lab-management-system-shared/seeds/inspection_parameters.json"), "utf8"),
+  readFileSync(
+    here("../lab-management-system-shared/seeds/inspection_parameters.json"),
+    "utf8",
+  ),
 ) as Row[];
 const snapshotObjectParams = JSON.parse(
   readFileSync(
@@ -93,7 +96,10 @@ describe("IP-0554 merge into IP-0006", () => {
   // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（三镜像：shared 唯一源 + vendor + generated）
   it("JCT600 MgO binding added: (JC/T 600-2010, IP-0006) present in all three mirrors", () => {
     const mirrors: Array<[string, "snake" | "camel"]> = [
-      ["../lab-management-system-shared/seeds/inspection_standard_parameters.json", "snake"],
+      [
+        "../lab-management-system-shared/seeds/inspection_standard_parameters.json",
+        "snake",
+      ],
       ["vendor/msw/src/seeds/inspection-standard-parameter.json", "camel"],
       ["src/data/generated/inspection-standard-parameter.json", "camel"],
     ];

@@ -19,6 +19,18 @@ export const TECH_REQ_SEED_PATH = resolve(
   "inspection_technical_requirements.json",
 );
 /** tech-req 管线只读腿：标准种子 */
-export const STANDARDS_SEED_PATH = resolve(SHARED_ROOT, "seeds", "inspection_standards.json");
-export const CALC_SEED_PATH = resolve(SHARED_ROOT, "seeds", "inspection_calculation_methods.json");
-export const IFACE_SEED_PATH = resolve(SHARED_ROOT, "seeds", "inspection_param_interfaces.json");
+export const STANDARDS_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_standards.json",
+);
+export const CALC_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_calculation_methods.json",
+);
+export const IFACE_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_param_interfaces.json",
+);
