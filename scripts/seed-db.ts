@@ -229,17 +229,6 @@ function buildRow(table: string, row: Record<string, unknown>): Record<string, u
       if (fkCols.has(k) && v === "") cols[k] = null;
     }
   }
-  const intCols = NON_INT_TO_REMARK[table];
-  if (intCols) {
-    for (const [k, camel] of Object.entries(intCols)) {
-      const v = cols[k];
-      if (typeof v === "number" && !Number.isInteger(v)) {
-        const note = `seed注: ${camel}=${v}（DDL integer 存不下小数，置 null，候选 V014 升 numeric）`;
-        cols.remark = cols.remark ? `${cols.remark}; ${note}` : note;
-        cols[k] = null;
-      }
-    }
-  }
   return cols;
 }
 
@@ -295,15 +284,9 @@ const FK_NULLIFY_BLANK: Record<string, Set<string>> = {
   test_records: new Set(["standard_code"]),
 };
 
-// 类型不匹配（DDL vs fixtures）：tech_req 的 min_value/max_value 在 DDL 是 integer，
-// 但 msw 种子有 13 处小数（氯离子 ≤0.06、比表面积 ≥3.5、±5.5 等，均为真实物理量，
-// 且这些行没有 target_value/expression 承载）。seed 不能改 DDL（shared 真源）也不改
-// fixtures（跨端契约），取保守路线：整位列置 null，原值转写进 remark 保底不丢：
-//   remark = "<原remark>; seed注: minValue=3.5 (DDL integer 存不了小数)"
-// 已知债务：min/max 应为 numeric——候选 shared V014；升列后 seed 可去掉此补丁。
-const NON_INT_TO_REMARK: Record<string, Record<string, string>> = {
-  inspection_technical_requirements: { min_value: "minValue", max_value: "maxValue" },
-};
+// V014 已收口（2026-11-14 批H）：min/max_value 实库列型 numeric(12,4)，
+// fixtures 小数限值（氯离子 ≤0.06、比表面积 ≥3.5 等）直灌，不再置 null 转
+// 写 remark。旧 NON_INT_TO_REMARK 补丁撤除（应用点同步删除）。
 
 // 就地按复合键去重。PLAN 里表名是 snake_case，这里按 fixture 数组操作。
 // 保留策略：非空字段数最多的行胜（keep-first 会丢掉后行补全的 brand/grade/spec

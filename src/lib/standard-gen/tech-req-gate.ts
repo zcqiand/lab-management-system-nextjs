@@ -128,17 +128,18 @@ function assertCandidateShape(candidate: TechReqCandidate): void {
 }
 
 /**
- * 限值回填：`≥<整数>` → min_value、`≤<整数>` → max_value；
- * 小数/区间/range 一律不填（DDL min/max_value 是 integer，V014 升 numeric 挂账）；
- * 已填不覆盖（runtime specStandardYield 读 minValue，生成行禁只写 expression）。
+ * 限值回填：`≥<数值>` → min_value、`≤<数值>` → max_value（整数+小数；
+ * V014 收口 2026-11-14：实库列型 numeric(12,4)，小数限值直存不再挂账）；
+ * 带空格/带单位变体仍拒（暗门封堵锚在测试）；已填不覆盖
+ * （runtime specStandardYield 读 minValue，生成行禁只写 expression）。
  */
 export function enrichNumericLimits(row: TechReqSeedRow): TechReqSeedRow {
   const out = { ...row };
-  const minMatch = /^≥(\d+)$/.exec(out.expression);
+  const minMatch = /^≥(\d+(?:\.\d+)?)$/.exec(out.expression);
   if (minMatch && out.min_value == null) {
     out.min_value = Number(minMatch[1]);
   }
-  const maxMatch = /^≤(\d+)$/.exec(out.expression);
+  const maxMatch = /^≤(\d+(?:\.\d+)?)$/.exec(out.expression);
   if (maxMatch && out.max_value == null) {
     out.max_value = Number(maxMatch[1]);
   }
@@ -260,7 +261,7 @@ export function runTechReqGate(
     const enriched = enrichNumericLimits(row);
 
     // post-enrich 不变量（终审 I-2）：≥/≤ 数值限值行 enrich 后仍无机读限值且
-    // expression 不是小数限值（比值域豁免，V014 挂账）→ 显式拒收，禁静默过门
+    // expression 非数值形状（比值域豁免白名单不受此限）→ 显式拒收，禁静默过门
     //（runtime specStandardYield 读 minValue，静默缺限值=强屈比联立断）。
     // 抽取端变体形状（"≥ 400"/"≥400MPa"）在此拦下，修形状重跑。
     if (

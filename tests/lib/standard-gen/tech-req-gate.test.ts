@@ -80,8 +80,20 @@ describe("enrichNumericLimits", () => {
     expect(row.max_value).toBeNull();
   });
 
-  it("≤小数（≤1.30）→ 不回填（DDL integer，V014 挂账）", () => {
+  it("≤小数（≤1.30）→ 回填 max_value（V014 收口：实库列型 numeric(12,4)）", () => {
     const row = enrichNumericLimits(genRow({ expression: "≤1.30", comparison: "≤" }));
+    expect(row.min_value).toBeNull();
+    expect(row.max_value).toBe(1.3);
+  });
+
+  it("≥小数（≥11.0）→ 回填 min_value=11（Number 归一）", () => {
+    const row = enrichNumericLimits(genRow({ expression: "≥11.0" }));
+    expect(row.min_value).toBe(11);
+    expect(row.max_value).toBeNull();
+  });
+
+  it("带空格变体（≥ 400）→ 仍不回填（暗门封堵锚）", () => {
+    const row = enrichNumericLimits(genRow({ expression: "≥ 400" }));
     expect(row.min_value).toBeNull();
     expect(row.max_value).toBeNull();
   });
@@ -146,6 +158,18 @@ describe("runTechReqGate · sanity", () => {
     expect(firstRejection(result).reason).toBe("SANITY_INVALID");
   });
 
+  it("小数限值全链（≤3.5，unit %）→ 过门且 max_value 机读（V014 收口）", () => {
+    const result = runTechReqGate(
+      [cand(genRow({ expression: "≤3.5", comparison: "≤", unit: "%" }))],
+      [],
+      { domain: "rebar" },
+    );
+    expect(result.rejected).toHaveLength(0);
+    expect(result.accepted).toHaveLength(1);
+    expect(firstAccepted(result).max_value).toBe(3.5);
+    expect(firstAccepted(result).min_value).toBeNull();
+  });
+
   it("比值小数限值 unit 空、白名单外 → SANITY_INVALID（批B终审①收窄：豁免不再按 expression 形状全域放行）", () => {
     const result = runTechReqGate(
       [cand(genRow({ expression: "≥1.25", comparison: "≥", unit: "" }))],
@@ -164,7 +188,8 @@ describe("runTechReqGate · sanity", () => {
     );
     expect(result.rejected).toHaveLength(0);
     expect(result.accepted).toHaveLength(1);
-    expect(firstAccepted(result).min_value).toBeNull();
+    // V014 收口后小数 enrich 命中 → 机读限值就位（豁免只管 unit 丢失，不压限值回填）
+    expect(firstAccepted(result).min_value).toBe(1.25);
   });
 
   it("变体 expression（「≥ 400」带空格）整数限值 enrich 不命中 → SANITY_INVALID（暗门封堵）", () => {
