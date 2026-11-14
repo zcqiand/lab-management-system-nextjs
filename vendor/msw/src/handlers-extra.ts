@@ -69,7 +69,7 @@ import {
   getInspectionParamInterface,
   getReportNameInterface,
   getCalculationMethod,
-} from "./fixtures/seed";
+} from "./canned";
 
 const BASE = "/api";
 

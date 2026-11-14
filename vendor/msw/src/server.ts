@@ -8,7 +8,7 @@ import express from 'express'
 import cors from 'cors'
 import { createMiddleware } from '@mswjs/http-middleware'
 import { handlers } from './handlers-array'
-import { resetFixtures } from './fixtures/seed'
+import { resetFixtures } from './canned'
 
 const PORT = Number(process.env.PORT ?? 5200)
 

@@ -5,18 +5,34 @@ import { server } from "../../setup.dom";
 import { http, HttpResponse } from "msw";
 import { installShapeAdapters, resetFixtures } from "../../helpers/seed";
 import { CategoryDictList } from "@/features/dicts/CategoryDictList";
-import { inspectionModels, inspectionBrands } from "@lab/management-system-msw/fixtures";
+import { loadSharedSeedCamel } from "../../helpers/shared-seeds";
+
+// B1 Phase3 Task 12：码表行改读 shared/seeds 唯一源（vendor fixtures 随 Phase4
+// 退役）——camel 深拷贝每次调用新副本，测试内独立可变。
+const inspectionModels = loadSharedSeedCamel("inspection_models");
+const inspectionBrands = loadSharedSeedCamel("inspection_brands");
 
 /**
  * M04.F06-F09 型号/规格/等级/牌号维护 4 页 smoke（CategoryDictList 参数化）。
  *
  * lab-msw catalog handler 返回裸数组（无 {items} 包装、无 id 列）；组件期望
  * REF 形状 {items} + rowId 读 id。测试内联同款适配（= 路由层 catalogGet 语义：
- * id=code + inspectionObjectCode 过滤），数据仍来自 fixtures 数组。
+ * id=code + inspectionObjectCode 过滤），数据来自 shared/seeds 唯一源（B1）。
  * 拖拽排序（dnd-kit）不在 jsdom 冒烟范围——路由 PUT 持久化由后端形状保证。
  */
 
 function installCatalogAdapters() {
+  // 行集过滤到测试对象 OBJ-SP01-P2（钢筋）：页面默认选中首个树节点「水泥」，
+  // shared/seeds 批H 终态给 P1 也发了码表行（旧镜像 P1=0）——首屏即有「删除」
+  // 按钮会让删除用例的 waitFor 抓到切树后被分离的旧行按钮（点击落空、确认弹窗
+  // 不开）。过滤即 per-test 注入既定前置（「水泥下无码表行」，见删除用例注释）。
+  const TEST_OBJ = "OBJ-SP01-P2";
+  const models = inspectionModels.filter(
+    (e) => (e as { inspectionObjectCode?: string }).inspectionObjectCode === TEST_OBJ,
+  );
+  const brands = inspectionBrands.filter(
+    (e) => (e as { inspectionObjectCode?: string }).inspectionObjectCode === TEST_OBJ,
+  );
   const wrap = (arr: unknown[]) => (req: Request) => {
     const url = new URL(req.url);
     const obj = url.searchParams.get("inspectionObjectCode");
@@ -35,10 +51,10 @@ function installCatalogAdapters() {
     });
   };
   server.use(
-    http.get("*/api/catalog/models", ({ request }) => wrap(inspectionModels)(request)),
-    http.get("*/api/catalog/specs", ({ request }) => wrap(inspectionModels)(request)), // 同构表，形状一致即可
-    http.get("*/api/catalog/grades", ({ request }) => wrap(inspectionModels)(request)),
-    http.get("*/api/catalog/brands", ({ request }) => wrap(inspectionBrands)(request)),
+    http.get("*/api/catalog/models", ({ request }) => wrap(models)(request)),
+    http.get("*/api/catalog/specs", ({ request }) => wrap(models)(request)), // 同构表，形状一致即可
+    http.get("*/api/catalog/grades", ({ request }) => wrap(models)(request)),
+    http.get("*/api/catalog/brands", ({ request }) => wrap(brands)(request)),
   );
 }
 
