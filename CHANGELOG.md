@@ -3,6 +3,17 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(seeds): **B1 Phase4 Task 13 镜像退役删除批收官**——git rm -r `src/seeds`、
+  `src/data/generated`、`vendor/msw/src/{seeds,fixtures}` + 死文件 `src/lib/fixtures-runtime.ts`
+  （零消费者实证）；api-helpers.ts 撤 msw/fixtures import + findReceipt + 8 符号 re-export
+  （流转 helper 纯函数化，route.ts 自行取数）；vendor index.ts/package.json 撤 fixtures 导出面
+  （包面只留 handlers/node/jwt-signer/templates）；守门测试 `tests/api/no-generated-imports.test.ts`
+  扩全量面（src+tests import 正则补 src/seeds 相对路径盲区 + fixtures-runtime 文件存在性），
+  TDD RED→GREEN（phase lock 走 ADR-0044 正门：L4 红灯证据出红区）；9 个测试文件锚切
+  shared/seeds 唯一源（standard-gen 5 / calc-method-formula 收敛单面 / ip-0554 摘镜像面 /
+  resolveInterfaceByParam / calc-engine consistency）。验收：26 表 JSON 落点 grep——两仓受控面
+  零残留，唯一落点 shared/seeds；gate L0-L5 exit 0。挂账人批：`scripts/seed-db.ts` 物理删除
+  （hook 保护 scripts/）。同步清单：react 同日条（src/data/generated 删除回放）；shared 收官条。
 - chore(seeds): **B1 Phase3 Task 11 回放（react 仓落地）**——react data-entry 三文件撤
   `@/data/generated` bundle 快照改 orval SDK 取数（本仓 9b 同构移植，axios `.data`
   解包 + init 双 init 函数形状）。本仓代码零改动，仅回放记录；extFields 补录退化 +
