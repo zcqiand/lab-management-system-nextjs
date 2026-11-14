@@ -3,6 +3,13 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(review): **B1 终审 fix pass**——①Important #1：param-interfaces/links 两处 mock
+  dup 判定（vendor handlers-extra + seed.ts hub 适配层）删 reportNameCode 条件对齐 PG
+  二元组（=PG PK），新守门 `param-interface-links-mock-dup.dom.test.ts` 双层各钉
+  （RED→GREEN）；②陈旧副本假绿清偿：file: 依赖陈旧副本掩盖 4 文件（legacy-client /
+  summary / pageLoading / ReceiptFormModal）仍隐式吃退役镜像种子，副本刷新揭盖后
+  换 per-test 注入 / installShapeAdapters 修齐（hub standard-parameter GET 过滤键改
+  契约键优先）。详见 suite 仓 B1 ledger Final 段。
 - chore(seeds): **B1 Phase4 Task 13 镜像退役删除批收官**——git rm -r `src/seeds`、
   `src/data/generated`、`vendor/msw/src/{seeds,fixtures}` + 死文件 `src/lib/fixtures-runtime.ts`
   （零消费者实证）；api-helpers.ts 撤 msw/fixtures import + findReceipt + 8 符号 re-export

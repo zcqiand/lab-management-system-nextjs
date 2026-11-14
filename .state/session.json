@@ -1,28 +1,24 @@
 {
-  "current_task": "批H 三件收官（V014 小数限值 + calc PK 补 standard 维度 + IP-0554 并入 IP-0006 + MgO 补绑）",
+  "current_task": "B1 种子唯一源改造全收官（终审 verdict=ship + fix pass 完毕，Native inline）",
   "done": [
-    "CAT-SMK-001 冒烟行删除（2026-11-14 人裁，76e7a02）：四镜像删行 31→30 + 护栏转正（entryToReportChain 撤豁免 RED→GREEN）+ lab_dev 14 行陈旧委托单对齐 RN-101 后全库引用清零",
-    "V014 消费侧收口：tech-req 门 enrich 正则收小数（≤3.5 等过门）+ seed-db NON_INT_TO_REMARK 撤除（cb2b8aa）",
-    "V018 calc PK 补 standard 维度：shared 迁移 0009 已应用 lab_dev + seed-db dedupe 三键（7cb163b/c330aa0），IP-0003×17671 复活 DB 28→29",
-    "IP-0554 并入 IP-0006 全产品面清零（18 引用，guard ip-0554-merge 5 用例封面）+ OBJ-SP01-P1 氧化镁 QUALIFIED→RESTRICTED（人裁语义：合为 IP-0006，现行行胜）",
-    "JC/T 600 补绑 IP-0006 + tech-req 重跑 --write：acceptedNew=20（19 小数 + MgO ≤5.0）种子 105→125（fd70c6e）",
-    "镜像级联四层同步：vendor 241→261 / generated 162→182 / shared byte-equal ×5 文件 / 101 模板单源 assets + 六消费位（react 7af221e / vue c6bedf6）",
-    "终浇 file: 副本 cp ×6 + seed:db（浇前清 lab dev server 进程残留）",
-    "终态探针 14/14 ALL-PASS：tech_req=41（dedupe 3 键坍缩变体，55 系预估失误）calc=29 小数实值 3.5/0.06/11.0 IP-0554 四表零行 双绑定在库",
-    "双门 L0-L5 exit 0（shared parity 门曾红=模板未回单源，已收口）",
-    "终审 opus fresh-context 判 ship（无 Critical，2 Important + 2 Minor + 1 cosmetic）；fix pass 两件全修（3a23039）：①schema 收链（pull:schema 重拉对齐 0009 + fix-pulled-schema.mjs 第 3 类 check-only 回调 (table)→() 8 处）②删被引标准码 409 面（standards-delete-fk-pg.test.ts 先红后绿 pg 16/16）；模板 4 处收官 sync 遗留随批补入；fix pass 后全门 exit 0",
-    "收官 commits：nextjs 399d89b+3a23039 / shared 53890bd / react 0bff983 / vue c60f5a3 / suite 93eac20"
+    "Task 11 前端数据链 API 化（0349721）；Task 12 canned 最小集（5ec7fe9）；Task 13 镜像退役删除批（36c578d + react 59af64e）；Task 14 记忆/CHANGELOG/seed:check 收官（三仓互指条）",
+    "终审 verdict=ship（code-reviewer opus，三仓区间）：1 Important + 7 Minor + 3 Declined，全清单落 suite B1 ledger Final 段",
+    "fix pass（6271391）：Important #1 两处 mock dup（vendor handlers-extra + seed.ts hub）删 reportNameCode 条件对齐 PG 二元组；新守门 param-interface-links-mock-dup.dom.test.ts 双层各钉（RED→GREEN，phase lock 正门）",
+    "陈旧副本假绿清偿（同 6271391）：file: 副本刷新揭盖 4 文件（legacy-client/summary/pageLoading/ReceiptFormModal）仍隐式吃退役镜像种子——Task 13 全门绿部分为副本假绿；换 per-test 注入 / installShapeAdapters 修齐；hub standard-parameter GET 过滤键改契约键优先",
+    "门：nextjs L0-L5 exit 0（756/756+1 skip）；三仓 CHANGELOG/ledger/记忆指纹（file: 副本加牙 + setup.dom resetHandlers 指纹）落盘"
   ],
-  "next": "无进行中批；挂账待人裁：E2 report 维度键设计（tech-req/calc 变体行 DB 面坍缩同族）+ calc 抽取端公式转录 + tech-req vendor/gen legacy 分叉集收口",
+  "next": "收官确认（工作在各仓 master 直提，无 worktree 无分支合并）；挂账人批清单见 suite B1 ledger 与下条 open_questions；下一任务=standard-gen 技能优化（用户排队）",
   "open_questions": [
-    "E2 report 维度键设计（补 report 维度 or 拆表）待人裁——动 calc/tech-req 种子报告级/变体行前先开此账",
-    "calc 抽取端公式转录（批G 挂账）",
-    "tech-req vendor/gen legacy 分叉集（261/182）无护栏测试收口"
+    "scripts/seed-db.ts + shared scripts/dump-db.mjs 物理删除须人批（hook 保护 scripts/）",
+    "vue 仓 B1 前端数据链同步另批；CT calculation-methods-write/technical-requirements-write POST body 补齐另批",
+    "react orval SDK 重生成为前置的 report-name-interfaces schema 链移植（extFields 补录随链回收）",
+    "E2 report 维度键设计（calc dedupe 吞行）+ calc 抽取端公式转录待人裁",
+    "suite 仓 gitlink 推进 + untracked batchA plan 收官 chore 批"
   ],
   "dont": [
-    "seed:db 灌库源=vendor fixtures 非 src/seeds；tech_req/calc dedupe 键 3 列=obj+param+std，变体行坍缩是常态非事故",
-    "模板类改动=先补 shared assets 单源再 sync-templates（assets→consumers），反序会冲掉消费位修正",
-    "别手写 trace.json；别给小数限值改 value_type 硬凑过门",
-    "写 .state JSON 用 python 无 BOM"
+    "file: 依赖改 vendor 源后必须 rm node_modules/<pkg> 再 npm install——npm install 空转 up to date 不刷副本，旧副本跑门=假绿（4 文件实证）",
+    "setup.dom afterEach resetHandlers() 会重置 beforeAll 装的 handler——installShapeAdapters/server.use 必须 per-test 自装",
+    "本地裸跑 react vitest 须显式 export DATABASE_URL（lab_test）——global-setup fail-fast 不回落 .env.local",
+    "phase lock：写 tests/ 自动入 red 区；出红走 gate --only L4 红灯证据 + phase --to green（ADR-0044 正门）；pre_bash_guard 对 scripts/ 词面一律误拦换专用工具"
   ]
 }
