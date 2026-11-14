@@ -19,7 +19,7 @@ import { runSpecimenConfigPipeline } from "@/lib/standard-gen/specimen-config-pi
 // interface 版本感知回放（param 支同构：无现行→v1 append / config+name+description
 // 深等→skip / 有差→version+1 原位替换+superseded 差异表，批内同 code 后到弃先到）。
 // links 无 version：现行行改挂=update 原位替换（created_at 保留），新挂=append。
-// 字典三态：码不存在→append（构词码 BR|GR|MO|SP-<obj>-<name>，撞码 -n 序号 max+1）/
+// 字典三态：码不存在→append（构词码 BR|GR|MO|SP-<obj>-<name>，撞码 -2 起递增探测）/
 // 等值→skip / 有差→原位 update；裸名码兼容（补全行 code=裸名）→ 补全行收敛通道
 // （update 覆写 name 去「（seed 补全）」后缀、remark 清空、sort_order 落正供值，
 // 不触发 sort_order 旗标）；明列才 update——清单未列的现行行原样保留。
@@ -268,6 +268,30 @@ describe("runSpecimenConfigPipeline 字典三态（append/skip/update）", () =>
     expect(flag.code).toBe("GR-OBJ-SP01-P5-C35");
     expect(flag.from).toBe(7);
     expect(flag.to).toBe(9);
+  });
+
+  it("⑥b撞码探测：构词码被异 object 行占用 → append 落 -2（终审 Important 封面）", () => {
+    // 撞码路径：同 code 已被其它 object 占用（find 按 object+code 匹配不中，
+    // append 时 existing 探测 -2 起递增）。同名跨 object 撞码产出码形在此钉死。
+    const current = [
+      dictRow({ code: "GR-OBJ-SP01-P5-C40", inspection_object_code: "OBJ-SP01-P4" }),
+    ];
+    const m = manifest({
+      dictionaries: {
+        grades: [dictEntry({ name: "C40", sort_order: 4, source: "GB/T 50081 分级" })],
+      },
+    });
+    const r = runSpecimenConfigPipeline(
+      gateEnabled(m),
+      { interfaces: [], links: [], dictionaries: { ...emptyDicts(), grades: current } },
+      NOW,
+    );
+    expect(r.report.dicts.appended).toBe(1);
+    const appended = r.dictionaries.grades.find(
+      (x) => x.name === "C40" && x.inspection_object_code === "OBJ-SP01-P5",
+    );
+    if (!appended) throw new Error("append 行缺失");
+    expect(appended.code).toBe("GR-OBJ-SP01-P5-C40-2");
   });
 
   it("⑦裸名码兼容：补全行（code=裸名）收敛 update——name 去后缀、remark 清空、sort 落正供值、零旗标", () => {

@@ -246,6 +246,14 @@ function validateField(
  * 机械门：manifest 六门 + 字典三门，产规范化形。门序按 interface/link/dict 条目
  * 独立判定；interface 级违规整行拒（fields 任一坏=行坏），dict 级违规逐条拒。
  */
+/** --write 机器牙（终审 Important 修复）：存在拒收时给出阻断理由（CLI 据此拒绝
+ * 落库——报告可见但种子零改动），零拒收 → null 放行。 */
+export function writeBlockReason(gate: SpecimenGateResult): string | null {
+  if (gate.rejected.length === 0) return null;
+  const reasons = [...new Set(gate.rejected.map((r) => r.reason))].join("/");
+  return `清单存在 ${gate.rejected.length} 条拒收（${reasons}），--write 拒绝落库——先修正单再写`;
+}
+
 export function runSpecimenConfigGate(
   manifest: SpecimenManifest,
   seedBundle: SpecimenSeedBundle,
@@ -351,11 +359,26 @@ export function runSpecimenConfigGate(
       continue;
     }
   }
+  // 拒收必须生效于输出（终审 Critical 修复）：RN 被拒（TARGET_MISSING）或 interface
+  // 码不在「过门」集合（含 manifest 内被门拒收的 interface——码集只认 enabledInterfaces，
+  // 不认原始 manifest 码）的 link 不得进 enabled，否则 --write 会把 FK 违例行写进种子 SSOT。
+  const rejectedLinkRns = new Set(
+    rejected
+      .filter(
+        (r) =>
+          r.reason === "SPECIMEN_LINK_TARGET_MISSING" ||
+          r.reason === "SPECIMEN_LINK_CONFLICT",
+      )
+      .map((r) => r.key),
+  );
+  const enabledIfaceCodes = new Set([
+    ...enabledInterfaces.map((i) => i.code),
+    ...seedBundle.interfaces.map((i) => i.code),
+  ]);
   const enabledLinks = manifest.links.filter(
     (l) =>
-      !rejected.some(
-        (r) => r.reason === "SPECIMEN_LINK_CONFLICT" && r.key === l.report_name_code,
-      ),
+      !rejectedLinkRns.has(l.report_name_code) &&
+      enabledIfaceCodes.has(l.report_name_interface_code),
   );
 
   // ---- 字典门（逐条独立判定）----

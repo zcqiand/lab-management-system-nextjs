@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   runSpecimenConfigGate,
+  writeBlockReason,
   type SpecimenDictEntry,
   type SpecimenFieldDef,
   type SpecimenInterfaceEntry,
@@ -269,6 +270,55 @@ describe("runSpecimenConfigGate 六门反例", () => {
       seedBundle(),
     );
     expect(firstRejection(result).reason).toBe("SPECIMEN_LINK_TARGET_MISSING");
+  });
+
+  // 终审 Critical 修复：被拒 link/interface 不得泄漏进 enabled.links（否则 --write
+  // 把 FK 违例行写进种子 SSOT——gate 拒收必须生效于输出，不只进报告）。
+  it("⑯a拒收生效于输出：RN 不在种子 → enabled.links 为空（不泄漏）", () => {
+    const result = runSpecimenConfigGate(
+      manifest({ links: [link({ report_name_code: "RN-9999" })] }),
+      seedBundle(),
+    );
+    expect(result.enabled.links).toHaveLength(0);
+  });
+
+  it("⑯b拒收生效于输出：interface 码不存在 → enabled.links 为空（不泄漏）", () => {
+    const result = runSpecimenConfigGate(
+      manifest({ links: [link({ report_name_interface_code: "sri-ghost" })] }),
+      seedBundle(),
+    );
+    expect(result.enabled.links).toHaveLength(0);
+  });
+
+  it("⑯c拒收生效于输出：link 指向被门拒收的 manifest interface → enabled.links 为空", () => {
+    // interface 因 field 缺 source 被拒，但其 code 仍在 manifest 内——
+    // FK 门若只查 manifest 码集会放行；必须只认「过门」的 interface。
+    const result = runSpecimenConfigGate(
+      manifest({
+        interfaces: [iface({ fields: [field({ source: "" })] })],
+        links: [link()],
+      }),
+      seedBundle(),
+    );
+    expect(result.rejected.some((r) => r.reason.startsWith("SPECIMEN_"))).toBe(true);
+    expect(result.enabled.links).toHaveLength(0);
+  });
+});
+
+describe("writeBlockReason --write 机器牙（终审 Important 修复）", () => {
+  it("存在拒收 → 给出阻断理由（含拒收条数）", () => {
+    const gate = runSpecimenConfigGate(
+      manifest({ links: [link({ report_name_code: "RN-9999" })] }),
+      seedBundle(),
+    );
+    const reason = writeBlockReason(gate);
+    expect(reason).not.toBeNull();
+    expect(reason).toContain("1");
+  });
+
+  it("零拒收 → null（放行）", () => {
+    const gate = runSpecimenConfigGate(manifest(), seedBundle());
+    expect(writeBlockReason(gate)).toBeNull();
   });
 });
 

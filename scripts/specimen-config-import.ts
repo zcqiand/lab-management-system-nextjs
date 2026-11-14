@@ -15,7 +15,10 @@ import {
   SPECIMEN_IFACE_SEED_PATH,
   SPECIMEN_LINK_SEED_PATH,
 } from "./seed-paths";
-import { runSpecimenConfigGate } from "../src/lib/standard-gen/specimen-config-gate";
+import {
+  runSpecimenConfigGate,
+  writeBlockReason,
+} from "../src/lib/standard-gen/specimen-config-gate";
 import { runSpecimenConfigPipeline } from "../src/lib/standard-gen/specimen-config-pipeline";
 import type {
   SpecimenDictSeedRow,
@@ -196,6 +199,10 @@ console.log(
 );
 
 if (write) {
+  // 机器牙（终审 Important 修复）：存在拒收一律拒绝落库——报告已打印可人核，
+  // 种子零改动；修正单后重跑 --write。
+  const block = writeBlockReason(gate);
+  if (block) fail(block);
   const writes: [string, unknown][] = [
     [SPECIMEN_IFACE_SEED_PATH, result.interfaces],
     [SPECIMEN_LINK_SEED_PATH, result.links],
