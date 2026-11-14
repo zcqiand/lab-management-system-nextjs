@@ -1,7 +1,7 @@
 // tests/api/receipts-pg.test.ts — 直调 db-queries（不经 HTTP），对 lab_test 断言。
 // 2026-09-04 ADR-0020 family-wide 真库硬依赖：连不上即失败，不 skip。
 // 自播种子：marker 前缀 `__receipts_pg_test_`（commission_code），afterAll 清。
-// 不走 seed-db.ts —— TRUNCATE 破坏性，不适合共享 lab_test 仓。
+// 不走 seed-db.mjs —— TRUNCATE 破坏性，不适合共享 lab_test 仓。
 //
 // 家族模式：与 lab-springboot RepositoryPgTest / saas-springboot RepositoryPgTest
 // 同款（真方言 + inline 种子 + 显式 cleanup，无 in-memory fallback）。
@@ -99,7 +99,7 @@ async function seedFixture(s: ReturnType<typeof postgres>) {
   )`;
   // review 种子（flow_status=review, flow_history 含 submit×3 from receiving/task_assignment/data_entry, lastSubmittedBy=tester）
   // postgres-js 自动序列化 JS 数组 → jsonb：直接传 JS 对象数组，不要 JSON.stringify
-  // （seed-db.ts L200-211 同款教训：tagged 模板里 ${string}::jsonb 会被 postgres-js
+  // （postgres-js jsonb tagged 模板教训：${string}::jsonb 会被 postgres-js
   // 当 unknown literal 包装 → "cannot extract elements from a scalar"）。
   const reviewHistory = [
     {

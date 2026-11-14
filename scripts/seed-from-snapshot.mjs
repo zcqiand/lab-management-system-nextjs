@@ -1,22 +1,21 @@
 #!/usr/bin/env node
-// scripts/seed-from-snapshot.mjs — 把 src/seeds/*.json 灌到目标 PG。
+// scripts/seed-from-snapshot.mjs — 把 shared/seeds/*.json 灌到目标 PG。
 //
-// 用途（v0.3.47+）：
-//   lab_prod 是空库（DDL 落了但没数据）；从 lab_dev dump 一份快照（src/seeds/*.json）
-//   后，用这个脚本灌进 lab_prod。镜像 scripts/dump-db.mjs 的反方向。
+// 用途：
+//   prod bootstrap / 灾备恢复 / 跨环境同步：TRUNCATE 全量重灌（镜像面由
+//   SAAS_TENANT_ID env 开关控制，与 shared seed-db.mjs 同约定）。
 //
-// 与 scripts/seed-db.ts 的差异：
-//   seed-db.ts 读 @lab/management-system-msw/fixtures（仓内 fixture，恒定），
-//   适合本地 dev 起手；本脚本读 src/seeds/*.json（PG 快照），
-//   适合 prod bootstrap / 灾备恢复 / 跨环境同步。
+// 与 shared/scripts/seed-db.mjs 的差异：
+//   seed-db.mjs 默认 upsert 幂等（--reset 才 TRUNCATE），dev/test 重浇用；
+//   本脚本恒 TRUNCATE 全量重灌，prod bootstrap / 灾备用。读面同源 shared/seeds。
 //
 // 行为：
-//   - 读 src/seeds/_meta.json 验来源 + 打印计划
+//   - 读 shared/seeds/_meta.json 验来源 + 打印计划
 //   - 按 FK 拓扑顺序处理表（introspect pg_constraint 反向拓扑排序；CASCADE 兜底）
 //   - TRUNCATE <全部目标表> RESTART IDENTITY CASCADE（在 FK 约束下无需关心顺序）
 //   - 每张表 INSERT 全量 rows（pg 驱动把 array / jsonb 自动序列化成 PG 字面量）
 //   - --dry-run 只打印计划不写
-//   - 默认连 lab_prod（fallback URL 与 seed-db.ts 同密码约定）
+//   - DATABASE_URL 必填 fail-fast（禁兜底，ADR-0019）
 //
 // 用法：
 //   DATABASE_URL=postgresql://...lab_prod node scripts/seed-from-snapshot.mjs
@@ -29,21 +28,24 @@ import { readFileSync, existsSync } from "node:fs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = resolve(__dirname, "..");
+const SHARED_ROOT = resolve(PROJECT_ROOT, "..", "lab-management-system-shared");
 
 const require = createRequire(resolve(PROJECT_ROOT, "package.json"));
 const pg = require("pg");
 
 const DRY_RUN = process.argv.includes("--dry-run");
-const SEEDS_DIR = resolve(PROJECT_ROOT, "src/seeds");
+const SEEDS_DIR = resolve(SHARED_ROOT, "seeds");
 
-const DATABASE_URL =
-  process.env.DATABASE_URL ??
-  "postgresql://postgres:postgres@127.0.0.1:54321/lab_prod";
+const DATABASE_URL = process.env.DATABASE_URL; // 无兜底，缺了就炸（ADR-0019）
+if (!DATABASE_URL) {
+  console.error("[seed-from-snapshot] DATABASE_URL env required（禁兜底，ADR-0019）");
+  process.exit(1);
+}
 
 function loadSnapshot() {
   const metaPath = resolve(SEEDS_DIR, "_meta.json");
   if (!existsSync(metaPath)) {
-    throw new Error(`_meta.json not found in ${SEEDS_DIR}; run scripts/dump-db.mjs first`);
+    throw new Error(`_meta.json not found in ${SEEDS_DIR}; shared/seeds 唯一源缺失`);
   }
   const meta = JSON.parse(readFileSync(metaPath, "utf8"));
   const fs = require("node:fs");

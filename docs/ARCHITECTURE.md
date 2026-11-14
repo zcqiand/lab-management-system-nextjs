@@ -99,9 +99,7 @@ lab-management-system-nextjs/
 │   ├── fix-pulled-schema.mjs   ← npm run fix:schema：修 drizzle-kit pull 产物的两类已知缺陷
 │   ├── borrow-pg.mjs           ← npm run borrow:pg：自检（pg 可加载 + lab_dev 可达）
 │   ├── borrow-from-nextjs-pg.mjs ← npm run borrow:pg:sibling：sibling 仓外部 reach 入口
-│   ├── dump-db.mjs             ← src/seeds 快照 dump（prod bootstrap / 灾备）
-│   ├── seed-db.ts              ← msw fixtures → lab_dev 灌数据
-│   └── seed-from-snapshot.mjs  ← src/seeds/*.json → 目标 PG（prod bootstrap 反方向）
+│   ├── seed-from-snapshot.mjs  ← shared/seeds/*.json → 目标 PG（TRUNCATE 全量，prod bootstrap/灾备）
 ├── src/
 │   ├── app/
 │   │   ├── (console)/          ← 业务路由分组（合同/接样/检测/报告/码表/能力）

@@ -3,7 +3,7 @@
 // 语义对齐 ADR-0019 + aspnetcore HttpTenantContext / springboot currentTenant：
 // 租户身份只来自 Authorization Bearer JWT 的 tenant_id claim，缺失即 401，
 // 禁 demo 字面量兜底（此前硬编码 TENANT-001 / 完全不过滤的两个世界分叉见
-// seed-db.ts SSO 数据面桥注释）。
+// shared/scripts/seed-db.mjs SSO 数据面桥注释）。
 //
 // 401 信封与 contracts POST（2026-09-16 T11）逐字节一致；auth/me 的
 // 「Bearer token required」是 sub 语义，不经本 helper。

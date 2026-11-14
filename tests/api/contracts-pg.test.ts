@@ -1,7 +1,7 @@
 // tests/api/contracts-pg.test.ts — contracts 域 db-queries 直调（lab_test，ADR-0020 真库硬依赖）。
 //
 // BFF 全域 token 化（2026-09-23）回归锚点：contracts 域 5 函数显式 tenantId 参数，
-// 跨租户不可见。背景：lab_dev 的 SSO 数据面桥（seed-db.ts）把合同镜像成
+// 跨租户不可见。背景：lab_dev 的 SSO 数据面桥（shared/scripts/seed-db.mjs）把合同镜像成
 // TENANT-001 + SSO UUID 两个世界；本域此前完全无租户过滤（T11 d15f9e5 起的缺口），
 // SSO 用户全量看到两个世界 = 「nextjs 6 条、react/vue 3 条」报障根因。
 // 自播种子 marker `__contracts_pg_test_`，afterAll 清。
