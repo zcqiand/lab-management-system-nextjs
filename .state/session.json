@@ -1,17 +1,27 @@
 {
-    "current_task":  "批C 收官 + FM-0017 复验翻回 bugfix（flow-matrix 生成器漏网已修，live 库已翻 none）",
-    "done":  [
-                 "批C 双管线+终审修复全交付（nextjs c525fdd / suite 62af582 / spec e5eac0b）；批D 三裁定锁 PLAN.md",
-                 "FM-0017 复验翻回修复：根因=vendor flow-matrix.ts:175 硬编码 n===17→double，11-11 只改种子 JSON 漏了生成器；红测试 tests/seeds/retest-mode-seeds.test.ts 三不变式 RED→GREEN，node_modules/@lab 已重装，live 两行（含 -sso 镜像）UPDATE 翻 none（记录 result 空，零数据损失）"
-             ],
-    "next":  "① 用户上屏确认 YP-2026-F0017-01 显示非复验基础卡；② 批D 三件按 PLAN.md 已锁裁定推进；③ commit 本 bugfix（vendor+test+CHANGELOG）",
-    "open_questions":  [
-                           "批D 单位翻向=公式面改 kN / 版本回放=按 code 查现行版 / 真值回放=批D 首任务——均已锁，无悬置"
-                       ],
-    "dont":  [
-                 "session.json 禁 PowerShell Out-File -Encoding utf8 直写（BOM 炸 L0）——用 [IO.File]::WriteAllText + UTF8Encoding(False)",
-                 "改种子类数据时 seed:db 数据源=vendor flow-matrix fixtures 生成器，不是 src/seeds JSON——双侧必须同改（本次翻回事故根因）",
-                 "dev server 5201 后台在跑（task b3d8goobu）；TaskStop 孤儿杀 5201 前先查 PID",
-                 "gate.py 在 suite 根跑，仓目录里跑会 Errno 2 exit 2（环境错非门红）"
-             ]
+  "current_task": "批H 三件收官（V014 小数限值 + calc PK 补 standard 维度 + IP-0554 并入 IP-0006 + MgO 补绑）",
+  "done": [
+    "V014 消费侧收口：tech-req 门 enrich 正则收小数（≤3.5 等过门）+ seed-db NON_INT_TO_REMARK 撤除（cb2b8aa）",
+    "V018 calc PK 补 standard 维度：shared 迁移 0009 已应用 lab_dev + seed-db dedupe 三键（7cb163b/c330aa0），IP-0003×17671 复活 DB 28→29",
+    "IP-0554 并入 IP-0006 全产品面清零（18 引用，guard ip-0554-merge 5 用例封面）+ OBJ-SP01-P1 氧化镁 QUALIFIED→RESTRICTED（人裁语义：合为 IP-0006，现行行胜）",
+    "JC/T 600 补绑 IP-0006 + tech-req 重跑 --write：acceptedNew=20（19 小数 + MgO ≤5.0）种子 105→125（fd70c6e）",
+    "镜像级联四层同步：vendor 241→261 / generated 162→182 / shared byte-equal ×5 文件 / 101 模板单源 assets + 六消费位（react 7af221e / vue c6bedf6）",
+    "终浇 file: 副本 cp ×6 + seed:db（浇前清 lab dev server 进程残留）",
+    "终态探针 14/14 ALL-PASS：tech_req=41（dedupe 3 键坍缩变体，55 系预估失误）calc=29 小数实值 3.5/0.06/11.0 IP-0554 四表零行 双绑定在库",
+    "双门 L0-L5 exit 0（shared parity 门曾红=模板未回单源，已收口）",
+    "终审 opus fresh-context 判 ship（无 Critical，2 Important + 2 Minor + 1 cosmetic）；fix pass 两件全修（3a23039）：①schema 收链（pull:schema 重拉对齐 0009 + fix-pulled-schema.mjs 第 3 类 check-only 回调 (table)→() 8 处）②删被引标准码 409 面（standards-delete-fk-pg.test.ts 先红后绿 pg 16/16）；模板 4 处收官 sync 遗留随批补入；fix pass 后全门 exit 0",
+    "收官 commits：nextjs 399d89b+3a23039 / shared 53890bd / react 0bff983 / vue c60f5a3 / suite 93eac20"
+  ],
+  "next": "无进行中批；挂账待人裁：E2 report 维度键设计（tech-req/calc 变体行 DB 面坍缩同族）+ calc 抽取端公式转录 + tech-req vendor/gen legacy 分叉集收口",
+  "open_questions": [
+    "E2 report 维度键设计（补 report 维度 or 拆表）待人裁——动 calc/tech-req 种子报告级/变体行前先开此账",
+    "calc 抽取端公式转录（批G 挂账）",
+    "tech-req vendor/gen legacy 分叉集（261/182）无护栏测试收口"
+  ],
+  "dont": [
+    "seed:db 灌库源=vendor fixtures 非 src/seeds；tech_req/calc dedupe 键 3 列=obj+param+std，变体行坍缩是常态非事故",
+    "模板类改动=先补 shared assets 单源再 sync-templates（assets→consumers），反序会冲掉消费位修正",
+    "别手写 trace.json；别给小数限值改 value_type 硬凑过门",
+    "写 .state JSON 用 python 无 BOM"
+  ]
 }
