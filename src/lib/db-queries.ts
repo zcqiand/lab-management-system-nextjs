@@ -1185,3 +1185,164 @@ export async function deleteInspectionLinkDb(
   if (conds.length === 0) return;
   await db.delete(t).where(and(...conds));
 }
+
+// ———— param-interfaces / report-name-interfaces 域（B1 Phase3：fixtures → PG）————
+//
+// 语义真相源 = src/app/api/param-interfaces/** 与 report-name-interfaces/** route.ts
+// 现行为（list keyword/pageOf、POST code/config 校验与「关联已存在」dup 文案、
+// [code] PUT PATCH 语义、links 契约 unlink 2 键幂等删）。信封/400 校验由路由层
+// 持有，本层只管行读写 + dup 判定（返回 boolean，路由层转 400）。
+export type InterfaceDictDomain = "param-interfaces" | "report-name-interfaces";
+
+const INTERFACE_DICT_TABLES: Record<InterfaceDictDomain, PgTable> = {
+  "param-interfaces": schema.inspectionParamInterfaces,
+  "report-name-interfaces": schema.inspectionReportNameInterfaces,
+};
+
+const INTERFACE_LINK_TABLES: Record<InterfaceDictDomain, PgTable> = {
+  "param-interfaces": schema.inspectionParamInterfaceLinks,
+  "report-name-interfaces": schema.inspectionReportNameInterfaceLinks,
+};
+
+/** 接口字典/链接行 → DTO：toDto + null 键剔除（fixtures JSON 契约无 null 值）。 */
+function interfaceRowToDto(row: Row): Row {
+  const dto = toDto(row);
+  for (const k of Object.keys(dto)) {
+    if (dto[k] === null || dto[k] === undefined) delete dto[k];
+  }
+  return dto;
+}
+
+/** keyword（code/name 字面子串，路由层已 trim）过滤后的全量行（分页信封由路由层 pageOf）。 */
+export async function listInterfaceDictDb(
+  domain: InterfaceDictDomain,
+  keyword?: string,
+): Promise<Row[]> {
+  const t = INTERFACE_DICT_TABLES[domain];
+  const rows = (
+    keyword
+      ? await db
+          .select()
+          .from(t)
+          .where(
+            dsql`strpos(${t.code}::text, ${keyword}) > 0 or strpos(${t.name}::text, ${keyword}) > 0`,
+          )
+      : await db.select().from(t)
+  ) as Row[];
+  return rows.map(interfaceRowToDto);
+}
+
+export async function getInterfaceDictDb(
+  domain: InterfaceDictDomain,
+  code: string,
+): Promise<Row | null> {
+  const t = INTERFACE_DICT_TABLES[domain];
+  const rows = (await db.select().from(t).where(eq(t.code as PgColumn, code))) as Row[];
+  return rows[0] ? interfaceRowToDto(rows[0]) : null;
+}
+
+/** create：dup code → false（路由层转 400「参数界面编码已存在」族文案）；
+ * body 键集过滤到表列，row 须已含 createdAt/updatedAt（路由层 NOW()）。 */
+export async function createInterfaceDictDb(
+  domain: InterfaceDictDomain,
+  row: Row,
+): Promise<Row | false> {
+  const t = INTERFACE_DICT_TABLES[domain];
+  const dup = await getInterfaceDictDb(domain, String(row.code));
+  if (dup) return false;
+  const vals = Object.fromEntries(Object.entries(row).filter(([k]) => k in t));
+  const inserted = (await db
+    .insert(t)
+    .values(vals as never)
+    .returning()) as Row[];
+  return interfaceRowToDto(inserted[0]!);
+}
+
+/** PATCH 语义：merge patch（键集过滤到表列）+ updatedAt=now；未命中 → null。 */
+export async function updateInterfaceDictDb(
+  domain: InterfaceDictDomain,
+  code: string,
+  patch: Row,
+): Promise<Row | null> {
+  const t = INTERFACE_DICT_TABLES[domain];
+  const vals: Row = Object.fromEntries(
+    Object.entries(patch).filter(([k]) => k in t),
+  );
+  vals.updatedAt = new Date().toISOString();
+  const rows = (await db
+    .update(t)
+    .set(vals as never)
+    .where(eq(t.code as PgColumn, code))
+    .returning()) as Row[];
+  return rows[0] ? interfaceRowToDto(rows[0]) : null;
+}
+
+export async function deleteInterfaceDictDb(
+  domain: InterfaceDictDomain,
+  code: string,
+): Promise<boolean> {
+  const t = INTERFACE_DICT_TABLES[domain];
+  const rows = await db
+    .delete(t)
+    .where(eq(t.code as PgColumn, code))
+    .returning();
+  return rows.length > 0;
+}
+
+/** links 列表：filters 值 null/undefined 的键忽略，其余 camel 属性列等值过滤
+ *（可空列 SQL eq 天然排除 null 行——mock `(r[f] ?? undefined) === v` 同语义）。 */
+export async function listInterfaceLinksDb(
+  domain: InterfaceDictDomain,
+  filters: Row,
+): Promise<Row[]> {
+  const t = INTERFACE_LINK_TABLES[domain];
+  const conds = Object.entries(filters)
+    .filter(([k, v]) => v !== null && v !== undefined && k in t)
+    .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
+  const rows = (
+    conds.length
+      ? await db.select().from(t).where(and(...conds))
+      : await db.select().from(t)
+  ) as Row[];
+  return rows.map(interfaceRowToDto);
+}
+
+/** link create：dupKeys 上的可空等值 dup（mock `(r[f] ?? undefined) === (b[f] ?? undefined)`)
+ * → false（路由层转 400「关联已存在」）；否则插入 returning DTO。 */
+export async function createInterfaceLinkDb(
+  domain: InterfaceDictDomain,
+  row: Row,
+  dupKeys: string[],
+): Promise<Row | false> {
+  const t = INTERFACE_LINK_TABLES[domain];
+  const existing = await listInterfaceLinksDb(domain, row);
+  const dup = existing.some((r) =>
+    dupKeys.every(
+      (k) => (r[k] ?? null) === (row[k] ?? null),
+    ),
+  );
+  if (dup) return false;
+  const vals = Object.fromEntries(
+    Object.entries(row)
+      .filter(([k]) => k in t)
+      .map(([k, v]) => [k, v === undefined ? null : v]),
+  );
+  const inserted = (await db
+    .insert(t)
+    .values(vals as never)
+    .returning()) as Row[];
+  return interfaceRowToDto(inserted[0]!);
+}
+
+/** 契约 unlink：2 键幂等删（删全部匹配——PK 下至多一行；未命中也 204）。 */
+export async function deleteInterfaceLinkDb(
+  domain: InterfaceDictDomain,
+  key: Row,
+): Promise<void> {
+  const t = INTERFACE_LINK_TABLES[domain];
+  const conds = Object.entries(key)
+    .filter(([k, v]) => v !== null && v !== undefined && k in t)
+    .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
+  if (conds.length === 0) return;
+  await db.delete(t).where(and(...conds));
+}

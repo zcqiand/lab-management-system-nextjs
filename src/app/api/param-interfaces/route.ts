@@ -6,12 +6,11 @@
 // schema，ADR-0056）；重复 code 400；version 服务端缺省 1）
 //
 // 详情 GET/PUT/DELETE 走 /api/param-interfaces/[code]。
+// B1 Phase3：数据源 msw fixtures 数组 → PG（db-queries param-interfaces 域）。
 
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenant } from "@/lib/auth/require-tenant";
-import { fixturesSingleton } from "@/lib/fixtures-runtime";
-
-const inspectionParamInterfaces = fixturesSingleton.inspectionParamInterfaces;
+import { createInterfaceDictDb, listInterfaceDictDb } from "@/lib/db-queries";
 import { pageOf, num, NOW, qp } from "@/lib/api-helpers";
 
 export async function GET(req: NextRequest) {
@@ -19,14 +18,7 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
   const url = qp(req);
   const keyword = url.get("keyword")?.trim();
-  let items = inspectionParamInterfaces as unknown as Record<string, unknown>[];
-  if (keyword) {
-    items = items.filter(
-      (e) =>
-        String(e["code"] ?? "").includes(keyword) ||
-        String(e["name"] ?? "").includes(keyword),
-    );
-  }
+  const items = await listInterfaceDictDb("param-interfaces", keyword);
   return NextResponse.json(
     pageOf(items, num(url.get("page"), 1), num(url.get("pageSize"), items.length)),
   );
@@ -53,14 +45,8 @@ export async function POST(req: NextRequest) {
       { code: "BAD_REQUEST", message: "config 必须为对象（表单结构 schema）" },
       { status: 400 },
     );
-  const arr = inspectionParamInterfaces as unknown as Record<string, unknown>[];
-  if (arr.some((r) => r["code"] === code))
-    return NextResponse.json(
-      { code: "CONFLICT", message: "参数界面编码已存在" },
-      { status: 400 },
-    );
   const now = NOW();
-  const row = {
+  const row = await createInterfaceDictDb("param-interfaces", {
     code,
     name: String(body["name"] ?? ""),
     description: String(body["description"] ?? ""),
@@ -69,7 +55,11 @@ export async function POST(req: NextRequest) {
     config: body["config"] ?? {},
     createdAt: now,
     updatedAt: now,
-  };
-  arr.push(row);
+  });
+  if (row === false)
+    return NextResponse.json(
+      { code: "CONFLICT", message: "参数界面编码已存在" },
+      { status: 400 },
+    );
   return NextResponse.json(row, { status: 201 });
 }

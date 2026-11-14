@@ -1,17 +1,17 @@
-// 报告名称级扩展属性界面：list + create（2026-11-10 人裁，param-interfaces 同构；
-// 取代 inspection_report_names.ext_fields）。
+// M06.F09 报告名称界面：list + create（契约路径）。
 // GET  /api/report-name-interfaces?page=&pageSize=&keyword= → {items,page,pageSize,total}
-//      （keyword 按 code/name 模糊，契约 Page<ReportNameInterface> 包）
-// POST /api/report-name-interfaces → 201（code 必填 + config 若给必须为对象（表单结构
-// schema，ADR-0056）；重复 code 400；version 服务端缺省 1）
+// POST → 201（code 必填 + config 若给必须为对象；重复 code 400「报告名称界面编码已存在」；
+//        version 服务端缺省 1）
 //
 // 详情 GET/PUT/DELETE 走 /api/report-name-interfaces/[code]。
+// B1 Phase3：数据源 msw fixtures 数组 → PG（db-queries report-name-interfaces 域）。
 
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenant } from "@/lib/auth/require-tenant";
-import { fixturesSingleton } from "@/lib/fixtures-runtime";
-
-const inspectionReportNameInterfaces = fixturesSingleton.inspectionReportNameInterfaces;
+import {
+  createInterfaceDictDb,
+  listInterfaceDictDb,
+} from "@/lib/db-queries";
 import { pageOf, num, NOW, qp } from "@/lib/api-helpers";
 
 export async function GET(req: NextRequest) {
@@ -19,14 +19,7 @@ export async function GET(req: NextRequest) {
   if (auth instanceof NextResponse) return auth;
   const url = qp(req);
   const keyword = url.get("keyword")?.trim();
-  let items = inspectionReportNameInterfaces as unknown as Record<string, unknown>[];
-  if (keyword) {
-    items = items.filter(
-      (e) =>
-        String(e["code"] ?? "").includes(keyword) ||
-        String(e["name"] ?? "").includes(keyword),
-    );
-  }
+  const items = await listInterfaceDictDb("report-name-interfaces", keyword);
   return NextResponse.json(
     pageOf(items, num(url.get("page"), 1), num(url.get("pageSize"), items.length)),
   );
@@ -52,14 +45,8 @@ export async function POST(req: NextRequest) {
       { code: "BAD_REQUEST", message: "config 必须为对象（表单结构 schema）" },
       { status: 400 },
     );
-  const arr = inspectionReportNameInterfaces as unknown as Record<string, unknown>[];
-  if (arr.some((r) => r["code"] === code))
-    return NextResponse.json(
-      { code: "CONFLICT", message: "报告名称界面编码已存在" },
-      { status: 400 },
-    );
   const now = NOW();
-  const row = {
+  const row = await createInterfaceDictDb("report-name-interfaces", {
     code,
     name: String(body["name"] ?? ""),
     description: String(body["description"] ?? ""),
@@ -68,7 +55,11 @@ export async function POST(req: NextRequest) {
     config: body["config"] ?? {},
     createdAt: now,
     updatedAt: now,
-  };
-  arr.push(row);
+  });
+  if (row === false)
+    return NextResponse.json(
+      { code: "CONFLICT", message: "报告名称界面编码已存在" },
+      { status: 400 },
+    );
   return NextResponse.json(row, { status: 201 });
 }
