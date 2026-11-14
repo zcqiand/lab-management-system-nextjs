@@ -16,148 +16,6 @@ import {
 } from "drizzle-orm/pg-core";
 import { sql } from "drizzle-orm";
 
-export const inspectionSpecialties = pgTable(
-  "inspection_specialties",
-  {
-    code: text().primaryKey().notNull(),
-    officialNo: text("official_no").notNull(),
-    name: text().notNull(),
-    isOfficial: boolean("is_official").default(true).notNull(),
-    enabled: boolean().default(true).notNull(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  () => {
-    return {
-      inspectionSpecialtiesCodeNotNull: check(
-        "inspection_specialties_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionSpecialtiesOfficialNoNotNull: check(
-        "inspection_specialties_official_no_not_null",
-        sql`NOT NULL official_no`,
-      ),
-      inspectionSpecialtiesNameNotNull: check(
-        "inspection_specialties_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionSpecialtiesIsOfficialNotNull: check(
-        "inspection_specialties_is_official_not_null",
-        sql`NOT NULL is_official`,
-      ),
-      inspectionSpecialtiesEnabledNotNull: check(
-        "inspection_specialties_enabled_not_null",
-        sql`NOT NULL enabled`,
-      ),
-      inspectionSpecialtiesSortOrderNotNull: check(
-        "inspection_specialties_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionSpecialtiesCreatedAtNotNull: check(
-        "inspection_specialties_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionSpecialtiesUpdatedAtNotNull: check(
-        "inspection_specialties_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const contracts = pgTable(
-  "contracts",
-  {
-    id: text().primaryKey().notNull(),
-    contractCode: text("contract_code").notNull(),
-    clientUnit: text("client_unit").notNull(),
-    projectName: text("project_name").notNull(),
-    projectLocation: text("project_location"),
-    constructionUnit: text("construction_unit").notNull(),
-    inspectionSpecialtyCode: text("inspection_specialty_code"),
-    buildingUnit: text("building_unit"),
-    supervisorUnit: text("supervisor_unit"),
-    inspectionPerson: text("inspection_person"),
-    inspectionPhone: text("inspection_phone"),
-    witnessUnit: text("witness_unit").notNull(),
-    witness: text().notNull(),
-    witnessPhone: text("witness_phone"),
-    contactPerson: text("contact_person"),
-    contactPhone: text("contact_phone"),
-    entrustedDate: text("entrusted_date"),
-    status: text().default("active").notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    tenantId: text("tenant_id").notNull(),
-  },
-  (table) => {
-    return {
-      idxContractsTenant: index("idx_contracts_tenant").using(
-        "btree",
-        table.tenantId.asc().nullsLast().op("text_ops"),
-      ),
-      idxContractsTenantCode: uniqueIndex("idx_contracts_tenant_code").using(
-        "btree",
-        table.tenantId.asc().nullsLast().op("text_ops"),
-        table.contractCode.asc().nullsLast().op("text_ops"),
-      ),
-      contractsSpecialtyFk: foreignKey({
-        columns: [table.inspectionSpecialtyCode],
-        foreignColumns: [inspectionSpecialties.code],
-        name: "contracts_specialty_fk",
-      }).onDelete("set null"),
-      ckContractsStatus: check(
-        "ck_contracts_status",
-        sql`status = ANY (ARRAY['active'::text, 'archived'::text])`,
-      ),
-      contractsIdNotNull: check("contracts_id_not_null", sql`NOT NULL id`),
-      contractsContractCodeNotNull: check(
-        "contracts_contract_code_not_null",
-        sql`NOT NULL contract_code`,
-      ),
-      contractsClientUnitNotNull: check(
-        "contracts_client_unit_not_null",
-        sql`NOT NULL client_unit`,
-      ),
-      contractsProjectNameNotNull: check(
-        "contracts_project_name_not_null",
-        sql`NOT NULL project_name`,
-      ),
-      contractsConstructionUnitNotNull: check(
-        "contracts_construction_unit_not_null",
-        sql`NOT NULL construction_unit`,
-      ),
-      contractsWitnessUnitNotNull: check(
-        "contracts_witness_unit_not_null",
-        sql`NOT NULL witness_unit`,
-      ),
-      contractsWitnessNotNull: check("contracts_witness_not_null", sql`NOT NULL witness`),
-      contractsStatusNotNull: check("contracts_status_not_null", sql`NOT NULL status`),
-      contractsCreatedAtNotNull: check(
-        "contracts_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      contractsUpdatedAtNotNull: check(
-        "contracts_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-      contractsTenantIdNotNull: check(
-        "contracts_tenant_id_not_null",
-        sql`NOT NULL tenant_id`,
-      ),
-    };
-  },
-);
-
 export const inspectionObjects = pgTable(
   "inspection_objects",
   {
@@ -218,387 +76,6 @@ export const inspectionObjects = pgTable(
       ),
       inspectionObjectsUpdatedAtNotNull: check(
         "inspection_objects_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionBrands = pgTable(
-  "inspection_brands",
-  {
-    code: text().primaryKey().notNull(),
-    inspectionObjectCode: text("inspection_object_code"),
-    name: text().notNull(),
-    remark: text(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxInspectionBrandsObject: index("idx_inspection_brands_object").using(
-        "btree",
-        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
-      ),
-      brandsObjectFk: foreignKey({
-        columns: [table.inspectionObjectCode],
-        foreignColumns: [inspectionObjects.code],
-        name: "brands_object_fk",
-      }).onDelete("set null"),
-      inspectionBrandsCodeNotNull: check(
-        "inspection_brands_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionBrandsNameNotNull: check(
-        "inspection_brands_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionBrandsSortOrderNotNull: check(
-        "inspection_brands_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionBrandsCreatedAtNotNull: check(
-        "inspection_brands_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionBrandsUpdatedAtNotNull: check(
-        "inspection_brands_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionParameters = pgTable(
-  "inspection_parameters",
-  {
-    code: text().primaryKey().notNull(),
-    name: text().notNull(),
-    rawName: text("raw_name").notNull(),
-    canonicalName: text("canonical_name").notNull(),
-    methodText: text("method_text"),
-    aliases: jsonb().default([]).notNull(),
-    unit: text(),
-    sourceType: text("source_type").default("official").notNull(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  () => {
-    return {
-      ckParamsSourceType: check(
-        "ck_params_source_type",
-        sql`source_type = ANY (ARRAY['official'::text, 'custom'::text])`,
-      ),
-      inspectionParametersCodeNotNull: check(
-        "inspection_parameters_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionParametersNameNotNull: check(
-        "inspection_parameters_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionParametersRawNameNotNull: check(
-        "inspection_parameters_raw_name_not_null",
-        sql`NOT NULL raw_name`,
-      ),
-      inspectionParametersCanonicalNameNotNull: check(
-        "inspection_parameters_canonical_name_not_null",
-        sql`NOT NULL canonical_name`,
-      ),
-      inspectionParametersAliasesNotNull: check(
-        "inspection_parameters_aliases_not_null",
-        sql`NOT NULL aliases`,
-      ),
-      inspectionParametersSourceTypeNotNull: check(
-        "inspection_parameters_source_type_not_null",
-        sql`NOT NULL source_type`,
-      ),
-      inspectionParametersSortOrderNotNull: check(
-        "inspection_parameters_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionParametersCreatedAtNotNull: check(
-        "inspection_parameters_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionParametersUpdatedAtNotNull: check(
-        "inspection_parameters_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionStandards = pgTable(
-  "inspection_standards",
-  {
-    code: text().primaryKey().notNull(),
-    name: text().notNull(),
-    version: text(),
-    status: text().default("active").notNull(),
-    sourceDocumentId: text("source_document_id"),
-    sourceHash: text("source_hash"),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  () => {
-    return {
-      ckStandardsStatus: check(
-        "ck_standards_status",
-        sql`status = ANY (ARRAY['active'::text, 'superseded'::text, 'draft'::text])`,
-      ),
-      inspectionStandardsCodeNotNull: check(
-        "inspection_standards_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionStandardsNameNotNull: check(
-        "inspection_standards_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionStandardsStatusNotNull: check(
-        "inspection_standards_status_not_null",
-        sql`NOT NULL status`,
-      ),
-      inspectionStandardsSortOrderNotNull: check(
-        "inspection_standards_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionStandardsCreatedAtNotNull: check(
-        "inspection_standards_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionStandardsUpdatedAtNotNull: check(
-        "inspection_standards_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionReportNames = pgTable(
-  "inspection_report_names",
-  {
-    code: text().primaryKey().notNull(),
-    name: text().notNull(),
-    fullName: text("full_name"),
-    templatePath: text("template_path"),
-    summaryName: text("summary_name"),
-    description: text(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  () => {
-    return {
-      inspectionReportNamesCodeNotNull: check(
-        "inspection_report_names_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionReportNamesNameNotNull: check(
-        "inspection_report_names_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionReportNamesSortOrderNotNull: check(
-        "inspection_report_names_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionReportNamesCreatedAtNotNull: check(
-        "inspection_report_names_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionReportNamesUpdatedAtNotNull: check(
-        "inspection_report_names_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionGrades = pgTable(
-  "inspection_grades",
-  {
-    code: text().primaryKey().notNull(),
-    inspectionObjectCode: text("inspection_object_code"),
-    name: text().notNull(),
-    remark: text(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxInspectionGradesObject: index("idx_inspection_grades_object").using(
-        "btree",
-        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
-      ),
-      gradesObjectFk: foreignKey({
-        columns: [table.inspectionObjectCode],
-        foreignColumns: [inspectionObjects.code],
-        name: "grades_object_fk",
-      }).onDelete("set null"),
-      inspectionGradesCodeNotNull: check(
-        "inspection_grades_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionGradesNameNotNull: check(
-        "inspection_grades_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionGradesSortOrderNotNull: check(
-        "inspection_grades_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionGradesCreatedAtNotNull: check(
-        "inspection_grades_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionGradesUpdatedAtNotNull: check(
-        "inspection_grades_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionModels = pgTable(
-  "inspection_models",
-  {
-    code: text().primaryKey().notNull(),
-    inspectionObjectCode: text("inspection_object_code"),
-    name: text().notNull(),
-    remark: text(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxInspectionModelsObject: index("idx_inspection_models_object").using(
-        "btree",
-        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
-      ),
-      modelsObjectFk: foreignKey({
-        columns: [table.inspectionObjectCode],
-        foreignColumns: [inspectionObjects.code],
-        name: "models_object_fk",
-      }).onDelete("set null"),
-      inspectionModelsCodeNotNull: check(
-        "inspection_models_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionModelsNameNotNull: check(
-        "inspection_models_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionModelsSortOrderNotNull: check(
-        "inspection_models_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionModelsCreatedAtNotNull: check(
-        "inspection_models_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionModelsUpdatedAtNotNull: check(
-        "inspection_models_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const drizzleMigrations = pgTable(
-  "__drizzle_migrations",
-  {
-    id: serial().primaryKey().notNull(),
-    hash: text().notNull(),
-    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
-    createdAt: bigint("created_at", { mode: "number" }),
-  },
-  () => {
-    return {
-      drizzleMigrationsIdNotNull: check(
-        "__drizzle_migrations_id_not_null",
-        sql`NOT NULL id`,
-      ),
-      drizzleMigrationsHashNotNull: check(
-        "__drizzle_migrations_hash_not_null",
-        sql`NOT NULL hash`,
-      ),
-    };
-  },
-);
-
-export const inspectionSpecs = pgTable(
-  "inspection_specs",
-  {
-    code: text().primaryKey().notNull(),
-    inspectionObjectCode: text("inspection_object_code"),
-    name: text().notNull(),
-    remark: text(),
-    sortOrder: integer("sort_order").default(0).notNull(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxInspectionSpecsObject: index("idx_inspection_specs_object").using(
-        "btree",
-        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
-      ),
-      specsObjectFk: foreignKey({
-        columns: [table.inspectionObjectCode],
-        foreignColumns: [inspectionObjects.code],
-        name: "specs_object_fk",
-      }).onDelete("set null"),
-      inspectionSpecsCodeNotNull: check(
-        "inspection_specs_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionSpecsNameNotNull: check(
-        "inspection_specs_name_not_null",
-        sql`NOT NULL name`,
-      ),
-      inspectionSpecsSortOrderNotNull: check(
-        "inspection_specs_sort_order_not_null",
-        sql`NOT NULL sort_order`,
-      ),
-      inspectionSpecsCreatedAtNotNull: check(
-        "inspection_specs_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionSpecsUpdatedAtNotNull: check(
-        "inspection_specs_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };
@@ -830,43 +307,6 @@ export const samples = pgTable(
   },
 );
 
-export const inspectionParamInterfaces = pgTable(
-  "inspection_param_interfaces",
-  {
-    code: text().primaryKey().notNull(),
-    name: text(),
-    description: text(),
-    config: jsonb(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    version: integer().default(1).notNull(),
-  },
-  () => {
-    return {
-      inspectionParamInterfacesVersionNotNull: check(
-        "inspection_param_interfaces_version_not_null",
-        sql`NOT NULL version`,
-      ),
-      inspectionParamInterfacesCodeNotNull: check(
-        "inspection_param_interfaces_code_not_null",
-        sql`NOT NULL code`,
-      ),
-      inspectionParamInterfacesCreatedAtNotNull: check(
-        "inspection_param_interfaces_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionParamInterfacesUpdatedAtNotNull: check(
-        "inspection_param_interfaces_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
 export const testRecords = pgTable(
   "test_records",
   {
@@ -945,6 +385,655 @@ export const testRecords = pgTable(
   },
 );
 
+export const inspectionSpecialties = pgTable(
+  "inspection_specialties",
+  {
+    code: text().primaryKey().notNull(),
+    officialNo: text("official_no").notNull(),
+    name: text().notNull(),
+    isOfficial: boolean("is_official").default(true).notNull(),
+    enabled: boolean().default(true).notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      inspectionSpecialtiesCodeNotNull: check(
+        "inspection_specialties_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionSpecialtiesOfficialNoNotNull: check(
+        "inspection_specialties_official_no_not_null",
+        sql`NOT NULL official_no`,
+      ),
+      inspectionSpecialtiesNameNotNull: check(
+        "inspection_specialties_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionSpecialtiesIsOfficialNotNull: check(
+        "inspection_specialties_is_official_not_null",
+        sql`NOT NULL is_official`,
+      ),
+      inspectionSpecialtiesEnabledNotNull: check(
+        "inspection_specialties_enabled_not_null",
+        sql`NOT NULL enabled`,
+      ),
+      inspectionSpecialtiesSortOrderNotNull: check(
+        "inspection_specialties_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionSpecialtiesCreatedAtNotNull: check(
+        "inspection_specialties_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionSpecialtiesUpdatedAtNotNull: check(
+        "inspection_specialties_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionReportNameInterfaces = pgTable(
+  "inspection_report_name_interfaces",
+  {
+    code: text().primaryKey().notNull(),
+    name: text(),
+    description: text(),
+    version: integer().default(1).notNull(),
+    config: jsonb(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      inspectionReportNameInterfacesCodeNotNull: check(
+        "inspection_report_name_interfaces_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionReportNameInterfacesVersionNotNull: check(
+        "inspection_report_name_interfaces_version_not_null",
+        sql`NOT NULL version`,
+      ),
+      inspectionReportNameInterfacesCreatedAtNotNull: check(
+        "inspection_report_name_interfaces_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionReportNameInterfacesUpdatedAtNotNull: check(
+        "inspection_report_name_interfaces_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const drizzleMigrations = pgTable(
+  "__drizzle_migrations",
+  {
+    id: serial().primaryKey().notNull(),
+    hash: text().notNull(),
+    // You can use { mode: "bigint" } if numbers are exceeding js number limitations
+    createdAt: bigint("created_at", { mode: "number" }),
+  },
+  () => {
+    return {
+      drizzleMigrationsIdNotNull: check(
+        "__drizzle_migrations_id_not_null",
+        sql`NOT NULL id`,
+      ),
+      drizzleMigrationsHashNotNull: check(
+        "__drizzle_migrations_hash_not_null",
+        sql`NOT NULL hash`,
+      ),
+    };
+  },
+);
+
+export const inspectionParamInterfaces = pgTable(
+  "inspection_param_interfaces",
+  {
+    code: text().primaryKey().notNull(),
+    name: text(),
+    description: text(),
+    config: jsonb(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    version: integer().default(1).notNull(),
+  },
+  () => {
+    return {
+      inspectionParamInterfacesVersionNotNull: check(
+        "inspection_param_interfaces_version_not_null",
+        sql`NOT NULL version`,
+      ),
+      inspectionParamInterfacesCodeNotNull: check(
+        "inspection_param_interfaces_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionParamInterfacesCreatedAtNotNull: check(
+        "inspection_param_interfaces_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionParamInterfacesUpdatedAtNotNull: check(
+        "inspection_param_interfaces_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionSpecs = pgTable(
+  "inspection_specs",
+  {
+    code: text().primaryKey().notNull(),
+    inspectionObjectCode: text("inspection_object_code"),
+    name: text().notNull(),
+    remark: text(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxInspectionSpecsObject: index("idx_inspection_specs_object").using(
+        "btree",
+        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
+      ),
+      specsObjectFk: foreignKey({
+        columns: [table.inspectionObjectCode],
+        foreignColumns: [inspectionObjects.code],
+        name: "specs_object_fk",
+      }).onDelete("set null"),
+      inspectionSpecsCodeNotNull: check(
+        "inspection_specs_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionSpecsNameNotNull: check(
+        "inspection_specs_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionSpecsSortOrderNotNull: check(
+        "inspection_specs_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionSpecsCreatedAtNotNull: check(
+        "inspection_specs_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionSpecsUpdatedAtNotNull: check(
+        "inspection_specs_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionParameters = pgTable(
+  "inspection_parameters",
+  {
+    code: text().primaryKey().notNull(),
+    name: text().notNull(),
+    rawName: text("raw_name").notNull(),
+    canonicalName: text("canonical_name").notNull(),
+    methodText: text("method_text"),
+    aliases: jsonb().default([]).notNull(),
+    unit: text(),
+    sourceType: text("source_type").default("official").notNull(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      ckParamsSourceType: check(
+        "ck_params_source_type",
+        sql`source_type = ANY (ARRAY['official'::text, 'custom'::text])`,
+      ),
+      inspectionParametersCodeNotNull: check(
+        "inspection_parameters_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionParametersNameNotNull: check(
+        "inspection_parameters_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionParametersRawNameNotNull: check(
+        "inspection_parameters_raw_name_not_null",
+        sql`NOT NULL raw_name`,
+      ),
+      inspectionParametersCanonicalNameNotNull: check(
+        "inspection_parameters_canonical_name_not_null",
+        sql`NOT NULL canonical_name`,
+      ),
+      inspectionParametersAliasesNotNull: check(
+        "inspection_parameters_aliases_not_null",
+        sql`NOT NULL aliases`,
+      ),
+      inspectionParametersSourceTypeNotNull: check(
+        "inspection_parameters_source_type_not_null",
+        sql`NOT NULL source_type`,
+      ),
+      inspectionParametersSortOrderNotNull: check(
+        "inspection_parameters_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionParametersCreatedAtNotNull: check(
+        "inspection_parameters_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionParametersUpdatedAtNotNull: check(
+        "inspection_parameters_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionStandards = pgTable(
+  "inspection_standards",
+  {
+    code: text().primaryKey().notNull(),
+    name: text().notNull(),
+    version: text(),
+    status: text().default("active").notNull(),
+    sourceDocumentId: text("source_document_id"),
+    sourceHash: text("source_hash"),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      ckStandardsStatus: check(
+        "ck_standards_status",
+        sql`status = ANY (ARRAY['active'::text, 'superseded'::text, 'draft'::text])`,
+      ),
+      inspectionStandardsCodeNotNull: check(
+        "inspection_standards_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionStandardsNameNotNull: check(
+        "inspection_standards_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionStandardsStatusNotNull: check(
+        "inspection_standards_status_not_null",
+        sql`NOT NULL status`,
+      ),
+      inspectionStandardsSortOrderNotNull: check(
+        "inspection_standards_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionStandardsCreatedAtNotNull: check(
+        "inspection_standards_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionStandardsUpdatedAtNotNull: check(
+        "inspection_standards_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionReportNames = pgTable(
+  "inspection_report_names",
+  {
+    code: text().primaryKey().notNull(),
+    name: text().notNull(),
+    fullName: text("full_name"),
+    templatePath: text("template_path"),
+    summaryName: text("summary_name"),
+    description: text(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  () => {
+    return {
+      inspectionReportNamesCodeNotNull: check(
+        "inspection_report_names_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionReportNamesNameNotNull: check(
+        "inspection_report_names_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionReportNamesSortOrderNotNull: check(
+        "inspection_report_names_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionReportNamesCreatedAtNotNull: check(
+        "inspection_report_names_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionReportNamesUpdatedAtNotNull: check(
+        "inspection_report_names_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionBrands = pgTable(
+  "inspection_brands",
+  {
+    code: text().primaryKey().notNull(),
+    inspectionObjectCode: text("inspection_object_code"),
+    name: text().notNull(),
+    remark: text(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxInspectionBrandsObject: index("idx_inspection_brands_object").using(
+        "btree",
+        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
+      ),
+      brandsObjectFk: foreignKey({
+        columns: [table.inspectionObjectCode],
+        foreignColumns: [inspectionObjects.code],
+        name: "brands_object_fk",
+      }).onDelete("set null"),
+      inspectionBrandsCodeNotNull: check(
+        "inspection_brands_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionBrandsNameNotNull: check(
+        "inspection_brands_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionBrandsSortOrderNotNull: check(
+        "inspection_brands_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionBrandsCreatedAtNotNull: check(
+        "inspection_brands_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionBrandsUpdatedAtNotNull: check(
+        "inspection_brands_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionModels = pgTable(
+  "inspection_models",
+  {
+    code: text().primaryKey().notNull(),
+    inspectionObjectCode: text("inspection_object_code"),
+    name: text().notNull(),
+    remark: text(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxInspectionModelsObject: index("idx_inspection_models_object").using(
+        "btree",
+        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
+      ),
+      modelsObjectFk: foreignKey({
+        columns: [table.inspectionObjectCode],
+        foreignColumns: [inspectionObjects.code],
+        name: "models_object_fk",
+      }).onDelete("set null"),
+      inspectionModelsCodeNotNull: check(
+        "inspection_models_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionModelsNameNotNull: check(
+        "inspection_models_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionModelsSortOrderNotNull: check(
+        "inspection_models_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionModelsCreatedAtNotNull: check(
+        "inspection_models_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionModelsUpdatedAtNotNull: check(
+        "inspection_models_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const inspectionGrades = pgTable(
+  "inspection_grades",
+  {
+    code: text().primaryKey().notNull(),
+    inspectionObjectCode: text("inspection_object_code"),
+    name: text().notNull(),
+    remark: text(),
+    sortOrder: integer("sort_order").default(0).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxInspectionGradesObject: index("idx_inspection_grades_object").using(
+        "btree",
+        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
+      ),
+      gradesObjectFk: foreignKey({
+        columns: [table.inspectionObjectCode],
+        foreignColumns: [inspectionObjects.code],
+        name: "grades_object_fk",
+      }).onDelete("set null"),
+      inspectionGradesCodeNotNull: check(
+        "inspection_grades_code_not_null",
+        sql`NOT NULL code`,
+      ),
+      inspectionGradesNameNotNull: check(
+        "inspection_grades_name_not_null",
+        sql`NOT NULL name`,
+      ),
+      inspectionGradesSortOrderNotNull: check(
+        "inspection_grades_sort_order_not_null",
+        sql`NOT NULL sort_order`,
+      ),
+      inspectionGradesCreatedAtNotNull: check(
+        "inspection_grades_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionGradesUpdatedAtNotNull: check(
+        "inspection_grades_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
+export const contracts = pgTable(
+  "contracts",
+  {
+    id: text().primaryKey().notNull(),
+    contractCode: text("contract_code").notNull(),
+    clientUnit: text("client_unit").notNull(),
+    projectName: text("project_name").notNull(),
+    projectLocation: text("project_location"),
+    constructionUnit: text("construction_unit").notNull(),
+    inspectionSpecialtyCode: text("inspection_specialty_code"),
+    buildingUnit: text("building_unit"),
+    supervisorUnit: text("supervisor_unit"),
+    inspectionPerson: text("inspection_person"),
+    inspectionPhone: text("inspection_phone"),
+    witnessUnit: text("witness_unit").notNull(),
+    witness: text().notNull(),
+    witnessPhone: text("witness_phone"),
+    contactPerson: text("contact_person"),
+    contactPhone: text("contact_phone"),
+    entrustedDate: text("entrusted_date"),
+    status: text().default("active").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    tenantId: text("tenant_id").notNull(),
+  },
+  (table) => {
+    return {
+      idxContractsTenant: index("idx_contracts_tenant").using(
+        "btree",
+        table.tenantId.asc().nullsLast().op("text_ops"),
+      ),
+      idxContractsTenantCode: uniqueIndex("idx_contracts_tenant_code").using(
+        "btree",
+        table.tenantId.asc().nullsLast().op("text_ops"),
+        table.contractCode.asc().nullsLast().op("text_ops"),
+      ),
+      contractsSpecialtyFk: foreignKey({
+        columns: [table.inspectionSpecialtyCode],
+        foreignColumns: [inspectionSpecialties.code],
+        name: "contracts_specialty_fk",
+      }).onDelete("set null"),
+      ckContractsStatus: check(
+        "ck_contracts_status",
+        sql`status = ANY (ARRAY['active'::text, 'archived'::text])`,
+      ),
+      contractsIdNotNull: check("contracts_id_not_null", sql`NOT NULL id`),
+      contractsContractCodeNotNull: check(
+        "contracts_contract_code_not_null",
+        sql`NOT NULL contract_code`,
+      ),
+      contractsClientUnitNotNull: check(
+        "contracts_client_unit_not_null",
+        sql`NOT NULL client_unit`,
+      ),
+      contractsProjectNameNotNull: check(
+        "contracts_project_name_not_null",
+        sql`NOT NULL project_name`,
+      ),
+      contractsConstructionUnitNotNull: check(
+        "contracts_construction_unit_not_null",
+        sql`NOT NULL construction_unit`,
+      ),
+      contractsWitnessUnitNotNull: check(
+        "contracts_witness_unit_not_null",
+        sql`NOT NULL witness_unit`,
+      ),
+      contractsWitnessNotNull: check("contracts_witness_not_null", sql`NOT NULL witness`),
+      contractsStatusNotNull: check("contracts_status_not_null", sql`NOT NULL status`),
+      contractsCreatedAtNotNull: check(
+        "contracts_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      contractsUpdatedAtNotNull: check(
+        "contracts_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+      contractsTenantIdNotNull: check(
+        "contracts_tenant_id_not_null",
+        sql`NOT NULL tenant_id`,
+      ),
+    };
+  },
+);
+
+export const inspectionReportNameInterfaceLinks = pgTable(
+  "inspection_report_name_interface_links",
+  {
+    reportNameCode: text("report_name_code").notNull(),
+    reportNameInterfaceCode: text("report_name_interface_code").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
+      .defaultNow()
+      .notNull(),
+  },
+  (table) => {
+    return {
+      idxRnilReport: index("idx_rnil_report").using(
+        "btree",
+        table.reportNameCode.asc().nullsLast().op("text_ops"),
+      ),
+      rnilReportFk: foreignKey({
+        columns: [table.reportNameCode],
+        foreignColumns: [inspectionReportNames.code],
+        name: "rnil_report_fk",
+      }).onDelete("cascade"),
+      rnilInterfaceFk: foreignKey({
+        columns: [table.reportNameInterfaceCode],
+        foreignColumns: [inspectionReportNameInterfaces.code],
+        name: "rnil_interface_fk",
+      }).onDelete("cascade"),
+      reportNameInterfaceLinksPkey: primaryKey({
+        columns: [table.reportNameCode, table.reportNameInterfaceCode],
+        name: "report_name_interface_links_pkey",
+      }),
+      inspectionReportNameInterfaceLinkReportNameCodeNotNull: check(
+        "inspection_report_name_interface_link_report_name_code_not_null",
+        sql`NOT NULL report_name_code`,
+      ),
+      inspectionReportNameInteReportNameInterfaceCodeNotNull: check(
+        "inspection_report_name_inte_report_name_interface_code_not_null",
+        sql`NOT NULL report_name_interface_code`,
+      ),
+      inspectionReportNameInterfaceLinksCreatedAtNotNull: check(
+        "inspection_report_name_interface_links_created_at_not_null",
+        sql`NOT NULL created_at`,
+      ),
+      inspectionReportNameInterfaceLinksUpdatedAtNotNull: check(
+        "inspection_report_name_interface_links_updated_at_not_null",
+        sql`NOT NULL updated_at`,
+      ),
+    };
+  },
+);
+
 export const inspectionStandardParameters = pgTable(
   "inspection_standard_parameters",
   {
@@ -997,11 +1086,11 @@ export const inspectionStandardParameters = pgTable(
   },
 );
 
-export const inspectionObjectReportNames = pgTable(
-  "inspection_object_report_names",
+export const inspectionSpecialtyObjects = pgTable(
+  "inspection_specialty_objects",
   {
+    inspectionSpecialtyCode: text("inspection_specialty_code").notNull(),
     inspectionObjectCode: text("inspection_object_code").notNull(),
-    reportNameCode: text("report_name_code").notNull(),
     remark: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -1012,38 +1101,34 @@ export const inspectionObjectReportNames = pgTable(
   },
   (table) => {
     return {
-      idxObjRnObject: index("idx_obj_rn_object").using(
-        "btree",
-        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
-      ),
-      objRnObjectFk: foreignKey({
+      specialtyObjectsSpecialtyFk: foreignKey({
+        columns: [table.inspectionSpecialtyCode],
+        foreignColumns: [inspectionSpecialties.code],
+        name: "specialty_objects_specialty_fk",
+      }).onDelete("cascade"),
+      specialtyObjectsObjectFk: foreignKey({
         columns: [table.inspectionObjectCode],
         foreignColumns: [inspectionObjects.code],
-        name: "obj_rn_object_fk",
+        name: "specialty_objects_object_fk",
       }).onDelete("cascade"),
-      objRnReportFk: foreignKey({
-        columns: [table.reportNameCode],
-        foreignColumns: [inspectionReportNames.code],
-        name: "obj_rn_report_fk",
-      }).onDelete("cascade"),
-      inspectionObjectReportNamesPkey: primaryKey({
-        columns: [table.inspectionObjectCode, table.reportNameCode],
-        name: "inspection_object_report_names_pkey",
+      inspectionSpecialtyObjectsPkey: primaryKey({
+        columns: [table.inspectionObjectCode, table.inspectionSpecialtyCode],
+        name: "inspection_specialty_objects_pkey",
       }),
-      inspectionObjectReportNamesInspectionObjectCodeNotNull: check(
-        "inspection_object_report_names_inspection_object_code_not_null",
+      inspectionSpecialtyObjectsInspectionSpecialtyCodeNotNull: check(
+        "inspection_specialty_objects_inspection_specialty_code_not_null",
+        sql`NOT NULL inspection_specialty_code`,
+      ),
+      inspectionSpecialtyObjectsInspectionObjectCodeNotNull: check(
+        "inspection_specialty_objects_inspection_object_code_not_null",
         sql`NOT NULL inspection_object_code`,
       ),
-      inspectionObjectReportNamesReportNameCodeNotNull: check(
-        "inspection_object_report_names_report_name_code_not_null",
-        sql`NOT NULL report_name_code`,
-      ),
-      inspectionObjectReportNamesCreatedAtNotNull: check(
-        "inspection_object_report_names_created_at_not_null",
+      inspectionSpecialtyObjectsCreatedAtNotNull: check(
+        "inspection_specialty_objects_created_at_not_null",
         sql`NOT NULL created_at`,
       ),
-      inspectionObjectReportNamesUpdatedAtNotNull: check(
-        "inspection_object_report_names_updated_at_not_null",
+      inspectionSpecialtyObjectsUpdatedAtNotNull: check(
+        "inspection_specialty_objects_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };
@@ -1103,11 +1188,11 @@ export const inspectionReportNameParameters = pgTable(
   },
 );
 
-export const inspectionSpecialtyObjects = pgTable(
-  "inspection_specialty_objects",
+export const inspectionObjectReportNames = pgTable(
+  "inspection_object_report_names",
   {
-    inspectionSpecialtyCode: text("inspection_specialty_code").notNull(),
     inspectionObjectCode: text("inspection_object_code").notNull(),
+    reportNameCode: text("report_name_code").notNull(),
     remark: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
@@ -1118,158 +1203,38 @@ export const inspectionSpecialtyObjects = pgTable(
   },
   (table) => {
     return {
-      specialtyObjectsSpecialtyFk: foreignKey({
-        columns: [table.inspectionSpecialtyCode],
-        foreignColumns: [inspectionSpecialties.code],
-        name: "specialty_objects_specialty_fk",
-      }).onDelete("cascade"),
-      specialtyObjectsObjectFk: foreignKey({
-        columns: [table.inspectionObjectCode],
-        foreignColumns: [inspectionObjects.code],
-        name: "specialty_objects_object_fk",
-      }).onDelete("cascade"),
-      inspectionSpecialtyObjectsPkey: primaryKey({
-        columns: [table.inspectionObjectCode, table.inspectionSpecialtyCode],
-        name: "inspection_specialty_objects_pkey",
-      }),
-      inspectionSpecialtyObjectsInspectionSpecialtyCodeNotNull: check(
-        "inspection_specialty_objects_inspection_specialty_code_not_null",
-        sql`NOT NULL inspection_specialty_code`,
-      ),
-      inspectionSpecialtyObjectsInspectionObjectCodeNotNull: check(
-        "inspection_specialty_objects_inspection_object_code_not_null",
-        sql`NOT NULL inspection_object_code`,
-      ),
-      inspectionSpecialtyObjectsCreatedAtNotNull: check(
-        "inspection_specialty_objects_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionSpecialtyObjectsUpdatedAtNotNull: check(
-        "inspection_specialty_objects_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionObjectStandards = pgTable(
-  "inspection_object_standards",
-  {
-    inspectionObjectCode: text("inspection_object_code").notNull(),
-    inspectionStandardCode: text("inspection_standard_code").notNull(),
-    role: text().notNull(),
-    remark: text(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxObjStdObject: index("idx_obj_std_object").using(
+      idxObjRnObject: index("idx_obj_rn_object").using(
         "btree",
         table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
       ),
-      objStdObjectFk: foreignKey({
+      objRnObjectFk: foreignKey({
         columns: [table.inspectionObjectCode],
         foreignColumns: [inspectionObjects.code],
-        name: "obj_std_object_fk",
+        name: "obj_rn_object_fk",
       }).onDelete("cascade"),
-      objStdStandardFk: foreignKey({
-        columns: [table.inspectionStandardCode],
-        foreignColumns: [inspectionStandards.code],
-        name: "obj_std_standard_fk",
-      }).onDelete("cascade"),
-      inspectionObjectStandardsPkey: primaryKey({
-        columns: [table.inspectionObjectCode, table.inspectionStandardCode, table.role],
-        name: "inspection_object_standards_pkey",
-      }),
-      ckObjStdRole: check(
-        "ck_obj_std_role",
-        sql`role = ANY (ARRAY['TESTING'::text, 'JUDGMENT'::text])`,
-      ),
-      inspectionObjectStandardsInspectionObjectCodeNotNull: check(
-        "inspection_object_standards_inspection_object_code_not_null",
-        sql`NOT NULL inspection_object_code`,
-      ),
-      inspectionObjectStandardsInspectionStandardCodeNotNull: check(
-        "inspection_object_standards_inspection_standard_code_not_null",
-        sql`NOT NULL inspection_standard_code`,
-      ),
-      inspectionObjectStandardsRoleNotNull: check(
-        "inspection_object_standards_role_not_null",
-        sql`NOT NULL role`,
-      ),
-      inspectionObjectStandardsCreatedAtNotNull: check(
-        "inspection_object_standards_created_at_not_null",
-        sql`NOT NULL created_at`,
-      ),
-      inspectionObjectStandardsUpdatedAtNotNull: check(
-        "inspection_object_standards_updated_at_not_null",
-        sql`NOT NULL updated_at`,
-      ),
-    };
-  },
-);
-
-export const inspectionReportNameStandards = pgTable(
-  "inspection_report_name_standards",
-  {
-    reportNameCode: text("report_name_code").notNull(),
-    inspectionStandardCode: text("inspection_standard_code").notNull(),
-    role: text().notNull(),
-    remark: text(),
-    createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-    updatedAt: timestamp("updated_at", { withTimezone: true, mode: "string" })
-      .defaultNow()
-      .notNull(),
-  },
-  (table) => {
-    return {
-      idxRnStdReport: index("idx_rn_std_report").using(
-        "btree",
-        table.reportNameCode.asc().nullsLast().op("text_ops"),
-      ),
-      rnStdReportFk: foreignKey({
+      objRnReportFk: foreignKey({
         columns: [table.reportNameCode],
         foreignColumns: [inspectionReportNames.code],
-        name: "rn_std_report_fk",
+        name: "obj_rn_report_fk",
       }).onDelete("cascade"),
-      rnStdStandardFk: foreignKey({
-        columns: [table.inspectionStandardCode],
-        foreignColumns: [inspectionStandards.code],
-        name: "rn_std_standard_fk",
-      }).onDelete("cascade"),
-      inspectionReportNameStandardsPkey: primaryKey({
-        columns: [table.inspectionStandardCode, table.reportNameCode, table.role],
-        name: "inspection_report_name_standards_pkey",
+      inspectionObjectReportNamesPkey: primaryKey({
+        columns: [table.inspectionObjectCode, table.reportNameCode],
+        name: "inspection_object_report_names_pkey",
       }),
-      ckRnStdRole: check(
-        "ck_rn_std_role",
-        sql`role = ANY (ARRAY['TESTING'::text, 'JUDGMENT'::text])`,
+      inspectionObjectReportNamesInspectionObjectCodeNotNull: check(
+        "inspection_object_report_names_inspection_object_code_not_null",
+        sql`NOT NULL inspection_object_code`,
       ),
-      inspectionReportNameStandardsReportNameCodeNotNull: check(
-        "inspection_report_name_standards_report_name_code_not_null",
+      inspectionObjectReportNamesReportNameCodeNotNull: check(
+        "inspection_object_report_names_report_name_code_not_null",
         sql`NOT NULL report_name_code`,
       ),
-      inspectionReportNameStandaInspectionStandardCodeNotNull: check(
-        "inspection_report_name_standa_inspection_standard_code_not_null",
-        sql`NOT NULL inspection_standard_code`,
-      ),
-      inspectionReportNameStandardsRoleNotNull: check(
-        "inspection_report_name_standards_role_not_null",
-        sql`NOT NULL role`,
-      ),
-      inspectionReportNameStandardsCreatedAtNotNull: check(
-        "inspection_report_name_standards_created_at_not_null",
+      inspectionObjectReportNamesCreatedAtNotNull: check(
+        "inspection_object_report_names_created_at_not_null",
         sql`NOT NULL created_at`,
       ),
-      inspectionReportNameStandardsUpdatedAtNotNull: check(
-        "inspection_report_name_standards_updated_at_not_null",
+      inspectionObjectReportNamesUpdatedAtNotNull: check(
+        "inspection_object_report_names_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };
@@ -1340,11 +1305,13 @@ export const inspectionParamInterfaceLinks = pgTable(
   },
 );
 
-export const inspectionReportNameInterfaceLinks = pgTable(
-  "inspection_report_name_interface_links",
+export const inspectionReportNameStandards = pgTable(
+  "inspection_report_name_standards",
   {
     reportNameCode: text("report_name_code").notNull(),
-    reportNameInterfaceCode: text("report_name_interface_code").notNull(),
+    inspectionStandardCode: text("inspection_standard_code").notNull(),
+    role: text().notNull(),
+    remark: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -1354,52 +1321,59 @@ export const inspectionReportNameInterfaceLinks = pgTable(
   },
   (table) => {
     return {
-      idxRnilReport: index("idx_rnil_report").using(
+      idxRnStdReport: index("idx_rn_std_report").using(
         "btree",
         table.reportNameCode.asc().nullsLast().op("text_ops"),
       ),
-      rnilReportFk: foreignKey({
+      rnStdReportFk: foreignKey({
         columns: [table.reportNameCode],
         foreignColumns: [inspectionReportNames.code],
-        name: "rnil_report_fk",
+        name: "rn_std_report_fk",
       }).onDelete("cascade"),
-      rnilInterfaceFk: foreignKey({
-        columns: [table.reportNameInterfaceCode],
-        foreignColumns: [inspectionReportNameInterfaces.code],
-        name: "rnil_interface_fk",
+      rnStdStandardFk: foreignKey({
+        columns: [table.inspectionStandardCode],
+        foreignColumns: [inspectionStandards.code],
+        name: "rn_std_standard_fk",
       }).onDelete("cascade"),
-      reportNameInterfaceLinksPkey: primaryKey({
-        columns: [table.reportNameCode, table.reportNameInterfaceCode],
-        name: "report_name_interface_links_pkey",
+      inspectionReportNameStandardsPkey: primaryKey({
+        columns: [table.inspectionStandardCode, table.reportNameCode, table.role],
+        name: "inspection_report_name_standards_pkey",
       }),
-      inspectionReportNameInterfaceLinkReportNameCodeNotNull: check(
-        "inspection_report_name_interface_link_report_name_code_not_null",
+      ckRnStdRole: check(
+        "ck_rn_std_role",
+        sql`role = ANY (ARRAY['TESTING'::text, 'JUDGMENT'::text])`,
+      ),
+      inspectionReportNameStandardsReportNameCodeNotNull: check(
+        "inspection_report_name_standards_report_name_code_not_null",
         sql`NOT NULL report_name_code`,
       ),
-      inspectionReportNameInteReportNameInterfaceCodeNotNull: check(
-        "inspection_report_name_inte_report_name_interface_code_not_null",
-        sql`NOT NULL report_name_interface_code`,
+      inspectionReportNameStandaInspectionStandardCodeNotNull: check(
+        "inspection_report_name_standa_inspection_standard_code_not_null",
+        sql`NOT NULL inspection_standard_code`,
       ),
-      inspectionReportNameInterfaceLinksCreatedAtNotNull: check(
-        "inspection_report_name_interface_links_created_at_not_null",
+      inspectionReportNameStandardsRoleNotNull: check(
+        "inspection_report_name_standards_role_not_null",
+        sql`NOT NULL role`,
+      ),
+      inspectionReportNameStandardsCreatedAtNotNull: check(
+        "inspection_report_name_standards_created_at_not_null",
         sql`NOT NULL created_at`,
       ),
-      inspectionReportNameInterfaceLinksUpdatedAtNotNull: check(
-        "inspection_report_name_interface_links_updated_at_not_null",
+      inspectionReportNameStandardsUpdatedAtNotNull: check(
+        "inspection_report_name_standards_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };
   },
 );
 
-export const inspectionReportNameInterfaces = pgTable(
-  "inspection_report_name_interfaces",
+export const inspectionObjectStandards = pgTable(
+  "inspection_object_standards",
   {
-    code: text().primaryKey().notNull(),
-    name: text(),
-    description: text(),
-    version: integer().default(1).notNull(),
-    config: jsonb(),
+    inspectionObjectCode: text("inspection_object_code").notNull(),
+    inspectionStandardCode: text("inspection_standard_code").notNull(),
+    role: text().notNull(),
+    remark: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
       .defaultNow()
       .notNull(),
@@ -1407,22 +1381,48 @@ export const inspectionReportNameInterfaces = pgTable(
       .defaultNow()
       .notNull(),
   },
-  () => {
+  (table) => {
     return {
-      inspectionReportNameInterfacesCodeNotNull: check(
-        "inspection_report_name_interfaces_code_not_null",
-        sql`NOT NULL code`,
+      idxObjStdObject: index("idx_obj_std_object").using(
+        "btree",
+        table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
       ),
-      inspectionReportNameInterfacesVersionNotNull: check(
-        "inspection_report_name_interfaces_version_not_null",
-        sql`NOT NULL version`,
+      objStdObjectFk: foreignKey({
+        columns: [table.inspectionObjectCode],
+        foreignColumns: [inspectionObjects.code],
+        name: "obj_std_object_fk",
+      }).onDelete("cascade"),
+      objStdStandardFk: foreignKey({
+        columns: [table.inspectionStandardCode],
+        foreignColumns: [inspectionStandards.code],
+        name: "obj_std_standard_fk",
+      }).onDelete("cascade"),
+      inspectionObjectStandardsPkey: primaryKey({
+        columns: [table.inspectionObjectCode, table.inspectionStandardCode, table.role],
+        name: "inspection_object_standards_pkey",
+      }),
+      ckObjStdRole: check(
+        "ck_obj_std_role",
+        sql`role = ANY (ARRAY['TESTING'::text, 'JUDGMENT'::text])`,
       ),
-      inspectionReportNameInterfacesCreatedAtNotNull: check(
-        "inspection_report_name_interfaces_created_at_not_null",
+      inspectionObjectStandardsInspectionObjectCodeNotNull: check(
+        "inspection_object_standards_inspection_object_code_not_null",
+        sql`NOT NULL inspection_object_code`,
+      ),
+      inspectionObjectStandardsInspectionStandardCodeNotNull: check(
+        "inspection_object_standards_inspection_standard_code_not_null",
+        sql`NOT NULL inspection_standard_code`,
+      ),
+      inspectionObjectStandardsRoleNotNull: check(
+        "inspection_object_standards_role_not_null",
+        sql`NOT NULL role`,
+      ),
+      inspectionObjectStandardsCreatedAtNotNull: check(
+        "inspection_object_standards_created_at_not_null",
         sql`NOT NULL created_at`,
       ),
-      inspectionReportNameInterfacesUpdatedAtNotNull: check(
-        "inspection_report_name_interfaces_updated_at_not_null",
+      inspectionObjectStandardsUpdatedAtNotNull: check(
+        "inspection_object_standards_updated_at_not_null",
         sql`NOT NULL updated_at`,
       ),
     };
@@ -1501,7 +1501,7 @@ export const inspectionCalculationMethods = pgTable(
   {
     inspectionObjectCode: text("inspection_object_code").notNull(),
     inspectionParameterCode: text("inspection_parameter_code").notNull(),
-    testingStandardCode: text("testing_standard_code"),
+    testingStandardCode: text("testing_standard_code").notNull(),
     reportNameCode: text("report_name_code"),
     algorithmType: text("algorithm_type").default("manual").notNull(),
     specimenCount: integer("specimen_count").default(1).notNull(),
@@ -1523,6 +1523,11 @@ export const inspectionCalculationMethods = pgTable(
         "btree",
         table.inspectionObjectCode.asc().nullsLast().op("text_ops"),
       ),
+      calcRuleStandardFk: foreignKey({
+        columns: [table.testingStandardCode],
+        foreignColumns: [inspectionStandards.code],
+        name: "calc_rule_standard_fk",
+      }),
       calcRuleObjectFk: foreignKey({
         columns: [table.inspectionObjectCode],
         foreignColumns: [inspectionObjects.code],
@@ -1533,18 +1538,17 @@ export const inspectionCalculationMethods = pgTable(
         foreignColumns: [inspectionParameters.code],
         name: "calc_rule_parameter_fk",
       }).onDelete("cascade"),
-      calcRuleStandardFk: foreignKey({
-        columns: [table.testingStandardCode],
-        foreignColumns: [inspectionStandards.code],
-        name: "calc_rule_standard_fk",
-      }).onDelete("set null"),
       calcRuleReportFk: foreignKey({
         columns: [table.reportNameCode],
         foreignColumns: [inspectionReportNames.code],
         name: "calc_rule_report_fk",
       }).onDelete("set null"),
       inspectionCalculationRulesPkey: primaryKey({
-        columns: [table.inspectionObjectCode, table.inspectionParameterCode],
+        columns: [
+          table.inspectionObjectCode,
+          table.inspectionParameterCode,
+          table.testingStandardCode,
+        ],
         name: "inspection_calculation_rules_pkey",
       }),
       ckCalcAlgorithmType: check(
@@ -1578,6 +1582,10 @@ export const inspectionCalculationMethods = pgTable(
       inspectionCalculationMethodsUpdatedAtNotNull: check(
         "inspection_calculation_methods_updated_at_not_null",
         sql`NOT NULL updated_at`,
+      ),
+      inspectionCalculationMethodsTestingStandardCodeNotNull: check(
+        "inspection_calculation_methods_testing_standard_code_not_null",
+        sql`NOT NULL testing_standard_code`,
       ),
     };
   },

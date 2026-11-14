@@ -3,6 +3,9 @@
 //   1. `.default(')` → `.default('')`：pull 对「text NOT NULL DEFAULT ''」列丢引号，
 //      产物是空模板串 `.default(')`，随机炸 typecheck/运行时。
 //   2. 删掉 import 里未使用的 `sql`（pull 只有在用到 sql`` 时才需要它）。
+//   3. 回调参数 unused `table`：pull 对只有 check 约束（无索引）的表也生成
+//      `(table) =>`，body 不引用 table，eslint no-unused-vars 红——改 `()`。
+//      （手写基线形状即 `() =>`；批H 2026-11-14 pull 重拉后 L2 首次暴露。）
 // 幂等：已修过的文件再跑一遍是 no-op。由 scripts/pull-schema.sh step 3 自动调用。
 //
 // 已知不修（pull 保真度限制，ORM 查询无感）：约束名 param_interfaces_pkey 等
@@ -44,6 +47,36 @@ if (!usesSqlBeyondImport) {
   if (hits) {
     src = src.replace(standalone, "");
     fixes += hits.length;
+  }
+}
+
+// 3) 未使用的回调参数 `table` → `()`（逐个回调做花括号配平，只改 body 不引用 table 的）
+{
+  const marker = "\n  (table) => {";
+  const edits = [];
+  let idx = src.indexOf(marker);
+  while (idx !== -1) {
+    const bodyStart = idx + marker.length;
+    let depth = 1;
+    let i = bodyStart;
+    while (depth > 0 && i < src.length) {
+      const ch = src[i++];
+      if (ch === "{") depth++;
+      else if (ch === "}") depth--;
+    }
+    const body = src.slice(bodyStart, i - 1);
+    if (!/\btable\b/.test(body)) {
+      edits.push([idx, idx + marker.length]);
+      idx = src.indexOf(marker, i);
+    } else {
+      idx = src.indexOf(marker, i);
+    }
+  }
+  // 从尾部往前替换，前面的下标不失效
+  for (let k = edits.length - 1; k >= 0; k--) {
+    const [s, e] = edits[k];
+    src = src.slice(0, s) + "\n  () => {" + src.slice(e);
+    fixes += 1;
   }
 }
 

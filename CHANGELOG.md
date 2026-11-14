@@ -20,6 +20,16 @@
   IP-0554 四表零行、无 seed注 remark。全门双仓 L0-L5 绿。
   同步清单：shared 仓 5 种子 + assets 模板 byte-equal 回放（a7a5f0e / 355f088 / 9dd8c3a）；
   lab-react / lab-vue 模板 parity 回放（7af221e / c6bedf6）。
+- fix(review): 批H 终审 fix pass 两件（Important 全修，全门 exit 0）：① V018 schema 收链——
+  `pull:schema` 重拉 `src/db/schema.ts` 对齐迁移 0009（calc 三列 PK / `testing_standard_code`
+  NOT NULL / FK 无 onDelete=no action），并给 `fix-pulled-schema.mjs` 新增第 3 类修复
+  （check-only 表回调 `(table)`→`()` 共 8 处——pull 对无索引表也生成带参回调，eslint
+  no-unused-vars 红，手写基线形状即 `()`）；② 删除被 calc 引用的标准码 409 契约面——
+  `DELETE /api/inspection/standards/:code` 对 PG `23503` 映射
+  `409 {code:"STANDARD_IN_USE"}`（照 receipts 23503→400 先例，不再裸抛 500），
+  `tests/api/standards-delete-fk-pg.test.ts` 自播 marker 种子先红（裸 23503 外抛）后绿，
+  pg 组 16/16。Deferred minors：③≥400MPa 测试锚缺失一行用例 / ④tech-req 变体坍缩
+  runtime 后果未文档化 / ⑤迁移 0009 尾换行 cosmetic。
 - feat(seeds): 批G 人裁落点——两链 `--write` 放行收批（2026-11-14 人裁：现行形状）。
   tech-req acceptedNew=3（IP-0217 细度≥350 / IP-0001 凝结时间 manual / IP-0002 安定性
   string，JC/T 600-2010，verified）/ rejected=19（全 SANITY_INVALID 小数类，V014 挂账

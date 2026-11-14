@@ -41,6 +41,15 @@ export async function DELETE(req: NextRequest, { params }: { params: { code: str
     return noContent();
   } catch (e) {
     if (isDbUnavailable(e)) return dbUnavailable();
+    // V018（批H 2026-11-14）：calc_rule_standard_fk 自 set null 改 no action——
+    // 删除仍被 calc 规则引用的标准码由 DB 23503 阻断（行为变更见 shared CHANGELOG），
+    // 此处映射 409 契约面（照 receipts 23503→400 先例），不裸抛 500。
+    if ((e as { code?: string }).code === "23503") {
+      return NextResponse.json(
+        { code: "STANDARD_IN_USE", message: "标准仍被计算规则引用，先解除引用再删除" },
+        { status: 409 },
+      );
+    }
     throw e;
   }
 }
