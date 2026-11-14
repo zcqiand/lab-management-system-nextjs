@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(seeds): **B1 Phase2 Task7 dump-db 退役 + seed-from-snapshot 读面切单源**——
+  `scripts/seed-from-snapshot.mjs` 读面 `src/seeds` → `../lab-management-system-shared/seeds/`
+  （--dry-run 26 表计划实证 exit 0；现行面 92 brands/359 grades）；DATABASE_URL fallback
+  （lab_prod 直连兜底）退役改 fail-fast（ADR-0019）；头注释对照 seed-db.mjs upsert 语义
+  （本脚本=恒 TRUNCATE 全量，prod bootstrap/灾备专用）。scripts/dump-db.mjs 物理删除挂账人批
+  （pre_bash_guard scripts/ 写保护，与 seed-db.ts 同批收官清单）；ARCHITECTURE scripts/ 树
+  摘 dump-db/seed-db.ts 两行；4 处 stale 注释（require-tenant/setup/contracts-pg/receipts-pg）
+  指向改 shared/scripts/seed-db.mjs。
 - feat(seeds): **B1 Phase2 Task6 灌库链换血收官**——① `seed:db` 薄壳化：`node
   --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs`
   （TS 灌库链退役，scripts/seed-db.ts 死代码零消费已实证、物理删除挂账人批——
