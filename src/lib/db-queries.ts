@@ -1093,3 +1093,95 @@ export async function deleteContractDb(tenantId: string, id: string): Promise<bo
     .returning();
   return rows.length > 0;
 }
+
+// ———— inspection/links 4 junction 域（B1 Phase3：msw fixtures 数组 → PG 迁移）————
+//
+// 语义真相源 = 各 links route.ts 现行为（wrapLinks / linkDelete，api-helpers）+
+// report-names links PG 先例（createReportNameLinkDb onConflictDoNothing 幂等）。
+// 四域 junction 表均全局共享无 tenant 列（2026-11-09 shared 六裁定同族）。
+export type InspectionLinkDomain =
+  | "object-parameter"
+  | "object-standard"
+  | "specialty-object"
+  | "standard-parameter";
+
+const INSPECTION_LINK_TABLES: Record<InspectionLinkDomain, PgTable> = {
+  "object-parameter": schema.inspectionObjectParameters,
+  "object-standard": schema.inspectionObjectStandards,
+  "specialty-object": schema.inspectionSpecialtyObjects,
+  "standard-parameter": schema.inspectionStandardParameters,
+};
+
+/** junction 行 → DTO：toDto + null 键剔除（dictRowToDto 同款——fixtures JSON 契约
+ * 无 null 值，DB 出库 null 删键保证响应键集与 fixture 版一致）。 */
+function linkRowToDto(row: Row): Row {
+  const dto = toDto(row);
+  for (const k of Object.keys(dto)) {
+    if (dto[k] === null || dto[k] === undefined) delete dto[k];
+  }
+  return dto;
+}
+
+export interface InspectionLinksPage {
+  items: Row[];
+  total: number;
+  page: number;
+  pageSize: number;
+}
+
+/** list：query 键 → camel 属性列等值过滤（wrapLinks 同语义；aliases 处理
+ * msw handler 参数别名，如 standard-parameter 的 standardCode→inspectionStandardCode）。
+ * 响应 = wrapLinks 4 字段 {items,total,page,pageSize}：total=过滤后长度、无切片，
+ * page 缺省 1、pageSize 缺省=items.length（num()：有限且>0 才认，空集 0——
+ * 2026-11-01 CT live 四方收口，禁 || 1 兜底）。 */
+export async function listInspectionLinksDb(
+  domain: InspectionLinkDomain,
+  query: URLSearchParams,
+  aliases: Record<string, string> = {},
+): Promise<InspectionLinksPage> {
+  const t = INSPECTION_LINK_TABLES[domain];
+  const conds = Array.from(query.keys())
+    .map((k) => [aliases[k] ?? k, query.get(k)] as const)
+    .filter(([k, v]) => v !== null && k in t)
+    .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
+  const rows = (
+    conds.length
+      ? await db.select().from(t).where(and(...conds))
+      : await db.select().from(t)
+  ) as Row[];
+  const items = rows.map(linkRowToDto);
+  const n = (v: string | null, fallback: number) => {
+    const p = Number(v);
+    return Number.isFinite(p) && p > 0 ? p : fallback;
+  };
+  const page = n(query.get("page"), 1);
+  const pageSize = n(query.get("pageSize"), items.length);
+  return { items, total: items.length, page, pageSize };
+}
+
+/** junction POST：msw 版是裸 push（204 恒定）；PG 主键冲突按幂等 upsert 处理仍 204。
+ * body 键集过滤到表列（camel 属性），created_at/updated_at 落 DB defaultNow。 */
+export async function createInspectionLinkDb(
+  domain: InspectionLinkDomain,
+  dto: Row,
+): Promise<void> {
+  const t = INSPECTION_LINK_TABLES[domain];
+  const vals = Object.fromEntries(
+    Object.entries(dto).filter(([k]) => k in t),
+  );
+  await db.insert(t).values(vals as never).onConflictDoNothing();
+}
+
+/** junction DELETE：query 全键等值删（未命中也幂等 204，由路由层持有）。
+ * msw linkDelete 删首个全键匹配行；PG junction PK 下全键匹配至多一行，语义等价。 */
+export async function deleteInspectionLinkDb(
+  domain: InspectionLinkDomain,
+  query: URLSearchParams,
+): Promise<void> {
+  const t = INSPECTION_LINK_TABLES[domain];
+  const conds = Array.from(query.keys())
+    .filter((k) => k in t)
+    .map((k) => eq(t[k as keyof typeof t] as PgColumn, query.get(k) as string));
+  if (conds.length === 0) return;
+  await db.delete(t).where(and(...conds));
+}
