@@ -1,50 +1,84 @@
-// M04.F05 技术要求（复合主键 object+parameter+judgmentStandard）。
+// M04.F05 技术要求（平台级编目，无租户列=认证但全局，R6-3；mock 版按行 tenantId
+// 过滤是 fixtures 时代形状，PG 面退役——springboot @IdClass「平台级无 tenant_id」同语义）。
 // GET  /api/technical-requirements?inspectionObjectCode=&inspectionParameterCode=&judgmentStandardCode=
-//      → TechnicalRequirement[]（裸数组，不分页 —— SSOT listTechnicalRequirements 返数组，
-//        T11 live 四方比对实证：nextjs 曾包 {items,...} 信封，「list 应是数组」红）
-// POST /api/technical-requirements → 201
-//
-// T11(2026-09-16)：数据源必须走 fixtures-runtime 的 globalThis 单例 —— 直接 import
-// fixtures 时每个路由 bundle 持有各自数组副本，POST 写进本 bundle 副本、[id] 与
-// 三段复合键路由读另一份 → PUT/DELETE 恒 404（live 四方实证）。
+//      → TechnicalRequirement[]（裸数组，不分页 —— SSOT listTechnicalRequirements 返数组）
+// POST /api/technical-requirements → 201；dup 3 键 → 400「已存在」；
+//      缺 comparison → 400 指名必填（DB NN 无默认，fail-fast 禁兜底，R6-2；
+//      CT write body 补齐挂账收官批）
+// B1 Phase3 9a 批6：数据源 msw fixtures 单例 → PG（db-queries-calc-techreq）。
 
 import { NextRequest, NextResponse } from "next/server";
-import { techReqArr, techReqId } from "@/lib/fixtures-runtime";
-import { qp, NOW } from "@/lib/api-helpers";
 import { requireTenant } from "@/lib/auth/require-tenant";
+import { createTechReqDb, isDbUnavailable, listTechReqDb } from "@/lib/db-queries";
+import { qp, NOW } from "@/lib/api-helpers";
 
 export async function GET(req: NextRequest) {
-  // token 化（2026-09-23 P3）：fixtures 行自带 tenantId，按 token 租户过滤
-  // （SSO 世界不镜像 tech_req —— 三端 SSO 世界天然一致为空，计划已固化）
   const auth = requireTenant(req);
   if (auth instanceof NextResponse) return auth;
   const url = qp(req);
-  const obj = url.get("inspectionObjectCode");
-  const param = url.get("inspectionParameterCode");
-  const std = url.get("judgmentStandardCode");
-  let items = techReqArr()
-    .filter((r) => r["tenantId"] === auth.tenantId)
-    .map((r): Record<string, unknown> => ({
-      ...r,
-      id: techReqId(r),
-    }));
-  if (obj) items = items.filter((r) => r["inspectionObjectCode"] === obj);
-  if (param) items = items.filter((r) => r["inspectionParameterCode"] === param);
-  if (std) items = items.filter((r) => r["judgmentStandardCode"] === std);
-  return NextResponse.json(items);
+  try {
+    const items = await listTechReqDb({
+      inspectionObjectCode: url.get("inspectionObjectCode") ?? undefined,
+      inspectionParameterCode: url.get("inspectionParameterCode") ?? undefined,
+      judgmentStandardCode: url.get("judgmentStandardCode") ?? undefined,
+    });
+    return NextResponse.json(items);
+  } catch (e) {
+    if (isDbUnavailable(e)) {
+      return NextResponse.json(
+        { code: "SERVICE_UNAVAILABLE", message: "数据库不可用" },
+        { status: 503 },
+      );
+    }
+    throw e;
+  }
 }
 
 export async function POST(req: NextRequest) {
-  // ADR-0019：租户 stamp 取 token claim，不信任 body.tenantId（放 ...body 后恒胜）
   const auth = requireTenant(req);
   if (auth instanceof NextResponse) return auth;
+  const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
+  // R6-2：comparison NN 无默认，缺列无法落库——400 指名（fail-fast）
+  if (!body.comparison) {
+    return NextResponse.json(
+      { code: "VALIDATION_ERROR", message: "comparison 必填（库列非空）" },
+      { status: 400 },
+    );
+  }
   const entry = {
+    valueType: "numeric",
+    judgmentMode: "manual",
+    verificationStatus: "draft",
+    sortOrder: 0,
     createdAt: NOW(),
     updatedAt: NOW(),
-    ...((await req.json().catch(() => ({}))) as object),
-    tenantId: auth.tenantId,
-  } as Record<string, unknown>;
-  entry["id"] = techReqId(entry);
-  techReqArr().push(entry);
-  return NextResponse.json(entry, { status: 201 });
+    ...body,
+  };
+  try {
+    const created = await createTechReqDb(entry);
+    if (created === false) {
+      return NextResponse.json(
+        {
+          code: "VALIDATION_ERROR",
+          message: "技术要求已存在（object+parameter+standard）",
+        },
+        { status: 400 },
+      );
+    }
+    return NextResponse.json(
+      {
+        ...created,
+        id: `tr-${created.inspectionObjectCode}-${created.inspectionParameterCode}-${created.judgmentStandardCode}`,
+      },
+      { status: 201 },
+    );
+  } catch (e) {
+    if (isDbUnavailable(e)) {
+      return NextResponse.json(
+        { code: "SERVICE_UNAVAILABLE", message: "数据库不可用" },
+        { status: 503 },
+      );
+    }
+    throw e;
+  }
 }

@@ -5,7 +5,7 @@
 // B1 Phase3 9a 批3：数据源 msw fixtures 数组 → PG（db-queries samples 域）。
 import { NextRequest, NextResponse } from "next/server";
 
-import { getSampleDb, isDbUnavailable, updateSampleExtDb } from "@/lib/db-queries";
+import { isDbUnavailable, updateSampleExtDb } from "@/lib/db-queries";
 import { badRequest, notFound } from "@/lib/api-helpers";
 import { requireTenant } from "@/lib/auth/require-tenant";
 
