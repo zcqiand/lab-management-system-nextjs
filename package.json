@@ -20,7 +20,8 @@
     "borrow:pg:sibling": "node scripts/borrow-from-nextjs-pg.mjs",
     "pull:schema": "bash scripts/pull-schema.sh",
     "fix:schema": "node scripts/fix-pulled-schema.mjs",
-    "seed:db": "tsx --env-file-if-exists=.env scripts/seed-db.ts",
+    "seed:db": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs",
+    "seed:check": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-drift-check.mjs",
     "tech-req:import": "tsx --env-file-if-exists=.env scripts/tech-req-pipeline.ts",
     "calc-method:import": "tsx --env-file-if-exists=.env scripts/calc-method-import.ts",
     "interface-config:import": "tsx --env-file-if-exists=.env scripts/interface-config-import.ts"
