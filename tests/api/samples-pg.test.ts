@@ -128,9 +128,13 @@ describe("samples db-queries（pg, lab_test）", { timeout: 90_000 }, () => {
     expect(patched!.sampleName).toBe("改了名");
     expect(patched!.id).toBe("__samples_pg_test_S4");
     expect(patched!.tenantId).toBe(TENANT);
-    expect((await getSampleDb(TENANT, "__samples_pg_test_S4"))!.sampleName).toBe("改了名");
+    expect((await getSampleDb(TENANT, "__samples_pg_test_S4"))!.sampleName).toBe(
+      "改了名",
+    );
     // 不存在 → null
-    expect(await updateSampleDb(TENANT, "__samples_pg_test_NOPE", { sampleName: "x" })).toBeNull();
+    expect(
+      await updateSampleDb(TENANT, "__samples_pg_test_NOPE", { sampleName: "x" }),
+    ).toBeNull();
 
     // delete：幂等 boolean
     expect(await deleteSampleDb(TENANT, "__samples_pg_test_S4")).toBe(true);
@@ -147,8 +151,12 @@ describe("samples db-queries（pg, lab_test）", { timeout: 90_000 }, () => {
     expect(replaced!.ext).toEqual({ c: "3" }); // 整体替换非 merge
     expect((await getSampleDb(TENANT, "__samples_pg_test_S5"))!.ext).toEqual({ c: "3" });
 
-    expect(await updateSampleExtDb(TENANT, "__samples_pg_test_NOPE", { x: "1" })).toBeNull();
+    expect(
+      await updateSampleExtDb(TENANT, "__samples_pg_test_NOPE", { x: "1" }),
+    ).toBeNull();
     // 他租户 claim = not-found 语义
-    expect(await updateSampleExtDb(OTHER_TENANT, "__samples_pg_test_S5", { x: "1" })).toBeNull();
+    expect(
+      await updateSampleExtDb(OTHER_TENANT, "__samples_pg_test_S5", { x: "1" }),
+    ).toBeNull();
   });
 });

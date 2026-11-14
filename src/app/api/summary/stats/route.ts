@@ -107,7 +107,8 @@ export async function GET(req: NextRequest) {
     // 报告产出量：按 reportCode + flowStatus 切分
     const generatedCount = rows.filter((r) => Boolean(r["reportCode"])).length;
     const pendingCount = byStatus("review") + byStatus("approval");
-    const issuedCount = byStatus("issuance") + byStatus("archived") + byStatus("completed");
+    const issuedCount =
+      byStatus("issuance") + byStatus("archived") + byStatus("completed");
     const reportOutputByStatus = {
       generated: generatedCount,
       pending: pendingCount,
@@ -142,7 +143,8 @@ export async function GET(req: NextRequest) {
       receiptCount: rows.length,
       sampleCount: stats.sampleCount,
       reportCountByStatus: {
-        draft: byStatus("receiving") + byStatus("task_assignment") + byStatus("data_entry"),
+        draft:
+          byStatus("receiving") + byStatus("task_assignment") + byStatus("data_entry"),
         reviewing: byStatus("review") + byStatus("approval"),
         issued: issuedCount,
       },

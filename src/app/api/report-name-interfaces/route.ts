@@ -8,10 +8,7 @@
 
 import { NextRequest, NextResponse } from "next/server";
 import { requireTenant } from "@/lib/auth/require-tenant";
-import {
-  createInterfaceDictDb,
-  listInterfaceDictDb,
-} from "@/lib/db-queries";
+import { createInterfaceDictDb, listInterfaceDictDb } from "@/lib/db-queries";
 import { pageOf, num, NOW, qp } from "@/lib/api-helpers";
 
 export async function GET(req: NextRequest) {

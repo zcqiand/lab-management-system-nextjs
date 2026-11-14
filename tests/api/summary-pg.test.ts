@@ -7,10 +7,7 @@
 // FK 链自播：contracts → inspection_report_names → sample_receipts → samples。
 import { describe, it, expect, beforeAll, afterAll } from "vitest";
 import postgres from "postgres";
-import {
-  listSummaryReceiptsDb,
-  getSummaryStatsDb,
-} from "@/lib/db-queries";
+import { listSummaryReceiptsDb, getSummaryStatsDb } from "@/lib/db-queries";
 
 const DATABASE_URL =
   process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54321/lab_test";
@@ -88,9 +85,9 @@ describe("summary db-queries（pg, lab_test）", { timeout: 90_000 }, () => {
     expect(byCat.map((r) => r.id).sort()).toEqual(
       [MARK + "R1", MARK + "R2", MARK + "R3"].sort(),
     ); // 三行同为 CAT
-    expect(await listSummaryReceiptsDb(OTHER_TENANT).then((r) => r.map((x) => x.id))).toEqual([
-      MARK + "R4",
-    ]);
+    expect(
+      await listSummaryReceiptsDb(OTHER_TENANT).then((r) => r.map((x) => x.id)),
+    ).toEqual([MARK + "R4"]);
     // DTO 键：camelCase + flowStatus 在场（route 层漏斗依赖）
     expect(all[0]).toHaveProperty("flowStatus");
     expect(all[0]).toHaveProperty("commissionCode");
