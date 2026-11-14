@@ -3,7 +3,7 @@
 // 声明的依赖维度内——依赖表来自标准分析（GB 1499.2-2024 表4/6/7 原文），
 // 不是猜的。本次 spec=Φ22/grade=一级 污染（存活 4 个月）即无此门所致。
 import { describe, expect } from "vitest";
-import { checkDimensionDeps } from "../../src/seeds/parameter-dimension-deps";
+import { checkDimensionDeps } from "../../src/lib/parameter-dimension-deps";
 import { loadSharedSeedCamel, loadSharedSeedRaw } from "../helpers/shared-seeds";
 import { fnTest } from "../fn";
 
