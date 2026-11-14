@@ -3,6 +3,10 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- chore(seeds): **B1 Phase3 Task 11 回放（react 仓落地）**——react data-entry 三文件撤
+  `@/data/generated` bundle 快照改 orval SDK 取数（本仓 9b 同构移植，axios `.data`
+  解包 + init 双 init 函数形状）。本仓代码零改动，仅回放记录；extFields 补录退化 +
+  vue 仓同步挂账说明见 react CHANGELOG 同日条。
 - chore(seeds): **B1 Phase2 Task7 dump-db 退役 + seed-from-snapshot 读面切单源**——
   `scripts/seed-from-snapshot.mjs` 读面 `src/seeds` → `../lab-management-system-shared/seeds/`
   （--dry-run 26 表计划实证 exit 0；现行面 92 brands/359 grades）；DATABASE_URL fallback
