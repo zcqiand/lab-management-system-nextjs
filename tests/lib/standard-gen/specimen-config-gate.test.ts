@@ -53,14 +53,17 @@ const manifest = (over: Partial<SpecimenManifest> = {}): SpecimenManifest => ({
 });
 
 /** 门输入的种子侧 bundle（现行行/FK 码集，纯函数零 IO） */
-const seedBundle = (over: Parameters<typeof runSpecimenConfigGate>[1] = {} as never) => ({
-  interfaces: [],
-  links: [],
-  reportNameCodes: ["RN-102-1"],
-  objectCodes: ["OBJ-SP01-P1"],
-  dictionaries: { brands: [], grades: [], models: [], specs: [] },
-  ...over,
-});
+const seedBundle = (over: Partial<Parameters<typeof runSpecimenConfigGate>[1]> = {}) =>
+  ({
+    interfaces: [],
+    links: [],
+    reportNameCodes: ["RN-102-1"],
+    objectCodes: ["OBJ-SP01-P1"],
+    dictionaries: { brands: [], grades: [], models: [], specs: [] },
+    ...over,
+  }) as ReturnType<typeof runSpecimenConfigGate> extends never
+    ? never
+    : Parameters<typeof runSpecimenConfigGate>[1];
 
 function firstRejection(result: { rejected: { reason: string; detail: string }[] }) {
   const rej = result.rejected[0];
@@ -75,11 +78,25 @@ describe("runSpecimenConfigGate 正常面", () => {
         iface({
           fields: [
             field(),
-            field({ field: "curingCondition", label: "养护条件", type: "select", required: false, options: ["自然养护", "蒸汽养护"], defaultValue: "自然养护", source: "养护台账" }),
+            field({
+              field: "curingCondition",
+              label: "养护条件",
+              type: "select",
+              required: false,
+              options: ["自然养护", "蒸汽养护"],
+              defaultValue: "自然养护",
+              source: "养护台账",
+            }),
           ],
         }),
       ],
-      links: [link(), link({ report_name_code: "RN-102-2", report_name_interface_code: "sri-rebar-mech" })],
+      links: [
+        link(),
+        link({
+          report_name_code: "RN-102-2",
+          report_name_interface_code: "sri-rebar-mech",
+        }),
+      ],
       dictionaries: {
         brands: [dictEntry()],
         grades: [dictEntry({ name: "C30", sort_order: 2, source: "GB/T 50081 分级" })],
@@ -100,7 +117,9 @@ describe("runSpecimenConfigGate 正常面", () => {
     // required=false 视同缺省：不落 required 键（回放基线全 skip 的深等前提）
     expect(JSON.stringify(normalized.config)).not.toContain("required");
     // select defaultValue 保留
-    const fields = (normalized.config as { fields: { field: string; defaultValue?: string }[] }).fields;
+    const fields = (
+      normalized.config as { fields: { field: string; defaultValue?: string }[] }
+    ).fields;
     expect(fields[1]?.defaultValue).toBe("自然养护");
     // links 一 interface 多 RN 挂接合法（多对一）
     expect(result.enabled.links).toHaveLength(2);
@@ -125,38 +144,60 @@ describe("runSpecimenConfigGate 正常面", () => {
 describe("runSpecimenConfigGate 六门反例", () => {
   it("③溯源门：field.source 缺失 → SPECIMEN_SOURCE_MISSING", () => {
     const bad = field({ source: "" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(result.enabled.interfaces).toHaveLength(0);
     expect(firstRejection(result).reason).toBe("SPECIMEN_SOURCE_MISSING");
   });
 
   it("④schema 门：select options 空数组 → SPECIMEN_SCHEMA_INVALID", () => {
     const bad = field({ type: "select", options: [], source: "焊工证" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
   });
 
   it("⑤schema 门：defaultValue 落在 input → SPECIMEN_SCHEMA_INVALID（仅 select）", () => {
     const bad = field({ defaultValue: "x" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
   });
 
   it("⑥schema 门：select defaultValue ∉ options → SPECIMEN_SCHEMA_INVALID", () => {
-    const bad = field({ type: "select", options: ["自然养护"], defaultValue: "蒸汽养护", source: "养护台账" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const bad = field({
+      type: "select",
+      options: ["自然养护"],
+      defaultValue: "蒸汽养护",
+      source: "养护台账",
+    });
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
   });
 
   it("⑦schema 门：required 非布尔 → SPECIMEN_SCHEMA_INVALID", () => {
     const bad = field({ required: "yes" as unknown as boolean });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
   });
 
   it("⑧schema 门：interface 内 field 键重复 → SPECIMEN_SCHEMA_INVALID", () => {
     const result = runSpecimenConfigGate(
-      manifest({ interfaces: [iface({ fields: [field(), field({ label: "重复键" })] })] }),
+      manifest({
+        interfaces: [iface({ fields: [field(), field({ label: "重复键" })] })],
+      }),
       seedBundle(),
     );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
@@ -164,19 +205,28 @@ describe("runSpecimenConfigGate 六门反例", () => {
 
   it("⑨schema 门：type 四枚举外 → SPECIMEN_SCHEMA_INVALID", () => {
     const bad = field({ type: "date" as SpecimenFieldDef["type"] });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_SCHEMA_INVALID");
   });
 
   it("⑩边界门：样品事实键黑名单 sampleModel → SPECIMEN_BOUNDARY_INVALID", () => {
     const bad = field({ field: "sampleModel" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_BOUNDARY_INVALID");
   });
 
   it("⑪边界门：field 对象带 formula 键 → SPECIMEN_BOUNDARY_INVALID（纯采集面）", () => {
     const bad = { ...field(), formula: "Rm=F/A" } as unknown as SpecimenFieldDef;
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_BOUNDARY_INVALID");
   });
 
@@ -190,7 +240,10 @@ describe("runSpecimenConfigGate 六门反例", () => {
 
   it("⑬命名门：field 非 camelCase → SPECIMEN_CODE_INVALID", () => {
     const bad = field({ field: "QualityCertNo" });
-    const result = runSpecimenConfigGate(manifest({ interfaces: [iface({ fields: [bad] })] }), seedBundle());
+    const result = runSpecimenConfigGate(
+      manifest({ interfaces: [iface({ fields: [bad] })] }),
+      seedBundle(),
+    );
     expect(firstRejection(result).reason).toBe("SPECIMEN_CODE_INVALID");
   });
 
@@ -231,7 +284,9 @@ describe("runSpecimenConfigGate 字典四门反例（§3b）", () => {
 
   it("⑱字典存在门：inspection_object_code 不在 objects 种子 → SPECIMEN_DICT_TARGET_MISSING", () => {
     const result = runSpecimenConfigGate(
-      manifest({ dictionaries: { brands: [dictEntry({ inspection_object_code: "OBJ-GHOST" })] } }),
+      manifest({
+        dictionaries: { brands: [dictEntry({ inspection_object_code: "OBJ-GHOST" })] },
+      }),
       seedBundle(),
     );
     expect(firstRejection(result).reason).toBe("SPECIMEN_DICT_TARGET_MISSING");
@@ -258,7 +313,17 @@ describe("runSpecimenConfigGate 字典四门反例（§3b）", () => {
       }),
       seedBundle({
         dictionaries: {
-          brands: [{ code: "BR-OBJ-SP01-P1-1", inspection_object_code: "OBJ-SP01-P1", name: "某厂", remark: "", sort_order: 5, created_at: "t", updated_at: "t" }],
+          brands: [
+            {
+              code: "BR-OBJ-SP01-P1-1",
+              inspection_object_code: "OBJ-SP01-P1",
+              name: "某厂",
+              remark: "",
+              sort_order: 5,
+              created_at: "t",
+              updated_at: "t",
+            },
+          ],
           grades: [],
           models: [],
           specs: [],

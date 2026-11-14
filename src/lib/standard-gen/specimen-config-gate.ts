@@ -65,6 +65,8 @@ export interface SpecimenSeedRow {
 export interface SpecimenLinkSeedRow {
   report_name_code: string;
   report_name_interface_code: string;
+  created_at: string;
+  updated_at: string;
 }
 
 export interface SpecimenDictSeedRow {
@@ -178,7 +180,9 @@ function normalizeField(f: SpecimenFieldDef): Record<string, unknown> {
 }
 
 /** 单 field 校验（返回拒收 reason+detail；合法 → null） */
-function validateField(f: SpecimenFieldDef): { reason: SpecimenRejectionReason; detail: string } | null {
+function validateField(
+  f: SpecimenFieldDef,
+): { reason: SpecimenRejectionReason; detail: string } | null {
   if (typeof f.source !== "string" || f.source.trim() === "") {
     return {
       reason: "SPECIMEN_SOURCE_MISSING",
@@ -223,10 +227,7 @@ function validateField(f: SpecimenFieldDef): { reason: SpecimenRejectionReason; 
         detail: `field="${f.field}" select options 必带非空数组`,
       };
     }
-    if (
-      f.defaultValue !== undefined &&
-      !f.options.includes(f.defaultValue)
-    ) {
+    if (f.defaultValue !== undefined && !f.options.includes(f.defaultValue)) {
       return {
         reason: "SPECIMEN_SCHEMA_INVALID",
         detail: `field="${f.field}" defaultValue="${String(f.defaultValue)}" ∉ options`,
@@ -260,10 +261,7 @@ export function runSpecimenConfigGate(
 
   // ---- interface 行门 ----
   for (const entry of manifest.interfaces) {
-    const reject = (
-      reason: SpecimenRejectionReason,
-      detail: string,
-    ): void => {
+    const reject = (reason: SpecimenRejectionReason, detail: string): void => {
       rejected.push({ key: entry.code, reason, detail });
     };
 
@@ -279,7 +277,10 @@ export function runSpecimenConfigGate(
       !Array.isArray(entry.fields) ||
       entry.fields.length === 0
     ) {
-      reject("SPECIMEN_SCHEMA_INVALID", `code="${entry.code}" name/description/fields 基础形状缺失`);
+      reject(
+        "SPECIMEN_SCHEMA_INVALID",
+        `code="${entry.code}" name/description/fields 基础形状缺失`,
+      );
       continue;
     }
     // field 键 interface 内唯一
@@ -290,7 +291,10 @@ export function runSpecimenConfigGate(
       return false;
     });
     if (dupKey) {
-      reject("SPECIMEN_SCHEMA_INVALID", `code="${entry.code}" field 键重复: ${dupKey.field}`);
+      reject(
+        "SPECIMEN_SCHEMA_INVALID",
+        `code="${entry.code}" field 键重复: ${dupKey.field}`,
+      );
       continue;
     }
     // 逐 field 门
@@ -348,7 +352,10 @@ export function runSpecimenConfigGate(
     }
   }
   const enabledLinks = manifest.links.filter(
-    (l) => !rejected.some((r) => r.reason === "SPECIMEN_LINK_CONFLICT" && r.key === l.report_name_code),
+    (l) =>
+      !rejected.some(
+        (r) => r.reason === "SPECIMEN_LINK_CONFLICT" && r.key === l.report_name_code,
+      ),
   );
 
   // ---- 字典门（逐条独立判定）----

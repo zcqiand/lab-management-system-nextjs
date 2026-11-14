@@ -24,7 +24,8 @@
     "seed:check": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-drift-check.mjs",
     "tech-req:import": "tsx --env-file-if-exists=.env scripts/tech-req-pipeline.ts",
     "calc-method:import": "tsx --env-file-if-exists=.env scripts/calc-method-import.ts",
-    "interface-config:import": "tsx --env-file-if-exists=.env scripts/interface-config-import.ts"
+    "interface-config:import": "tsx --env-file-if-exists=.env scripts/interface-config-import.ts",
+    "specimen-config:import": "tsx --env-file-if-exists=.env scripts/specimen-config-import.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

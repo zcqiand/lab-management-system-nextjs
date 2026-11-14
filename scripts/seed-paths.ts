@@ -34,3 +34,27 @@ export const IFACE_SEED_PATH = resolve(
   "seeds",
   "inspection_param_interfaces.json",
 );
+/** 样品界面配置生成面（spec 2026-11-14-specimen-config-generation）：写落点四族 */
+export const SPECIMEN_IFACE_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_report_name_interfaces.json",
+);
+export const SPECIMEN_LINK_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_report_name_interface_links.json",
+);
+/** FK 源（只读腿）：report_names / objects 码集 */
+export const REPORT_NAMES_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_report_names.json",
+);
+export const OBJECTS_SEED_PATH = resolve(SHARED_ROOT, "seeds", "inspection_objects.json");
+export const SPECIMEN_DICT_SEED_PATHS = {
+  brands: resolve(SHARED_ROOT, "seeds", "inspection_brands.json"),
+  grades: resolve(SHARED_ROOT, "seeds", "inspection_grades.json"),
+  models: resolve(SHARED_ROOT, "seeds", "inspection_models.json"),
+  specs: resolve(SHARED_ROOT, "seeds", "inspection_specs.json"),
+} as const;
