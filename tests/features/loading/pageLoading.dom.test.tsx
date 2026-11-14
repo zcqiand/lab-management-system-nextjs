@@ -111,6 +111,16 @@ describe("页面级加载态（PageLoading 门控）", () => {
       http.get("*/api/summary/stats", () =>
         HttpResponse.json({ message: "stats unavailable" }, { status: 500 }),
       ),
+      // B1 后 vendor canned 无种子面（report-names 默认 handler 返回空）：
+      // 下拉选项断言需要的 RN-101 由 per-test 注入，不依赖退役镜像。
+      http.get("*/api/report-names", () =>
+        HttpResponse.json({
+          items: [{ id: "RN-101", code: "RN-101", name: "水泥" }],
+          total: 1,
+          page: 1,
+          pageSize: 200,
+        }),
+      ),
     );
     const { SummaryPage } = await import("@/features/summary/SummaryPage");
     mountWithQuery(<SummaryPage />);

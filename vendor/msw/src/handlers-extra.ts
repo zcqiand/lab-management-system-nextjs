@@ -6,12 +6,19 @@
 // Lab 是单租户：无 tenantId 路径参数；BASE = /api（无 v1）。
 import { http, HttpResponse } from "msw";
 import { jwtVerify } from "jose";
-import type { FlowStatus, FlowAction, CatalogEntry, TechnicalRequirement } from "./generated_ts_shim";
+import type {
+  FlowStatus,
+  FlowAction,
+  CatalogEntry,
+  TechnicalRequirement,
+} from "./generated_ts_shim";
 import { getAudience, getIssuer, getSigningKey, signAccessToken } from "./lib/jwt-signer";
 
 // ADR-0019：未登录态直打 = 401（与 2026-08-27 msw demo 兜底删除原则对齐）。
 // Bearer token 由 signAccessToken 签发，handler 用同一 key 验签；verify 失败 throw 401。
-async function requireBearer(request: Request): Promise<{ sub: string; tenant_id: string } | null> {
+async function requireBearer(
+  request: Request,
+): Promise<{ sub: string; tenant_id: string } | null> {
   const auth = request.headers.get("Authorization") ?? "";
   const token = auth.replace(/^Bearer\s+/, "");
   if (!token) return null;
@@ -119,7 +126,12 @@ function newId(prefix: string) {
 // 真后端从 token 的 tenant_id claim 解；msw 用模块常量模拟。
 const DEMO_PASSWORD = "dev123456";
 // 2026-09-02 契约收敛：dev 凭证与 saas seed（V016 alice）同源，四方统一（contract-test 依赖）。
-const DEMO_USER = { id: "USER-A", username: "alice", displayName: "管理员", roleCode: "admin" };
+const DEMO_USER = {
+  id: "USER-A",
+  username: "alice",
+  displayName: "管理员",
+  roleCode: "admin",
+};
 let currentTenantId = tenants[0]?.tenantId ?? "";
 
 // 菜单快照（msw 不真调 saas /me/menus，login 成功后写空数组占位 — 与
@@ -179,7 +191,6 @@ async function deleteOauthCode(code: string): Promise<void> {
 // （同源避开浏览器 CORS preflight）。saas 返回真实菜单数据，本仓不必再镜像。
 // saas 不可达时客户端 useSaasMenus() 自动降级到静态 MENU_TREE 兜底。
 
-
 export const authExtraHandlers = [
   http.post(`*${BASE}/auth/login`, async ({ request }) => {
     const body = (await request.json()) as { username?: string; password?: string };
@@ -218,7 +229,10 @@ export const authExtraHandlers = [
       );
     }
     return HttpResponse.json({
-      token: await signAccessToken({ sub: claims.sub, tenant_id: claims.tenant_id || currentTenantId }),
+      token: await signAccessToken({
+        sub: claims.sub,
+        tenant_id: claims.tenant_id || currentTenantId,
+      }),
       refreshToken: `lab-rt-${claims.sub}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`,
       user: DEMO_USER,
       tenants,
@@ -251,7 +265,10 @@ export const authExtraHandlers = [
     const body = (await request.json()) as { tenantId?: string };
     const tid = String(body.tenantId ?? "");
     if (!tenants.some((tn) => tn.tenantId === tid)) {
-      return HttpResponse.json({ code: "NOT_FOUND", message: "Tenant not found" }, { status: 404 });
+      return HttpResponse.json(
+        { code: "NOT_FOUND", message: "Tenant not found" },
+        { status: 404 },
+      );
     }
     currentTenantId = tid;
     return HttpResponse.json({
@@ -319,7 +336,8 @@ export const authExtraHandlers = [
       return HttpResponse.json(
         {
           code: "INVALID_REQUEST",
-          message: "OAuth 2.0 authorize: 缺必填字段（response_type/client_id/redirect_uri/state）",
+          message:
+            "OAuth 2.0 authorize: 缺必填字段（response_type/client_id/redirect_uri/state）",
         },
         { status: 400 },
       );
@@ -402,7 +420,10 @@ export const contractsExtraHandlers = [
     const keyword = url.searchParams.get("keyword") ?? "";
     let items = byTenant(contracts);
     if (status) items = items.filter((c) => c.status === status);
-    if (keyword) items = items.filter((c) => c.contractCode.includes(keyword) || c.projectName.includes(keyword));
+    if (keyword)
+      items = items.filter(
+        (c) => c.contractCode.includes(keyword) || c.projectName.includes(keyword),
+      );
     const page = Number(url.searchParams.get("page") ?? 1);
     const pageSize = Number(url.searchParams.get("pageSize") ?? 20);
     return HttpResponse.json(pageOf(items, page, pageSize));
@@ -481,7 +502,8 @@ export const receiptsExtraHandlers = [
       items = items.filter((r) => r.flowStatus === flowStatus);
     }
     if (contractId) items = items.filter((r) => r.contractId === contractId);
-    if (lastSubmittedBy) items = items.filter((r) => r.lastSubmittedBy === lastSubmittedBy);
+    if (lastSubmittedBy)
+      items = items.filter((r) => r.lastSubmittedBy === lastSubmittedBy);
     if (keyword) items = items.filter((r) => r.commissionCode.includes(keyword));
     // newest-first（家族约定，同 audit 列表 occurred_at DESC）：seed 由 flow-matrix
     // 派生 210 条，pageOf 截断后 page1-only 的列表视图看不到新建行——
@@ -540,7 +562,11 @@ export const receiptsExtraHandlers = [
   http.put(`${BASE}/receipts/:id/task`, async ({ params, request }) => {
     const r = getReceipt(String(params.id));
     if (!r) return notFound("Receipt not found");
-    const body = (await request.json()) as { assigneeId?: string; assigneeName?: string; plannedTestDate?: string };
+    const body = (await request.json()) as {
+      assigneeId?: string;
+      assigneeName?: string;
+      plannedTestDate?: string;
+    };
     Object.assign(r, body, { updatedAt: NOW() });
     return HttpResponse.json(r);
   }),
@@ -608,7 +634,9 @@ export const reportFlowExtraHandlers = [
   http.get(`${BASE}/receipts/flow/queue`, ({ request }) => {
     const url = new URL(request.url);
     const stage = url.searchParams.get("stage") as FlowStatus | null;
-    const items = stage ? sampleReceipts.filter((r) => r.flowStatus === stage) : sampleReceipts;
+    const items = stage
+      ? sampleReceipts.filter((r) => r.flowStatus === stage)
+      : sampleReceipts;
     const page = Number(url.searchParams.get("page") ?? 1);
     const pageSize = Number(url.searchParams.get("pageSize") ?? 20);
     return HttpResponse.json(pageOf(items, page, pageSize));
@@ -675,7 +703,11 @@ export const testRecordsExtraHandlers = [
     if (receiptId) {
       // receipt_id 不在 test_records 列上（fixtures/DB 都无），用 samples 反查 sampleId 集合
       // —— 与 src/app/api/test-records/route.ts:16-19 同款。data_entry+ 详情页靠这个出检测数据。
-      const sids = new Set(byTenant(samples).filter((s) => s.receiptId === receiptId).map((s) => s.id));
+      const sids = new Set(
+        byTenant(samples)
+          .filter((s) => s.receiptId === receiptId)
+          .map((s) => s.id),
+      );
       items = items.filter((t) => sids.has(t.sampleId));
     }
     const page = Number(url.searchParams.get("page") ?? 1);
@@ -736,7 +768,10 @@ export const testRecordsExtraHandlers = [
 // === M04.F06-F09 — Catalog CRUD (4 tables homomorphic) ===
 function catalogHandlers(
   plural: string,
-  ops: { list: (o?: string) => CatalogEntry[]; get: (c: string) => CatalogEntry | undefined },
+  ops: {
+    list: (o?: string) => CatalogEntry[];
+    get: (c: string) => CatalogEntry | undefined;
+  },
   arr: CatalogEntry[],
 ) {
   const base = `${BASE}/catalog/${plural}`;
@@ -901,11 +936,29 @@ function dictCrud<T extends { code: string }>(
 
 export const dictionaryExtraHandlers = [
   // M06.F01 专项（OpenAPI `Page<T>`，list 返 items+page+pageSize+total）
-  ...dictCrud(`${BASE}/inspection/specialties`, inspectionSpecialties as unknown as { code: string }[], getSpecialty as (c: string) => { code: string } | undefined, "Specialty", true),
+  ...dictCrud(
+    `${BASE}/inspection/specialties`,
+    inspectionSpecialties as unknown as { code: string }[],
+    getSpecialty as (c: string) => { code: string } | undefined,
+    "Specialty",
+    true,
+  ),
   // M06.F02 项目（OpenAPI `Page<T>`）
-  ...dictCrud(`${BASE}/inspection/objects`, inspectionObjects as unknown as { code: string }[], getObject as (c: string) => { code: string } | undefined, "Object", true),
+  ...dictCrud(
+    `${BASE}/inspection/objects`,
+    inspectionObjects as unknown as { code: string }[],
+    getObject as (c: string) => { code: string } | undefined,
+    "Object",
+    true,
+  ),
   // M06.F03 参数（OpenAPI `Page<T>`）
-  ...dictCrud(`${BASE}/inspection/parameters`, inspectionParameters as unknown as { code: string }[], getParameter as (c: string) => { code: string } | undefined, "Parameter", true),
+  ...dictCrud(
+    `${BASE}/inspection/parameters`,
+    inspectionParameters as unknown as { code: string }[],
+    getParameter as (c: string) => { code: string } | undefined,
+    "Parameter",
+    true,
+  ),
   // M06.F04 标准（带 query 过滤；不复用 dictCrud 因为它不支持 URL 参数；OpenAPI `Page<T>`）
   http.get(`${BASE}/inspection/standards`, ({ request }) => {
     const url = new URL(request.url);
@@ -939,11 +992,15 @@ export const dictionaryExtraHandlers = [
   http.put(`${BASE}/inspection/standards/:code`, async ({ params, request }) => {
     const e = getStandard(String(params.code));
     if (!e) return notFound("Standard not found");
-    Object.assign(e, (await request.json()) as Record<string, unknown>, { updatedAt: NOW() });
+    Object.assign(e, (await request.json()) as Record<string, unknown>, {
+      updatedAt: NOW(),
+    });
     return HttpResponse.json(e);
   }),
   http.delete(`${BASE}/inspection/standards/:code`, ({ params }) => {
-    const i = inspectionStandards.findIndex((s: { code: string }) => s.code === params.code);
+    const i = inspectionStandards.findIndex(
+      (s: { code: string }) => s.code === params.code,
+    );
     if (i < 0) return notFound("Standard not found");
     inspectionStandards.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -965,9 +1022,14 @@ export const dictionaryExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/inspection/links/specialty-object`, async ({ request }) => {
-    const b = (await request.json()) as { inspectionSpecialtyCode: string; inspectionObjectCode: string };
+    const b = (await request.json()) as {
+      inspectionSpecialtyCode: string;
+      inspectionObjectCode: string;
+    };
     const i = inspectionSpecialtyObjects.findIndex(
-      (l) => l.inspectionSpecialtyCode === b.inspectionSpecialtyCode && l.inspectionObjectCode === b.inspectionObjectCode,
+      (l) =>
+        l.inspectionSpecialtyCode === b.inspectionSpecialtyCode &&
+        l.inspectionObjectCode === b.inspectionObjectCode,
     );
     if (i >= 0) inspectionSpecialtyObjects.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -986,9 +1048,14 @@ export const dictionaryExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/inspection/links/object-parameter`, async ({ request }) => {
-    const b = (await request.json()) as { inspectionObjectCode: string; inspectionParameterCode: string };
+    const b = (await request.json()) as {
+      inspectionObjectCode: string;
+      inspectionParameterCode: string;
+    };
     const i = inspectionObjectParameters.findIndex(
-      (l) => l.inspectionObjectCode === b.inspectionObjectCode && l.inspectionParameterCode === b.inspectionParameterCode,
+      (l) =>
+        l.inspectionObjectCode === b.inspectionObjectCode &&
+        l.inspectionParameterCode === b.inspectionParameterCode,
     );
     if (i >= 0) inspectionObjectParameters.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1007,9 +1074,16 @@ export const dictionaryExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/inspection/links/object-standard`, async ({ request }) => {
-    const b = (await request.json()) as { inspectionObjectCode: string; inspectionStandardCode: string; role: string };
+    const b = (await request.json()) as {
+      inspectionObjectCode: string;
+      inspectionStandardCode: string;
+      role: string;
+    };
     const i = inspectionObjectStandards.findIndex(
-      (l) => l.inspectionObjectCode === b.inspectionObjectCode && l.inspectionStandardCode === b.inspectionStandardCode && l.role === b.role,
+      (l) =>
+        l.inspectionObjectCode === b.inspectionObjectCode &&
+        l.inspectionStandardCode === b.inspectionStandardCode &&
+        l.role === b.role,
     );
     if (i >= 0) inspectionObjectStandards.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1021,8 +1095,10 @@ export const dictionaryExtraHandlers = [
     const standardCode = url.searchParams.get("inspectionStandardCode");
     const parameterCode = url.searchParams.get("inspectionParameterCode");
     let items = inspectionStandardParameters;
-    if (standardCode) items = items.filter((l) => l.inspectionStandardCode === standardCode);
-    if (parameterCode) items = items.filter((l) => l.inspectionParameterCode === parameterCode);
+    if (standardCode)
+      items = items.filter((l) => l.inspectionStandardCode === standardCode);
+    if (parameterCode)
+      items = items.filter((l) => l.inspectionParameterCode === parameterCode);
     return HttpResponse.json(pageOf(items, 1, items.length || 1));
   }),
   http.post(`${BASE}/inspection/links/standard-parameter`, async ({ request }) => {
@@ -1030,9 +1106,14 @@ export const dictionaryExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/inspection/links/standard-parameter`, async ({ request }) => {
-    const b = (await request.json()) as { inspectionStandardCode: string; inspectionParameterCode: string };
+    const b = (await request.json()) as {
+      inspectionStandardCode: string;
+      inspectionParameterCode: string;
+    };
     const i = inspectionStandardParameters.findIndex(
-      (l) => l.inspectionStandardCode === b.inspectionStandardCode && l.inspectionParameterCode === b.inspectionParameterCode,
+      (l) =>
+        l.inspectionStandardCode === b.inspectionStandardCode &&
+        l.inspectionParameterCode === b.inspectionParameterCode,
     );
     if (i >= 0) inspectionStandardParameters.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1042,7 +1123,13 @@ export const dictionaryExtraHandlers = [
 // === M06.F05 计算方法 + M06.F07 报告名称 + M06.F08 参数界面 ===
 export const m06ExtraHandlers = [
   // 报告名称 CRUD（M06.F07，OpenAPI `Page<T>`）
-  ...dictCrud(`${BASE}/report-names`, inspectionReportNames as unknown as { code: string }[], getReportName as (c: string) => { code: string } | undefined, "ReportName", true),
+  ...dictCrud(
+    `${BASE}/report-names`,
+    inspectionReportNames as unknown as { code: string }[],
+    getReportName as (c: string) => { code: string } | undefined,
+    "ReportName",
+    true,
+  ),
   http.get(`${BASE}/report-names/:code`, ({ params }) => {
     const r = getReportName(String(params.code));
     return r ? HttpResponse.json(r) : notFound("ReportName not found");
@@ -1054,9 +1141,14 @@ export const m06ExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/report-names/links/object`, async ({ request }) => {
-    const b = (await request.json()) as { inspectionObjectCode: string; reportNameCode: string };
+    const b = (await request.json()) as {
+      inspectionObjectCode: string;
+      reportNameCode: string;
+    };
     const i = inspectionObjectReportNames.findIndex(
-      (l) => l.inspectionObjectCode === b.inspectionObjectCode && l.reportNameCode === b.reportNameCode,
+      (l) =>
+        l.inspectionObjectCode === b.inspectionObjectCode &&
+        l.reportNameCode === b.reportNameCode,
     );
     if (i >= 0) inspectionObjectReportNames.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1067,7 +1159,9 @@ export const m06ExtraHandlers = [
     const objectCode = url.searchParams.get("inspectionObjectCode");
     const reportNameCode = url.searchParams.get("reportNameCode");
     const items = inspectionObjectReportNames.filter(
-      (l) => (!objectCode || l.inspectionObjectCode === objectCode) && (!reportNameCode || l.reportNameCode === reportNameCode),
+      (l) =>
+        (!objectCode || l.inspectionObjectCode === objectCode) &&
+        (!reportNameCode || l.reportNameCode === reportNameCode),
     );
     return HttpResponse.json(pageOf(items, 1, items.length));
   }),
@@ -1077,7 +1171,9 @@ export const m06ExtraHandlers = [
     const reportNameCode = url.searchParams.get("reportNameCode");
     const role = url.searchParams.get("role");
     const items = inspectionReportNameStandards.filter(
-      (l) => (!reportNameCode || l.reportNameCode === reportNameCode) && (!role || l.role === role),
+      (l) =>
+        (!reportNameCode || l.reportNameCode === reportNameCode) &&
+        (!role || l.role === role),
     );
     return HttpResponse.json(pageOf(items, 1, items.length));
   }),
@@ -1086,9 +1182,16 @@ export const m06ExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/report-names/links/standard`, async ({ request }) => {
-    const b = (await request.json()) as { reportNameCode: string; inspectionStandardCode: string; role: string };
+    const b = (await request.json()) as {
+      reportNameCode: string;
+      inspectionStandardCode: string;
+      role: string;
+    };
     const i = inspectionReportNameStandards.findIndex(
-      (l) => l.reportNameCode === b.reportNameCode && l.inspectionStandardCode === b.inspectionStandardCode && l.role === b.role,
+      (l) =>
+        l.reportNameCode === b.reportNameCode &&
+        l.inspectionStandardCode === b.inspectionStandardCode &&
+        l.role === b.role,
     );
     if (i >= 0) inspectionReportNameStandards.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1099,7 +1202,10 @@ export const m06ExtraHandlers = [
     const reportNameCode = url.searchParams.get("reportNameCode");
     const inspectionParameterCode = url.searchParams.get("inspectionParameterCode");
     const items = inspectionReportNameParameters.filter(
-      (l) => (!reportNameCode || l.reportNameCode === reportNameCode) && (!inspectionParameterCode || l.inspectionParameterCode === inspectionParameterCode),
+      (l) =>
+        (!reportNameCode || l.reportNameCode === reportNameCode) &&
+        (!inspectionParameterCode ||
+          l.inspectionParameterCode === inspectionParameterCode),
     );
     return HttpResponse.json(pageOf(items, 1, items.length));
   }),
@@ -1108,9 +1214,14 @@ export const m06ExtraHandlers = [
     return new HttpResponse(null, { status: 204 });
   }),
   http.delete(`${BASE}/report-names/links/parameter`, async ({ request }) => {
-    const b = (await request.json()) as { reportNameCode: string; inspectionParameterCode: string };
+    const b = (await request.json()) as {
+      reportNameCode: string;
+      inspectionParameterCode: string;
+    };
     const i = inspectionReportNameParameters.findIndex(
-      (l) => l.reportNameCode === b.reportNameCode && l.inspectionParameterCode === b.inspectionParameterCode,
+      (l) =>
+        l.reportNameCode === b.reportNameCode &&
+        l.inspectionParameterCode === b.inspectionParameterCode,
     );
     if (i >= 0) inspectionReportNameParameters.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1127,28 +1238,49 @@ export const m06ExtraHandlers = [
     return HttpResponse.json(items);
   }),
   http.post(`${BASE}/calculation-methods`, async ({ request }) => {
-    const entry = { createdAt: NOW(), updatedAt: NOW(), ...((await request.json()) as object) } as never;
+    const entry = {
+      createdAt: NOW(),
+      updatedAt: NOW(),
+      ...((await request.json()) as object),
+    } as never;
     inspectionCalculationMethods.push(entry);
     return HttpResponse.json(entry, { status: 201 });
   }),
-  http.get(`${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`, ({ params }) => {
-    const r = getCalculationMethod(String(params.inspectionObjectCode), String(params.inspectionParameterCode));
-    return r ? HttpResponse.json(r) : notFound("CalculationMethod not found");
-  }),
-  http.put(`${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`, async ({ params, request }) => {
-    const r = getCalculationMethod(String(params.inspectionObjectCode), String(params.inspectionParameterCode));
-    if (!r) return notFound("CalculationMethod not found");
-    Object.assign(r, (await request.json()) as object, { updatedAt: NOW() });
-    return HttpResponse.json(r);
-  }),
-  http.delete(`${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`, ({ params }) => {
-    const i = inspectionCalculationMethods.findIndex(
-      (r) => r.inspectionObjectCode === params.inspectionObjectCode && r.inspectionParameterCode === params.inspectionParameterCode,
-    );
-    if (i < 0) return notFound("CalculationMethod not found");
-    inspectionCalculationMethods.splice(i, 1);
-    return new HttpResponse(null, { status: 204 });
-  }),
+  http.get(
+    `${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`,
+    ({ params }) => {
+      const r = getCalculationMethod(
+        String(params.inspectionObjectCode),
+        String(params.inspectionParameterCode),
+      );
+      return r ? HttpResponse.json(r) : notFound("CalculationMethod not found");
+    },
+  ),
+  http.put(
+    `${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`,
+    async ({ params, request }) => {
+      const r = getCalculationMethod(
+        String(params.inspectionObjectCode),
+        String(params.inspectionParameterCode),
+      );
+      if (!r) return notFound("CalculationMethod not found");
+      Object.assign(r, (await request.json()) as object, { updatedAt: NOW() });
+      return HttpResponse.json(r);
+    },
+  ),
+  http.delete(
+    `${BASE}/calculation-methods/:inspectionObjectCode/:inspectionParameterCode`,
+    ({ params }) => {
+      const i = inspectionCalculationMethods.findIndex(
+        (r) =>
+          r.inspectionObjectCode === params.inspectionObjectCode &&
+          r.inspectionParameterCode === params.inspectionParameterCode,
+      );
+      if (i < 0) return notFound("CalculationMethod not found");
+      inspectionCalculationMethods.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    },
+  ),
 
   // 参数界面 CRUD（M06.F08）+ link/unlink —— 契约路径（REQ-2026-001：
   // 由 /api/inspection-param-interfaces 私生路径收敛，fixture 字段名对齐
@@ -1162,7 +1294,9 @@ export const m06ExtraHandlers = [
     const code = url.searchParams.get("inspectionParameterCode");
     const interfaceCode = url.searchParams.get("paramInterfaceCode");
     const items = inspectionParamInterfaceLinks.filter(
-      (l) => (!code || l.inspectionParameterCode === code) && (!interfaceCode || l.paramInterfaceCode === interfaceCode),
+      (l) =>
+        (!code || l.inspectionParameterCode === code) &&
+        (!interfaceCode || l.paramInterfaceCode === interfaceCode),
     );
     return HttpResponse.json(pageOf(items, 1, items.length));
   }),
@@ -1179,7 +1313,9 @@ export const m06ExtraHandlers = [
       };
     }
     const i = inspectionParamInterfaceLinks.findIndex(
-      (l) => l.inspectionParameterCode === b["inspectionParameterCode"] && l.paramInterfaceCode === b["paramInterfaceCode"],
+      (l) =>
+        l.inspectionParameterCode === b["inspectionParameterCode"] &&
+        l.paramInterfaceCode === b["paramInterfaceCode"],
     );
     if (i >= 0) inspectionParamInterfaceLinks.splice(i, 1);
     return new HttpResponse(null, { status: 204 });
@@ -1199,7 +1335,13 @@ export const m06ExtraHandlers = [
     inspectionParamInterfaces.push(entry);
     return HttpResponse.json(entry, { status: 201 });
   }),
-  ...dictCrud(`${BASE}/param-interfaces`, inspectionParamInterfaces as unknown as { code: string }[], getInspectionParamInterface as (c: string) => { code: string } | undefined, "InspectionParamInterface", true),
+  ...dictCrud(
+    `${BASE}/param-interfaces`,
+    inspectionParamInterfaces as unknown as { code: string }[],
+    getInspectionParamInterface as (c: string) => { code: string } | undefined,
+    "InspectionParamInterface",
+    true,
+  ),
   http.get(`${BASE}/param-interfaces/:code`, ({ params }) => {
     const p = getInspectionParamInterface(String(params.code));
     return p ? HttpResponse.json(p) : notFound("InspectionParamInterface not found");
@@ -1207,22 +1349,26 @@ export const m06ExtraHandlers = [
   http.post(`${BASE}/param-interfaces/links`, async ({ request }) => {
     const b = (await request.json()) as Record<string, unknown>;
     if (!b["inspectionParameterCode"] || !b["paramInterfaceCode"])
-      return HttpResponse.json({ message: "inspectionParameterCode/paramInterfaceCode 必填" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "inspectionParameterCode/paramInterfaceCode 必填" },
+        { status: 400 },
+      );
+    // 终审 Important #1：dup 判定对齐 PG 路由 2 键（param+iface = PG PK，B1
+    // Phase3 Ruling）——旧 3 键三元组语义与 PK 矛盾，DB 为准。
     const dup = inspectionParamInterfaceLinks.some(
       (l) =>
         l.inspectionParameterCode === b["inspectionParameterCode"] &&
-        l.paramInterfaceCode === b["paramInterfaceCode"] &&
-        (l.reportNameCode ?? undefined) === (b["reportNameCode"] ?? undefined),
+        l.paramInterfaceCode === b["paramInterfaceCode"],
     );
-    if (dup)
-      return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
+    if (dup) return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
     const now = NOW();
     // b 的字段是 unknown：先收窄到 ParamInterfaceLink 的字段类型再入列
     // （直接 as 数组元素类型 TS2352 —— L3 类型门红根因）
     const row = {
       inspectionParameterCode: String(b["inspectionParameterCode"]),
       paramInterfaceCode: String(b["paramInterfaceCode"]),
-      reportNameCode: b["reportNameCode"] === undefined ? undefined : String(b["reportNameCode"]),
+      reportNameCode:
+        b["reportNameCode"] === undefined ? undefined : String(b["reportNameCode"]),
       // ADR-0056 追加裁定：link 去 config，绑定检测依据走 inspectionStandardCode
       inspectionStandardCode:
         b["inspectionStandardCode"] === undefined
@@ -1273,18 +1419,26 @@ export const m06ExtraHandlers = [
     inspectionReportNameInterfaces.push(entry);
     return HttpResponse.json(entry, { status: 201 });
   }),
-  ...dictCrud(`${BASE}/report-name-interfaces`, inspectionReportNameInterfaces as unknown as { code: string }[], getReportNameInterface as (c: string) => { code: string } | undefined, "ReportNameInterface", true),
+  ...dictCrud(
+    `${BASE}/report-name-interfaces`,
+    inspectionReportNameInterfaces as unknown as { code: string }[],
+    getReportNameInterface as (c: string) => { code: string } | undefined,
+    "ReportNameInterface",
+    true,
+  ),
   http.post(`${BASE}/report-name-interfaces/links`, async ({ request }) => {
     const b = (await request.json()) as Record<string, unknown>;
     if (!b["reportNameCode"] || !b["reportNameInterfaceCode"])
-      return HttpResponse.json({ message: "reportNameCode/reportNameInterfaceCode 必填" }, { status: 400 });
+      return HttpResponse.json(
+        { message: "reportNameCode/reportNameInterfaceCode 必填" },
+        { status: 400 },
+      );
     const dup = inspectionReportNameInterfaceLinks.some(
       (l) =>
         l.reportNameCode === b["reportNameCode"] &&
         l.reportNameInterfaceCode === b["reportNameInterfaceCode"],
     );
-    if (dup)
-      return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
+    if (dup) return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
     const now = NOW();
     const row = {
       reportNameCode: String(b["reportNameCode"]),
@@ -1302,9 +1456,10 @@ export const summaryExtraHandlers = [
   http.get(`${BASE}/summary`, ({ request }) => {
     const url = new URL(request.url);
     const categoryCode = url.searchParams.get("categoryCode") ?? "ALL";
-    const items = categoryCode === "ALL"
-      ? sampleReceipts
-      : sampleReceipts.filter((r) => r.categoryCode === categoryCode);
+    const items =
+      categoryCode === "ALL"
+        ? sampleReceipts
+        : sampleReceipts.filter((r) => r.categoryCode === categoryCode);
     return HttpResponse.json({
       summaryName: `报告汇总（${categoryCode}）`,
       columns: [
@@ -1346,7 +1501,8 @@ export const summaryExtraHandlers = [
       const rn = inspectionReportNames.find((r) => r.code === categoryCode);
       const name = rn?.summaryName ?? "";
       for (const [k, kws] of Object.entries(MATERIAL_KEYWORDS)) {
-        if (kws.some((kw) => name.includes(kw))) return k as keyof typeof MATERIAL_KEYWORDS;
+        if (kws.some((kw) => name.includes(kw)))
+          return k as keyof typeof MATERIAL_KEYWORDS;
       }
       return null;
     }
@@ -1371,7 +1527,8 @@ export const summaryExtraHandlers = [
     // ── M05.F01.I03 报告产出量 ──
     const generatedCount = sampleReceipts.filter((r) => Boolean(r.reportCode)).length;
     const pendingCount = byStatus("review") + byStatus("approval");
-    const issuedCount = byStatus("issuance") + byStatus("archived") + byStatus("completed");
+    const issuedCount =
+      byStatus("issuance") + byStatus("archived") + byStatus("completed");
     const reportOutputByStatus = {
       generated: generatedCount,
       pending: pendingCount,
@@ -1430,11 +1587,13 @@ export const summaryExtraHandlers = [
       receiptCount: sampleReceipts.length,
       sampleCount: samples.length,
       reportCountByStatus: {
-        draft: byStatus("receiving") + byStatus("task_assignment") + byStatus("data_entry"),
+        draft:
+          byStatus("receiving") + byStatus("task_assignment") + byStatus("data_entry"),
         reviewing: byStatus("review") + byStatus("approval"),
         issued: issuedCount,
       },
-      pendingTaskCount: byStatus("task_assignment") + byStatus("data_entry") + byStatus("review"),
+      pendingTaskCount:
+        byStatus("task_assignment") + byStatus("data_entry") + byStatus("review"),
       todayTestCount,
       qualifiedRateByMaterial,
       reportOutputByStatus,

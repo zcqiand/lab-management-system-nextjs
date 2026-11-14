@@ -90,6 +90,24 @@ describe("M05.F01 试验报告汇总表 + 仪表盘", () => {
   );
 
   fnTest(["M05.F01.I04"], "data-fn=M05.F01.I04 锚点 + 6 段任务状态漏斗", async () => {
+    // B1 后 vendor canned 无种子面 → 默认 stats 全零，FunnelChart 渲染
+    // funnel-empty（B6 语义）。漏斗有段渲染需要非零计数 → per-test 注入。
+    server.use(
+      http.get("*/api/summary/stats", () =>
+        HttpResponse.json(
+          fullStats({
+            funnelByStage: {
+              pending_collect: 3,
+              received: 2,
+              testing: 2,
+              reporting: 1,
+              reviewing: 1,
+              issued: 1,
+            },
+          }),
+        ),
+      ),
+    );
     mount();
     const section = await waitFor(() => {
       const el = document.querySelector('[data-fn="M05.F01.I04"]');
@@ -197,6 +215,32 @@ describe("M05.F01 试验报告汇总表 + 仪表盘", () => {
     ["M05.F01.I01"],
     "切换 categoryCode=RN-101 → 表格重新渲染（MSW 返回水泥行）",
     async () => {
+      // B1 后 vendor canned 无种子面：下拉选项与汇总行都走 per-test 注入
+      // （不依赖退役镜像）。
+      server.use(
+        http.get("*/api/report-names", () =>
+          HttpResponse.json({
+            items: [
+              {
+                id: "RN-101",
+                code: "RN-101",
+                name: "水泥",
+                summaryName: "水泥试验报告汇总表",
+              },
+            ],
+            total: 1,
+            page: 1,
+            pageSize: 200,
+          }),
+        ),
+        http.get("*/api/summary", () =>
+          HttpResponse.json({
+            summaryName: "水泥试验报告汇总表",
+            columns: [{ key: "code", label: "编码" }],
+            rows: [{ code: "S-2026-001" }],
+          }),
+        ),
+      );
       mount();
       // 等下拉填充完毕
       const select = await waitFor(

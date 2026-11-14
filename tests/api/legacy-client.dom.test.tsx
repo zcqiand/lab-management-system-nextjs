@@ -1,12 +1,19 @@
 import { expect, test } from "vitest";
 import { apiClient, API_ROUTES } from "@/api/legacy-client";
+import { server } from "../setup.dom";
+import { installShapeAdapters } from "../helpers/seed";
 
 // CI 没起 msw/BFF,这些端点集成测试需要 server。CI 跳过,local dev 跑。
 const isCi = process.env.CI === "true" || !!process.env.GITHUB_ACTIONS;
 
+// B1 后 vendor canned 最小集无种子面：过滤断言需要的数据走 hub 适配层
+// （seed.ts 直读 shared/seeds）。注意每个用例自装——setup.dom 的 afterEach
+// 会 resetHandlers()，beforeAll 装的 hub handler 在第一个用例后就被重置掉了。
+
 // REF UI 依赖的列表端点在 lab-msw 全部可达（M1 映射的集成冒烟）。
 // 失败 = msw 仓缺 handler，先修 msw 再继续移植。
 test.skipIf(isCi)("API_ROUTES 映射的列表端点全部可达", async () => {
+  installShapeAdapters(server);
   const gets = [
     "/inspection-calculation-methods",
     "/inspection-objects",
@@ -29,6 +36,7 @@ test.skipIf(isCi)("API_ROUTES 映射的列表端点全部可达", async () => {
 // 4 条 link 路由（msw 仓已补 GET handler）：带过滤参数各取一个种子 code，
 // 断言 200 + 数组形状 + 过滤字段全部命中。
 test.skipIf(isCi)("API_ROUTES 映射的 link 端点全部可达", async () => {
+  installShapeAdapters(server);
   const cases = [
     {
       legacy: "/inspection-standard-parameters",

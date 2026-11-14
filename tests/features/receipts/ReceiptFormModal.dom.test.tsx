@@ -3,7 +3,9 @@
 // 落值。补 select（缺省 none），提交值进 CreateSampleReceiptRequest.retestMode。
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
+import { http, HttpResponse } from "msw";
 import { ReceiptFormModal } from "../../../src/features/receipts/ReceiptFormModal";
+import { server } from "../../setup.dom";
 
 const CONTRACTS = [
   {
@@ -17,7 +19,8 @@ const CONTRACTS = [
   },
 ] as never;
 
-// report-names/standards/parameters 走全局 msw 默认 handlers（fixtures 数据）。
+// report-names/standards/parameters 走 per-test server.use 注入（B1 后 vendor
+// canned 最小集无种子面，默认 handler 返回空列表）。
 // 表单 label 未与控件关联（无 htmlFor/aria），select 用位置取：0=所属合同、
 // 1=报告名称；复验方式 select 自带 aria-label，可 getByLabelText。
 function makeModal(onSubmit = vi.fn()) {
@@ -55,6 +58,17 @@ describe("接样表单：复验方式", () => {
   });
 
   it("选 双倍复验 后提交，onSubmit values.retestMode = double", async () => {
+    // B1 后 report-names 无默认种子面 → per-test 注入一条，供 fillRequired 选类别
+    server.use(
+      http.get("*/api/report-names", () =>
+        HttpResponse.json({
+          items: [{ id: "RN-101", code: "RN-101", name: "水泥" }],
+          total: 1,
+          page: 1,
+          pageSize: 200,
+        }),
+      ),
+    );
     const onSubmit = vi.fn();
     makeModal(onSubmit);
     fireEvent.change(screen.getByLabelText("复验方式"), {

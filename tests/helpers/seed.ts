@@ -460,7 +460,11 @@ export function installShapeAdapters(server: { use: (...h: unknown[]) => void })
     }),
     http.get("*/api/inspection/links/standard-parameter", ({ request }) => {
       const url = new URL(request.url);
-      const sc = url.searchParams.get("standardCode");
+      // 契约过滤参数（2026-08-25 收敛）：inspectionStandardCode；
+      // standardCode 保留为 REF 兼容别名（同 param-interfaces/links 的 parameterCode）。
+      const sc =
+        url.searchParams.get("inspectionStandardCode") ??
+        url.searchParams.get("standardCode");
       const items: unknown[] = sc
         ? inspectionStandardParameters.filter(
             (l) =>
@@ -1215,11 +1219,11 @@ export function installShapeAdapters(server: { use: (...h: unknown[]) => void })
       const arr = inspectionParamInterfaceLinks as unknown as Array<
         Record<string, unknown>
       >;
+      // 终审 Important #1：dup 判定对齐 PG 路由 2 键（param+iface = PG PK）。
       const dup = arr.some(
         (r) =>
           r["inspectionParameterCode"] === body["inspectionParameterCode"] &&
-          r["paramInterfaceCode"] === body["paramInterfaceCode"] &&
-          (r["reportNameCode"] ?? undefined) === (body["reportNameCode"] ?? undefined),
+          r["paramInterfaceCode"] === body["paramInterfaceCode"],
       );
       if (dup) return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
       const now = new Date().toISOString();
