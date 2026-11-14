@@ -33,38 +33,40 @@ interface DictOptions {
   brands: string[];
 }
 
-/** 型号/规格/等级/牌号：可输入可选择（input + datalist 组合框） */
-function ComboInput({
-  id,
+/**
+ * 型号/规格/等级/牌号：select 下拉（2026-11-14 用户裁定「都用下拉框选择」）。
+ * 渲染层空占位「——」首项（value=""，2026-11-15 人裁：——不入字典/种子）；
+ * 既有样品值不在码表时追加「当前值」项显示（不静默清值）。
+ */
+function DictSelect({
   label,
   value,
   options,
   onChange,
 }: {
-  id: string;
   label: string;
   value: string;
   options: string[];
   onChange: (v: string) => void;
 }) {
+  const known = options.includes(value);
   return (
-    <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1">{label}</label>
-      <input
-        list={id}
+    <label className="block">
+      <span className="block text-xs font-medium text-gray-600 mb-1">{label}</span>
+      <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={
-          options.length > 0 ? "可输入或从列表选择" : "可输入（该类别无预置项）"
-        }
         className="w-full border rounded px-2 py-1.5"
-      />
-      <datalist id={id}>
+      >
+        <option value="">——</option>
+        {!known && value !== "" && <option value={value}>{value}</option>}
         {options.map((o) => (
-          <option key={o} value={o} />
+          <option key={o} value={o}>
+            {o}
+          </option>
         ))}
-      </datalist>
-    </div>
+      </select>
+    </label>
   );
 }
 
@@ -135,9 +137,14 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       )
       .catch(() => setCategory(null));
     // 旧实现按 categoryCode 过滤码表是后端忽略的 no-op（契约参数是 inspectionObjectCode，
-    // 语义也不同），迁移后不过滤、拉全量码表，行为与旧线上一致。
-    const toNames = (items: { name?: string }[]): string[] =>
-      items.map((i) => i.name ?? "");
+    // 语义也不同），迁移后不过滤、拉全量码表，行为与旧线上一致；跨对象重名去重保序。
+    const toNames = (items: { name?: string }[]): string[] => {
+      const seen = new Set<string>();
+      for (const i of items) {
+        if (i.name) seen.add(i.name);
+      }
+      return [...seen];
+    };
     Promise.all([
       catalogListModels({ page: 1, pageSize: 200 }).catch(() => ({
         items: [] as never[],
@@ -297,7 +304,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
             <thead className="bg-gray-50 text-gray-600">
               <tr>
                 <th className="px-3 py-2 text-left">样品编号</th>
-                <th className="px-3 py-2 text-left min-w-32">型号/规格/等级/牌号</th>
+                <th className="px-3 py-2 text-left min-w-32">规格/型号/等级/牌号</th>
                 <th className="px-3 py-2 text-left min-w-28">生产厂家/产地</th>
                 <th className="px-3 py-2 text-left min-w-24">结构部位</th>
                 <th className="px-3 py-2 text-left min-w-20">代表数量</th>
@@ -324,7 +331,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   <td className="px-3 py-2">{s.sampleCode}</td>
                   <td className="px-3 py-2">
                     <div>
-                      {[s.model, s.specification, s.grade, s.brand]
+                      {[s.specification, s.model, s.grade, s.brand]
                         .filter(Boolean)
                         .join(" / ") || "—"}
                     </div>
@@ -399,30 +406,27 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  <ComboInput
-                    id="dl-model"
-                    label="型号（可输入可选择）"
-                    value={form.model}
-                    options={dicts.models}
-                    onChange={(v) => setForm({ ...form, model: v })}
-                  />
-                  <ComboInput
-                    id="dl-spec"
-                    label="规格（可输入可选择）"
+                  {/* 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号 */}
+                  <DictSelect
+                    label="规格"
                     value={form.specification}
                     options={dicts.specifications}
                     onChange={(v) => setForm({ ...form, specification: v })}
                   />
-                  <ComboInput
-                    id="dl-grade"
-                    label="等级（可输入可选择）"
+                  <DictSelect
+                    label="型号"
+                    value={form.model}
+                    options={dicts.models}
+                    onChange={(v) => setForm({ ...form, model: v })}
+                  />
+                  <DictSelect
+                    label="等级"
                     value={form.grade}
                     options={dicts.grades}
                     onChange={(v) => setForm({ ...form, grade: v })}
                   />
-                  <ComboInput
-                    id="dl-brand"
-                    label="牌号（可输入可选择）"
+                  <DictSelect
+                    label="牌号"
                     value={form.brand}
                     options={dicts.brands}
                     onChange={(v) => setForm({ ...form, brand: v })}

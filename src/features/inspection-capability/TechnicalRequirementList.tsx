@@ -14,6 +14,12 @@ import {
   inspectionDictionaryListObjects,
   inspectionDictionaryListParameters,
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  catalogListBrands,
+  catalogListGrades,
+  catalogListModels,
+  catalogListSpecs,
+} from "@/api/endpoints/inspection-catalog/inspection-catalog";
 import type {
   CreateTechnicalRequirementRequest,
   TechnicalRequirement,
@@ -41,6 +47,48 @@ interface Opt {
 }
 
 const COMPARISONS = ["≥", "≤", "=", "range", "eq"];
+
+/**
+ * 四码表下拉（2026-11-14 用户裁定「都用下拉框选择」）：渲染层空占位「——」首项
+ * （value=""，2026-11-15 人裁：——不入字典/种子）；既有值不在选项时追加
+ * 「当前值」项显示（不静默清值）。
+ */
+function DictSelect({
+  label,
+  value,
+  options,
+  disabled,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  options: string[];
+  disabled?: boolean;
+  onChange: (v: string) => void;
+}) {
+  const known = options.includes(value);
+  return (
+    <label className="block">
+      <span className="text-xs text-gray-600">{label}</span>
+      <select
+        aria-label={label}
+        value={value}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+        className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+      >
+        <option value="">——</option>
+        {!known && value !== "" && <option value={value}>{value}</option>}
+        {options.map((o) => (
+          <option key={o} value={o}>
+            {o}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
 const emptyForm = {
   inspectionObjectCode: "",
   inspectionParameterCode: "",
@@ -74,6 +122,14 @@ export function TechnicalRequirementList({
   const [error, setError] = useState<string | null>(null);
   const [objects, setObjects] = useState<Opt[]>([]);
   const [params, setParams] = useState<Opt[]>([]);
+  // 四码表选项（2026-11-14 用户裁定：表单四字段下拉化，按检测项目过滤）；
+  // item 带 inspectionObjectCode（契约可选，缺省=不过滤进全量）
+  const [dictRows, setDictRows] = useState<{
+    brands: { inspectionObjectCode?: string; name?: string }[];
+    models: { inspectionObjectCode?: string; name?: string }[];
+    grades: { inspectionObjectCode?: string; name?: string }[];
+    specs: { inspectionObjectCode?: string; name?: string }[];
+  }>({ brands: [], models: [], grades: [], specs: [] });
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
   // 左树标准节点计数徽标：key=`${obj}|${std}`（全量行一次拉取后客户端聚合；
@@ -87,7 +143,45 @@ export function TechnicalRequirementList({
     inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
       .then((r) => setParams((r.items ?? []) as Opt[]))
       .catch(() => {});
+    // 四码表拉全量（行内 inspectionObjectCode 供表单按所选检测项目过滤）
+    const asRows = (r: { items?: unknown[] }) =>
+      (r.items ?? []) as { inspectionObjectCode?: string; name?: string }[];
+    Promise.all([
+      catalogListModels({ page: 1, pageSize: 1000 }).catch(() => ({
+        items: [] as never[],
+      })),
+      catalogListSpecs({ page: 1, pageSize: 1000 }).catch(() => ({
+        items: [] as never[],
+      })),
+      catalogListGrades({ page: 1, pageSize: 1000 }).catch(() => ({
+        items: [] as never[],
+      })),
+      catalogListBrands({ page: 1, pageSize: 1000 }).catch(() => ({
+        items: [] as never[],
+      })),
+    ]).then(([models, specs, grades, brands]) =>
+      setDictRows({
+        models: asRows(models),
+        specs: asRows(specs),
+        grades: asRows(grades),
+        brands: asRows(brands),
+      }),
+    );
   }, []);
+
+  /** 码表下拉选项：按所选检测项目过滤（行缺 inspectionObjectCode=全对象通用），
+   * 去重保序；未选项目时不出任何选项（先选项目再选码表值）；既有值不在选项时
+   * 由 DictSelect 追加「当前值」项显示 */
+  const dictOptions = (table: "brands" | "models" | "grades" | "specs"): string[] => {
+    const obj = form.inspectionObjectCode;
+    if (!obj) return [];
+    const seen = new Set<string>();
+    for (const r of dictRows[table]) {
+      if (r.inspectionObjectCode && r.inspectionObjectCode !== obj) continue;
+      if (r.name) seen.add(r.name);
+    }
+    return [...seen];
+  };
 
   // 计数：增删改后 reloadSignal（listVersion）联动重算
   useEffect(() => {
@@ -236,7 +330,7 @@ export function TechnicalRequirementList({
         createDataFn={createDataFn}
         editDataFn={editDataFn}
         deleteDataFn={deleteDataFn}
-        sortBy={["inspectionParameterCode", "spec", "model", "brand", "grade"]}
+        sortBy={["inspectionParameterCode", "spec", "model", "grade", "brand"]}
         getItemId={(it) => it.id}
         columns={[
           {
@@ -249,10 +343,11 @@ export function TechnicalRequirementList({
               it.parameterName ??
               it.inspectionParameterCode,
           },
+          // 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号
           { key: "spec", label: "规格", width: "w-24" },
           { key: "model", label: "型号", width: "w-20" },
-          { key: "brand", label: "牌号", width: "w-24" },
           { key: "grade", label: "等级", width: "w-16" },
+          { key: "brand", label: "牌号", width: "w-24" },
           { key: "comparison", label: "判定方式", width: "w-20", align: "center" },
           { key: "maxValue", label: "上限", width: "w-20", align: "right" },
           { key: "minValue", label: "下限", width: "w-20", align: "right" },
@@ -328,42 +423,31 @@ export function TechnicalRequirementList({
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
-              <label className="block">
-                <span className="text-xs text-gray-600">牌号</span>
-                <input
-                  aria-label="牌号"
-                  value={form.brand}
-                  onChange={(e) => setForm({ ...form, brand: e.target.value })}
-                  className="mt-1 w-full border rounded px-2 py-1.5"
-                />
-              </label>
-              <label className="block">
-                <span className="text-xs text-gray-600">型号</span>
-                <input
-                  aria-label="型号"
-                  value={form.model}
-                  onChange={(e) => setForm({ ...form, model: e.target.value })}
-                  className="mt-1 w-full border rounded px-2 py-1.5"
-                />
-              </label>
-              <label className="block">
-                <span className="text-xs text-gray-600">等级</span>
-                <input
-                  aria-label="等级"
-                  value={form.grade}
-                  onChange={(e) => setForm({ ...form, grade: e.target.value })}
-                  className="mt-1 w-full border rounded px-2 py-1.5"
-                />
-              </label>
-              <label className="block">
-                <span className="text-xs text-gray-600">规格</span>
-                <input
-                  aria-label="规格"
-                  value={form.spec}
-                  onChange={(e) => setForm({ ...form, spec: e.target.value })}
-                  className="mt-1 w-full border rounded px-2 py-1.5"
-                />
-              </label>
+              {/* 2026-11-14 用户裁定：四字段下拉化（按检测项目过滤）+ 排版 规格→型号→等级→牌号 */}
+              <DictSelect
+                label="规格"
+                value={form.spec ?? ""}
+                options={dictOptions("specs")}
+                onChange={(v) => setForm({ ...form, spec: v })}
+              />
+              <DictSelect
+                label="型号"
+                value={form.model ?? ""}
+                options={dictOptions("models")}
+                onChange={(v) => setForm({ ...form, model: v })}
+              />
+              <DictSelect
+                label="等级"
+                value={form.grade ?? ""}
+                options={dictOptions("grades")}
+                onChange={(v) => setForm({ ...form, grade: v })}
+              />
+              <DictSelect
+                label="牌号"
+                value={form.brand ?? ""}
+                options={dictOptions("brands")}
+                onChange={(v) => setForm({ ...form, brand: v })}
+              />
             </div>
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
