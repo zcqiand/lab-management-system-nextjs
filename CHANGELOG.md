@@ -3,6 +3,23 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(standard-gen): **批H 三件收官**（2026-11-14 人裁三条全落地）：① V014 消费侧收口——
+  tech-req 门 enrich 正则放宽收小数（`≥11.0`/`≤3.5` 过门，带空格/单位变体仍拒），
+  seed-db `NON_INT_TO_REMARK` 小数转写补丁撤除（实库 numeric(12,4) 直灌）；② calc PK 补
+  standard 维度（V018）——shared schema `inspection_calculation_methods` PK 三列
+  `(obj,param,testing_standard_code)`（约束名 `inspection_calculation_rules_pkey` 历史遗留
+  不改），`testing_standard_code` 转 NOT NULL 且 FK set null→no action（**行为变更**：删被
+  引用标准码从静默置空变报错阻断），seed-db calc dedupe 键同步三键，灌库 calc 28→29
+  （IP-0003×GB/T 17671 同参跨标准行复活）；③ IP-0554 并入 IP-0006（氧化镁双码归一）+ JC/T 600
+  补绑 IP-0006——种子 5 + vendor/generated 镜像 + 模板 3 处 18 引用清零（guard 测试封面），
+  standard_parameters 双绑定 (GB 175-2023, IP-0006)+(JC/T 600-2010, IP-0006)，tech-req
+  重跑 acceptedNew=20（19 小数 + MgO 6.1 `≤5.0`）种子 105→125。镜像同步：vendor 241→261 /
+  generated 162→182；模板单源回写 shared assets + 六消费位铺开（react 7af221e /
+  vue c6bedf6）。灌库终态探针 14/14：tech_req **35→41**（dedupe 3 键保留最全行，16 强度
+  变体坍缩——55 系 plan 预估失误，见台账）、calc 29、小数实值 3.5/0.06/11.0 numeric 在列、
+  IP-0554 四表零行、无 seed注 remark。全门双仓 L0-L5 绿。
+  同步清单：shared 仓 5 种子 + assets 模板 byte-equal 回放（a7a5f0e / 355f088 / 9dd8c3a）；
+  lab-react / lab-vue 模板 parity 回放（7af221e / c6bedf6）。
 - feat(seeds): 批G 人裁落点——两链 `--write` 放行收批（2026-11-14 人裁：现行形状）。
   tech-req acceptedNew=3（IP-0217 细度≥350 / IP-0001 凝结时间 manual / IP-0002 安定性
   string，JC/T 600-2010，verified）/ rejected=19（全 SANITY_INVALID 小数类，V014 挂账
