@@ -416,8 +416,8 @@ async function main() {
   );
   dedupe(
     inspectionCalculationMethods,
-    ["inspectionObjectCode", "inspectionParameterCode"],
-    "inspection_calculation_rules",
+    ["inspectionObjectCode", "inspectionParameterCode", "testingStandardCode"],
+    "inspection_calculation_methods",
   );
   dedupe(
     inspectionParamInterfaceLinks,
