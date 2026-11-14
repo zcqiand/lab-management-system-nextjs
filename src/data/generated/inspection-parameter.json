@@ -6901,19 +6901,6 @@
     "updatedAt": ""
   },
   {
-    "code": "IP-0554",
-    "name": "氧化镁含量",
-    "rawName": "氧化镁含量",
-    "canonicalName": "氧化镁含量",
-    "methodText": "见对应标准条款",
-    "aliases": [],
-    "unit": "%",
-    "sourceType": "official",
-    "sortOrder": 554,
-    "createdAt": "",
-    "updatedAt": ""
-  },
-  {
     "code": "IP-0555",
     "name": "3 天抗折强度",
     "rawName": "3 天抗折强度",

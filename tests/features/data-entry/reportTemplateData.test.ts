@@ -280,7 +280,7 @@ describe("flattenForDocx", () => {
     expect(typeof flat.wtdw).toBe("string");
     // 样品摘要
     expect(flat.ypbh).toBe("S1");
-    // 氧化镁含量行现为真实关联参数 IP-0554（param 源回退非空、确定性）
+    // 氧化镁含量行现为真实关联参数 IP-0006（批H 双码归一后 IP-0554 并入；param 源回退非空、确定性）
     expect(flat.r16_jcz).toBeTruthy();
     expect(flat.r16_jd).toBe("合格");
   });

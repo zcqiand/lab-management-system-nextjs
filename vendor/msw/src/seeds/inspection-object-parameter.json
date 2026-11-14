@@ -6126,13 +6126,6 @@
   },
   {
     "inspectionObjectCode": "OBJ-SP01-P1",
-    "inspectionParameterCode": "IP-0554",
-    "qualificationLevel": "QUALIFIED",
-    "createdAt": "",
-    "updatedAt": ""
-  },
-  {
-    "inspectionObjectCode": "OBJ-SP01-P1",
     "inspectionParameterCode": "IP-0555",
     "qualificationLevel": "QUALIFIED",
     "createdAt": "",
