@@ -10,7 +10,7 @@ export { toCamel, toSnake, rowToDto, dtoToRow, PG_TABLES } from "./db-map";
 // src/lib/api-helpers.ts applyFlowAction（flow 流转，2026-08-16 修订版）。
 // FK 列空串在库里是 null 不是 ''（seed 归一，carried ruling 3）：DTO 保持 null
 // 原样返回，不转回 ''。
-import { and, asc, eq, ne, desc, inArray, or, ilike, sql as dsql } from "drizzle-orm";
+import { and, asc, eq, ne, desc, inArray, or, like, ilike, sql as dsql } from "drizzle-orm";
 import type { PgColumn, PgTable } from "drizzle-orm/pg-core";
 import { db, schema } from "@/db";
 import { rowToDto as toDto, toCamel } from "./db-map";
@@ -1345,4 +1345,188 @@ export async function deleteInterfaceLinkDb(
     .map(([k, v]) => eq(t[k as keyof typeof t] as PgColumn, v as string));
   if (conds.length === 0) return;
   await db.delete(t).where(and(...conds));
+}
+
+// ———— samples 域（B1 Phase3 9a 批3：/api/samples 3 route 从 msw fixture 数组接真库）————
+
+const smp = schema.samples;
+
+/**
+ * samples 行 → DTO：null/undefined 键剔除（Sample 可选字段，fixtures JSON 契约
+ * 无 null 值，dictRowToDto 同款）+ Date→ISO（mode:'string' 列 postgres-js 读回
+ * Date，receiptToDto 同坑）。tenantId 保留——fixtures 行自带 tenantId，route 层
+ * 租户过滤与断言依赖该键在响应中存在。
+ */
+function sampleRowToDto(row: Row): Row {
+  const dto = toDto(row);
+  for (const k of Object.keys(dto)) {
+    const v = dto[k];
+    if (v === null || v === undefined) delete dto[k];
+    else if (v instanceof Date) dto[k] = v.toISOString();
+  }
+  return dto;
+}
+
+export interface ListSamplesQuery {
+  receiptId?: string;
+  /** sampleCode/sampleName 字面子串（区分大小写——mock String.includes 语义） */
+  keyword?: string;
+}
+
+/**
+ * 列表（tenant 行级隔离 + receiptId 精确 + keyword like）。
+ * ORDER BY id：fixtures 版保插入序；SAMPLE-<base36> id 单调递增 ≈ 插入序，
+ * id asc 为确定性替代（SQL 无插入序语义）。
+ */
+export async function listSamplesDb(
+  tenantId: string,
+  q: ListSamplesQuery,
+): Promise<Row[]> {
+  const conds = [eq(smp.tenantId, tenantId)];
+  if (q.receiptId) conds.push(eq(smp.receiptId, q.receiptId));
+  if (q.keyword)
+    conds.push(
+      or(like(smp.sampleCode, `%${q.keyword}%`), like(smp.sampleName, `%${q.keyword}%`))!,
+    );
+  const rows = (await db
+    .select()
+    .from(smp)
+    .where(and(...conds))
+    .orderBy(asc(smp.id))) as Row[];
+  return rows.map(sampleRowToDto);
+}
+
+/** 单条（tenant 隔离；他租户 id = null，route 层转 404 not-found 语义）。 */
+export async function getSampleDb(tenantId: string, id: string): Promise<Row | null> {
+  const rows = (await db
+    .select()
+    .from(smp)
+    .where(and(eq(smp.id, id), eq(smp.tenantId, tenantId)))
+    .limit(1)) as Row[];
+  return rows[0] ? sampleRowToDto(rows[0]) : null;
+}
+
+/**
+ * INSERT（route 侧组好含 id 的完整 DTO；id 生成保留路由 SAMPLE-<base36> 模式）。
+ * tenantId 恒取 claim 首参（body.tenantId 不被信任，ADR-0019）。
+ */
+export async function createSampleDb(tenantId: string, dto: Row): Promise<Row> {
+  const values: Row = { tenantId };
+  for (const [k, v] of Object.entries(dto)) {
+    if (k === "tenantId") continue;
+    if (k in smp) values[k] = v;
+  }
+  const rows = (await db
+    .insert(smp)
+    .values(values as never)
+    .returning()) as Row[];
+  return sampleRowToDto(rows[0]!);
+}
+
+/**
+ * PATCH 合并更新（PUT route 全量 body 语义 = 上层组完整 DTO 后走本函数同形状）。
+ * id/tenantId 不可被 body 改写；未知键静默丢弃；updatedAt 服务端盖戳。
+ */
+export async function updateSampleDb(
+  tenantId: string,
+  id: string,
+  patch: Row,
+): Promise<Row | null> {
+  const set: Row = { updatedAt: new Date().toISOString() };
+  for (const [k, v] of Object.entries(patch)) {
+    if (k === "id" || k === "tenantId") continue;
+    if (!(k in smp)) continue;
+    set[k] = v;
+  }
+  const rows = (await db
+    .update(smp)
+    .set(set as never)
+    .where(and(eq(smp.id, id), eq(smp.tenantId, tenantId)))
+    .returning()) as Row[];
+  return rows[0] ? sampleRowToDto(rows[0]) : null;
+}
+
+/** ext 整体替换（5.89 语义：UpdateSampleExtRequest.ext 全量覆盖非 merge）。 */
+export async function updateSampleExtDb(
+  tenantId: string,
+  id: string,
+  ext: Row,
+): Promise<Row | null> {
+  const rows = (await db
+    .update(smp)
+    .set({ ext, updatedAt: new Date().toISOString() } as never)
+    .where(and(eq(smp.id, id), eq(smp.tenantId, tenantId)))
+    .returning()) as Row[];
+  return rows[0] ? sampleRowToDto(rows[0]) : null;
+}
+
+/** DELETE（幂等 boolean；tenant 隔离）。 */
+export async function deleteSampleDb(tenantId: string, id: string): Promise<boolean> {
+  const deleted = await db
+    .delete(smp)
+    .where(and(eq(smp.id, id), eq(smp.tenantId, tenantId)))
+    .returning({ id: smp.id });
+  return deleted.length > 0;
+}
+
+// ———— summary 域（B1 Phase3 9a 批4：/api/summary(+stats) 数据源 fixtures → PG）————
+//
+// db 层只出「租户过滤后的行 + 计数」；route 层 JS 聚合（漏斗/合格率/witnessStats）
+// 原样保留——语义真相源 = 两个 route.ts 现行为。
+// Ruling：contractCount/sampleCount mock 版数 fixtures 全局数组（token 化前单租户
+// 时代产物），PG 版改租户过滤计数（BFF 全域 token 化语义一致化）。
+
+/** summary/stats 行 DTO：camelCase + Date→ISO + null 键剔除（route ?? "" 语义不变）。 */
+function summaryRowToDto(row: Row): Row {
+  const dto = toDto(row);
+  for (const k of Object.keys(dto)) {
+    const v = dto[k];
+    if (v === null || v === undefined) delete dto[k];
+    else if (v instanceof Date) dto[k] = v.toISOString();
+  }
+  return dto;
+}
+
+/** 报告汇总行（tenant 隔离 + 可选 categoryCode 精确；route 层切 6 列投影）。 */
+export async function listSummaryReceiptsDb(
+  tenantId: string,
+  categoryCode?: string,
+): Promise<Row[]> {
+  const rct = schema.sampleReceipts;
+  const conds = [eq(rct.tenantId, tenantId)];
+  if (categoryCode) conds.push(eq(rct.categoryCode, categoryCode));
+  const rows = (await db
+    .select()
+    .from(rct)
+    .where(and(...conds))
+    .orderBy(asc(rct.id))) as Row[];
+  return rows.map(summaryRowToDto);
+}
+
+/** stats 计数包（route 层聚合的全部输入：receipts 行 + contracts 行 + sampleCount）。 */
+export async function getSummaryStatsDb(tenantId: string): Promise<{
+  receipts: Row[];
+  contracts: Row[];
+  sampleCount: number;
+}> {
+  const rct = schema.sampleReceipts;
+  const ctt = schema.contracts;
+  const receipts = (await db
+    .select()
+    .from(rct)
+    .where(eq(rct.tenantId, tenantId))
+    .orderBy(asc(rct.id))) as Row[];
+  const contractRows = (await db
+    .select()
+    .from(ctt)
+    .where(eq(ctt.tenantId, tenantId))) as Row[];
+  const counted = await db
+    .select({ n: dsql<number>`count(*)::int` })
+    .from(smp)
+    .where(eq(smp.tenantId, tenantId));
+  return {
+    receipts: receipts.map(summaryRowToDto),
+    contracts: contractRows.map(summaryRowToDto),
+    sampleCount: counted[0]?.n ?? 0,
+  };
 }

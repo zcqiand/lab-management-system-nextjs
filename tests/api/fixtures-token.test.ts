@@ -8,9 +8,49 @@
 //   只加 401 门，不过滤
 // 直接 import 路由 handler + 构造 Request（同 test-records.dom.test.tsx 模式）。
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, beforeAll, afterAll } from "vitest";
 import type { NextRequest } from "next/server";
+import postgres from "postgres";
 import { LabJwtSigner } from "@/lib/auth/jwt";
+
+const DATABASE_URL =
+  process.env.DATABASE_URL ?? "postgresql://postgres:postgres@127.0.0.1:54321/lab_test";
+const FT_MARK = "__ft_token_";
+const FT_NOW = "2026-11-14T00:00:00Z";
+const FT_RCP = FT_MARK + "R";
+const FT_SAMPLE = FT_MARK + "S";
+let ftsql: ReturnType<typeof postgres> | null = null;
+
+// B1 Phase3：samples 域 route 已翻 PG——本文件 samples 三测试改 PG 自播
+//（marker FK 链 contracts → inspection_report_names → sample_receipts → samples），
+// fixtures 数组不再是真源。test-records / summary / technical-requirements 等
+// 域 route 仍在 fixtures 链上，其测试不动。
+beforeAll(async () => {
+  ftsql = postgres(DATABASE_URL, { max: 1, connect_timeout: 5, onnotice: () => {} });
+  await ftsql`select 1 as ok`;
+  await ftsql`delete from samples where sample_code like ${FT_MARK + "%"}`;
+  await ftsql`delete from sample_receipts where id like ${FT_MARK + "%"}`;
+  await ftsql`delete from inspection_report_names where code like ${FT_MARK + "%"}`;
+  await ftsql`delete from contracts where id like ${FT_MARK + "%"}`;
+  await ftsql`insert into contracts (id, contract_code, client_unit, project_name, construction_unit, witness_unit, witness, status, created_at, updated_at, tenant_id)
+    values (${FT_MARK + "C"}, ${"HT-FT-TOKEN"}, ${"甲方单位"}, ${"测试项目"}, ${"施工单位"}, ${"见证单位"}, ${"见证人"}, ${"active"}, ${FT_NOW}, ${FT_NOW}, ${"acme"})`;
+  await ftsql`insert into inspection_report_names (code, name, template_path, sort_order, created_at, updated_at)
+    values (${FT_MARK + "CAT"}, ${"ft测试类别"}, ${"templates/ft"}, 9999, ${FT_NOW}, ${FT_NOW})`;
+  await ftsql`insert into sample_receipts (id, contract_id, commission_code, commission_date, category_code, received_by, sample_source, test_category, retest_mode, ext, flow_status, flow_history, created_at, updated_at, tenant_id)
+    values (${FT_RCP}, ${FT_MARK + "C"}, ${"WT-FT-TOKEN"}, ${"2026-11-14"}, ${FT_MARK + "CAT"}, ${"收样人"}, ${"委托送检"}, ${"常规"}, ${"none"}, ${"{}"}, ${"receiving"}, ${"[]"}, ${FT_NOW}, ${FT_NOW}, ${"acme"})`;
+  await ftsql`insert into samples (id, receipt_id, sample_code, sample_name, ext, created_at, updated_at, tenant_id)
+    values (${FT_SAMPLE}, ${FT_RCP}, ${FT_MARK + "SEED"}, ${"ft种子样品"}, ${"{}"}, ${FT_NOW}, ${FT_NOW}, ${"acme"})`;
+});
+
+afterAll(async () => {
+  if (!ftsql) return;
+  await ftsql`delete from samples where sample_code like ${FT_MARK + "%"}`;
+  await ftsql`delete from sample_receipts where id like ${FT_MARK + "%"}`;
+  await ftsql`delete from inspection_report_names where code like ${FT_MARK + "%"}`;
+  await ftsql`delete from contracts where id like ${FT_MARK + "%"}`;
+  await ftsql.end({ timeout: 1 });
+  ftsql = null;
+});
 
 const signer = new LabJwtSigner(
   "dev-key-32-bytes-minimum-length!",
@@ -39,7 +79,7 @@ const BASE = "http://localhost:5201/api";
 describe("fixtures 域 token 化（BFF 全域 token 化 P3）", () => {
   // ———— 租户过滤域 ————
 
-  it("samples GET：匿名 401；acme token 见种子行；SSO token 空列表", async () => {
+  it("samples GET：匿名 401；acme token 见 PG 种子行；SSO token 空列表", async () => {
     const { GET } = await import("@/app/api/samples/route");
     expect((await GET(req(`${BASE}/samples`))).status).toBe(401);
     const demo = (await (await GET(req(`${BASE}/samples`, TOKEN_DEMO))).json()) as {
@@ -57,8 +97,8 @@ describe("fixtures 域 token 化（BFF 全域 token 化 P3）", () => {
   it("samples POST：匿名 401；token 租户 stamp（body.tenantId 不被信任）", async () => {
     const { POST } = await import("@/app/api/samples/route");
     const body = JSON.stringify({
-      receiptId: "R1",
-      sampleCode: "TOKENIZED-SAMPLE",
+      receiptId: FT_RCP,
+      sampleCode: FT_MARK + "POSTED",
       tenantId: "TENANT-EVIL",
     });
     expect(
@@ -68,16 +108,13 @@ describe("fixtures 域 token 化（BFF 全域 token 化 P3）", () => {
     expect(res.status).toBe(201);
     const created = (await res.json()) as { id: string; tenantId: string };
     expect(created.tenantId).toBe("acme");
-    // 清理：fixtures 数组跨测试共享，pop 掉本条
-    const { samples } = await import("@lab/management-system-msw/fixtures");
-    const i = samples.findIndex((s) => s.id === created.id);
-    if (i >= 0) samples.splice(i, 1);
+    // 清理：route 落 PG 真库，按 id 直删
+    await ftsql!`delete from samples where id = ${created.id}`;
   });
 
   it("samples [id]：他租户 id 不可见不可改不可删（404 语义）", async () => {
     const { GET, PUT, DELETE } = await import("@/app/api/samples/[id]/route");
-    const { samples } = await import("@lab/management-system-msw/fixtures");
-    const anyId = String(samples[0]!.id);
+    const anyId = FT_SAMPLE;
     expect(
       (
         await GET(req(`${BASE}/samples/${anyId}`, TOKEN_SSO), {
@@ -103,7 +140,7 @@ describe("fixtures 域 token 化（BFF 全域 token 化 P3）", () => {
         } as never)
       ).status,
     ).toBe(404);
-    // 本租户 token 可见（fixtures 种子行未被破坏）
+    // 本租户 token 可见（PG 种子行未被破坏）
     expect(
       (
         await GET(req(`${BASE}/samples/${anyId}`, TOKEN_DEMO), {
