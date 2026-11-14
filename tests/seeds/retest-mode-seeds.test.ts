@@ -4,7 +4,9 @@
 // 每次重灌把 RECEIPT-FM-0017 翻回 double。本测试把生成器面也钉住，防三度复发。
 import { describe, expect, it } from "vitest";
 import { sampleReceipts } from "@lab/management-system-msw/fixtures";
-import seedReceipts from "@/seeds/sample_receipts.json";
+import { loadSharedSeedRaw } from "../helpers/shared-seeds";
+
+const seedReceipts = loadSharedSeedRaw("sample_receipts");
 
 describe("复验方式种子不变式（FM-0017 非复验，2026-11-11 人裁）", () => {
   it("fixtures 生成器：RECEIPT-FM-0017 retestMode=none（seed:db 数据源面，防翻回）", () => {

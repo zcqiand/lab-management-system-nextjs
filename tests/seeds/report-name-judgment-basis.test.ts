@@ -2,11 +2,18 @@
 // 只挂一个标准——接样单派生（flow-matrix）与接样表单候选随之单值，
 // 详情页「判定依据」不再拼一长串。检测依据（TESTING）允许多条（试验方法分参数）。
 import { describe, expect } from "vitest";
-import { inspectionReportNameStandards } from "@lab/management-system-msw/fixtures";
+import { loadSharedSeedCamel } from "../helpers/shared-seeds";
 import { fnTest } from "../fn";
 
 describe("种子不变式：报告名称判定依据单值", () => {
   fnTest(["M03.F02.I01"], "每个报告名称 role=JUDGMENT 的挂链标准 ≤ 1", () => {
+    const inspectionReportNameStandards = loadSharedSeedCamel(
+      "inspection_report_name_standards",
+    ) as unknown as Array<{
+      role: string;
+      reportNameCode: string;
+      inspectionStandardCode: string;
+    }>;
     const byRn = new Map<string, string[]>();
     for (const l of inspectionReportNameStandards) {
       if (l.role !== "JUDGMENT") continue;

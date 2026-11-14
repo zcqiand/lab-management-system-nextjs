@@ -4,25 +4,32 @@
 // qualification_level 由 QUALIFIED 归 RESTRICTED，人裁已定「合为 IP-0006」）。
 // 本测试封两件事：1) 全产品面（种子 5 + vendor 4 + generated 4 + 模板 3）
 // 禁再出现 IP-0554 字面量；2) 正向锚（主档归一 / GB175 绑定迁移 / 撞键删除）。
-// 镜像真源方向：src/seeds（快照）→ vendor（灌库源）→ generated；shared/seeds
-// 由 parity 门 byte-equal 覆盖，不在本测试面。
+// 镜像真源方向（B1 Phase1 改）：shared/seeds 唯一源（管线直写）；src/seeds 与
+// vendor/generated 旧镜像面随 B1 Phase4 退役后从本测试面摘除。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
 
-import snapshotParams from "../../src/seeds/inspection_parameters.json";
-import snapshotObjectParams from "../../src/seeds/inspection_object_parameters.json";
-
 const HERE = dirname(fileURLToPath(import.meta.url));
 const here = (rel: string) => resolve(HERE, "../..", rel);
 
+const snapshotParams = JSON.parse(
+  readFileSync(here("../lab-management-system-shared/seeds/inspection_parameters.json"), "utf8"),
+) as Row[];
+const snapshotObjectParams = JSON.parse(
+  readFileSync(
+    here("../lab-management-system-shared/seeds/inspection_object_parameters.json"),
+    "utf8",
+  ),
+) as Row[];
+
 const GUARDED_FILES = [
-  "src/seeds/inspection_parameters.json",
-  "src/seeds/inspection_standard_parameters.json",
-  "src/seeds/inspection_object_parameters.json",
-  "src/seeds/inspection_report_name_parameters.json",
-  "src/seeds/sample_receipts.json",
+  "../lab-management-system-shared/seeds/inspection_parameters.json",
+  "../lab-management-system-shared/seeds/inspection_standard_parameters.json",
+  "../lab-management-system-shared/seeds/inspection_object_parameters.json",
+  "../lab-management-system-shared/seeds/inspection_report_name_parameters.json",
+  "../lab-management-system-shared/seeds/sample_receipts.json",
   "vendor/msw/src/seeds/inspection-parameter.json",
   "vendor/msw/src/seeds/inspection-object-parameter.json",
   "vendor/msw/src/seeds/inspection-standard-parameter.json",
@@ -57,7 +64,10 @@ describe("IP-0554 merge into IP-0006", () => {
 
   it("GB175 binding migrated: standard_parameters has (GB 175-2023, IP-0006)", () => {
     const parsed = JSON.parse(
-      readFileSync(here("src/seeds/inspection_standard_parameters.json"), "utf8"),
+      readFileSync(
+        here("../lab-management-system-shared/seeds/inspection_standard_parameters.json"),
+        "utf8",
+      ),
     ) as Row[];
     expect(
       parsed.some(
@@ -80,10 +90,10 @@ describe("IP-0554 merge into IP-0006", () => {
     expect(rows.some((r) => r.inspection_parameter_code === "IP-0554")).toBe(false);
   });
 
-  // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（三镜像：snake 种子 + vendor + generated）
+  // 批H ②：JC/T 600-2010 氧化镁补绑 IP-0006（三镜像：shared 唯一源 + vendor + generated）
   it("JCT600 MgO binding added: (JC/T 600-2010, IP-0006) present in all three mirrors", () => {
     const mirrors: Array<[string, "snake" | "camel"]> = [
-      ["src/seeds/inspection_standard_parameters.json", "snake"],
+      ["../lab-management-system-shared/seeds/inspection_standard_parameters.json", "snake"],
       ["vendor/msw/src/seeds/inspection-standard-parameter.json", "camel"],
       ["src/data/generated/inspection-standard-parameter.json", "camel"],
     ];
