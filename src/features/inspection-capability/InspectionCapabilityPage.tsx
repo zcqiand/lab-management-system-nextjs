@@ -408,7 +408,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
         </div>
       </header>
       <p className="text-xs text-gray-500">
-        数据源：src/data/generated/inspection-*.json（按类型分文件）
+        数据源：契约端点 /api/inspection/*（B1 9b bundle 镜像退役）
       </p>
       {state.error && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">

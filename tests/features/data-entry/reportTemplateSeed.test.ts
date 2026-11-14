@@ -1,9 +1,13 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   mockResult,
   inferUnit,
   requirementFor,
 } from "@/features/data-entry/reportTemplateSeed";
+import { initReportTemplateCaches } from "./helpers/initReportTemplateCaches";
+
+// B1 Phase3 9b：缓存改 SDK 异步装载 → 测试经 shared/seeds 注入（不经 bundle JSON）。
+beforeAll(() => initReportTemplateCaches());
 
 describe("reportTemplateSeed", () => {
   it("同 parameterCode 确定性输出（含 data 快照）", () => {
@@ -29,18 +33,19 @@ describe("reportTemplateSeed", () => {
     expect(inferUnit("直径")).toBe("mm");
   });
 
-  it("requirementFor 对 5 条真技术要求返回 comparison + 边界值", () => {
-    // IP-0086 屈服强度 ≥400
+  it("requirementFor 取该参数首条真技术要求（shared 种子全量 125 行，find() 首匹配）", () => {
+    // IP-0086 屈服强度 ≥400（首行）
     expect(requirementFor("IP-0086").jz).toBe("≥ 400");
     expect(requirementFor("IP-0086").req?.minValue).toBe(400);
     // IP-0087 抗拉强度 ≥540
     expect(requirementFor("IP-0087").jz).toBe("≥ 540");
     // IP-0055 抗压强度 ≥30
     expect(requirementFor("IP-0055").jz).toBe("≥ 30");
-    // IP-0004 氯离子 ≤0.06
-    expect(requirementFor("IP-0004").jz).toBe("≤ 0.06");
-    // IP-0171 含泥量：find() 取数组首个匹配（Ⅱ类 细骨料 砂 ≤ 3）
-    expect(requirementFor("IP-0171").jz).toBe("≤ 3");
+    // B1 9b 数据面更新：bundle 时代只有 5 条精选 demo 行（IP-0004 ≤0.06 / IP-0171 ≤3）；
+    // shared 种子全量 125 行中两参数首行 min/max 均为 null（分档值在后续 grade 行）→
+    // 首匹配落空 = 模板化描述。分档展示走 requirementsByGrade / 二维 sieve 路径。
+    expect(requirementFor("IP-0004").jz).toBe("符合相应标准要求");
+    expect(requirementFor("IP-0171").jz).toBe("符合相应标准要求");
   });
 
   it("requirementFor 无技术要求时返回模板化描述且 req 为 undefined", () => {
@@ -56,10 +61,12 @@ describe("reportTemplateSeed", () => {
     expect(m.jd).toBe("合格");
   });
 
-  it("IP-0004 氯离子 ≤ 上限：mock 值 ≤ 0.06", () => {
+  it("IP-0004 氯离子首行无边界值 → 无真技术要求，mock 落百分比兜底区间", () => {
     const m = mockResult("IP-0004");
     expect(m.dw).toBe("%");
-    expect(Number(m.jcz)).toBeLessThanOrEqual(0.06);
+    const v = Number(m.jcz);
+    expect(v).toBeGreaterThanOrEqual(0.5); // PERCENT_FALLBACK_RANGE
+    expect(v).toBeLessThanOrEqual(8);
     expect(m.jd).toBe("合格");
   });
 

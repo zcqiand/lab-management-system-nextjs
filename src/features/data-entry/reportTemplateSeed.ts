@@ -1,5 +1,7 @@
-import generatedParameters from "@/data/generated/inspection-parameter.json";
-import generatedTechReqs from "@/data/generated/inspection-technical-requirement.json";
+// B1 Phase3 9b：数据源 = bundle JSON → orval SDK 异步取数（initReportTemplateSeed）。
+// 未 init 时缓存为空 = 显式空态（mockResult 未知 code 走 fallback），不再吃 bundle 快照。
+import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
 
 /**
  * 技术要求（结构来自 inspection-technical-requirement.json）。
@@ -28,10 +30,41 @@ interface Parameter {
   name: string;
 }
 
-const PARAMETERS = generatedParameters as readonly Parameter[];
-const TECH_REQS = generatedTechReqs as readonly TechReq[];
+/** 9b per-test 注入形状：测试直接供数，不经 SDK/网络。 */
+export interface ReportTemplateSeedInput {
+  parameters: readonly Parameter[];
+  techReqs: readonly TechReq[];
+}
 
-const NAME_BY_CODE = new Map<string, string>(PARAMETERS.map((p) => [p.code, p.name]));
+let PARAMETERS: readonly Parameter[] = [];
+let TECH_REQS: readonly TechReq[] = [];
+let NAME_BY_CODE = new Map<string, string>();
+
+/** 已装载的参数字典（reportTemplateData 组装 PARAM_NAME 复用，避免二次拉取）。 */
+export function parametersList(): readonly Parameter[] {
+  return PARAMETERS;
+}
+
+/**
+ * 装载参数字典 + 技术要求缓存（幂等，可重复调用刷新）。
+ * 生产路径无参调用 → SDK 取数；测试传 input 直接注入（per-test 数据供给）。
+ */
+export async function initReportTemplateSeed(
+  input?: ReportTemplateSeedInput,
+): Promise<void> {
+  if (input) {
+    PARAMETERS = input.parameters;
+    TECH_REQS = input.techReqs;
+  } else {
+    const [params, reqs] = await Promise.all([
+      inspectionDictionaryListParameters().then((r) => r.items ?? []),
+      technicalRequirementsListTechnicalRequirements(),
+    ]);
+    PARAMETERS = params;
+    TECH_REQS = reqs;
+  }
+  NAME_BY_CODE = new Map(PARAMETERS.map((p) => [p.code, p.name]));
+}
 
 /** 关键字 → 单位 推断表（按顺序首匹配）。无匹配返回空串。 */
 const UNIT_RULES: ReadonlyArray<{ re: RegExp; unit: string }> = [

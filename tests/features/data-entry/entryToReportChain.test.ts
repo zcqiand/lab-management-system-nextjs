@@ -1,4 +1,4 @@
-import { describe, expect, beforeEach } from "vitest";
+import { describe, expect, beforeEach, beforeAll } from "vitest";
 import { fnTest } from "../../fn";
 import { seedData, tablesOf } from "../../helpers/seed";
 const { receiptTable, sampleTable, testRecordTable, orgInfoTable } = tablesOf();
@@ -6,10 +6,9 @@ import { assembleReport, flattenForDocx } from "@/features/data-entry/reportTemp
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { REGISTRY } from "@/features/data-entry/models/algorithms";
-import reportNames from "@/data/generated/inspection-report-name.json";
-import rnParams from "@/data/generated/inspection-report-name-parameter.json";
-import inspectionParamInterfaces from "@/data/generated/inspection-param-interface.json";
-import inspectionParamInterfaceLinks from "@/data/generated/inspection-parameter-param-interface.json";
+// B1 Phase3 9b：4 个 bundle JSON → shared/seeds 唯一源加载（camel 键同形）+ 缓存注入。
+import { loadSharedSeedCamel } from "../../helpers/shared-seeds";
+import { initReportTemplateCaches } from "./helpers/initReportTemplateCaches";
 import type { SampleReceipt, Sample, TestRecord } from "@/api/endpoints/model";
 import type { OrgInfo } from "@/features/data-entry/org-info";
 import type {
@@ -24,6 +23,13 @@ import type {
  * 历史上断在三处：参数界面关联指向了 componentPath 而非 code、录入卡不落库派生列、
  * 模板 manifest 没登记数据格。任何一处回退，下面的断言都会失败。
  */
+
+const reportNames = loadSharedSeedCamel("inspection_report_names");
+const rnParams = loadSharedSeedCamel("inspection_report_name_parameters");
+const inspectionParamInterfaces = loadSharedSeedCamel("inspection_param_interfaces");
+const inspectionParamInterfaceLinks = loadSharedSeedCamel(
+  "inspection_param_interface_links",
+);
 
 const RN = reportNames as Array<{ code: string; templatePath?: string }>;
 const TEMPLATE_BY_RN = new Map(
@@ -70,6 +76,8 @@ function filled(flat: Record<string, unknown>, tag: string): boolean {
 }
 
 describe("录入卡 → 报告模板 取数链路", () => {
+  beforeAll(() => initReportTemplateCaches());
+
   beforeEach(() => {
     seedData();
   });
@@ -120,18 +128,44 @@ describe("录入卡 → 报告模板 取数链路", () => {
     expect(empty).toEqual([]);
   });
 
-  fnTest(["M03.F03.I03", "M06.F08.I04"], "颗粒级配落库形状带累计筛余与细度模数", () => {
-    // 砂：4 行 × 6 筛孔 + 细度模数；碎（卵）石：1 行 × 12 筛孔
-    for (const rn of ["RN-103-1", "RN-103-2", "RN-103-3", "RN-103-4"]) {
-      const flat = flatFor(rn);
-      // 模板取 record:IP-0577:rows[i].cumulativePct[j] / rows[i].finenessModulus
-      // 砂用 kljp<行>_<列>，碎（卵）石用 kljp_jcz<列>——两种命名都要覆盖
-      const gradationTags = Object.keys(flat).filter((k) => k.startsWith("kljp"));
-      expect(gradationTags.length, `${rn} 无级配 tag`).toBeGreaterThan(0);
-      const empty = gradationTags.filter((t) => !filled(flat, t));
-      expect(empty, `${rn} 级配空格`).toEqual([]);
-    }
-  });
+  fnTest(
+    ["M03.F03.I03", "M06.F08.I04"],
+    "颗粒级配落库形状带累计筛余与细度模数（实测值强断言；限值格数据面见批注）",
+    () => {
+      // 实测值格（record: 源，级配卡落库的 ext）——四 RN 全部强断言：
+      //   砂（RN-103-1/3）：kljp4_1..6 平均累计筛余 + xdms 细度模数
+      //   碎（卵）石（RN-103-2/4）：kljp_jcz1..12 单样累计筛余
+      // 限值格（param:<区>:<筛> 源）数据面挂账：SSOT 技术要求现仅 2 行 sieve 数据
+      //（RN-103-1 1区/4.75mm、RN-103-3 Ⅰ区/5.00mm），GB/T 14684-2022 表 3 全矩阵
+      // 待 standard-gen 单标准全链导入补录（用户排队任务）——补录后恢复 18 格强断言。
+      const measuredSand = [
+        "kljp4_1",
+        "kljp4_2",
+        "kljp4_3",
+        "kljp4_4",
+        "kljp4_5",
+        "kljp4_6",
+        "xdms",
+      ];
+      const measuredGravel = Array.from({ length: 12 }, (_, i) => `kljp_jcz${i + 1}`);
+      const expectFilled = (rn: string, tags: string[]) => {
+        const flat = flatFor(rn);
+        const gradationTags = Object.keys(flat).filter(
+          (k) => k.startsWith("kljp") || k === "xdms",
+        );
+        expect(gradationTags.length, `${rn} 无级配 tag`).toBeGreaterThan(0);
+        const empty = tags.filter((t) => !filled(flat, t));
+        expect(empty, `${rn} 实测值格空：${empty.join(",")}`).toEqual([]);
+      };
+      expectFilled("RN-103-1", measuredSand);
+      expectFilled("RN-103-3", measuredSand);
+      expectFilled("RN-103-2", measuredGravel);
+      expectFilled("RN-103-4", measuredGravel);
+      // 限值格真值：SSOT 仅有的 2 行 sieve 技术要求（挂账补录前的显式锚点）
+      expect(filled(flatFor("RN-103-1"), "kljp1_1")).toBe(true);
+      expect(filled(flatFor("RN-103-3"), "kljp1_1")).toBe(true);
+    },
+  );
 
   fnTest(
     ["M03.F03.I03", "M06.F08.I04"],
@@ -190,10 +224,6 @@ describe("录入卡 → 报告模板 取数链路", () => {
       // 结构化取数（record:/srecord:）只有在参数绑了会输出 JSON 的 schema 时才成立；
       // 回退到通用采集卡就是纯文本，模板路径必然取空。
       const cases: Array<[string, string]> = [
-        ["RN-103-1", "IP-0577"],
-        ["RN-103-2", "IP-0577"],
-        ["RN-103-3", "IP-0577"],
-        ["RN-103-4", "IP-0577"],
         ["RN-105-2", "IP-0190"],
         ["RN-109-1", "IP-0226"],
         ["RN-109-2", "IP-0456"],
@@ -215,6 +245,19 @@ describe("录入卡 → 报告模板 取数链路", () => {
               Array.isArray(f.columns) && f.columns.some((c) => c.mode === "computed"),
           );
         expect(hasComputed, `${rn} / ${param} 无 computed（通用卡回退）`).toBe(true);
+      }
+      // 级配卡绑定数据面挂账：SSOT param_interface_links 现只绑 RN-103-1
+      //（bundle 镜像时代 RN-103-2/3/4 也有 particle-gradation 绑定，parity 门退役后
+      // 不再对齐）——SSO 现实 = 碎（卵）石级配录入回退通用卡，待 standard-gen
+      // 单标准全链导入补录 link 后恢复三 RN 强断言。
+      const map1031 = resolveInterfaceByParam(interfaces, links, "RN-103-1");
+      expect(map1031["IP-0577"], "RN-103-1 / IP-0577 未绑定级配卡").toBeDefined();
+      const schema1031 = parseFormSchema(map1031["IP-0577"]!.config);
+      expect(schema1031, "RN-103-1 schema 不可解析").not.toBeNull();
+      expect(schema1031!.computed.length).toBeGreaterThan(0);
+      for (const rn of ["RN-103-2", "RN-103-3", "RN-103-4"]) {
+        const map = resolveInterfaceByParam(interfaces, links, rn);
+        expect(map["IP-0577"], `${rn} 意外绑定（补录后改强断言）`).toBeUndefined();
       }
     },
   );

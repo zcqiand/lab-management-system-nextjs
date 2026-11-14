@@ -5,9 +5,8 @@
  *   ParamInterfaceRow：参数界面主表（一行 = 一种录入卡片模型，例 default / concrete-compress）
  *   ParamInterfaceLink：参数 ↔ 界面 多对多关联（一个参数可绑多种卡片）
  *
- * 数据来源：mock 内存表（`data/generated/inspection-param-interface.json` + `inspection-parameter-param-interface.json`）
- * 走契约端点 `/api/param-interfaces` 和 `/api/param-interfaces/links`
- * （REQ-2026-001：REF legacy 路径已收敛到 shared tsp 契约路径）。
+ * 数据来源：契约端点 `/api/param-interfaces` 和 `/api/param-interfaces/links`
+ * （REQ-2026-001：REF legacy 路径已收敛到 shared tsp 契约路径；B1 9b bundle 镜像退役）。
  */
 
 export interface ParamInterfaceRow {

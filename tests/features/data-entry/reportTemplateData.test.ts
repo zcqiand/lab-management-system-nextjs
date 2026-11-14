@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import {
   assembleReport,
   reportAxis,
@@ -6,6 +6,10 @@ import {
   hasGridManifest,
 } from "@/features/data-entry/reportTemplateData";
 import type { SampleReceipt, Sample, TestRecord } from "@/api/endpoints/model";
+import { initReportTemplateCaches } from "./helpers/initReportTemplateCaches";
+
+// B1 Phase3 9b：缓存改 SDK 异步装载 → 测试经 shared/seeds 注入（不经 bundle JSON）。
+beforeAll(() => initReportTemplateCaches());
 
 const receipt = (categoryCode: string): SampleReceipt =>
   ({

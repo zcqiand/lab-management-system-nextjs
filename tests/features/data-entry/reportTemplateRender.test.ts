@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, beforeAll } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import PizZip from "pizzip";
@@ -10,6 +10,9 @@ import {
   flattenForDocx,
   hasGridManifest,
 } from "@/features/data-entry/reportTemplateData";
+// B1 Phase3 9b：RN 主数据 → shared/seeds 唯一源加载 + 模板链缓存注入。
+import { loadSharedSeedCamel } from "../../helpers/shared-seeds";
+import { initReportTemplateCaches } from "./helpers/initReportTemplateCaches";
 
 // 集成验证：对每份带 grid manifest 的模板，用 mock 数据装配 → docxtemplater 渲染，
 // 断言不抛错（未定义 tag 会被 docxtemplater 默认抛出）且输出无残留 {tag}。
@@ -52,13 +55,17 @@ const org = { orgName: "某某检测公司" } as OrgInfo;
 // REF 是 <repo>/data/templates/。
 const TEMPLATES_DIR = resolve(__dirname, "../../../public/templates");
 
-/** 读 generated inspection-report-name.json，取 (RN → templatePath) 且带 manifest 的模板。 */
-import generatedReportNames from "@/data/generated/inspection-report-name.json";
+/** 读 shared/seeds inspection_report_names，取 (RN → templatePath) 且带 manifest 的模板。 */
 const RN_TO_TEMPLATE: Array<{ code: string; path: string }> = (
-  generatedReportNames as Array<{ code: string; templatePath?: string }>
+  loadSharedSeedCamel("inspection_report_names") as Array<{
+    code: string;
+    templatePath?: string;
+  }>
 )
   .filter((r): r is { code: string; templatePath: string } => !!r.templatePath)
   .map((r) => ({ code: r.code, path: r.templatePath! }));
+
+beforeAll(() => initReportTemplateCaches());
 
 const GRID_TEMPLATES = RN_TO_TEMPLATE.filter((t) => {
   const basename = t.path.replace(/\.docx$/, "");

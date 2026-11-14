@@ -8,31 +8,22 @@ import type {
 import { samplesListSamples, samplesUpdateSample } from "@/api/endpoints/samples/samples";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import { ORG_INFO, type OrgInfo } from "./org-info";
-import generatedReportNames from "@/data/generated/inspection-report-name.json";
 import { reportNameInterfaceExtFields } from "./models/reportNameInterface";
 import {
   assembleReport,
   flattenForDocx,
   ensureAllDocxTagsFromBuffer,
+  initReportTemplateData,
+  templatePathFor,
 } from "./reportTemplateData";
 import { SampleExtFieldsModal, type ExtFieldDefLike } from "./SampleExtFieldsModal";
 
-/** 报告编号(RN) → 模板文件名（来自 generated/inspection-report-name.json 的 templatePath）。
- *  30 个 RN 全部已注入占位符并具备 templatePath。 */
-const REPORT_NAME_TEMPLATE: Record<string, string> = Object.fromEntries(
-  (generatedReportNames as Array<{ code: string; templatePath?: string }>)
-    .filter((r) => r.templatePath)
-    .map((r) => [r.code, r.templatePath as string]),
-);
-
-/** 报告编号(RN) → public/templates 下的模板 URL。
- *  REF（vite）用 import.meta.glob 把 data/templates/*.docx 发布成静态资源；
- *  Next.js 移植：30 个 docx 已镜像到 public/templates/（与 templatePath 一一对应），
- *  直接按文件名构 URL，无需 glob 查找表。无 templatePath 的类别返回 null →
- *  组件走「暂无报告模板」分支。
+/** 报告编号(RN) → 模板文件名 → public/templates 下的模板 URL。
+ *  B1 Phase3 9b：RN 主数据（templatePath）改经 initReportTemplateData（SDK 取数）装载，
+ *  撤 bundle JSON 快照。未 init / 无 templatePath 的类别返回 null → 组件走「暂无报告模板」分支。
  *  导出供测试断言 URL 直构行为（tests/features/data-entry/reportTemplateUrl.test.ts）。 */
 export function pickTemplateUrl(categoryCode: string): string | null {
-  const fname = REPORT_NAME_TEMPLATE[categoryCode];
+  const fname = templatePathFor(categoryCode);
   return fname ? `/templates/${encodeURIComponent(fname)}` : null;
 }
 
@@ -66,15 +57,17 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
     let cancelled = false;
     const run = async () => {
       setError(null);
-      const templateUrl = pickTemplateUrl(receipt.categoryCode);
-      if (!templateUrl) {
-        setNoTemplate(true);
-        setLoading(false);
-        return;
-      }
-      setNoTemplate(false);
       setLoading(true);
       try {
+        // B1 Phase3 9b：模板链主数据（RN/参数/技术要求）SDK 装载后再取模板路径；
+        // 失败走统一 catch 设 error 态（fail-fast，不吞）。
+        await initReportTemplateData();
+        const templateUrl = pickTemplateUrl(receipt.categoryCode);
+        if (!templateUrl) {
+          setNoTemplate(true);
+          return;
+        }
+        setNoTemplate(false);
         // 机构信息（本地常量，2026-09-17 私生端点 /api/org-info 删除）+
         // 样品 + 检测记录 + 模板文件 并发拉取。
         // test-records 契约参数集无 receiptId（spec gap，后端支持），交叉类型透传。
@@ -159,7 +152,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
     // 它们是样品事实，不该走报告类别配置层。）
     const displaySamples = applyComposedSampleName(samples);
     const data = assembleReport({ receipt: rcpt, samples: displaySamples, records, org });
-    const fname = REPORT_NAME_TEMPLATE[rcpt.categoryCode];
+    const fname = templatePathFor(rcpt.categoryCode);
     const basename = fname ? fname.replace(/\.docx$/, "") : null;
     const flat = flattenForDocx(
       rcpt.categoryCode,

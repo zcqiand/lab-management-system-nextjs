@@ -25,7 +25,6 @@ import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
-import generatedParameters from "@/data/generated/inspection-parameter.json";
 
 interface TestRecord {
   id: string;
@@ -295,20 +294,9 @@ export function ReceiptDetail({
             ) : (
               <div className="space-y-3">
                 {activeItems.map((rec) => {
-                  // 优先用 /inspection-parameters 的结果（已按 receipt.testParameters 过滤后）；
-                  // 兜底用 generatedParameters（dev 服务偶发遗漏 seed master data 时仍能渲染）
-                  let p = parameters.find((x) => x.code === rec.parameterCode);
-                  if (!p) {
-                    p = (
-                      generatedParameters as Array<{
-                        code: string;
-                        name: string;
-                        canonicalName?: string;
-                        unit?: string;
-                      }>
-                    ).find((x) => x.code === rec.parameterCode) as
-                      TestParameter | undefined;
-                  }
+                  // 主数据缺失 = 显式空态（该记录不渲染）——不兜底 bundle 快照
+                  //（ADR-0019 同款纪律，B1 Phase3 9b 撤 generatedParameters fallback）
+                  const p = parameters.find((x) => x.code === rec.parameterCode);
                   if (!p) return null;
                   const ifce = interfaceByParam[rec.parameterCode];
                   // 按参数范围过滤候选项（和录入弹窗一致：每参数一份）

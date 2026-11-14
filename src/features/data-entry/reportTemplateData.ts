@@ -1,8 +1,15 @@
 import type { SampleReceipt, Sample, TestRecord } from "@/api/endpoints/model";
 import type { OrgInfo } from "./org-info";
-import generatedReportNameParameters from "@/data/generated/inspection-report-name-parameter.json";
-import generatedReportNames from "@/data/generated/inspection-report-name.json";
-import generatedParameters from "@/data/generated/inspection-parameter.json";
+// B1 Phase3 9b：RN 主数据源 = bundle JSON → orval SDK 异步取数（initReportTemplateData）。
+import {
+  reportNamesListReportNames,
+  reportNamesListReportNameParameterLinks,
+} from "@/api/endpoints/report-names/report-names";
+import {
+  initReportTemplateSeed,
+  parametersList,
+  type ReportTemplateSeedInput,
+} from "./reportTemplateSeed";
 import { MANIFEST_BY_BASENAME as MANIFESTS_RAW } from "@/data/templates/manifests";
 import {
   mockResult,
@@ -11,13 +18,8 @@ import {
   requirementsByGrade,
 } from "./reportTemplateSeed";
 
-/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。 */
-const REPORT_FULL_NAME: Map<string, string> = new Map(
-  (generatedReportNames as Array<{ code: string; fullName: string }>).map((r) => [
-    r.code,
-    r.fullName,
-  ]),
-);
+/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。未 init 时为空 Map（显式空态）。 */
+let REPORT_FULL_NAME: Map<string, string> = new Map();
 
 /**
  * 105_混凝土抗压强度检测报告.docx 的填充数据。
@@ -281,12 +283,73 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
 
 // —— 通用 assembleReport：参数轴 + 试件轴 ——
 
-const RN_PARAMS = generatedReportNameParameters as Array<{
+// B1 Phase3 9b：可变缓存 + initReportTemplateData 装载（未 init = 空 = 显式空态）。
+let RN_PARAMS: Array<{
   reportNameCode: string;
   inspectionParameterCode: string;
-}>;
-const PARAMETERS = generatedParameters as Array<{ code: string; name: string }>;
-const PARAM_NAME = new Map(PARAMETERS.map((p) => [p.code, p.name]));
+}> = [];
+let PARAM_NAME = new Map<string, string>();
+let TEMPLATE_PATH_BY_CODE = new Map<string, string>();
+
+/** RN → public/templates 模板文件名（ReportPreviewModal.pickTemplateUrl 用）。无 → null。 */
+export function templatePathFor(categoryCode: string): string | null {
+  return TEMPLATE_PATH_BY_CODE.get(categoryCode) ?? null;
+}
+
+/** 9b per-test 注入形状：测试直接供数（seed 透传 reportTemplateSeed 缓存）。 */
+export interface ReportTemplateDataInput {
+  reportNames?: ReadonlyArray<{
+    code: string;
+    fullName?: string | null;
+    templatePath?: string | null;
+  }>;
+  reportNameParameterLinks?: ReadonlyArray<{
+    reportNameCode: string;
+    inspectionParameterCode: string;
+  }>;
+  seed?: ReportTemplateSeedInput;
+}
+
+/**
+ * 装载报告名称 / RN→参数关联 / 参数名 / 模板路径缓存（幂等，可重复调用刷新）。
+ * 生产路径无参调用 → SDK 取数；测试传 input 直接注入（per-test 数据供给）。
+ */
+export async function initReportTemplateData(
+  input?: ReportTemplateDataInput,
+): Promise<void> {
+  await initReportTemplateSeed(input?.seed);
+  if (input) {
+    REPORT_FULL_NAME = new Map(
+      (input.reportNames ?? [])
+        .filter((r) => r.fullName)
+        .map((r) => [r.code, r.fullName as string]),
+    );
+    RN_PARAMS = [...(input.reportNameParameterLinks ?? [])];
+    TEMPLATE_PATH_BY_CODE = new Map(
+      (input.reportNames ?? [])
+        .filter((r) => r.templatePath)
+        .map((r) => [r.code, r.templatePath as string]),
+    );
+  } else {
+    const [names, links] = await Promise.all([
+      reportNamesListReportNames().then((r) => r.items ?? []),
+      reportNamesListReportNameParameterLinks().then((r) => r.items ?? []),
+    ]);
+    REPORT_FULL_NAME = new Map(
+      names.filter((r) => !!r.fullName).map((r) => [r.code, r.fullName as string]),
+    );
+    RN_PARAMS = links.map((l) => ({
+      reportNameCode: l.reportNameCode,
+      inspectionParameterCode: l.inspectionParameterCode,
+    }));
+    TEMPLATE_PATH_BY_CODE = new Map(
+      names
+        .filter((r) => !!r.templatePath)
+        .map((r) => [r.code, r.templatePath as string]),
+    );
+  }
+  PARAM_NAME = new Map(parametersList().map((p) => [p.code, p.name]));
+}
 
 /** 参数轴结果表一行。 */
 export interface ParameterItem {
