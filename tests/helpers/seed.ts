@@ -30,38 +30,102 @@
 //     runtime 4 表（receipts/samples/test-records/contracts）replaceAll 语义 =
 //     length=0 + 重灌。orgInfo 行灌入独立的 orgInfos 内存表（msw 无此端点）。
 //   - `orgInfoTable`：REF 兼容的 org 单例表视图（tablesOf() 返回值新增）。
-import { http, HttpResponse } from "msw";
-import {
-  sampleReceipts,
-  samples,
-  testRecords,
-  inspectionReportNames,
-  inspectionParameters,
-  inspectionStandards,
-  inspectionStandardParameters,
-  inspectionReportNameStandards,
-  inspectionReportNameParameters,
-  inspectionParamInterfaces,
-  inspectionParamInterfaceLinks,
-  contracts,
-  inspectionSpecialties,
-  inspectionObjects,
-  inspectionObjectStandards,
-  inspectionObjectParameters,
-  inspectionSpecialtyObjects,
-  inspectionObjectReportNames,
-  inspectionCalculationMethods,
-  technicalRequirements,
-} from "@lab/management-system-msw/fixtures";
+import { http, HttpResponse, type RequestHandler } from "msw";
+// B1 Phase3 Task 10：hub 数据源 = shared/seeds 唯一源（loadSharedSeedCamel 深度
+// snake→camel），撤 @lab/management-system-msw/fixtures 引用（vendor 镜像随 B1
+// Phase4 退役）。行形状 = orval SDK 契约类型（camel，与 vendor fixtures 同形）。
+import { loadSharedSeedCamel } from "./shared-seeds";
+import type {
+  CalculationMethod,
+  Contract,
+  InspectionObject,
+  InspectionParameter,
+  InspectionReportName,
+  InspectionSpecialty,
+  InspectionStandard,
+  ObjectParameterLink,
+  ObjectReportNameLink,
+  ObjectStandardLink,
+  ParamInterface,
+  ParamInterfaceLink,
+  ReportNameParameterLink,
+  ReportNameStandardLink,
+  Sample,
+  SampleReceipt,
+  SpecialtyObjectLink,
+  StandardParameterLink,
+  TechnicalRequirement,
+  TestRecord,
+} from "@/api/endpoints/model";
 import { mockResult, requirementFor } from "@/features/data-entry/reportTemplateSeed";
 import {
   computeCementFlexural,
   computeCementCompress,
 } from "@/features/data-entry/models/cement-strength";
 import { tensileStrength } from "@/features/data-entry/models/rebar-welding";
-import paramInterfacesJson from "@/data/generated/inspection-param-interface.json";
-import paramInterfaceLinksJson from "@/data/generated/inspection-parameter-param-interface.json";
-import reportNameParametersJson from "@/data/generated/inspection-report-name-parameter.json";
+
+/** shared 种子 → camel 行数组（每次调用深拷贝，hub 独占可变副本）。 */
+function seedOf<T>(name: string): T[] {
+  return loadSharedSeedCamel(name) as T[];
+}
+
+const sampleReceipts = seedOf<SampleReceipt>("sample_receipts");
+const samples = seedOf<Sample>("samples");
+const testRecords = seedOf<TestRecord>("test_records");
+const contracts = seedOf<Contract>("contracts");
+const inspectionReportNames = seedOf<InspectionReportName>("inspection_report_names");
+const inspectionParameters = seedOf<InspectionParameter>("inspection_parameters");
+const inspectionStandards = seedOf<InspectionStandard>("inspection_standards");
+const inspectionStandardParameters = seedOf<StandardParameterLink>(
+  "inspection_standard_parameters",
+);
+const inspectionReportNameStandards = seedOf<ReportNameStandardLink>(
+  "inspection_report_name_standards",
+);
+const inspectionReportNameParameters = seedOf<ReportNameParameterLink>(
+  "inspection_report_name_parameters",
+);
+const inspectionParamInterfaces = seedOf<ParamInterface>("inspection_param_interfaces");
+const inspectionParamInterfaceLinks = seedOf<ParamInterfaceLink>(
+  "inspection_param_interface_links",
+);
+const inspectionSpecialties = seedOf<InspectionSpecialty>("inspection_specialties");
+const inspectionObjects = seedOf<InspectionObject>("inspection_objects");
+const inspectionObjectStandards = seedOf<ObjectStandardLink>(
+  "inspection_object_standards",
+);
+const inspectionObjectParameters = seedOf<ObjectParameterLink>(
+  "inspection_object_parameters",
+);
+const inspectionSpecialtyObjects = seedOf<SpecialtyObjectLink>(
+  "inspection_specialty_objects",
+);
+const inspectionObjectReportNames = seedOf<ObjectReportNameLink>(
+  "inspection_object_report_names",
+);
+const inspectionCalculationMethods = seedOf<CalculationMethod>(
+  "inspection_calculation_methods",
+);
+const technicalRequirements = seedOf<TechnicalRequirement>(
+  "inspection_technical_requirements",
+);
+// seedParamInterfaces 会清空重灌这两张表，JSON 别名须独立副本（同数组别名=自噬：
+// length=0 后 piRows 同步变空）。shared 种子与旧 generated JSON 同源同内容。
+const paramInterfacesJson = seedOf<{
+  code: string;
+  name: string;
+  config?: Record<string, unknown> | null;
+  description?: string;
+  version?: number;
+}>("inspection_param_interfaces");
+const paramInterfaceLinksJson = seedOf<{
+  inspectionParameterCode: string;
+  paramInterfaceCode: string;
+  reportNameCode?: string;
+}>("inspection_param_interface_links");
+const reportNameParametersJson = seedOf<ReportNameParameterLink>(
+  "inspection_report_name_parameters",
+);
 
 // ————————————————————————————————————————————————
 // fixtures 快照 / 恢复
@@ -223,6 +287,47 @@ function wrapDict(
 }
 
 /** M06 junction：支持 query 参数 → 列精确匹配（键=query 参数名=列名）。 */
+/**
+ * B1 Task 10：dict 主表 POST/PUT/DELETE hub 版（语义照抄 vendor handlers-extra
+ * dictCrud：POST push 201 / PUT 按 code assign / DELETE 按 code splice 204，404 同形）。
+ * GET 不在此——hub 的 wrapDict（含 junction 反查）已另行注册。
+ */
+function hubDictCrud(base: string, arr: unknown[]): RequestHandler[] {
+  const rows = arr as unknown as Array<Record<string, unknown>>;
+  return [
+    http.post(`*/api/${base}`, async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const entry = { createdAt: now, updatedAt: now, ...body };
+      rows.push(entry);
+      return HttpResponse.json(entry, { status: 201 });
+    }),
+    http.put(`*/api/${base}/:code`, async ({ params, request }) => {
+      const e = rows.find((r) => r["code"] === params.code);
+      if (!e) return new HttpResponse(null, { status: 404 });
+      Object.assign(e, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(e);
+    }),
+    http.delete(`*/api/${base}/:code`, ({ params }) => {
+      const i = rows.findIndex((r) => r["code"] === params.code);
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      rows.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+  ];
+}
+
+/** junction link POST hub 版（vendor 同款：裸 push + 204）。 */
+function hubLinkPost(url: string, arr: unknown[]): RequestHandler {
+  const rows = arr as unknown[];
+  return http.post(url, async ({ request }) => {
+    rows.push(await request.json());
+    return new HttpResponse(null, { status: 204 });
+  });
+}
+
 function wrapLinks(
   rows: Array<Record<string, unknown>>,
   request: Request,
@@ -840,6 +945,205 @@ export function installShapeAdapters(server: { use: (...h: unknown[]) => void })
       return HttpResponse.json(items);
     }),
     // 技术要求 PUT/DELETE /:id 单段派生 id 处理器同上已删（ADR-0029 零消费即删）。
+
+    // —— B1 Task 10：mutation/detail 端点切 hub 数组 ——
+    // 上面 GET 已全部读 hub 数组，但 POST/PUT/DELETE 仍落 vendor handlers（写 vendor
+    // 数组）→ 写读断裂（POST 后 hub GET 看不见；PUT/DELETE 对 hub 插入行 404）。
+    // 语义照抄 vendor handlers-extra 薄 CRUD（find/assign/splice/push + 201/204/404）。
+    http.post("*/api/receipts", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const row = {
+        id: `RECEIPT-${Date.now()}`,
+        flowStatus: "receiving",
+        flowHistory: [],
+        createdAt: now,
+        updatedAt: now,
+        ...body,
+        tenantId: TENANT,
+      };
+      sampleReceipts.push(row as unknown as SampleReceipt);
+      return HttpResponse.json(row, { status: 201 });
+    }),
+    http.get("*/api/receipts/:id", ({ params }) => {
+      const r = sampleReceipts.find((x) => x.id === params.id);
+      return r ? HttpResponse.json(r) : new HttpResponse(null, { status: 404 });
+    }),
+    http.put("*/api/receipts/:id", async ({ params, request }) => {
+      const r = sampleReceipts.find((x) => x.id === params.id);
+      if (!r) return new HttpResponse(null, { status: 404 });
+      Object.assign(r, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(r);
+    }),
+    http.delete("*/api/receipts/:id", ({ params }) => {
+      const i = sampleReceipts.findIndex((x) => x.id === params.id);
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      sampleReceipts.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    http.post("*/api/samples", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const row = {
+        id: `SAMPLE-${Date.now()}`,
+        ext: {},
+        createdAt: now,
+        updatedAt: now,
+        ...body,
+        tenantId: TENANT,
+      };
+      samples.push(row as unknown as Sample);
+      return HttpResponse.json(row, { status: 201 });
+    }),
+    http.get("*/api/samples/:id", ({ params }) => {
+      const s = samples.find((x) => x.id === params.id);
+      return s ? HttpResponse.json(s) : new HttpResponse(null, { status: 404 });
+    }),
+    http.put("*/api/samples/:id", async ({ params, request }) => {
+      const s = samples.find((x) => x.id === params.id);
+      if (!s) return new HttpResponse(null, { status: 404 });
+      Object.assign(s, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(s);
+    }),
+    http.delete("*/api/samples/:id", ({ params }) => {
+      const i = samples.findIndex((x) => x.id === params.id);
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      samples.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    http.post("*/api/test-records", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const row = {
+        id: `TR-${Date.now()}`,
+        data: {},
+        requirement: "",
+        result: "",
+        createdAt: now,
+        updatedAt: now,
+        ...body,
+        tenantId: TENANT,
+      };
+      testRecords.push(row as unknown as TestRecord);
+      return HttpResponse.json(row, { status: 201 });
+    }),
+    http.put("*/api/test-records/:id", async ({ params, request }) => {
+      const t = testRecords.find((x) => x.id === params.id);
+      if (!t) return new HttpResponse(null, { status: 404 });
+      Object.assign(t, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(t);
+    }),
+    http.patch("*/api/test-records/:id/verdict", async ({ params, request }) => {
+      const t = testRecords.find((x) => x.id === params.id);
+      if (!t) return new HttpResponse(null, { status: 404 });
+      const body = (await request.json()) as { verdict: string };
+      t.verdict = body.verdict;
+      t.updatedAt = new Date().toISOString();
+      return HttpResponse.json(t);
+    }),
+    http.delete("*/api/test-records/:id", ({ params }) => {
+      const i = testRecords.findIndex((x) => x.id === params.id);
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      testRecords.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+
+    // dict 主表 CRUD（specialties/objects/parameters/standards；GET 走上面 wrapDict）
+    ...hubDictCrud("inspection/specialties", inspectionSpecialties),
+    ...hubDictCrud("inspection/objects", inspectionObjects),
+    ...hubDictCrud("inspection/parameters", inspectionParameters),
+    ...hubDictCrud("inspection/standards", inspectionStandards),
+
+    // junction link POST（7 家族；DELETE 已在上面 hub 覆盖）
+    hubLinkPost("*/api/inspection/links/specialty-object", inspectionSpecialtyObjects),
+    hubLinkPost("*/api/inspection/links/object-standard", inspectionObjectStandards),
+    hubLinkPost("*/api/inspection/links/object-parameter", inspectionObjectParameters),
+    hubLinkPost(
+      "*/api/inspection/links/standard-parameter",
+      inspectionStandardParameters,
+    ),
+    hubLinkPost("*/api/report-names/links/object", inspectionObjectReportNames),
+    hubLinkPost("*/api/report-names/links/standard", inspectionReportNameStandards),
+    hubLinkPost("*/api/report-names/links/parameter", inspectionReportNameParameters),
+
+    // 复合键 CRUD：技术要求 + 计算方法（GET 已 hub 化）
+    http.post("*/api/technical-requirements", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const entry = {
+        valueType: "numeric",
+        sortOrder: 0,
+        createdAt: now,
+        updatedAt: now,
+        ...body,
+      };
+      technicalRequirements.push(entry as unknown as TechnicalRequirement);
+      return HttpResponse.json(entry, { status: 201 });
+    }),
+    http.put(
+      "*/api/technical-requirements/:obj/:param/:std",
+      async ({ params, request }) => {
+        const t = technicalRequirements.find(
+          (r) =>
+            r.inspectionObjectCode === params.obj &&
+            r.inspectionParameterCode === params.param &&
+            r.judgmentStandardCode === params.std,
+        );
+        if (!t) return new HttpResponse(null, { status: 404 });
+        Object.assign(t, (await request.json()) as object, {
+          updatedAt: new Date().toISOString(),
+        });
+        return HttpResponse.json(t);
+      },
+    ),
+    http.delete("*/api/technical-requirements/:obj/:param/:std", ({ params }) => {
+      const i = technicalRequirements.findIndex(
+        (r) =>
+          r.inspectionObjectCode === params.obj &&
+          r.inspectionParameterCode === params.param &&
+          r.judgmentStandardCode === params.std,
+      );
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      technicalRequirements.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post("*/api/calculation-methods", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      const now = new Date().toISOString();
+      const entry = { createdAt: now, updatedAt: now, ...body };
+      inspectionCalculationMethods.push(entry as unknown as CalculationMethod);
+      return HttpResponse.json(entry, { status: 201 });
+    }),
+    http.put("*/api/calculation-methods/:obj/:param", async ({ params, request }) => {
+      const r = inspectionCalculationMethods.find(
+        (x) =>
+          x.inspectionObjectCode === params.obj &&
+          x.inspectionParameterCode === params.param,
+      );
+      if (!r) return new HttpResponse(null, { status: 404 });
+      Object.assign(r, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(r);
+    }),
+    http.delete("*/api/calculation-methods/:obj/:param", ({ params }) => {
+      const i = inspectionCalculationMethods.findIndex(
+        (x) =>
+          x.inspectionObjectCode === params.obj &&
+          x.inspectionParameterCode === params.param,
+      );
+      if (i < 0) return new HttpResponse(null, { status: 404 });
+      inspectionCalculationMethods.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
 
     // —— GET /audit-logs：从 flowHistory 派生审计条目（Task 11；lab-msw 无此端点）——
     // 组件 catch 兜底是 error 提示而非崩溃，但列表页 smoke 取「空数据也正常渲染」
