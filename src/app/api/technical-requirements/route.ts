@@ -2,7 +2,7 @@
 // 过滤是 fixtures 时代形状，PG 面退役——springboot @IdClass「平台级无 tenant_id」同语义）。
 // GET  /api/technical-requirements?inspectionObjectCode=&inspectionParameterCode=&judgmentStandardCode=
 //      → TechnicalRequirement[]（裸数组，不分页 —— SSOT listTechnicalRequirements 返数组）
-// POST /api/technical-requirements → 201；dup 3 键 → 400「已存在」；
+// POST /api/technical-requirements → 201；dup 8 键 → 400「已存在」（V020 变体维度）；
 //      缺 comparison → 400 指名必填（DB NN 无默认，fail-fast 禁兜底，R6-2；
 //      CT write body 补齐挂账收官批）
 // B1 Phase3 9a 批6：数据源 msw fixtures 单例 → PG（db-queries-calc-techreq）。
@@ -60,7 +60,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           code: "VALIDATION_ERROR",
-          message: "技术要求已存在（object+parameter+standard）",
+          message: "技术要求已存在（object+parameter+standard+brand/model/spec/grade/sieve 变体维度）",
         },
         { status: 400 },
       );

@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- fix(review): **PK 扩维终审 fix pass**——①Important：createTechReqDb insert vals 显式
+  null 变体列归一 ''（契约 optional 面 POST null → 23502→500 防线，dup 预查/落库同款
+  归一）+ pipeline append coerce 补 sieve（契约 sieve: string|null 放宽，5 列全 null
+  用例防覆盖面虚标）；②Minor：route dup 400 message 8 键化。TDD 两处 RED→GREEN
+  （23502 实证红）。
 - feat(db): **tech_req PK 扩维镜像 + DB 层适配（方案 A 人批 2026-11-15，standard-gen 挂账 3 收口）**——
   schema.ts 镜像 shared V020 同形（变体列 NOT NULL DEFAULT ''、PK 8 列、撤 4 字典 FK）；
   dup 预查 3→8 键（变体列 undefined 归一 ''）；PATCH 排除键组加 5 新 PK 成员；getTechReqDb/

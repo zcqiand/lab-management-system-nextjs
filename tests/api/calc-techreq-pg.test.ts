@@ -257,6 +257,29 @@ describe("tech-req db 层（批6）", () => {
       }),
     ).toHaveLength(0); // 三键 delete 删全族
   });
+
+  // 终审 Important #1（2026-11-15）：契约 optional 面合法的显式 null 变体列——
+  // dup 预查已按 '' 判重，insert vals 原样透传 null 则炸 NOT NULL（23502→500，
+  // DEFAULT 不兜底显式 NULL）——直插 null 变体列须归一 '' 落行。
+  it("createTechReqDb 直插 brand:null → 归一 '' 落行（显式 NULL 防线）", async () => {
+    const created = await createTechReqDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-B",
+      comparison: "≥",
+      valueType: "numeric",
+      brand: null,
+      model: null,
+      spec: null,
+      grade: null,
+      sieve: null,
+      remark: "null归一行",
+    } as never);
+    if (created === false) throw new Error("null 变体列不应判 dup");
+    expect(created.brand).toBe("");
+    expect(created.sieve).toBe("");
+    expect(await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-B")).toBe(true);
+  });
 });
 
 describe("calc/techreq route 层（批6）", () => {

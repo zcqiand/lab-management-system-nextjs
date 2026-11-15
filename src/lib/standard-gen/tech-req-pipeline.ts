@@ -94,11 +94,13 @@ export function runTechReqPipeline(
       ...row,
       // V020（2026-11-15 方案 A 人批）：变体列 DB 侧 NOT NULL DEFAULT ''——
       // append 行携 null 时 seed:db upsert 显式 NULL 传参炸 NOT NULL（DEFAULT
-      // 不兜底显式 NULL），写种子前 coerce null→''（'' 哨兵=不限维度）
+      // 不兜底显式 NULL），写种子前 coerce null→''（'' 哨兵=不限维度）；
+      // 终审 Important #2：sieve 同面（契约 sieve: string|null 放宽后不漏）
       brand: row.brand ?? "",
       model: row.model ?? "",
       grade: row.grade ?? "",
       spec: row.spec ?? "",
+      sieve: row.sieve ?? "",
       sort_order: nextSortOrder,
       created_at: now,
       updated_at: now,

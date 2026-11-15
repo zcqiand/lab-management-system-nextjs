@@ -217,6 +217,12 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
     .limit(1);
   if (dup.length > 0) return false;
   const vals = Object.fromEntries(Object.entries(dto).filter(([k]) => k in trq));
+  // 终审 Important #1（2026-11-15）：契约 optional 面合法的显式 null 变体列——
+  // dup 预查按 '' 判重，insert vals 透传 null 则 23502→500（DEFAULT 不兜底显式
+  // NULL）——落库前与 dup 预查同款归一（终审 fix pass）
+  for (const k of ["brand", "model", "spec", "grade", "sieve"]) {
+    if (vals[k] === null || vals[k] === undefined) vals[k] = "";
+  }
   const inserted = (await db
     .insert(trq)
     .values(vals as never)

@@ -29,7 +29,7 @@ export interface TechReqSeedRow {
   model: string | null;
   grade: string | null;
   spec: string | null;
-  sieve: string;
+  sieve: string | null;
   remark: string;
   sort_order: number;
   created_at: string;
