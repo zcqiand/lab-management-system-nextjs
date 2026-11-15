@@ -60,7 +60,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json(
         {
           code: "VALIDATION_ERROR",
-          message: "技术要求已存在（object+parameter+standard+brand/model/spec/grade/sieve 变体维度）",
+          message:
+            "技术要求已存在（object+parameter+standard+brand/model/spec/grade/sieve 变体维度）",
         },
         { status: 400 },
       );
