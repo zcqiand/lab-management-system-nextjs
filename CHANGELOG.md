@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **GB/T 200-2025 龄期错位修复批（管线消费侧）**——shared 侧详单见 shared
+  CHANGELOG 同日条（2026-11-15 用户启动令）。本仓消费面：tech-req:import 管线 --write +6 行 7d 行
+  （acceptedNew=6/skippedExisting=8/MED 旗标 8/拒收 0；候选=nextjs `_work/import-200-tech-req-v2.py`
+  产出 `_work/200-candidates-v2.json`）；DB 收口 seed:db --reset → seed:check clean → lab_dev 探针
+  14 行/低热 3d 残留 0/7d 行 6 逐值过；双门绿。参数字典 IP-0588/0589、种子删 4 错行（人批直接编辑，
+  批史第二例，3183 先例同款）均在 shared 仓同批提交。前端展示面零改动（页已按
+  检测参数→规格→型号→等级→牌号排序 + # 列展示行号，见上一条）。
+
 - fix(inspection): 技术要求页 `#` 列改显展示行号 1..n（M06.F06.I01，2026-11-15 用户反馈）——
   sortBy 字段排序（检测参数→规格→型号→等级→牌号，2026-11-14 裁定）生效后，`#` 列
   仍渲染后端 sortOrder（255~293 乱跳），整页看着像没排序（GB/T 200-2025 截图实证）。
