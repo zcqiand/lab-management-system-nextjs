@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **GB/T 200-2025 全参数导入批（管线消费侧）**——shared 侧详单见 shared
+  CHANGELOG 同日条（2026-11-15，账 16 重开→收口）。本仓消费面：Task 2 锚面已提交
+  （2e13ce7 补锚 ce-gbt200-* 10 条 + 3bc8345 护栏期望集扩 10 锚）；本条补记 DB 收口——
+  seed:db append-only 常规浇（无需 --reset）→ seed:check clean（漂移清单空）；lab_dev 探针
+  GB/T 200-2025 35 行（14 旧表2 + 21 新，sort_order 1214..1414）逐值过、字典 6 码
+  IP-0590..0595 在册；双门绿。管线 v3 报告见 `_work/200-tech-req-import-report-v3.md`
+  （dry-run acceptedNew=21/rejected=0/MED 旗标 12）。挂账面五项（熟料/水溶性铬/安定性/
+  90d 抗压/放射性）去向见 standard-gen HISTORY 账 16。种子+字典均在 shared 仓
+  （6d76cd6 / 64fdc3f）。前端展示面零改动。
+
 - fix(standard-gen): **GB/T 200-2025 龄期错位修复批（管线消费侧）**——shared 侧详单见 shared
   CHANGELOG 同日条（2026-11-15 用户启动令）。本仓消费面：tech-req:import 管线 --write +6 行 7d 行
   （acceptedNew=6/skippedExisting=8/MED 旗标 8/拒收 0；候选=nextjs `_work/import-200-tech-req-v2.py`
