@@ -2406,6 +2406,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::传 sortBy 时 # 列显示展示行号 1..n（非后端 sortOrder——2026-11-15 用户裁定：字段排序后 sortOrder 乱跳看着像没排序）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::技术要求也复用：filterParam=judgmentStandardCode",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准树按检测项目关联过滤（objects.standardCodes 聚合列，非关联标准不显示）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准节点渲染技术要求计数徽标（standardCounts）",
