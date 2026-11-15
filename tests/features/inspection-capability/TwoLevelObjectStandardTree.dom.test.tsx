@@ -217,6 +217,66 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
   );
 
   fnTest(
+    ["M06.F06.I01"],
+    "传 sortBy 时 # 列显示展示行号 1..n（非后端 sortOrder——2026-11-15 用户裁定：字段排序后 sortOrder 乱跳看着像没排序）",
+    async () => {
+      server.use(
+        http.get("*/api/inspection/standards", () =>
+          HttpResponse.json({ items: STANDARDS_BY_OBJECT.steel }),
+        ),
+      );
+      // 故意让 API 序 ≠ sortBy 序：sortOrder 大的行反而按排序键排前
+      server.use(
+        http.get("*/api/technical-requirements", () =>
+          HttpResponse.json({
+            items: [
+              {
+                id: "r1",
+                algorithmType: "b_later",
+                specimenCount: 1,
+                sortOrder: 200,
+                createdAt: "",
+                updatedAt: "",
+              },
+              {
+                id: "r2",
+                algorithmType: "a_first",
+                specimenCount: 1,
+                sortOrder: 100,
+                createdAt: "",
+                updatedAt: "",
+              },
+            ],
+          }),
+        ),
+      );
+      render(
+        <TwoLevelObjectStandardTree<DemoItem>
+          title="技术要求"
+          listFn={listTechReqs}
+          getItemId={(it) => it.id}
+          sortBy={["algorithmType"]}
+          columns={[{ key: "algorithmType", label: "类型", width: "w-24" }]}
+          onCreate={() => {}}
+          onEdit={() => {}}
+          onDelete={() => {}}
+        />,
+      );
+      await screen.findByTestId("object-steel");
+      fireEvent.click(screen.getByTestId("object-steel"));
+      await screen.findByTestId("standard-GB/T 228.1-2021");
+      fireEvent.click(screen.getByTestId("standard-GB/T 228.1-2021"));
+      await screen.findByTestId("row-r2");
+      // 展示序：r2（a_first）在前 → # 列=1；r1（b_later）在后 → # 列=2
+      // （锚定正则全等——toHaveTextContent 裸串是子串匹配，"100" 会假绿含 "1"）
+      expect(screen.getByTestId("sort-r2")).toHaveTextContent(/^1$/);
+      expect(screen.getByTestId("sort-r1")).toHaveTextContent(/^2$/);
+      // sortBy 非默认 → 拖拽禁用，无把手
+      expect(screen.queryByTestId("drag-handle-r1")).not.toBeInTheDocument();
+    },
+  );
+
+  fnTest(
     ["M06.F05.I01"],
     "计算方法：点击标准 -> 用 testingStandardCode 过滤 GET",
     async () => {

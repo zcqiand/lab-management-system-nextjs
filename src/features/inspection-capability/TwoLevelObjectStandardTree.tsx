@@ -465,7 +465,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                     <span className="ml-auto pl-3 shrink-0">操作</span>
                   </div>
                   <ul data-testid={`${listName}-list`} className="min-w-max">
-                    {list.map((item) => (
+                    {list.map((item, idx) => (
                       <SortableRow
                         key={getItemId(item)}
                         item={item}
@@ -476,6 +476,10 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                         editDataFn={editDataFn}
                         deleteDataFn={deleteDataFn}
                         dragEnabled={dragEnabled}
+                        /* 非拖拽（传 sortBy）时 # 列显示展示行号 1..n，而非后端
+                         * sortOrder——字段排序生效后 sortOrder 与展示序脱钩，
+                         * 数字乱跳看着像没排序（2026-11-15 用户反馈实证）。 */
+                        displayIndex={dragEnabled ? undefined : idx + 1}
                       />
                     ))}
                   </ul>
@@ -498,6 +502,7 @@ function SortableRow<T extends TreeListItem>({
   editDataFn,
   deleteDataFn,
   dragEnabled = true,
+  displayIndex,
 }: {
   item: T;
   getItemId: (item: T) => string;
@@ -513,6 +518,8 @@ function SortableRow<T extends TreeListItem>({
   editDataFn?: string;
   deleteDataFn?: string;
   dragEnabled?: boolean;
+  /** 非拖拽模式 # 列展示行号（1..n）；拖拽模式缺省渲染 sortOrder */
+  displayIndex?: number;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: getItemId(item) });
@@ -547,7 +554,7 @@ function SortableRow<T extends TreeListItem>({
         className="w-12 text-center text-xs text-gray-500 tabular-nums shrink-0"
         data-testid={`sort-${id}`}
       >
-        {item.sortOrder ?? "-"}
+        {dragEnabled ? (item.sortOrder ?? "-") : (displayIndex ?? "-")}
       </span>
       {columns.map((c, i) => {
         const raw = c.render ? c.render(item) : (item as Record<string, unknown>)[c.key];

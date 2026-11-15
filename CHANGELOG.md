@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- fix(inspection): 技术要求页 `#` 列改显展示行号 1..n（M06.F06.I01，2026-11-15 用户反馈）——
+  sortBy 字段排序（检测参数→规格→型号→等级→牌号，2026-11-14 裁定）生效后，`#` 列
+  仍渲染后端 sortOrder（255~293 乱跳），整页看着像没排序（GB/T 200-2025 截图实证）。
+  非拖拽（传 sortBy）模式下 `#` 列改显排序后行号；拖拽模式仍显 sortOrder。
+  TDD 红→绿（假绿险情：toHaveTextContent 裸串子串匹配 "100" 含 "1"，锚定正则收口）；
+  真浏览器 playwright 探针复验 `#`=1..9 且字段序正确。gate L0-L5 exit 0。
+  同步清单：react/vue 平铺表格无 `#` 列，零改动；techReqSort 展示序两仓昨日已提交。
 - fix(standard-gen): **limitKey 扩 4→8 键（V020 收尾缺口，批 R1 Task 3 人批裁定方案 A）**——
   批C 4 键形状（param|std|brand|spec）未随 V020 方案 A PK 扩维同步：grade 不在键内，
   grade 变体行 pipeline merge 同键互吞（GB/T 20065-2016 首批真变体面 dry-run 实证
