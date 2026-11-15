@@ -213,6 +213,37 @@ describe("runTechReqPipeline · append-only merge", () => {
     expect(report.acceptedNew).toBe(1);
     expect(report.skippedExisting).toBe(1);
   });
+
+  // V020（2026-11-15 方案 A 人批）：tech_req 变体列 DB 侧 NOT NULL DEFAULT ''——
+  // pipeline append 行若携 null 变体列，seed:db upsert 显式 NULL 传参炸 NOT NULL
+  // （buildUpsertSql undefined→null 显式传参，DEFAULT 不兜底）——写种子前 coerce。
+  it("append 行 5 变体列 null→'' coerce（写种子禁 null，NOT NULL PK 适配）", () => {
+    const { rows, report } = runTechReqPipeline(
+      [
+        cand(
+          genRow({
+            brand: null,
+            model: null,
+            grade: null,
+            spec: null,
+            remark: "null变体append行",
+          }),
+        ),
+      ],
+      currentRows(),
+      standards(),
+      NOW,
+      { domain: "rebar" },
+    );
+    expect(report.acceptedNew).toBe(1);
+    const appended = rows.find((r) => r.remark === "null变体append行");
+    if (!appended) throw new Error("append 行丢失");
+    expect(appended.brand).toBe("");
+    expect(appended.model).toBe("");
+    expect(appended.grade).toBe("");
+    expect(appended.spec).toBe("");
+    expect(appended.sieve).toBe("");
+  });
 });
 
 describe("runTechReqPipeline · 端到端", () => {
