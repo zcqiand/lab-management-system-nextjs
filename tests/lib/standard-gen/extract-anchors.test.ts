@@ -82,6 +82,16 @@ describe("standard-extract-anchors", () => {
       "ce-50081-compressive",
       "ce-50081-elastic",
       "ce-50081-splitting",
+      "ce-gbt200-mgo",
+      "ce-gbt200-so3",
+      "ce-gbt200-loi",
+      "ce-gbt200-ir",
+      "ce-gbt200-chloride",
+      "ce-gbt200-alkali",
+      "ce-gbt200-mineral-table",
+      "ce-gbt200-surface-area",
+      "ce-gbt200-setting-time",
+      "ce-gbt200-hydration-heat",
     ]);
     // 水泥语料 block_type 实值（Task 4 实测）：条款正文=clause，表格=table——
     // prose 是 rebar 语料词表，水泥锚禁用
@@ -117,10 +127,20 @@ describe("standard-extract-anchors", () => {
       "ce-50081-compressive",
       "ce-50081-elastic",
       "ce-50081-splitting",
+      "ce-gbt200-mgo",
+      "ce-gbt200-so3",
+      "ce-gbt200-loi",
+      "ce-gbt200-ir",
+      "ce-gbt200-chloride",
+      "ce-gbt200-alkali",
+      "ce-gbt200-surface-area",
+      "ce-gbt200-setting-time",
     ]);
     expect(ce.filter((r) => r.clauseKind === "table").map((r) => r.id)).toEqual([
       "ce-strength-table",
       "ce-jct600-strength-table",
+      "ce-gbt200-mineral-table",
+      "ce-gbt200-hydration-heat",
     ]);
   });
 });
