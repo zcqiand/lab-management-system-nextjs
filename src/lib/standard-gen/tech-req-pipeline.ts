@@ -28,7 +28,7 @@ export interface PipelineReport {
   rejected: GateRejection[];
 }
 
-/** 同键 = 参数|标准|牌号|规格（批C Task 1 ③单份实现收口：真身在 gate，此处 import 本地使用 + re-export 保持既有 import 面） */
+/** 同键 = DB PK 八键（obj|param|std|brand|model|spec|grade|sieve——V020 收尾缺口修复 2026-11-15；批C Task 1 ③单份实现收口：真身在 gate，此处 import 本地使用 + re-export 保持既有 import 面） */
 export { limitKey };
 
 /**

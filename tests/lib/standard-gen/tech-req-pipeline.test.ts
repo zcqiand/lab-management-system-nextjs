@@ -107,9 +107,16 @@ const standards = (): StandardsSeedRow[] => [
 ];
 
 describe("limitKey", () => {
-  it("参数|标准|牌号|规格，null 归空串", () => {
-    expect(limitKey(genRow())).toBe("IP-0086|GB 1499.2-2024|HRB400|");
-    expect(limitKey(genRow({ spec: "Φ12" }))).toBe("IP-0086|GB 1499.2-2024|HRB400|Φ12");
+  // V020 收尾缺口（2026-11-15 批 R1 Task 3 人批修复）：键扩 8 键对齐 DB PK
+  //（obj|param|std|brand|model|spec|grade|sieve，列序照 shared schema 主键）。
+  it("DB PK 八键全列，null 归空串", () => {
+    expect(limitKey(genRow())).toBe("OBJ-SP01-P2|IP-0086|GB 1499.2-2024|HRB400||||");
+    expect(limitKey(genRow({ spec: "Φ12" }))).toBe(
+      "OBJ-SP01-P2|IP-0086|GB 1499.2-2024|HRB400||Φ12||",
+    );
+    expect(limitKey(genRow({ grade: "PSB930" }))).toBe(
+      "OBJ-SP01-P2|IP-0086|GB 1499.2-2024|HRB400|||PSB930|",
+    );
   });
 });
 
@@ -212,6 +219,60 @@ describe("runTechReqPipeline · append-only merge", () => {
     );
     expect(report.acceptedNew).toBe(1);
     expect(report.skippedExisting).toBe(1);
+  });
+
+  // V020 收尾缺口（2026-11-15 批 R1 Task 3 人批修复）：4 键旧形状下 grade 变体行
+  // 同键互吞（批 R1 首批真变体面 GB/T 20065-2016 dry-run 实证 acceptedNew=4 /
+  // skippedExisting=16）——grade 进键后变体行各自成键，批内均 append。
+  // 用例取 20065 candidates 真实形状：obj=OBJ-SP01-P2、brand/model/spec/sieve=''、
+  // grade=PSB 级别真值。
+  const psbRow = (grade: string, expression: string): TechReqSeedRow =>
+    genRow({
+      judgment_standard_code: "GB/T 20065-2016",
+      brand: "",
+      model: "",
+      spec: "",
+      grade,
+      expression,
+      remark: `PSB 变体行 ${grade}`,
+    });
+
+  it("grade 变体两行批内均 append（grade 在键内，不互吞）", () => {
+    const { rows, report } = runTechReqPipeline(
+      [cand(psbRow("PSB785", "≥785")), cand(psbRow("PSB930", "≥930"))],
+      [],
+      [],
+      NOW,
+      { domain: "rebar" },
+    );
+    expect(report.acceptedNew).toBe(2);
+    expect(report.skippedExisting).toBe(0);
+    expect(rows).toHaveLength(2);
+    const g785 = rows.find((r) => r.grade === "PSB785");
+    const g930 = rows.find((r) => r.grade === "PSB930");
+    if (!g785 || !g930) throw new Error("grade 变体行丢失");
+    expect(g785.verification_status).toBe("verified");
+    expect(g930.verification_status).toBe("verified");
+    expect(g785.sort_order).toBe(10);
+    expect(g930.sort_order).toBe(20);
+  });
+
+  it("同 8 键已存在 → skip；仅 grade 不同的行 → append（grade 维度隔离）", () => {
+    const seeded = psbRow("PSB785", "≥785");
+    seeded.verification_status = "verified";
+    seeded.min_value = 785;
+    const { rows, report } = runTechReqPipeline(
+      [cand(psbRow("PSB785", "≥785")), cand(psbRow("PSB930", "≥930"))],
+      [seeded],
+      [],
+      NOW,
+      { domain: "rebar" },
+    );
+    expect(report.acceptedNew).toBe(1);
+    expect(report.skippedExisting).toBe(1);
+    const appended = rows.find((r) => r.remark === "PSB 变体行 PSB930");
+    if (!appended) throw new Error("PSB930 append 行丢失");
+    expect(appended.min_value).toBe(930);
   });
 
   // V020（2026-11-15 方案 A 人批）：tech_req 变体列 DB 侧 NOT NULL DEFAULT ''——

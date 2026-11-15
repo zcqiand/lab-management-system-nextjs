@@ -99,9 +99,23 @@ const COMPARISONS = ["≥", "≤", "=", "range", "eq"];
 const VALUE_TYPES = ["numeric", "string", "range", "formula", "manual"];
 const CONFIDENCES: CandidateConfidence[] = ["HIGH", "MED", "LOW"];
 
-/** 键与 pipeline limitKey 同规则：参数|标准|牌号|规格（批C Task 1 ③单份导出，pipeline re-export） */
+/** 键与 pipeline limitKey 同规则：DB PK 八键全列（V020 收尾缺口修复，2026-11-15 批 R1
+ * Task 3 人批：批C 4 键形状未随 V020 方案 A PK 扩维同步——grade 变体行同键互吞，
+ * 20065 dry-run 实证 acceptedNew=4/skippedExisting=16）。列序照 shared schema
+ * inspection_technical_requirements_pkey：obj|param|std|brand|model|spec|grade|sieve；
+ * null 归 ''（'' 哨兵=不限维度）。既有种子行变体列全 ''，扩键对其合并行为零变化。
+ * （批C Task 1 ③单份导出，pipeline re-export） */
 export function limitKey(row: TechReqSeedRow): string {
-  return `${row.inspection_parameter_code}|${row.judgment_standard_code}|${row.brand ?? ""}|${row.spec ?? ""}`;
+  return [
+    row.inspection_object_code ?? "",
+    row.inspection_parameter_code,
+    row.judgment_standard_code,
+    row.brand ?? "",
+    row.model ?? "",
+    row.spec ?? "",
+    row.grade ?? "",
+    row.sieve ?? "",
+  ].join("|");
 }
 
 /** 契约 fail-fast：键集失配 / confidence 枚举外 / 非对象 → throw */

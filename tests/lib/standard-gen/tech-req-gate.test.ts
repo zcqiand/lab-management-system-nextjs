@@ -285,8 +285,8 @@ describe("runTechReqGate · 拒收显式性", () => {
 });
 
 describe("批B终审 deferred minor ①②③（2026-11-12 批C Task 1）", () => {
-  it("③ limitKey 从 gate 导出（单份实现，pipeline re-export）", () => {
-    expect(limitKey(genRow())).toBe("IP-0086|GB 1499.2-2024|HRB400|");
+  it("③ limitKey 从 gate 导出（单份实现，pipeline re-export）——V020 收尾缺口修复后=DB PK 八键", () => {
+    expect(limitKey(genRow())).toBe("OBJ-SP01-P2|IP-0086|GB 1499.2-2024|HRB400||||");
   });
 
   it("② baseline comparison `=` vs candidate `eq` 语义等价 → 不假拒 CROSS_SOURCE_MISMATCH", () => {

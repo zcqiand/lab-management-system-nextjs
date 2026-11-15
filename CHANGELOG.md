@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **limitKey 扩 4→8 键（V020 收尾缺口，批 R1 Task 3 人批裁定方案 A）**——
+  批C 4 键形状（param|std|brand|spec）未随 V020 方案 A PK 扩维同步：grade 不在键内，
+  grade 变体行 pipeline merge 同键互吞（GB/T 20065-2016 首批真变体面 dry-run 实证
+  acceptedNew=4/skippedExisting=16，PSB830~1200 全部静默丢失）。扩为 DB PK 八键全列
+  obj|param|std|brand|model|spec|grade|sieve（tech-req-gate 单份实现、pipeline re-export，
+  gate 交叉源 baseline 匹配与 merge 键同面收口；既有种子行变体列全 '' 哨兵，扩键对既有
+  行合并行为零变化）。TDD 走 ADR-0044 正门：grade 变体两行均 append + grade 维度隔离
+  skip/append 两测试 L4 真红（.state/red.json 09:24:35）出红区转绿；全库 113 files /
+  807 tests 绿，双仓 gate exit 0。消费实证：20065 批 20 行全量入库（acceptedNew=20 /
+  skippedExisting=0），lab_dev tech_req 127→147。同步清单：shared 同日条（20065 种子
+  20 行 + 标准字典补行）。
 - fix(review): **PK 扩维终审 fix pass**——①Important：createTechReqDb insert vals 显式
   null 变体列归一 ''（契约 optional 面 POST null → 23502→500 防线，dup 预查/落库同款
   归一）+ pipeline append coerce 补 sieve（契约 sieve: string|null 放宽，5 列全 null
