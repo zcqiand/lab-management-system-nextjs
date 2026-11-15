@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- feat(db): **tech_req PK 扩维镜像 + DB 层适配（方案 A 人批 2026-11-15，standard-gen 挂账 3 收口）**——
+  schema.ts 镜像 shared V020 同形（变体列 NOT NULL DEFAULT ''、PK 8 列、撤 4 字典 FK）；
+  dup 预查 3→8 键（变体列 undefined 归一 ''）；PATCH 排除键组加 5 新 PK 成员；getTechReqDb/
+  listTechReqDb 稳定序 sort_order→brand→model→spec→grade→sieve（specStandardYield `.find` 首
+  行确定性）；三键 PATCH/DELETE=变体族级作用；tech-req-pipeline append 行变体列 null→''
+  coerce（NOT NULL PK 适配，契约候选面仍允 null）；变体行入库通路测试（同 3 键不同 brand 各
+  自成行/8 键全等才 dup/删全族）。种子重灌 lab_dev/lab_test 41→119 行。同步清单：shared 同日条
+  （schema+迁移+种子归一）。挂账：lab_test 重灌禁带 SAAS_TENANT_ID（-sso 镜像行污染
+  fixtures-token 断言面，已清 1161 行复绿）。
 - feat(samples+tech-req): 四码表下拉化+排版规格→型号→等级→牌号（批 I 人裁②渲染支）——SampleManagerModal 四内建列 ComboInput→DictSelect select 下拉（渲染层空占位「——」首项，不入字典/种子；既有值不在码表追加「当前值」项不静默清值）+表单/列表序改规格→型号→等级→牌号；TechnicalRequirementList 表单四字段下拉化（按所选检测项目过滤 inspectionObjectCode，未选项目仅占位）+列序同步；新增 2 dom 测试套 6 例（M03.F03.I02/M06.F06.I03/M06.F06.I01）；react/vue 镜像挂账另批（standard-gen HISTORY 挂账 8）。
 - chore(seeds): 样品界面配置支首批导入（批 I）——manifest `src/data/specimen-interface-manifest.json`（5 interfaces/5 links/四码表字典首批）+ specimen-config:import 管线（gate+pipeline 纯函数 + scripts/specimen-config-import.ts IO 壳）+ 种子护栏测试；--write 回写 shared/seeds 五文件见 shared 仓 c1fb72b。
 - fix(review): **B1 终审 fix pass**——①Important #1：param-interfaces/links 两处 mock
