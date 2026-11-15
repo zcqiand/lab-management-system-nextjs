@@ -217,6 +217,76 @@
       "clauseKind": "clause",
       "titlePattern": "劈裂抗拉强度",
       "note": "批G 补锚：GB/T 50081-2019 9.0.5 劈裂抗拉计算（0.637×2F/πA）"
+    },
+    {
+      "id": "ce-gbt200-mgo",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "氧化镁",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.1.1"
+    },
+    {
+      "id": "ce-gbt200-so3",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "三氧化硫",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.1.2"
+    },
+    {
+      "id": "ce-gbt200-loi",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "烧失量",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.1.3"
+    },
+    {
+      "id": "ce-gbt200-ir",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "不溶物",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.1.4"
+    },
+    {
+      "id": "ce-gbt200-chloride",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "氯离子",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.1.5"
+    },
+    {
+      "id": "ce-gbt200-alkali",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "碱含量",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.2"
+    },
+    {
+      "id": "ce-gbt200-mineral-table",
+      "target": "technical_requirements",
+      "clauseKind": "table",
+      "titlePattern": "硅酸三钙、硅酸二钙和铝酸三钙的含量指标",
+      "note": "GB/T 200-2025 全参数导入批补锚：表1"
+    },
+    {
+      "id": "ce-gbt200-surface-area",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "比表面积",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.4.1"
+    },
+    {
+      "id": "ce-gbt200-setting-time",
+      "target": "technical_requirements",
+      "clauseKind": "clause",
+      "titlePattern": "凝结时间",
+      "note": "GB/T 200-2025 全参数导入批补锚：6.4.2"
+    },
+    {
+      "id": "ce-gbt200-hydration-heat",
+      "target": "technical_requirements",
+      "clauseKind": "table",
+      "titlePattern": "3d和7d的水化热指标",
+      "note": "GB/T 200-2025 全参数导入批补锚：表3"
     }
   ]
 }
