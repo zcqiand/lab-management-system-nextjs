@@ -1610,11 +1610,12 @@ export const inspectionTechnicalRequirements = pgTable(
     clause: text(),
     sourcePage: integer("source_page"),
     sourceHash: text("source_hash"),
-    brand: text(),
-    model: text(),
-    grade: text(),
-    spec: text(),
-    sieve: text(),
+    // V020（2026-11-15 方案 A 人批）：变体列 NOT NULL DEFAULT ''——'' 哨兵=不限维度，进 PK
+    brand: text("brand").default("").notNull(),
+    model: text("model").default("").notNull(),
+    grade: text("grade").default("").notNull(),
+    spec: text("spec").default("").notNull(),
+    sieve: text("sieve").default("").notNull(),
     remark: text(),
     sortOrder: integer("sort_order").default(0).notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: "string" })
@@ -1649,31 +1650,17 @@ export const inspectionTechnicalRequirements = pgTable(
         foreignColumns: [inspectionStandards.code],
         name: "tech_req_judgment_standard_fk",
       }).onDelete("restrict"),
-      techReqBrandFk: foreignKey({
-        columns: [table.brand],
-        foreignColumns: [inspectionBrands.code],
-        name: "tech_req_brand_fk",
-      }).onDelete("set null"),
-      techReqModelFk: foreignKey({
-        columns: [table.model],
-        foreignColumns: [inspectionModels.code],
-        name: "tech_req_model_fk",
-      }).onDelete("set null"),
-      techReqGradeFk: foreignKey({
-        columns: [table.grade],
-        foreignColumns: [inspectionGrades.code],
-        name: "tech_req_grade_fk",
-      }).onDelete("set null"),
-      techReqSpecFk: foreignKey({
-        columns: [table.spec],
-        foreignColumns: [inspectionSpecs.code],
-        name: "tech_req_spec_fk",
-      }).onDelete("set null"),
+      // V020 撤 brand/model/grade/spec 四字典 FK（'' 哨兵过不了 FK；set null 破 NOT NULL PK）
       inspectionTechnicalRequirementsPkey: primaryKey({
         columns: [
           table.inspectionObjectCode,
           table.inspectionParameterCode,
           table.judgmentStandardCode,
+          table.brand,
+          table.model,
+          table.spec,
+          table.grade,
+          table.sieve,
         ],
         name: "inspection_technical_requirements_pkey",
       }),

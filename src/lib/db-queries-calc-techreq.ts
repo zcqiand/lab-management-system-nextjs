@@ -141,7 +141,7 @@ export interface ListTechReqQuery {
   judgmentStandardCode?: string;
 }
 
-/** 列表（平台级编目；三键独立等值过滤）。ORDER BY standard asc。 */
+/** 列表（平台级编目；三键独立等值过滤）。ORDER BY standard asc + 变体稳定序（V020：sort_order→brand→model→spec→grade→sieve 全 PK 兜底，防翻页/首行漂移）。 */
 export async function listTechReqDb(q: ListTechReqQuery): Promise<Row[]> {
   const trq = schema.inspectionTechnicalRequirements;
   const conds: SQL[] = [];
@@ -155,11 +155,19 @@ export async function listTechReqDb(q: ListTechReqQuery): Promise<Row[]> {
     .select()
     .from(trq)
     .where(conds.length ? and(...conds) : undefined)
-    .orderBy(asc(trq.judgmentStandardCode))) as Row[];
+    .orderBy(
+      asc(trq.judgmentStandardCode),
+      asc(trq.sortOrder),
+      asc(trq.brand),
+      asc(trq.model),
+      asc(trq.spec),
+      asc(trq.grade),
+      asc(trq.sieve),
+    )) as Row[];
   return rows.map(catalogRowToDto);
 }
 
-/** 单条（三元组精确；未命中 → null）。 */
+/** 单条（三元组精确；变体族多条时取稳定序首个；未命中 → null）。 */
 export async function getTechReqDb(
   obj: string,
   param: string,
@@ -176,11 +184,19 @@ export async function getTechReqDb(
         eq(trq.judgmentStandardCode, std),
       ),
     )
+    .orderBy(
+      asc(trq.sortOrder),
+      asc(trq.brand),
+      asc(trq.model),
+      asc(trq.spec),
+      asc(trq.grade),
+      asc(trq.sieve),
+    )
     .limit(1)) as Row[];
   return rows[0] ? catalogRowToDto(rows[0]) : null;
 }
 
-/** INSERT（dup 3 键预查 → false）。 */
+/** INSERT（dup 8 键预查 → false，V020 PK 扩维；变体列 undefined 归一 ''——'' 哨兵=不限维度）。 */
 export async function createTechReqDb(dto: Row): Promise<Row | false> {
   const trq = schema.inspectionTechnicalRequirements;
   const dup = await db
@@ -191,6 +207,11 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
         eq(trq.inspectionObjectCode, String(dto.inspectionObjectCode ?? "")),
         eq(trq.inspectionParameterCode, String(dto.inspectionParameterCode ?? "")),
         eq(trq.judgmentStandardCode, String(dto.judgmentStandardCode ?? "")),
+        eq(trq.brand, String(dto.brand ?? "")),
+        eq(trq.model, String(dto.model ?? "")),
+        eq(trq.spec, String(dto.spec ?? "")),
+        eq(trq.grade, String(dto.grade ?? "")),
+        eq(trq.sieve, String(dto.sieve ?? "")),
       ),
     )
     .limit(1);
@@ -203,7 +224,7 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
   return catalogRowToDto(inserted[0]!);
 }
 
-/** PATCH 合并（三元组精确；PK 三键不可被 patch 改写；盖戳）。 */
+/** PATCH 合并（三元组路径 = 变体族级作用——族内全部变体行同 patch，V020；PK 8 键成员不可被 patch 改写；盖戳）。 */
 export async function updateTechReqDb(
   obj: string,
   param: string,
@@ -218,6 +239,11 @@ export async function updateTechReqDb(
         "inspectionObjectCode",
         "inspectionParameterCode",
         "judgmentStandardCode",
+        "brand",
+        "model",
+        "spec",
+        "grade",
+        "sieve",
       ].includes(k)
     )
       continue;
@@ -237,7 +263,7 @@ export async function updateTechReqDb(
   return rows[0] ? catalogRowToDto(rows[0]) : null;
 }
 
-/** DELETE（三元组精确；幂等 boolean）。 */
+/** DELETE（三元组路径 = 删全变体族，V020 族语义与 seed-db 按键族对齐；幂等 boolean）。 */
 export async function deleteTechReqDb(
   obj: string,
   param: string,

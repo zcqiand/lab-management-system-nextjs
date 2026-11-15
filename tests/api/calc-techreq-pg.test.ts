@@ -204,6 +204,59 @@ describe("tech-req db 层（批6）", () => {
     await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A");
     await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-B");
   });
+
+  // V020（2026-11-15 方案 A 人批）：PK 扩维 3→8 键——变体行入库通路。
+  // 同 3 键不同 brand 各自成行；8 键全等才 dup false；list 同键变体按 brand 升序稳定；
+  // 三键 delete 删全族（变体族语义，与 seed-db 按键族对齐）。
+  it("变体行：同 3 键不同 brand 均可插（PK 8 键）；8 键全等才 dup；list 稳定序；delete 删全族", async () => {
+    const base = {
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-A",
+      comparison: "≥",
+      valueType: "numeric",
+    };
+    const a = await createTechReqDb({ ...base, brand: "HRB400", minValue: "400" });
+    if (a === false) throw new Error("首插不应 false");
+    const b = await createTechReqDb({ ...base, brand: "HRB500", minValue: "500" });
+    if (b === false)
+      throw new Error("同 3 键不同 brand 不应判 dup（PK 8 键 V020）——变体行入库通路");
+    expect(b.minValue).toBe("500.0000"); // numeric(12,4) 回读带 4 位小数
+
+    const dup = await createTechReqDb({ ...base, brand: "HRB400", minValue: "999" });
+    expect(dup).toBe(false); // 8 键全等才 dup；HRB400 行 min 值不被覆盖
+    const all = await listTechReqDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-A",
+    });
+    expect(all.length).toBe(2);
+    const brands = all.map((r) => r.brand as string);
+    expect(brands).toEqual(["HRB400", "HRB500"]); // brand 升序稳定序
+    const first = all[0];
+    if (!first) throw new Error("all[0] 缺失");
+    expect(first.minValue).toBe("400.0000"); // dup 未覆盖首行
+
+    // PATCH 不可改写 PK 成员列（brand 保持 HRB400）
+    await updateTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A", { brand: "HRB999" });
+    const brandsAfterPatch = (
+      await listTechReqDb({
+        inspectionObjectCode: MARK + "OBJ",
+        inspectionParameterCode: MARK + "IP",
+        judgmentStandardCode: MARK + "STD-A",
+      })
+    ).map((r) => r.brand as string);
+    expect(brandsAfterPatch).toEqual(["HRB400", "HRB500"]);
+
+    expect(await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBe(true);
+    expect(
+      await listTechReqDb({
+        inspectionObjectCode: MARK + "OBJ",
+        inspectionParameterCode: MARK + "IP",
+        judgmentStandardCode: MARK + "STD-A",
+      }),
+    ).toHaveLength(0); // 三键 delete 删全族
+  });
 });
 
 describe("calc/techreq route 层（批6）", () => {
