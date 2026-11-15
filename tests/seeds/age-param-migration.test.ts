@@ -65,7 +65,9 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
   it("3. all 16 rows spec='' and sort_order set unchanged (374..524 step 10, in-place rewrite)", () => {
     for (const r of jctStrength) expect(r.spec).toBe("");
     const sorts = jctStrength.map((r) => r.sort_order as number).sort((a, b) => a - b);
-    expect(sorts).toEqual([374, 384, 394, 404, 414, 424, 434, 444, 454, 464, 474, 484, 494, 504, 514, 524]);
+    expect(sorts).toEqual([
+      374, 384, 394, 404, 414, 424, 434, 444, 454, 464, 474, 484, 494, 504, 514, 524,
+    ]);
   });
 
   it("4. all 16 min_values pinned to the JC/T 600-2010 Table-1 baseline per brand", () => {
@@ -93,9 +95,11 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
         r.judgment_standard_code !== JCT,
     );
     expect(otherTechReq.length).toBe(1); // pre-migration baseline: GB/T 50081-2019 only
-    const gb50081 = otherTechReq.filter((r) => r.judgment_standard_code === "GB/T 50081-2019");
+    const gb50081 = otherTechReq.filter(
+      (r) => r.judgment_standard_code === "GB/T 50081-2019",
+    );
     expect(gb50081.length).toBe(1);
-    expect(gb50081[0].spec).toBe("");
+    expect(gb50081[0]!.spec).toBe("");
 
     const otherBind = stdParams.filter(
       (r) =>
@@ -109,7 +113,8 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
     for (const code of GENERIC_CODES) {
       expect(
         stdParams.some(
-          (r) => r.inspection_standard_code === JCT && r.inspection_parameter_code === code,
+          (r) =>
+            r.inspection_standard_code === JCT && r.inspection_parameter_code === code,
         ),
         `binding (${JCT}, ${code}) should be removed`,
       ).toBe(false);
@@ -117,7 +122,8 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
     for (const code of AGE_CODES) {
       expect(
         stdParams.some(
-          (r) => r.inspection_standard_code === JCT && r.inspection_parameter_code === code,
+          (r) =>
+            r.inspection_standard_code === JCT && r.inspection_parameter_code === code,
         ),
         `binding (${JCT}, ${code}) should exist`,
       ).toBe(true);
