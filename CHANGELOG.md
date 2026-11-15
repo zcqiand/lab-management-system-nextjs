@@ -4,6 +4,29 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **水泥组导面批（护栏+DB 消费侧）**——shared 侧详单见 shared CHANGELOG
+  同日条（2026-11-16 人裁三裁：按域分四批之首/双证照导+破损挂账/疑点随域批搭车修）。
+  本仓消费面：护栏 `tests/seeds/cement-surface-import.test.ts` **14 用例**（e0a4b06 T1
+  先红、6a3cc93 T3 扩终态）：字典两新码形状+总数 596 钉死、76 新行逐值关键面
+  （fixture 锚 _work/surface/cement-terminal-values.md 基准）、搭车 5 行终态
+  （氯离子 model 空+7.1 表4/page 6；IP-0555~0558 42.5 clause 7.4.3 表5/page 7；
+  D5 裁值 IP-0555 42.5 min 4.0）、8 键批内唯一+与全库零撞、绑定面 511 零触碰
+  （per-std 22/9/9）、行数 284 与 per-std 计数钉死、其余在库行抽锚深等零漂移。
+  **白度 vt 消费面结论**（T3 Minor-① 探针）：判定链全部以 comparison+minValue/maxValue
+  为消费键——cement-strength autoVerdict 仅 range 分支读 valueType，requirement 格式化与
+  reportTemplateSeed/DynamicFormRenderer reqSelect 只读 comparison/minValue/maxValue；
+  白度行 value_type='string'+min_value 89/87 走 numeric ≥ 路径正常判定（不忽略不报错），
+  `string` 唯一作用=tech-req-gate 单位空豁免+报表 expression 显示。无需停批。
+  DB 收口：seed:db 常规浇 → seed:check 红（陈旧 1 行=氯离子旧键 model='P·O 42.5'
+  ——model 在 8 键 PK 内，改键=upsert 按新键插、旧键残留）→ `seed:db -- --reset`
+  全量重浇 → clean；lab_dev 探针六项过（三部 58/20/23+新旧拆分、搭车 5 行逐字段、
+  白度 2 行、字典 596、总面 278=284−6、绑定 511、8 键唯一）。双门绿（shared+nextjs
+  exit 0）。phase 正门出红：red.json 被过早清盘后按 ADR-0044 复现取证——shared 种子
+  临时回退 fd71251 跑 L4 真红一次（evidence_at 2026-11-16T07:50:09 levels=[L4]）→
+  phase.py --to green 正门消费（禁 --force 路线）；**指纹：red.json 禁在 --to green
+  消费前删除，证据时效=晚于入红 since**。前端展示面零改动。
+  同步清单：react/vue 零改动（本批只动 shared 种子+nextjs 护栏）。
+
 - fix(standard-gen): **JC/T 600-2010 龄期进参数名迁移批（消费侧）**——shared 侧详单见 shared
   CHANGELOG 同日条（2026-11-15 人批）。本仓消费面：护栏 `tests/seeds/age-param-migration.test.ts`
   （6c9d875，先红后绿钉 16 行终态+绑定 4+泛码零误伤）；护栏格式/类型收口（prettier 行宽 +
