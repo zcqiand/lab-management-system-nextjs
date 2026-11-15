@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **JC/T 600-2010 龄期进参数名迁移批（消费侧）**——shared 侧详单见 shared
+  CHANGELOG 同日条（2026-11-15 人批）。本仓消费面：护栏 `tests/seeds/age-param-migration.test.ts`
+  （6c9d875，先红后绿钉 16 行终态+绑定 4+泛码零误伤）；护栏格式/类型收口（prettier 行宽 +
+  noUncheckedIndexedAccess 非空断言 `gb50081[0]!`，L1/L3 门实证）。DB 收口：seed:db `--reset`
+  全量重灌 → seed:check clean；lab_dev 探针 16 行逐值过 / 旧键 (JC/T 600, IP-0055/0056) 零残留 /
+  GB/T 200-2025 35 行在 / tech_req 202 / 字典 594。双门绿（shared + nextjs exit 0）。
+  前端展示面零改动（消费仓只经镜像吃种子）。
+
 - fix(standard-gen): **GB/T 200-2025 全参数导入批（管线消费侧）**——shared 侧详单见 shared
   CHANGELOG 同日条（2026-11-15，账 16 重开→收口）。本仓消费面：Task 2 锚面已提交
   （2e13ce7 补锚 ce-gbt200-* 10 条 + 3bc8345 护栏期望集扩 10 锚）；本条补记 DB 收口——
