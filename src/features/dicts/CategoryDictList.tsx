@@ -143,6 +143,9 @@ export function CategoryDictList({
   const [error, setError] = useState<string | null>(null);
   // REQ-2026-040：列表加载失败错误（错误条先于加载门控渲染；错误不算数据，加载态随之结束）
   const [loadError, setLoadError] = useState<string | null>(null);
+  // REQ-2026-040 T7 R2：检测项目树（/api/inspection/objects）加载失败——
+  // role=alert 错误条如实呈现，禁静默降级为「暂无检测项目」空态
+  const [objectsError, setObjectsError] = useState<string | null>(null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<DictItem | null>(null);
@@ -167,7 +170,10 @@ export function CategoryDictList({
         // 默认选中第一个
         setSelectedCode((prev) => prev ?? items[0]?.code ?? null);
       })
-      .catch(() => {})
+      .catch(() => {
+        // T7 R2：树源失败不静默——置错误态供错误条渲染（禁降级为「暂无检测项目」）
+        setObjectsError("检测项目树加载失败，检测项目列表不可用");
+      })
       .finally(() => {
         // B6 加载态：树就绪即落定（树与列表都到齐才出界面）；失败也要解除门控
         setObjectsReady(true);
@@ -325,6 +331,11 @@ export function CategoryDictList({
           {loadError}
         </div>
       )}
+      {objectsError && (
+        <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+          {objectsError}
+        </div>
+      )}
 
       {/* REQ-2026-040：chrome（标题/新建按钮）可先渲染；数据区（检测项目树+码表列表）
           由 loading 真值门控——首载与 refetch（切项目/保存删除后）期间一律 PageLoading，
@@ -339,7 +350,8 @@ export function CategoryDictList({
               检测项目
             </div>
             <ul className="flex-1 overflow-y-auto min-h-0">
-              {objects.length === 0 && (
+              {/* T7 R2：树源失败时禁静默降级为空态——空态文案只在无错误时渲染 */}
+              {objects.length === 0 && !objectsError && (
                 <li className="px-3 py-4 text-sm text-gray-400 text-center">
                   暂无检测项目
                 </li>

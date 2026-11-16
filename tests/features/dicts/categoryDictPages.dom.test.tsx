@@ -401,4 +401,21 @@ describe("CategoryDictList 加载态翻转（REQ-2026-040 T3）", () => {
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
     expect(screen.queryByTestId("row-MD-A")).toBeNull();
   });
+
+  it("树源（/api/inspection/objects）失败：错误条可见（role=alert），不静默降级为「暂无检测项目」（T7 R2）", async () => {
+    // 现状红：树源 catch(()=>{}) 静默吞错 → objects 空 → 左树渲染「暂无检测项目」
+    // 空态假象，无任何错误指示（REQ-2026-040 §3⑤：静默降级=空态假象，须显式错误条）
+    server.use(
+      http.get("*/api/inspection/objects", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+    expect(screen.getByRole("alert").textContent).toContain("检测项目");
+    // 错误不算数据：空态「暂无检测项目」不得与错误条同屏冒充正常空态
+    expect(screen.queryByText("暂无检测项目")).toBeNull();
+  });
 });

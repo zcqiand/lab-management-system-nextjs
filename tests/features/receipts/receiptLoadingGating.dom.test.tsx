@@ -201,7 +201,8 @@ describe("ReceiptList 合同来源加载态（REQ-2026-040 T5）", () => {
       list: [],
       total: 0,
       current: null,
-      loading: false,
+      // REQ-2026-040 T7：重置回 store 声明的初始 loading（不硬编码 false）
+      loading: useContractStore.getInitialState().loading,
       error: null,
     });
   });
@@ -213,7 +214,7 @@ describe("ReceiptList 合同来源加载态（REQ-2026-040 T5）", () => {
       list: [],
       total: 0,
       current: null,
-      loading: false,
+      loading: useContractStore.getInitialState().loading,
       error: null,
     });
   });

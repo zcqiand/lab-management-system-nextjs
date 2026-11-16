@@ -3,7 +3,7 @@
 //     检测项目过滤码表（item.inspectionObjectCode），渲染层空占位「——」首项
 //  2. 列表排版按 规格→型号→等级→牌号（列头序 + sortBy 序）
 // RED 基线：现行表单四字段是自由 input；列头序 规格→型号→牌号→等级（牌号/等级倒置）。
-import { describe, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../setup.dom";
@@ -237,5 +237,152 @@ describe("技术要求表单四码表下拉（按检测项目过滤 + 渲染层�
     expect(idx("规格")).toBeLessThan(idx("型号"));
     expect(idx("型号")).toBeLessThan(idx("等级"));
     expect(idx("等级")).toBeLessThan(idx("牌号"));
+  });
+});
+
+// ---- REQ-2026-040 T7 R1（M-3/T1-c2 收口）：表单下拉源加载态——
+// 同 CalculationMethodList sourcesPending/sourcesError 先例（T1）：任一源未决
+// 下拉区渲染行内「加载中...」、下拉本体不渲染；失败走 role=alert 错误条且表单
+// 仍可用（规约 5：错误不算数据，不停在永久加载）。工程设施测试不挂 fn ID。 ----
+describe("技术要求表单下拉源加载态（REQ-2026-040 T7 R1）", () => {
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    server.use(
+      http.get("*/api/inspection/objects", () =>
+        HttpResponse.json({
+          items: OBJECTS,
+          total: OBJECTS.length,
+          page: 1,
+          pageSize: 500,
+        }),
+      ),
+      http.get("*/api/inspection/links/object-standard", ({ request }) => {
+        const q = new URL(request.url).searchParams;
+        const items =
+          q.get("role") === "JUDGMENT" && q.get("inspectionObjectCode") === "steel"
+            ? [
+                {
+                  inspectionObjectCode: "steel",
+                  inspectionStandardCode: "GB/T 228.1-2021",
+                  role: "JUDGMENT",
+                },
+              ]
+            : [];
+        return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 500 });
+      }),
+      http.get("*/api/inspection/standards", ({ request }) => {
+        const obj = new URL(request.url).searchParams.get("inspectionObjectCode");
+        const items =
+          obj === "steel"
+            ? [
+                {
+                  id: "s1",
+                  code: "GB/T 228.1-2021",
+                  name: "GB/T 228.1-2021",
+                  sortOrder: 1,
+                },
+              ]
+            : [];
+        return HttpResponse.json({
+          items,
+          total: items.length,
+          page: 1,
+          pageSize: items.length,
+        });
+      }),
+      dictHandler("brands", BRANDS),
+      dictHandler("models", MODELS),
+      dictHandler("specs", SPECS),
+      dictHandler("grades", GRADES),
+      http.get("*/api/technical-requirements", () =>
+        HttpResponse.json({ items: [], total: 0, page: 1, pageSize: 0 }),
+      ),
+      http.get("*/api/inspection/parameters", () =>
+        HttpResponse.json({ items: [], page: 1, pageSize: 0, total: 0 }),
+      ),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  /** 树就绪 + 展开项目选中标准 + 打开新建弹窗（树源不受下拉源 gate 影响） */
+  async function openCreate() {
+    render(<TechnicalRequirementList />);
+    await waitFor(() => {
+      expect(screen.getByTestId("object-steel")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("object-steel"));
+    await waitFor(() => {
+      expect(screen.getByTestId("standard-GB/T 228.1-2021")).toBeInTheDocument();
+    });
+    fireEvent.click(screen.getByTestId("standard-GB/T 228.1-2021"));
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "新建" })).not.toBeDisabled();
+    });
+    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    await waitFor(() => {
+      expect(screen.getByText("新建技术要求")).toBeInTheDocument();
+    });
+  }
+
+  it("表单下拉源加载期间下拉区行内加载中、下拉本体不渲染；源到齐才渲染", async () => {
+    // 挂 brands 码表（下拉源之一）——挂起期间 sourcesLoading 保持 true
+    const gate: { hold: boolean; release: (() => void) | null } = {
+      hold: true,
+      release: null,
+    };
+    server.use(
+      http.get("*/api/catalog/brands", async () => {
+        if (gate.hold) {
+          await new Promise<void>((resolve) => {
+            gate.release = resolve;
+          });
+        }
+        return HttpResponse.json({
+          items: BRANDS,
+          page: 1,
+          pageSize: BRANDS.length,
+          total: BRANDS.length,
+        });
+      }),
+    );
+    await openCreate();
+    // 下拉源 pending：检测项目/检测参数 + 四码表共 6 个下拉区行内加载中
+    //（现状红：静默空渲染「——」空下拉，无加载指示）
+    await waitFor(() => {
+      expect(screen.getAllByText("加载中...").length).toBeGreaterThanOrEqual(6);
+    });
+    expect(screen.queryByLabelText("牌号")).toBeNull();
+
+    // 放行：源到齐才渲染下拉本体（码表按检测项目过滤——先选项目再验牌号选项）
+    gate.hold = false;
+    gate.release?.();
+    expect(await screen.findByLabelText("牌号")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("检测项目"), { target: { value: "steel" } });
+    await waitFor(() => {
+      const brandSel = screen.getByLabelText("牌号") as HTMLSelectElement;
+      expect([...brandSel.options].map((o) => o.textContent)).toContain("HRB400E");
+    });
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+  });
+
+  it("表单下拉源加载失败：错误条可见（role=alert），表单仍可用不停在加载态", async () => {
+    server.use(
+      http.get("*/api/catalog/brands", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
+    await openCreate();
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+    // 规约 5：错误终态不停在加载；表单不阻塞可用（其他字段照常渲染）
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("判定方式")).toBeTruthy();
   });
 });

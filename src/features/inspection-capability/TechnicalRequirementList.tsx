@@ -58,33 +58,40 @@ function DictSelect({
   value,
   options,
   disabled,
+  loading,
   onChange,
 }: {
   label: string;
   value: string;
   options: string[];
   disabled?: boolean;
+  /** REQ-2026-040 T7 R1：下拉源未到齐时行内「加载中...」替代 select 本体 */
+  loading?: boolean;
   onChange: (v: string) => void;
 }) {
   const known = options.includes(value);
   return (
     <label className="block">
       <span className="text-xs text-gray-600">{label}</span>
-      <select
-        aria-label={label}
-        value={value}
-        disabled={disabled}
-        onChange={(e) => onChange(e.target.value)}
-        className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-      >
-        <option value="">——</option>
-        {!known && value !== "" && <option value={value}>{value}</option>}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
+      {loading ? (
+        <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+      ) : (
+        <select
+          aria-label={label}
+          value={value}
+          disabled={disabled}
+          onChange={(e) => onChange(e.target.value)}
+          className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+        >
+          <option value="">——</option>
+          {!known && value !== "" && <option value={value}>{value}</option>}
+          {options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      )}
     </label>
   );
 }
@@ -135,38 +142,51 @@ export function TechnicalRequirementList({
   // 左树标准节点计数徽标：key=`${obj}|${std}`（全量行一次拉取后客户端聚合；
   // 行数=百级，单独一次请求可接受）
   const [stdCounts, setStdCounts] = useState<Record<string, number>>({});
+  // REQ-2026-040 T7 R1（M-3/T1-c2 收口）：表单下拉源（检测项目/检测参数/四码表）
+  // 加载门控——任一源未决下拉区渲染行内「加载中...」，全部落定才渲染下拉；
+  // 失败落 sourcesError 走既有错误条（role=alert，CalculationMethodList sourcesError
+  // T1 先例同款），不静默吞错、表单不阻塞可用（规约 5：错误不算数据，不停永久加载）
+  const [sourcesLoading, setSourcesLoading] = useState(true);
+  const [sourcesError, setSourcesError] = useState<string | null>(null);
 
   useEffect(() => {
-    inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
+    let alive = true;
+    let failed = false;
+    // 显式返回 undefined（非 void）：catch 后 promise 归一为 T | undefined，asRows 可收
+    const markFail = (): undefined => {
+      failed = true;
+      return undefined;
+    };
+    const objectsP = inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
       .then((r) => setObjects((r.items ?? []) as Opt[]))
-      .catch(() => {});
-    inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
+      .catch(markFail);
+    const paramsP = inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
       .then((r) => setParams((r.items ?? []) as Opt[]))
-      .catch(() => {});
-    // 四码表拉全量（行内 inspectionObjectCode 供表单按所选检测项目过滤）
-    const asRows = (r: { items?: unknown[] }) =>
-      (r.items ?? []) as { inspectionObjectCode?: string; name?: string }[];
-    Promise.all([
-      catalogListModels({ page: 1, pageSize: 1000 }).catch(() => ({
-        items: [] as never[],
-      })),
-      catalogListSpecs({ page: 1, pageSize: 1000 }).catch(() => ({
-        items: [] as never[],
-      })),
-      catalogListGrades({ page: 1, pageSize: 1000 }).catch(() => ({
-        items: [] as never[],
-      })),
-      catalogListBrands({ page: 1, pageSize: 1000 }).catch(() => ({
-        items: [] as never[],
-      })),
-    ]).then(([models, specs, grades, brands]) =>
-      setDictRows({
-        models: asRows(models),
-        specs: asRows(specs),
-        grades: asRows(grades),
-        brands: asRows(brands),
-      }),
+      .catch(markFail);
+    // 四码表拉全量（行内 inspectionObjectCode 供表单按所选检测项目过滤）；
+    // 失败源 resolve undefined（catch 标记 failed 不抛），asRows 容忍 undefined
+    const asRows = (r?: { items?: unknown[] }) =>
+      (r?.items ?? []) as { inspectionObjectCode?: string; name?: string }[];
+    const modelsP = catalogListModels({ page: 1, pageSize: 1000 }).catch(markFail);
+    const specsP = catalogListSpecs({ page: 1, pageSize: 1000 }).catch(markFail);
+    const gradesP = catalogListGrades({ page: 1, pageSize: 1000 }).catch(markFail);
+    const brandsP = catalogListBrands({ page: 1, pageSize: 1000 }).catch(markFail);
+    void Promise.all([objectsP, paramsP, modelsP, specsP, gradesP, brandsP]).then(
+      ([, , models, specs, grades, brands]) => {
+        if (!alive) return;
+        setDictRows({
+          models: asRows(models),
+          specs: asRows(specs),
+          grades: asRows(grades),
+          brands: asRows(brands),
+        });
+        if (failed) setSourcesError("表单下拉数据源加载失败，部分选项可能缺失");
+        setSourcesLoading(false);
+      },
     );
+    return () => {
+      alive = false;
+    };
   }, []);
 
   /** 码表下拉选项：按所选检测项目过滤（行缺 inspectionObjectCode=全对象通用），
@@ -374,43 +394,57 @@ export function TechnicalRequirementList({
                 {error}
               </div>
             )}
+            {/* REQ-2026-040 T7 R1：下拉源加载失败错误条（先于加载门控渲染） */}
+            {sourcesError && (
+              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+                {sourcesError}
+              </div>
+            )}
             <label className="block">
               <span className="text-xs text-gray-600">检测项目</span>
-              <select
-                aria-label="检测项目"
-                value={form.inspectionObjectCode}
-                disabled={Boolean(editRow)}
-                onChange={(e) =>
-                  setForm({ ...form, inspectionObjectCode: e.target.value })
-                }
-                className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-              >
-                <option value="">选择检测项目</option>
-                {objects.map((o) => (
-                  <option key={o.code} value={o.code}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
+              {sourcesLoading ? (
+                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+              ) : (
+                <select
+                  aria-label="检测项目"
+                  value={form.inspectionObjectCode}
+                  disabled={Boolean(editRow)}
+                  onChange={(e) =>
+                    setForm({ ...form, inspectionObjectCode: e.target.value })
+                  }
+                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                >
+                  <option value="">选择检测项目</option>
+                  {objects.map((o) => (
+                    <option key={o.code} value={o.code}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">检测参数</span>
-              <select
-                aria-label="检测参数"
-                value={form.inspectionParameterCode}
-                disabled={Boolean(editRow)}
-                onChange={(e) =>
-                  setForm({ ...form, inspectionParameterCode: e.target.value })
-                }
-                className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-              >
-                <option value="">选择检测参数</option>
-                {params.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+              {sourcesLoading ? (
+                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+              ) : (
+                <select
+                  aria-label="检测参数"
+                  value={form.inspectionParameterCode}
+                  disabled={Boolean(editRow)}
+                  onChange={(e) =>
+                    setForm({ ...form, inspectionParameterCode: e.target.value })
+                  }
+                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                >
+                  <option value="">选择检测参数</option>
+                  {params.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">判定标准</span>
@@ -431,24 +465,28 @@ export function TechnicalRequirementList({
                 label="规格"
                 value={form.spec ?? ""}
                 options={dictOptions("specs")}
+                loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, spec: v })}
               />
               <DictSelect
                 label="型号"
                 value={form.model ?? ""}
                 options={dictOptions("models")}
+                loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, model: v })}
               />
               <DictSelect
                 label="等级"
                 value={form.grade ?? ""}
                 options={dictOptions("grades")}
+                loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, grade: v })}
               />
               <DictSelect
                 label="牌号"
                 value={form.brand ?? ""}
                 options={dictOptions("brands")}
+                loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, brand: v })}
               />
             </div>

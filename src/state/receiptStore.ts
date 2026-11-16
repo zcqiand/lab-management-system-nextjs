@@ -83,7 +83,9 @@ export const useReceiptStore = create<ReceiptStore>()((set, get) => ({
   list: [],
   total: 0,
   current: null,
-  loading: false,
+  // REQ-2026-040 T7 规约 3：store 消费面首帧就可能渲染数据区，loading 初始
+  // true——fetch 开始前不闪空态
+  loading: true,
   error: null,
 
   fetchReceipts: async (query) => {

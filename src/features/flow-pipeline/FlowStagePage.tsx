@@ -132,6 +132,9 @@ export function FlowStagePage({
 
   // 「我提交的（可撤回)」——已提交至下一环节且最近提交人为本人
   const [submittedList, setSubmittedList] = useState<SampleReceipt[]>([]);
+  // REQ-2026-040 T7 R3：「我提交的（可撤回）」子表按加载真值门控——fetch 前
+  // 不闪「暂无可撤回的单据」空态（初始 true；无下一阶段/无操作人分支也要落定）
+  const [submittedLoading, setSubmittedLoading] = useState(true);
   const [submittedSelected, setSubmittedSelected] = useState<Set<string>>(new Set());
 
   // 报告名称（中文简称）/ 合同编号 查找表
@@ -195,8 +198,10 @@ export function FlowStagePage({
   const fetchSubmitted = useCallback(async () => {
     if (!nextStage || !operator) {
       setSubmittedList([]);
+      setSubmittedLoading(false);
       return;
     }
+    setSubmittedLoading(true);
     try {
       const params: ReceiptListQuery = {
         page: 1,
@@ -208,6 +213,8 @@ export function FlowStagePage({
       setSubmittedList(Array.isArray(res?.items) ? res.items : []);
     } catch {
       setSubmittedList([]);
+    } finally {
+      setSubmittedLoading(false);
     }
   }, [nextStage, operator]);
 
@@ -517,41 +524,49 @@ export function FlowStagePage({
           </div>
           <table className="w-full text-sm">
             <tbody>
-              {submittedList.length === 0 && (
+              {submittedLoading ? (
                 <tr>
-                  <td className="px-4 py-4 text-center text-gray-400">
-                    暂无可撤回的单据
-                  </td>
+                  <td className="px-4 py-4 text-center text-gray-400">加载中...</td>
                 </tr>
+              ) : (
+                <>
+                  {submittedList.length === 0 && (
+                    <tr>
+                      <td className="px-4 py-4 text-center text-gray-400">
+                        暂无可撤回的单据
+                      </td>
+                    </tr>
+                  )}
+                  {submittedList.map((r) => (
+                    <tr key={r.id} className="border-t hover:bg-gray-50">
+                      <td className="px-4 py-2 w-8">
+                        <input
+                          type="checkbox"
+                          aria-label={`选择可撤回 ${r.commissionCode}`}
+                          checked={submittedSelected.has(r.id)}
+                          onChange={() =>
+                            toggle(submittedSelected, r.id, setSubmittedSelected)
+                          }
+                        />
+                      </td>
+                      <td className="px-4 py-2">{r.commissionCode}</td>
+                      <td className="px-4 py-2">{r.reportCode ?? "—"}</td>
+                      <td className="px-4 py-2 text-gray-500">
+                        当前：{FLOW_STAGE_LABELS[r.flowStatus]}
+                      </td>
+                      <td className="px-4 py-2 text-right">
+                        <button
+                          disabled={processing}
+                          onClick={() => runFlow("withdraw", [r.id])}
+                          className="px-2 py-1 text-gray-600 hover:underline"
+                        >
+                          撤回
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </>
               )}
-              {submittedList.map((r) => (
-                <tr key={r.id} className="border-t hover:bg-gray-50">
-                  <td className="px-4 py-2 w-8">
-                    <input
-                      type="checkbox"
-                      aria-label={`选择可撤回 ${r.commissionCode}`}
-                      checked={submittedSelected.has(r.id)}
-                      onChange={() =>
-                        toggle(submittedSelected, r.id, setSubmittedSelected)
-                      }
-                    />
-                  </td>
-                  <td className="px-4 py-2">{r.commissionCode}</td>
-                  <td className="px-4 py-2">{r.reportCode ?? "—"}</td>
-                  <td className="px-4 py-2 text-gray-500">
-                    当前：{FLOW_STAGE_LABELS[r.flowStatus]}
-                  </td>
-                  <td className="px-4 py-2 text-right">
-                    <button
-                      disabled={processing}
-                      onClick={() => runFlow("withdraw", [r.id])}
-                      className="px-2 py-1 text-gray-600 hover:underline"
-                    >
-                      撤回
-                    </button>
-                  </td>
-                </tr>
-              ))}
             </tbody>
           </table>
         </div>

@@ -57,7 +57,9 @@ export const useContractStore = create<ContractStore>()((set, get) => ({
   list: [],
   total: 0,
   current: null,
-  loading: false,
+  // REQ-2026-040 T7 规约 3：合同来源消费面（ReceiptList → ReceiptFormModal 下拉）
+  // 首帧就可能渲染数据区，loading 初始 true——fetch 开始前不闪空下拉
+  loading: true,
   error: null,
 
   fetchContracts: async (query) => {

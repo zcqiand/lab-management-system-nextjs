@@ -106,7 +106,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
 
         if (cancelled) return;
         // REQ-2026-040 T6：A4 数据区按 loading 门控——渲染前先解除门控让容器挂载
-        //（数据已到齐，此处只剩本地 docx 渲染；containerRef 随门控卸载/挂载）
+        //（templateUrl 已在上方门控内拉取校验；此处 renderPreview 内的 fetch 为
+        // 同 URL 缓存命中窗，containerRef 随门控卸载/挂载。T7 R8 勘误：
+        // 原注「只剩本地 docx 渲染」不准确，模板文件仍有一次 fetch 链路）
         setLoading(false);
         await renderPreview({ templateUrl, samples, records, org, receipt });
       } catch (e: unknown) {

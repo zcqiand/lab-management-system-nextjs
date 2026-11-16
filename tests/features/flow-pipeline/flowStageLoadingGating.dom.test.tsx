@@ -13,6 +13,7 @@ import { http, HttpResponse, delay } from "msw";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import { server } from "../../setup.dom";
 import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
+import { useAuthStore } from "@/state/authStore";
 
 // 内存饥饿下 jsdom 启动可超 10s——loading/pageLoading.dom.test 同款文件级放宽
 vi.setConfig({ testTimeout: 60_000 });
@@ -129,5 +130,61 @@ describe("FlowStagePage 加载态翻转（REQ-2026-040 T4，接样环节钉用�
     });
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
     expect(screen.queryByText("RC-A-0001")).toBeNull();
+  });
+
+  it("「我提交的（可撤回）」子表 fetchSubmitted pending 期间行内加载中；落定后才渲染行（T7 R3）", async () => {
+    // 现状红：子表 fetchSubmitted 无 loading 位——pending 期间直接渲染
+    // 「暂无可撤回的单据」空态假象（用户令「其他的都要这么过程」覆盖子表）
+    useAuthStore.setState({
+      user: {
+        id: "u-1",
+        username: "labadmin",
+        displayName: "管理员",
+        permissions: [],
+      },
+      token: "t",
+    });
+    // 子表查询挂起独立开关（主列表照常就绪）——可放行挂起
+    //（delay('infinite') 不可中途放行，contractsLoadingGating getGate 同款）
+    const subGate: { hold: boolean; release: (() => void) | null } = {
+      hold: false,
+      release: null,
+    };
+    server.use(
+      http.get("*/api/receipts", async ({ request }) => {
+        const params = new URL(request.url).searchParams;
+        if (params.get("lastSubmittedBy")) {
+          if (subGate.hold) {
+            await new Promise<void>((resolve) => {
+              subGate.release = resolve;
+            });
+          }
+          return HttpResponse.json({
+            items: [receiptRow("r-wd", "RC-W-0001", "task_assignment")],
+            total: 1,
+          });
+        }
+        return HttpResponse.json({
+          items: [receiptRow("r-main", "RC-A-0001", "receiving")],
+          total: 1,
+        });
+      }),
+    );
+    subGate.hold = true;
+    renderReceivingPage();
+    await screen.findByText("RC-A-0001"); // 主列表已渲染
+    // 子表 fetchSubmitted pending：行内加载中（「加载中...」三点=行内指示，
+    // PageLoading 是「加载中…」单字符省略号+testid，不混淆）
+    await waitFor(() => {
+      expect(screen.getByText("加载中...")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("暂无可撤回的单据")).toBeNull(); // 空态不先渲染
+    expect(screen.queryByText("RC-W-0001")).toBeNull();
+
+    // 放行同一挂起拉取：子表行渲染，加载指示消失
+    subGate.hold = false;
+    subGate.release?.();
+    expect(await screen.findByText("RC-W-0001")).toBeTruthy();
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
   });
 });

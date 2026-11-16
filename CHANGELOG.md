@@ -4,6 +4,34 @@
 
 ## [Unreleased]
 
+- feat(ui): **REQ-2026-040 加载态统一收官（T7 store 初始值翻转+核对面清单收口）**——
+  行为标准见 shared `docs/requirements/REQ-2026-040-loading-state.md`（§2/§3/§4）。
+  A 组 8 面 B6 翻转（`loading && list.length === 0` 保旧行为 → loading 真值门控，
+  T2/T3/T4）+ B 组 9 面补门控（T5/T6）+ C 组锚性质校验（T6，锚性质直接绿先例
+  T6-c3）+ 本批 T7 收口四件：①三 store（sampleStore/receiptStore/contractStore）
+  loading 初始 false→true——消费面首帧可能渲染数据区，fetch 开始前不闪「暂无数据」
+  空态（测试改读 `getInitialState().loading`，断言真正钉住 store 声明初值）；
+  ②TechnicalRequirementList 表单下拉源（检测项目/检测参数/四码表×4）加载门控：
+  任一源未决下拉区行内「加载中...」、下拉本体不渲染，六源任一失败 sourcesError
+  走 role=alert 错误条且表单不停在加载态（R1，CalculationMethodList sourcesPending/
+  sourcesError T1 先例同款）；③CategoryDictList 检测项目树源
+  （/api/inspection/objects）失败补 role=alert 错误条，禁静默降级「暂无检测项目」
+  空态（R2）；④FlowStagePage「我提交的（可撤回）」子表 fetchSubmitted 补行内
+  「加载中...」门控（R3，空态不再先渲染假象）+ contracts 页在位恢复三段用例
+  （R4，可放行 gate 挂起 refetch→PageLoading→恢复渲染行数正确，M-13 收口）+
+  ReceiptFormModal 三来源（报告名称/标准/参数）失败合并错误条（R5，role=alert
+  不阻塞表单可用）+ ReportPreviewModal 注释勘误（R8，模板 fetch 链路如实表述，
+  零行为变更；SummaryPage 行内「载入中…」兜底 R6 裁定保留零改动）。
+  新增 dom 测试 6 条（R1×2/R2/R3/R4/R5），全量 130 文件 926 passed / 1 skipped。
+  TDD 时序链：入红 evidence_at 2026-11-17T02:24:45+0800 → 红证 gate L4 二轮 8 红
+  （sampleStore/receiptStore 初始状态、ReceiptFormModal R5、flowStage R3、
+  techReq R1×2、categoryDict R2；首轮含测试笔误缺 it 导入 1 例已披露、R4 首轮
+  delay('infinite') 不可放行为测试工件改可放行 gate 后对 BASE 直接绿=T6-c3 先例）
+  → phase.py 出红 2026-11-17T02:36:19+0800 → gate --to 全绿 exit 0
+  （2026-11-17T02:38:06+0800）。挂账：react/vue 加载态镜像另批（standard-gen
+  HISTORY 账 22）。**兄弟仓同步清单**：react——A/B 组加载态镜像 + store 初始值
+  翻转 + dom 测试移植（账 22）；vue——同 react（账 22）。
+
 - fix(inspection): **REQ-2026-039 技术要求页判定挂链过滤收官（T4 灌库探针+双门）+ 搭车修两笔**
   ——shared 侧种子洗链详单见 shared CHANGELOG 同日条（一轮 17 条假 JUDGMENT 链 16 删
   1 翻转 + §5 补链 2 + 二轮 TESTING 面 30 删 2 翻转 + calc 行 4 迁 1 删，终态挂链

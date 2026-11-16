@@ -39,12 +39,25 @@ const contractRow = (id: string, code: string) => ({
 
 describe("ContractsPage 加载态翻转（REQ-2026-040 T3）", () => {
   const mode = { value: "ok" as FetchMode };
+  // 可放行挂起（T7 R4 在位恢复用例：挂住 refetch 再放行——delay('infinite')
+  // 不可中途放行，段3「在位恢复」需同一次挂起拉取可解；sampleLoadingGating 同款）
+  const getGate: { hold: boolean; release: (() => void) | null } = {
+    hold: false,
+    release: null,
+  };
 
   beforeEach(() => {
     cleanup();
     mode.value = "ok";
+    getGate.hold = false;
+    getGate.release = null;
     server.use(
       http.get("*/api/contracts", async ({ request }) => {
+        if (getGate.hold) {
+          await new Promise<void>((resolve) => {
+            getGate.release = resolve;
+          });
+        }
         if (mode.value === "hold") {
           await delay("infinite");
         }
@@ -68,6 +81,7 @@ describe("ContractsPage 加载态翻转（REQ-2026-040 T3）", () => {
   });
 
   afterEach(() => {
+    getGate.release?.(); // 放行可能仍挂着的拉取，避免悬挂请求跨用例
     cleanup();
     server.resetHandlers();
     vi.restoreAllMocks();
@@ -117,5 +131,31 @@ describe("ContractsPage 加载态翻转（REQ-2026-040 T3）", () => {
     });
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
     expect(screen.queryByText("CT-A")).toBeNull();
+  });
+
+  it("在位恢复三段：数据在位→refetch isFetching 门控→恢复渲染且行数正确（T7 R4/M-13）", async () => {
+    const { default: ContractsPage } = await import("@/app/(console)/contracts/page");
+    mountWithQuery(<ContractsPage />);
+    await screen.findByText("CT-A"); // 段1：数据在位（首载已渲染）
+
+    // 段2：切状态筛选触发新 query key refetch（getGate 受控挂起）——isFetching
+    // 门控翻加载态，旧行不可见（数据在位不豁免门控）
+    getGate.hold = true;
+    fireEvent.change(screen.getByDisplayValue("全部状态"), {
+      target: { value: "archived" },
+    });
+    await waitFor(() => {
+      expect(screen.getByTestId("page-loading")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("CT-A")).toBeNull();
+
+    // 段3：放行同一挂起拉取恢复——archived 筛选下渲染 CT-B，
+    // 行数正确（表头 1 行 + 数据 1 行）
+    getGate.hold = false;
+    getGate.release?.();
+    expect(await screen.findByText("CT-B")).toBeTruthy();
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+    expect(screen.queryByText("CT-A")).toBeNull();
+    expect(screen.getAllByRole("row")).toHaveLength(2);
   });
 });

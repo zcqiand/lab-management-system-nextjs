@@ -62,7 +62,9 @@ beforeEach(() => {
     list: [],
     total: 0,
     current: null,
-    loading: false,
+    // REQ-2026-040 T7 规约 3：store loading 初始 true——重置回 store 声明的初始值
+    //（fetch 开始前不闪空态），不硬编码 false
+    loading: useSampleStore.getInitialState().loading,
     error: null,
   });
   resetApiClient();
@@ -101,7 +103,9 @@ describe("sampleStore", () => {
   fnTest(["M03.F03.I01"], "初始状态", () => {
     const s = useSampleStore.getState();
     expect(s.list).toEqual([]);
-    expect(s.loading).toBe(false);
+    // REQ-2026-040 T7 规约 3：首帧就可能渲染数据区的消费页，store loading 初始 true
+    //（fetch 开始前不闪空态；首帧断言「加载中」）
+    expect(s.loading).toBe(true);
     expect(s.error).toBeNull();
   });
 

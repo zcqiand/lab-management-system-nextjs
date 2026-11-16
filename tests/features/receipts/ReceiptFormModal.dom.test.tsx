@@ -97,4 +97,27 @@ describe("接样表单：复验方式", () => {
       "original",
     );
   });
+
+  it("来源（报告名称/标准/参数）加载失败：合并错误条可见（role=alert），表单仍可用（REQ-2026-040 T7 R5）", async () => {
+    // 现状红：三源 catch(()=>[]) 静默吞错 → 表单空渲染无任何错误指示
+    //（规约 5：错误终态须显式错误条，不停在加载态、不静默降级为空表单）
+    server.use(
+      http.get("*/api/report-names", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+      http.get("*/api/inspection/standards", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+      http.get("*/api/inspection/parameters", () =>
+        HttpResponse.json({ message: "boom" }, { status: 500 }),
+      ),
+    );
+    makeModal();
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+    // 不阻塞表单可用：门控解除、字段照常渲染（部分来源缺失时表单仍可提交其余字段）
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("复验方式")).toBeTruthy();
+  });
 });

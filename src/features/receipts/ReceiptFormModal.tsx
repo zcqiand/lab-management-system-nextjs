@@ -123,30 +123,38 @@ export function ReceiptFormModal({
   }>({});
 
   // 报告名称 / 全部标准 / 全部参数（启动加载一次；三源到齐才解除数据区门控）
+  // REQ-2026-040 T7 R5：三源任一失败置合并错误态——role=alert 错误条提示来源缺失，
+  // 表单仍可用（错误不阻塞表单，也不停在加载态）
+  const [sourcesError, setSourcesError] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
     setSourcesLoading(true);
+    let failed = false;
+    const markFail = () => {
+      failed = true;
+    };
     // 各源自带 catch→空数组（错误不阻塞其余来源，也保证 Promise.all 必落定——
     // 规约 5：错误终态不停在永久加载）
     Promise.all([
       reportNamesListReportNames({ page: 1, pageSize: 200 })
         .then((r) => (Array.isArray(r?.items) ? r.items : []))
-        .catch(() => []),
+        .catch(markFail),
       inspectionDictionaryListStandards({ page: 1, pageSize: 200 })
         .then((r) => (Array.isArray(r?.items) ? r.items : []))
-        .catch(() => []),
+        .catch(markFail),
       inspectionDictionaryListParameters({
         // 全部参数（>500 条）一次拉齐，否则报告关联的高位编码参数(如 IP-0548..)被分页截断，勾不到。
         page: 1,
         pageSize: 1000,
       })
         .then((r) => (Array.isArray(r?.items) ? r.items : []))
-        .catch(() => []),
+        .catch(markFail),
     ]).then(([reportNameRows, standardRows, parameterRows]) => {
       if (!alive) return;
-      setReportNames(reportNameRows);
-      setAllStandards(standardRows);
-      setAllParameters(parameterRows);
+      setReportNames((reportNameRows ?? []) as InspectionReportName[]);
+      setAllStandards((standardRows ?? []) as InspectionStandard[]);
+      setAllParameters((parameterRows ?? []) as InspectionParameter[]);
+      if (failed) setSourcesError("来源数据加载失败，部分选项可能缺失");
       setSourcesLoading(false);
     });
     return () => {
@@ -335,6 +343,12 @@ export function ReceiptFormModal({
         </header>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-5 space-y-4 overflow-y-auto">
+            {/* REQ-2026-040 T7 R5：三源任一失败错误条（先于加载门控渲染，不阻塞表单可用） */}
+            {sourcesError && (
+              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+                {sourcesError}
+              </div>
+            )}
             {/* REQ-2026-040 T5：来源加载期间弹窗体数据区行内加载中；
                 标题/关闭/取消按钮在门控之外保持可交互 */}
             {sourcesLoading ? (
