@@ -56,6 +56,8 @@ interface ReceiptFormModalProps {
   mode: "create" | "edit";
   initialValues?: Partial<SampleReceipt>;
   contracts: Contract[];
+  /** 合同来源（store）加载中——所属合同下拉区显示行内「加载中...」（REQ-2026-040 T5） */
+  contractsLoading?: boolean;
   onSubmit: (values: ReceiptFormValues) => void;
   onCancel: () => void;
   loading?: boolean;
@@ -72,11 +74,15 @@ export function ReceiptFormModal({
   mode,
   initialValues,
   contracts,
+  contractsLoading = false,
   onSubmit,
   onCancel,
   loading = false,
 }: ReceiptFormModalProps) {
   const currentUser = useAuthStore((s) => s.user);
+  // REQ-2026-040 T5：弹窗体数据区来源（报告名称/标准/参数）加载中——初始 true，
+  // 三源落定（含各自 catch→空数组）才 false；标题与关闭/取消按钮不受门控。
+  const [sourcesLoading, setSourcesLoading] = useState(true);
   const [contractId, setContractId] = useState("");
   const [categoryCode, setCategoryCode] = useState("");
   const [commissionCode, setCommissionCode] = useState("");
@@ -116,21 +122,36 @@ export function ReceiptFormModal({
     commissionCode?: string;
   }>({});
 
-  // 报告名称 / 全部标准 / 全部参数（启动加载一次）
+  // 报告名称 / 全部标准 / 全部参数（启动加载一次；三源到齐才解除数据区门控）
   useEffect(() => {
-    reportNamesListReportNames({ page: 1, pageSize: 200 })
-      .then((r) => setReportNames(Array.isArray(r?.items) ? r.items : []))
-      .catch(() => setReportNames([]));
-    inspectionDictionaryListStandards({ page: 1, pageSize: 200 })
-      .then((r) => setAllStandards(Array.isArray(r?.items) ? r.items : []))
-      .catch(() => setAllStandards([]));
-    inspectionDictionaryListParameters({
-      // 全部参数（>500 条）一次拉齐，否则报告关联的高位编码参数(如 IP-0548..)被分页截断，勾不到。
-      page: 1,
-      pageSize: 1000,
-    })
-      .then((r) => setAllParameters(Array.isArray(r?.items) ? r.items : []))
-      .catch(() => setAllParameters([]));
+    let alive = true;
+    setSourcesLoading(true);
+    // 各源自带 catch→空数组（错误不阻塞其余来源，也保证 Promise.all 必落定——
+    // 规约 5：错误终态不停在永久加载）
+    Promise.all([
+      reportNamesListReportNames({ page: 1, pageSize: 200 })
+        .then((r) => (Array.isArray(r?.items) ? r.items : []))
+        .catch(() => []),
+      inspectionDictionaryListStandards({ page: 1, pageSize: 200 })
+        .then((r) => (Array.isArray(r?.items) ? r.items : []))
+        .catch(() => []),
+      inspectionDictionaryListParameters({
+        // 全部参数（>500 条）一次拉齐，否则报告关联的高位编码参数(如 IP-0548..)被分页截断，勾不到。
+        page: 1,
+        pageSize: 1000,
+      })
+        .then((r) => (Array.isArray(r?.items) ? r.items : []))
+        .catch(() => []),
+    ]).then(([reportNameRows, standardRows, parameterRows]) => {
+      if (!alive) return;
+      setReportNames(reportNameRows);
+      setAllStandards(standardRows);
+      setAllParameters(parameterRows);
+      setSourcesLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   // 按报告名称加载关联标准（role=JUDGMENT / TESTING）
@@ -314,264 +335,287 @@ export function ReceiptFormModal({
         </header>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-5 space-y-4 overflow-y-auto">
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  所属合同 *
-                </label>
-                <select
-                  value={contractId}
-                  onChange={(e) => setContractId(e.target.value)}
-                  disabled={mode === "edit"}
-                  className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
-                >
-                  <option value="">请选择合同</option>
-                  {contracts.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.contractCode}　{c.projectName}
-                    </option>
-                  ))}
-                </select>
-                {errors.contractId && (
-                  <p className="text-xs text-red-500 mt-0.5">{errors.contractId}</p>
+            {/* REQ-2026-040 T5：来源加载期间弹窗体数据区行内加载中；
+                标题/关闭/取消按钮在门控之外保持可交互 */}
+            {sourcesLoading ? (
+              <p className="text-sm text-gray-400 py-8 text-center">加载中...</p>
+            ) : (
+              <>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      所属合同 *
+                    </label>
+                    {/* 合同来源（store）加载期间下拉区行内加载中（REQ-2026-040 T5） */}
+                    {contractsLoading ? (
+                      <p className="text-sm text-gray-400 py-1.5">加载中...</p>
+                    ) : (
+                      <select
+                        value={contractId}
+                        onChange={(e) => setContractId(e.target.value)}
+                        disabled={mode === "edit"}
+                        className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
+                      >
+                        <option value="">请选择合同</option>
+                        {contracts.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.contractCode}　{c.projectName}
+                          </option>
+                        ))}
+                      </select>
+                    )}
+                    {errors.contractId && (
+                      <p className="text-xs text-red-500 mt-0.5">{errors.contractId}</p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      报告名称 *
+                    </label>
+                    <select
+                      value={categoryCode}
+                      onChange={(e) => {
+                        setCategoryCode(e.target.value);
+                        setJudgmentBasis([]);
+                        setTestingBasis([]);
+                        setTestParameters([]);
+                      }}
+                      disabled={mode === "edit"}
+                      className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
+                    >
+                      <option value="">请选择报告名称</option>
+                      {reportNames.map((r) => (
+                        <option key={r.code} value={r.code}>
+                          {r.name}
+                        </option>
+                      ))}
+                    </select>
+                    {errors.categoryCode && (
+                      <p className="text-xs text-red-500 mt-0.5">{errors.categoryCode}</p>
+                    )}
+                  </div>
+                </div>
+
+                {contract && (
+                  <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 bg-gray-50 border rounded p-3">
+                    <div>工程名称：{contract.projectName}</div>
+                    <div>委托单位：{contract.clientUnit ?? "—"}</div>
+                    <div>建设单位：{contract.buildingUnit ?? "—"}</div>
+                    <div>监理单位：{contract.supervisorUnit ?? "—"}</div>
+                    <div>施工单位：{contract.constructionUnit ?? "—"}</div>
+                    <div>见证单位：{contract.witnessUnit ?? "—"}</div>
+                  </div>
                 )}
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  报告名称 *
-                </label>
-                <select
-                  value={categoryCode}
-                  onChange={(e) => {
-                    setCategoryCode(e.target.value);
-                    setJudgmentBasis([]);
-                    setTestingBasis([]);
-                    setTestParameters([]);
-                  }}
-                  disabled={mode === "edit"}
-                  className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
-                >
-                  <option value="">请选择报告名称</option>
-                  {reportNames.map((r) => (
-                    <option key={r.code} value={r.code}>
-                      {r.name}
-                    </option>
-                  ))}
-                </select>
-                {errors.categoryCode && (
-                  <p className="text-xs text-red-500 mt-0.5">{errors.categoryCode}</p>
-                )}
-              </div>
-            </div>
 
-            {contract && (
-              <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 bg-gray-50 border rounded p-3">
-                <div>工程名称：{contract.projectName}</div>
-                <div>委托单位：{contract.clientUnit ?? "—"}</div>
-                <div>建设单位：{contract.buildingUnit ?? "—"}</div>
-                <div>监理单位：{contract.supervisorUnit ?? "—"}</div>
-                <div>施工单位：{contract.constructionUnit ?? "—"}</div>
-                <div>见证单位：{contract.witnessUnit ?? "—"}</div>
-              </div>
-            )}
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  委托书编号 *
-                </label>
-                <input
-                  value={commissionCode}
-                  onChange={(e) => setCommissionCode(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                  placeholder="如 WT-2024-0801-01"
-                />
-                {errors.commissionCode && (
-                  <p className="text-xs text-red-500 mt-0.5">{errors.commissionCode}</p>
-                )}
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  委托日期
-                </label>
-                <input
-                  type="date"
-                  value={commissionDate}
-                  onChange={(e) => setCommissionDate(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  样品来源
-                </label>
-                <select
-                  value={sampleSource}
-                  onChange={(e) => setSampleSource(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                >
-                  {SAMPLE_SOURCES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  检测类别
-                </label>
-                <select
-                  value={testCategory}
-                  onChange={(e) => setTestCategory(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                >
-                  {TEST_CATEGORIES.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                {/* 复验方式（2026-11-11 用户裁定「增加复验」）：值域=RetestMode 契约枚举，
-                    double 时录入/详情侧 -retest 界面变体优先（rows 翻倍） */}
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  复验方式
-                </label>
-                <select
-                  aria-label="复验方式"
-                  value={retestMode}
-                  onChange={(e) => setRetestMode(e.target.value as RetestMode)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                >
-                  {Object.entries(RETEST_MODE_LABELS).map(([v, label]) => (
-                    <option key={v} value={v}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  见证人
-                </label>
-                <input
-                  value={witness}
-                  onChange={(e) => setWitness(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  见证人电话
-                </label>
-                <input
-                  value={witnessPhone}
-                  onChange={(e) => setWitnessPhone(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  送检人
-                </label>
-                <input
-                  value={inspector}
-                  onChange={(e) => setInspector(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                />
-              </div>
-              <div>
-                <label className="block text-xs font-medium text-gray-600 mb-1">
-                  送检人电话
-                </label>
-                <input
-                  value={inspectorPhone}
-                  onChange={(e) => setInspectorPhone(e.target.value)}
-                  className="w-full border rounded px-2 py-1.5 text-sm"
-                />
-              </div>
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                取样地点
-              </label>
-              <input
-                value={samplingLocation}
-                onChange={(e) => setSamplingLocation(e.target.value)}
-                className="w-full border rounded px-2 py-1.5 text-sm"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                判定依据（role=JUDGMENT 关联标准）
-              </label>
-              {standardCheckboxGrid(judgmentBasis, setJudgmentBasis, judgmentCandidates)}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                检测依据（role=TESTING 关联标准）
-              </label>
-              {standardCheckboxGrid(testingBasis, setTestingBasis, testingCandidates)}
-            </div>
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">
-                检测参数
-                {selectedParamCodes.size === 0
-                  ? reportParamCodes.size > 0
-                    ? "（未选标准时显示报告关联参数）"
-                    : "（未选标准时显示全部）"
-                  : ""}
-              </label>
-              <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto border rounded p-2 bg-gray-50">
-                {filteredParameters.length === 0 && (
-                  <span className="text-xs text-gray-400">（无参数）</span>
-                )}
-                {filteredParameters.map((p) => (
-                  <label key={p.code} className="flex items-center gap-1 text-xs">
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      委托书编号 *
+                    </label>
                     <input
-                      type="checkbox"
-                      value={p.code}
-                      checked={testParameters.includes(p.code)}
-                      onChange={(e) =>
-                        setTestParameters(toggleInList(testParameters, e.target.value))
-                      }
+                      value={commissionCode}
+                      onChange={(e) => setCommissionCode(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                      placeholder="如 WT-2024-0801-01"
                     />
-                    <span>
-                      {p.canonicalName || p.name}
-                      {p.unit ? `（${p.unit}）` : ""}
-                    </span>
+                    {errors.commissionCode && (
+                      <p className="text-xs text-red-500 mt-0.5">
+                        {errors.commissionCode}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      委托日期
+                    </label>
+                    <input
+                      type="date"
+                      value={commissionDate}
+                      onChange={(e) => setCommissionDate(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      样品来源
+                    </label>
+                    <select
+                      value={sampleSource}
+                      onChange={(e) => setSampleSource(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    >
+                      {SAMPLE_SOURCES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      检测类别
+                    </label>
+                    <select
+                      value={testCategory}
+                      onChange={(e) => setTestCategory(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    >
+                      {TEST_CATEGORIES.map((s) => (
+                        <option key={s} value={s}>
+                          {s}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    {/* 复验方式（2026-11-11 用户裁定「增加复验」）：值域=RetestMode 契约枚举，
+                    double 时录入/详情侧 -retest 界面变体优先（rows 翻倍） */}
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      复验方式
+                    </label>
+                    <select
+                      aria-label="复验方式"
+                      value={retestMode}
+                      onChange={(e) => setRetestMode(e.target.value as RetestMode)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    >
+                      {Object.entries(RETEST_MODE_LABELS).map(([v, label]) => (
+                        <option key={v} value={v}>
+                          {label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      见证人
+                    </label>
+                    <input
+                      value={witness}
+                      onChange={(e) => setWitness(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      见证人电话
+                    </label>
+                    <input
+                      value={witnessPhone}
+                      onChange={(e) => setWitnessPhone(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      送检人
+                    </label>
+                    <input
+                      value={inspector}
+                      onChange={(e) => setInspector(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      送检人电话
+                    </label>
+                    <input
+                      value={inspectorPhone}
+                      onChange={(e) => setInspectorPhone(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    取样地点
                   </label>
-                ))}
-              </div>
-            </div>
+                  <input
+                    value={samplingLocation}
+                    onChange={(e) => setSamplingLocation(e.target.value)}
+                    className="w-full border rounded px-2 py-1.5 text-sm"
+                  />
+                </div>
 
-            <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
-              <input
-                value={remark}
-                onChange={(e) => setRemark(e.target.value)}
-                className="w-full border rounded px-2 py-1.5 text-sm"
-              />
-            </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    判定依据（role=JUDGMENT 关联标准）
+                  </label>
+                  {standardCheckboxGrid(
+                    judgmentBasis,
+                    setJudgmentBasis,
+                    judgmentCandidates,
+                  )}
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    检测依据（role=TESTING 关联标准）
+                  </label>
+                  {standardCheckboxGrid(testingBasis, setTestingBasis, testingCandidates)}
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    检测参数
+                    {selectedParamCodes.size === 0
+                      ? reportParamCodes.size > 0
+                        ? "（未选标准时显示报告关联参数）"
+                        : "（未选标准时显示全部）"
+                      : ""}
+                  </label>
+                  <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto border rounded p-2 bg-gray-50">
+                    {filteredParameters.length === 0 && (
+                      <span className="text-xs text-gray-400">（无参数）</span>
+                    )}
+                    {filteredParameters.map((p) => (
+                      <label key={p.code} className="flex items-center gap-1 text-xs">
+                        <input
+                          type="checkbox"
+                          value={p.code}
+                          checked={testParameters.includes(p.code)}
+                          onChange={(e) =>
+                            setTestParameters(
+                              toggleInList(testParameters, e.target.value),
+                            )
+                          }
+                        />
+                        <span>
+                          {p.canonicalName || p.name}
+                          {p.unit ? `（${p.unit}）` : ""}
+                        </span>
+                      </label>
+                    ))}
+                  </div>
+                </div>
 
-            {mode === "edit" && initialValues?.id && (
-              <div className="border-t pt-3">
-                <SampleManagerModal
-                  inline
-                  receipt={initialValues as SampleReceipt}
-                  onClose={() => {}}
-                />
-              </div>
+                <div>
+                  <label className="block text-xs font-medium text-gray-600 mb-1">
+                    备注
+                  </label>
+                  <input
+                    value={remark}
+                    onChange={(e) => setRemark(e.target.value)}
+                    className="w-full border rounded px-2 py-1.5 text-sm"
+                  />
+                </div>
+
+                {mode === "edit" && initialValues?.id && (
+                  <div className="border-t pt-3">
+                    <SampleManagerModal
+                      inline
+                      receipt={initialValues as SampleReceipt}
+                      onClose={() => {}}
+                    />
+                  </div>
+                )}
+              </>
             )}
           </div>
           <footer className="flex items-center justify-end gap-2 px-5 py-3 border-t bg-gray-50">

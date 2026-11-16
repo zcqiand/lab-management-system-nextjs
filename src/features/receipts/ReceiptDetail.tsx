@@ -86,7 +86,9 @@ export function ReceiptDetail({
   const [links, setLinks] = useState<ParamInterfaceLink[]>([]);
   const [testParameterCodes, setTestParameterCodes] = useState<string[] | null>(null);
   const [activeSampleId, setActiveSampleId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  // REQ-2026-040 T5：加载态初始 true（fetch 开始前不闪空态）；数据区按 loading
+  // 真值门控（refetch 期间旧样品数据不可见）。
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const fetchData = useCallback(async () => {
@@ -133,8 +135,9 @@ export function ReceiptDetail({
       if (sItems.length > 0 && !activeSampleId) {
         setActiveSampleId(sItems[0]!.id);
       }
-    } catch {
-      // 上层统一 setError 展示；这里不再有局部状态要回退
+    } catch (e: unknown) {
+      // REQ-2026-040 规约 5：错误终态显示既有错误条，不停在加载态
+      setError(e instanceof Error ? e.message : "加载失败");
     } finally {
       setLoading(false);
     }
@@ -171,167 +174,174 @@ export function ReceiptDetail({
 
   return (
     <div className="bg-white rounded shadow p-4 space-y-3">
-      {samples.length > 0 && (
-        <div className="flex border-b text-sm overflow-x-auto">
-          {samples.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setActiveSampleId(s.id)}
-              className={`px-4 py-2 whitespace-nowrap border-b-2 ${s.id === activeSampleId ? "border-blue-600 text-blue-600 font-semibold" : "border-transparent text-gray-500 hover:text-gray-700"}`}
-            >
-              {s.sampleCode ?? s.sampleName ?? s.id}
-            </button>
-          ))}
-        </div>
-      )}
-
-      {loading && <p className="text-sm text-gray-400 py-4 text-center">加载中...</p>}
+      {/* error 条排门控之前（REQ-2026-040 §2 裁定 3：错误不算数据，加载态随之结束） */}
       {error && (
         <p role="alert" className="text-sm text-red-600 py-2">
           {error}
         </p>
       )}
 
-      {activeSample && (
+      {/* 数据区按 loading 真值门控（REQ-2026-040 T5）：refetch 期间旧样品数据不可见 */}
+      {loading ? (
+        <p className="text-sm text-gray-400 py-4 text-center">加载中...</p>
+      ) : (
         <>
-          <div>
-            <h4 className="text-sm font-semibold text-gray-600 mb-2">样品信息</h4>
-            <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
-              {/* 基本信息 */}
-              <div>
-                <span className="text-gray-500">样品编号：</span>
-                {activeSample.sampleCode ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">样品名称：</span>
-                {activeSample.sampleName ?? "—"}
-              </div>
-              {/* 规格信息 */}
-              <div>
-                <span className="text-gray-500">型号：</span>
-                {activeSample.model ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">规格：</span>
-                {activeSample.specification ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">等级：</span>
-                {activeSample.grade ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">牌号：</span>
-                {activeSample.brand ?? "—"}
-              </div>
-              {/* 生产信息 */}
-              <div>
-                <span className="text-gray-500">出厂编号/批号：</span>
-                {activeSample.batchNumber ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">生产厂家/产地：</span>
-                {activeSample.manufacturer ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">供销单位：</span>
-                {activeSample.supplyUnit ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">进场日期：</span>
-                {activeSample.arrivalDate ?? "—"}
-              </div>
-              {/* 施工信息 */}
-              <div>
-                <span className="text-gray-500">结构部位：</span>
-                {activeSample.structuralPart ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">取（制）样日期：</span>
-                {activeSample.samplingDate ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">养护条件：</span>
-                {activeSample.ext?.["curingCondition"] ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">龄期：</span>
-                {activeSample.ext?.["age"] ?? "—"}
-              </div>
-              {/* 数量 */}
-              <div>
-                <span className="text-gray-500">代表数量：</span>
-                {activeSample.representQuantity ?? "—"}
-              </div>
-              <div>
-                <span className="text-gray-500">样品数量：</span>
-                {activeSample.sampleQuantity ?? "—"}
-              </div>
-              {/* 备注 */}
-              {activeSample.remark && (
-                <div className="col-span-4">
-                  <span className="text-gray-500">备注：</span>
-                  {activeSample.remark}
-                </div>
-              )}
+          {samples.length > 0 && (
+            <div className="flex border-b text-sm overflow-x-auto">
+              {samples.map((s) => (
+                <button
+                  key={s.id}
+                  onClick={() => setActiveSampleId(s.id)}
+                  className={`px-4 py-2 whitespace-nowrap border-b-2 ${s.id === activeSampleId ? "border-blue-600 text-blue-600 font-semibold" : "border-transparent text-gray-500 hover:text-gray-700"}`}
+                >
+                  {s.sampleCode ?? s.sampleName ?? s.id}
+                </button>
+              ))}
             </div>
-            {/* 扩展属性（按报告名称界面 schema 顺序；ext_fields 已退役） */}
-            {rnInterfaceFields.length > 0 && (
-              <div className="mt-2 pt-2 border-t grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
-                {rnInterfaceFields.map((f) => (
-                  <div key={f.field}>
-                    <span className="text-gray-500">{f.label}：</span>
-                    {activeSample.ext?.[f.field] ?? "—"}
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
+          )}
 
-          <div>
-            <h4 className="text-sm font-semibold text-gray-600 mb-2">检测数据</h4>
-            {activeItems.length === 0 ? (
-              <p className="text-sm text-gray-400 text-center py-2">暂无检测数据</p>
-            ) : (
-              <div className="space-y-3">
-                {activeItems.map((rec) => {
-                  // 主数据缺失 = 显式空态（该记录不渲染）——不兜底 bundle 快照
-                  //（ADR-0019 同款纪律，B1 Phase3 9b 撤 generatedParameters fallback）
-                  const p = parameters.find((x) => x.code === rec.parameterCode);
-                  if (!p) return null;
-                  const ifce = interfaceByParam[rec.parameterCode];
-                  // 按参数范围过滤候选项（和录入弹窗一致：每参数一份）
-                  const basisOptions = stdParams
-                    .filter((sp) => sp.inspectionParameterCode === rec.parameterCode)
-                    .map((sp) =>
-                      standards.find((s) => s.code === sp.inspectionStandardCode),
-                    )
-                    .filter((s): s is InspectionStandard => !!s);
-                  const reqOptions = techReqs.filter(
-                    (r) => r.inspectionParameterCode === rec.parameterCode,
-                  );
-                  return (
-                    <div key={rec.id}>
-                      {/* 详情页只读：onChange 设为 no-op，渲染器用 rec/standards/techReqs 渲染只读视图 */}
-                      <DynamicFormRenderer
-                        parameter={p}
-                        record={rec}
-                        sampleId={activeSample.id}
-                        sampleSpecification={activeSample.specification}
-                        standards={basisOptions}
-                        stdParams={stdParams}
-                        techReqs={reqOptions}
-                        config={ifce?.config}
-                        onChange={() => {
-                          /* 只读模式：忽略改动 */
-                        }}
-                        readOnly
-                      />
+          {activeSample && (
+            <>
+              <div>
+                <h4 className="text-sm font-semibold text-gray-600 mb-2">样品信息</h4>
+                <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
+                  {/* 基本信息 */}
+                  <div>
+                    <span className="text-gray-500">样品编号：</span>
+                    {activeSample.sampleCode ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">样品名称：</span>
+                    {activeSample.sampleName ?? "—"}
+                  </div>
+                  {/* 规格信息 */}
+                  <div>
+                    <span className="text-gray-500">型号：</span>
+                    {activeSample.model ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">规格：</span>
+                    {activeSample.specification ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">等级：</span>
+                    {activeSample.grade ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">牌号：</span>
+                    {activeSample.brand ?? "—"}
+                  </div>
+                  {/* 生产信息 */}
+                  <div>
+                    <span className="text-gray-500">出厂编号/批号：</span>
+                    {activeSample.batchNumber ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">生产厂家/产地：</span>
+                    {activeSample.manufacturer ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">供销单位：</span>
+                    {activeSample.supplyUnit ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">进场日期：</span>
+                    {activeSample.arrivalDate ?? "—"}
+                  </div>
+                  {/* 施工信息 */}
+                  <div>
+                    <span className="text-gray-500">结构部位：</span>
+                    {activeSample.structuralPart ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">取（制）样日期：</span>
+                    {activeSample.samplingDate ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">养护条件：</span>
+                    {activeSample.ext?.["curingCondition"] ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">龄期：</span>
+                    {activeSample.ext?.["age"] ?? "—"}
+                  </div>
+                  {/* 数量 */}
+                  <div>
+                    <span className="text-gray-500">代表数量：</span>
+                    {activeSample.representQuantity ?? "—"}
+                  </div>
+                  <div>
+                    <span className="text-gray-500">样品数量：</span>
+                    {activeSample.sampleQuantity ?? "—"}
+                  </div>
+                  {/* 备注 */}
+                  {activeSample.remark && (
+                    <div className="col-span-4">
+                      <span className="text-gray-500">备注：</span>
+                      {activeSample.remark}
                     </div>
-                  );
-                })}
+                  )}
+                </div>
+                {/* 扩展属性（按报告名称界面 schema 顺序；ext_fields 已退役） */}
+                {rnInterfaceFields.length > 0 && (
+                  <div className="mt-2 pt-2 border-t grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
+                    {rnInterfaceFields.map((f) => (
+                      <div key={f.field}>
+                        <span className="text-gray-500">{f.label}：</span>
+                        {activeSample.ext?.[f.field] ?? "—"}
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
+
+              <div>
+                <h4 className="text-sm font-semibold text-gray-600 mb-2">检测数据</h4>
+                {activeItems.length === 0 ? (
+                  <p className="text-sm text-gray-400 text-center py-2">暂无检测数据</p>
+                ) : (
+                  <div className="space-y-3">
+                    {activeItems.map((rec) => {
+                      // 主数据缺失 = 显式空态（该记录不渲染）——不兜底 bundle 快照
+                      //（ADR-0019 同款纪律，B1 Phase3 9b 撤 generatedParameters fallback）
+                      const p = parameters.find((x) => x.code === rec.parameterCode);
+                      if (!p) return null;
+                      const ifce = interfaceByParam[rec.parameterCode];
+                      // 按参数范围过滤候选项（和录入弹窗一致：每参数一份）
+                      const basisOptions = stdParams
+                        .filter((sp) => sp.inspectionParameterCode === rec.parameterCode)
+                        .map((sp) =>
+                          standards.find((s) => s.code === sp.inspectionStandardCode),
+                        )
+                        .filter((s): s is InspectionStandard => !!s);
+                      const reqOptions = techReqs.filter(
+                        (r) => r.inspectionParameterCode === rec.parameterCode,
+                      );
+                      return (
+                        <div key={rec.id}>
+                          {/* 详情页只读：onChange 设为 no-op，渲染器用 rec/standards/techReqs 渲染只读视图 */}
+                          <DynamicFormRenderer
+                            parameter={p}
+                            record={rec}
+                            sampleId={activeSample.id}
+                            sampleSpecification={activeSample.specification}
+                            standards={basisOptions}
+                            stdParams={stdParams}
+                            techReqs={reqOptions}
+                            config={ifce?.config}
+                            onChange={() => {
+                              /* 只读模式：忽略改动 */
+                            }}
+                            readOnly
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
     </div>

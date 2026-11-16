@@ -59,6 +59,9 @@ export async function reportNameInterfaceExtFields(
 export interface ReportNameInterfaceBundle {
   interfaces: ReportNameInterface[];
   links: ReportNameInterfaceLink[];
+  /** 源（界面字典 + links）加载中（REQ-2026-040 T5 透出，T6 消费）——
+   * 消费方据以做区域级门控，禁静默空渲染 */
+  loading: boolean;
   /** reportNameCode → 表单结构 config；未挂界面返回 undefined */
   configFor: (reportNameCode: string) => Record<string, unknown> | undefined;
   /** reportNameCode → 挂载的界面定义；未挂返回 undefined */
@@ -68,6 +71,8 @@ export interface ReportNameInterfaceBundle {
 export function useReportNameInterfaces(): ReportNameInterfaceBundle {
   const [interfaces, setInterfaces] = useState<ReportNameInterface[]>([]);
   const [links, setLinks] = useState<ReportNameInterfaceLink[]>([]);
+  // REQ-2026-040 T5：加载态初始 true，源落定（成功/错误）才 false
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let alive = true;
@@ -85,6 +90,8 @@ export function useReportNameInterfaces(): ReportNameInterfaceBundle {
         if (!alive) return;
         setInterfaces([]);
         setLinks([]);
+      } finally {
+        if (alive) setLoading(false);
       }
     })();
     return () => {
@@ -113,5 +120,5 @@ export function useReportNameInterfaces(): ReportNameInterfaceBundle {
     [interfaces, links],
   );
 
-  return { interfaces, links, configFor, interfaceFor };
+  return { interfaces, links, loading, configFor, interfaceFor };
 }

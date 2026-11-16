@@ -42,7 +42,11 @@ function ReceiptRowActions({
 }
 
 export function ReceiptList() {
-  const { list: contracts, fetchContracts } = useContractStore();
+  const {
+    list: contracts,
+    loading: contractsLoading,
+    fetchContracts,
+  } = useContractStore();
   const [formOpen, setFormOpen] = useState(false);
   const [formMode, setFormMode] = useState<"create" | "edit">("create");
   const [editing, setEditing] = useState<SampleReceipt | null>(null);
@@ -164,6 +168,7 @@ export function ReceiptList() {
         mode={formMode}
         initialValues={editing ?? undefined}
         contracts={contracts}
+        contractsLoading={contractsLoading}
         onSubmit={handleSubmit}
         onCancel={() => setFormOpen(false)}
         loading={submitting}

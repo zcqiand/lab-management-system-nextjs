@@ -156,49 +156,51 @@ export function SampleList() {
             </tr>
           </thead>
           <tbody>
-            {loading && list.length === 0 && (
+            {/* REQ-2026-040 T5：门控写 loading 真值（B6 `loading && length===0` 保旧数据翻转）——
+                首载与 refetch（搜索/翻页）期间一律加载中，旧行不可见 */}
+            {loading ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
                   加载中...
                 </td>
               </tr>
-            )}
-            {!loading && list.length === 0 && (
+            ) : list.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
                   暂无数据
                 </td>
               </tr>
+            ) : (
+              list.map((s) => (
+                <tr key={s.id} className="border-t hover:bg-gray-50">
+                  <td className="px-4 py-2">
+                    <div>
+                      {[s.model, s.specification, s.grade, s.brand]
+                        .filter(Boolean)
+                        .join(" / ") || "—"}
+                    </div>
+                    <div className="text-xs text-gray-400">{s.sampleCode}</div>
+                  </td>
+                  <td className="px-4 py-2">{s.manufacturer ?? "—"}</td>
+                  <td className="px-4 py-2">{s.structuralPart ?? "—"}</td>
+                  <td className="px-4 py-2">{s.representQuantity ?? "—"}</td>
+                  <td className="px-4 py-2 text-right space-x-2">
+                    <button
+                      onClick={() => openEdit(s)}
+                      className="px-2 py-1 text-blue-600 hover:underline"
+                    >
+                      编辑
+                    </button>
+                    <button
+                      onClick={() => setDeleteTarget(s)}
+                      className="px-2 py-1 text-red-600 hover:underline"
+                    >
+                      删除
+                    </button>
+                  </td>
+                </tr>
+              ))
             )}
-            {list.map((s) => (
-              <tr key={s.id} className="border-t hover:bg-gray-50">
-                <td className="px-4 py-2">
-                  <div>
-                    {[s.model, s.specification, s.grade, s.brand]
-                      .filter(Boolean)
-                      .join(" / ") || "—"}
-                  </div>
-                  <div className="text-xs text-gray-400">{s.sampleCode}</div>
-                </td>
-                <td className="px-4 py-2">{s.manufacturer ?? "—"}</td>
-                <td className="px-4 py-2">{s.structuralPart ?? "—"}</td>
-                <td className="px-4 py-2">{s.representQuantity ?? "—"}</td>
-                <td className="px-4 py-2 text-right space-x-2">
-                  <button
-                    onClick={() => openEdit(s)}
-                    className="px-2 py-1 text-blue-600 hover:underline"
-                  >
-                    编辑
-                  </button>
-                  <button
-                    onClick={() => setDeleteTarget(s)}
-                    className="px-2 py-1 text-red-600 hover:underline"
-                  >
-                    删除
-                  </button>
-                </td>
-              </tr>
-            ))}
           </tbody>
         </table>
       </div>

@@ -1,0 +1,223 @@
+// REQ-2026-040 T5 样品族加载态补门控——行为标准见
+// output/lab-management-system-shared/docs/requirements/REQ-2026-040-loading-state.md §2/§3：
+//  - SampleList：表体数据区按 loading 真值门控（refetch/搜索期间旧行不可见，
+//    :159 `loading && list.length===0` 条件行内文本随翻转收口）；
+//  - SampleManagerModal：loading 初始 true（refetch 期间旧样品行不可见）+
+//    加载中弹窗仍可关闭；字典（码表）来源加载期间下拉区行内「加载中...」，
+//    字典到才出选项。
+// 工程设施测试：不挂 fn ID（fn.ts 纪律，contractsLoadingGating 同款）。
+// 网络全 mock（msw node server + delay('infinite') 制造 pending），不连真后端。
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
+import { http, HttpResponse, delay } from "msw";
+import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
+import { server } from "../../setup.dom";
+import { installShapeAdapters } from "../../helpers/seed";
+import { SampleList } from "@/features/samples/SampleList";
+import { SampleManagerModal } from "@/features/samples/SampleManagerModal";
+import { useSampleStore } from "@/state/sampleStore";
+
+// 内存饥饿下 jsdom 启动可超 10s——loading/pageLoading.dom.test 同款文件级放宽
+vi.setConfig({ testTimeout: 60_000 });
+
+type FetchMode = "ok" | "hold" | "error";
+
+const SAMPLE_ROW = {
+  id: "s-ld-1",
+  tenantId: "TENANT-001",
+  receiptId: "rc-ld",
+  sampleCode: "LD-S-001",
+  sampleName: "水泥",
+  brand: "32.5",
+  ext: {},
+  createdAt: "2026-01-01T00:00:00Z",
+  updatedAt: "2026-01-01T00:00:00Z",
+};
+
+describe("SampleList 表体加载态门控（REQ-2026-040 T5）", () => {
+  const mode = { value: "ok" as FetchMode };
+
+  beforeEach(() => {
+    cleanup();
+    mode.value = "ok";
+    installShapeAdapters(server);
+    useSampleStore.setState({
+      list: [],
+      total: 0,
+      current: null,
+      loading: false,
+      error: null,
+    });
+    server.use(
+      http.get("*/api/samples", async () => {
+        if (mode.value === "hold") {
+          await delay("infinite");
+        }
+        if (mode.value === "error") {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        return HttpResponse.json({
+          items: [SAMPLE_ROW],
+          page: 1,
+          pageSize: 10,
+          total: 1,
+        });
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+    useSampleStore.setState({
+      list: [],
+      total: 0,
+      current: null,
+      loading: false,
+      error: null,
+    });
+  });
+
+  it("搜索 refetch 期间表体按 loading 真值门控：加载中可见、旧行不可见；数据到才渲染", async () => {
+    render(<SampleList />);
+    await screen.findByText("LD-S-001"); // 首载行已渲染
+
+    mode.value = "hold";
+    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+    await waitFor(() => {
+      expect(screen.getByText("加载中...")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("LD-S-001")).toBeNull(); // 旧行不可见（现状红：B6 保旧数据）
+
+    // 放行 + 重新拉取：数据到才渲染，加载指示消失
+    mode.value = "ok";
+    fireEvent.click(screen.getByRole("button", { name: "搜索" }));
+    expect(await screen.findByText("LD-S-001")).toBeTruthy();
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+  });
+
+  it("error 分支：错误条可见（role=alert）、加载中消失，不停在加载态", async () => {
+    mode.value = "error";
+    render(<SampleList />);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
+    expect(screen.queryByText("LD-S-001")).toBeNull();
+  });
+});
+
+describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
+  const mode = { value: "ok" as FetchMode };
+  // 字典挂起独立开关：hold 只挂 brands 码表，样品列表照常就绪（mode 会连样品一起挂）
+  const dictMode = { value: "ok" as FetchMode };
+
+  const receiptA = {
+    id: "rc-ld-a",
+    commissionCode: "WT-LD-001",
+    categoryCode: "RN-102-2",
+  } as never;
+  const receiptB = {
+    id: "rc-ld-b",
+    commissionCode: "WT-LD-002",
+    categoryCode: "RN-102-2",
+  } as never;
+
+  const dictRow = (code: string, name: string) => ({
+    code,
+    inspectionObjectCode: "OBJ-X",
+    name,
+    remark: "",
+    sortOrder: 1,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+  });
+
+  beforeEach(() => {
+    cleanup();
+    mode.value = "ok";
+    dictMode.value = "ok";
+    installShapeAdapters(server);
+    server.use(
+      http.get("*/api/samples", async ({ request }) => {
+        if (mode.value === "hold") {
+          await delay("infinite");
+        }
+        const receiptId = new URL(request.url).searchParams.get("receiptId");
+        const items = receiptId === "rc-ld-a" ? [SAMPLE_ROW] : [];
+        return HttpResponse.json({ items, page: 1, pageSize: 100, total: items.length });
+      }),
+      http.get("*/api/catalog/brands", async () => {
+        if (dictMode.value === "hold") {
+          await delay("infinite");
+        }
+        return HttpResponse.json({
+          items: [dictRow("BR-1", "32.5"), dictRow("BR-2", "42.5")],
+          page: 1,
+          pageSize: 2,
+          total: 2,
+        });
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  it("refetch（receipt 变化）期间表体按 loading 真值门控；加载中弹窗仍可关闭", async () => {
+    const onClose = vi.fn();
+    const { rerender } = render(
+      <SampleManagerModal receipt={receiptA} onClose={onClose} />,
+    );
+    await screen.findByText("LD-S-001"); // 首载样品行已渲染
+
+    mode.value = "hold";
+    rerender(<SampleManagerModal receipt={receiptB} onClose={onClose} />);
+    await waitFor(() => {
+      expect(screen.getByText("加载中...")).toBeInTheDocument();
+    });
+    expect(screen.queryByText("LD-S-001")).toBeNull(); // 旧样品行不可见（现状红：旧行随 loading 并存）
+    // 标题与关闭按钮保持可交互（加载中弹窗仍可关闭）
+    fireEvent.click(screen.getByRole("button", { name: "×" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("字典（码表）来源加载期间下拉区行内加载中；字典到才出选项", async () => {
+    dictMode.value = "hold"; // 挂 brands 码表（样品列表照常就绪）
+    render(<SampleManagerModal receipt={receiptA} onClose={() => {}} />);
+    await screen.findByRole("button", { name: "编辑" }); // 样品列表已就绪
+    fireEvent.click(screen.getByRole("button", { name: "新建样品" }));
+    // 码表 pending：四个字典下拉区显示加载中（现状红：渲染「——」空下拉、无加载指示）
+    await waitFor(() => {
+      expect(screen.getAllByText("加载中...").length).toBeGreaterThanOrEqual(4);
+    });
+
+    // 放行 + 重挂载：字典到才渲染下拉选项
+    mode.value = "ok";
+    cleanup();
+    server.resetHandlers();
+    installShapeAdapters(server);
+    server.use(
+      http.get("*/api/samples", ({ request }) => {
+        const receiptId = new URL(request.url).searchParams.get("receiptId");
+        const items = receiptId === "rc-ld-a" ? [SAMPLE_ROW] : [];
+        return HttpResponse.json({ items, page: 1, pageSize: 100, total: items.length });
+      }),
+      http.get("*/api/catalog/brands", () =>
+        HttpResponse.json({
+          items: [dictRow("BR-1", "32.5"), dictRow("BR-2", "42.5")],
+          page: 1,
+          pageSize: 2,
+          total: 2,
+        }),
+      ),
+    );
+    render(<SampleManagerModal receipt={receiptA} onClose={() => {}} />);
+    fireEvent.click(await screen.findByRole("button", { name: "新建样品" }));
+    const brandSel = (await screen.findByLabelText("牌号")) as HTMLSelectElement;
+    const names = [...brandSel.options].map((o) => o.textContent);
+    expect(names).toContain("32.5");
+    expect(names).toContain("42.5");
+  });
+});

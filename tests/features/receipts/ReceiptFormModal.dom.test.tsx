@@ -49,9 +49,11 @@ async function fillRequired() {
 }
 
 describe("接样表单：复验方式", () => {
-  it("缺省显示 无（none），可选 双倍复验 / 原样复验", () => {
+  // REQ-2026-040 T5：弹窗体数据区在来源（报告名称/标准/参数）加载期间显示行内
+  // 「加载中...」——表单字段（含复验方式 select）须等来源到齐后才渲染，断言改显式等待。
+  it("缺省显示 无（none），可选 双倍复验 / 原样复验", async () => {
     makeModal();
-    const sel = screen.getByLabelText("复验方式") as HTMLSelectElement;
+    const sel = (await screen.findByLabelText("复验方式")) as HTMLSelectElement;
     expect(sel.value).toBe("none");
     const opts = [...sel.options].map((o) => o.value);
     expect(opts).toEqual(["none", "double", "original"]);
@@ -71,7 +73,7 @@ describe("接样表单：复验方式", () => {
     );
     const onSubmit = vi.fn();
     makeModal(onSubmit);
-    fireEvent.change(screen.getByLabelText("复验方式"), {
+    fireEvent.change(await screen.findByLabelText("复验方式"), {
       target: { value: "double" },
     });
     await fillRequired();
@@ -80,7 +82,7 @@ describe("接样表单：复验方式", () => {
     expect(onSubmit.mock.calls[0]![0].retestMode).toBe("double");
   });
 
-  it("编辑模式回填 initialValues.retestMode = original", () => {
+  it("编辑模式回填 initialValues.retestMode = original", async () => {
     render(
       <ReceiptFormModal
         open
@@ -91,7 +93,7 @@ describe("接样表单：复验方式", () => {
         onCancel={() => {}}
       />,
     );
-    expect((screen.getByLabelText("复验方式") as HTMLSelectElement).value).toBe(
+    expect(((await screen.findByLabelText("复验方式")) as HTMLSelectElement).value).toBe(
       "original",
     );
   });

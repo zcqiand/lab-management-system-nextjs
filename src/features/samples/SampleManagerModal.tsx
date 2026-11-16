@@ -42,30 +42,37 @@ function DictSelect({
   label,
   value,
   options,
+  loading = false,
   onChange,
 }: {
   label: string;
   value: string;
   options: string[];
+  /** 码表来源加载中——下拉区显示行内「加载中...」（REQ-2026-040 T5） */
+  loading?: boolean;
   onChange: (v: string) => void;
 }) {
   const known = options.includes(value);
   return (
     <label className="block">
       <span className="block text-xs font-medium text-gray-600 mb-1">{label}</span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full border rounded px-2 py-1.5"
-      >
-        <option value="">——</option>
-        {!known && value !== "" && <option value={value}>{value}</option>}
-        {options.map((o) => (
-          <option key={o} value={o}>
-            {o}
-          </option>
-        ))}
-      </select>
+      {loading ? (
+        <span className="text-sm text-gray-400">加载中...</span>
+      ) : (
+        <select
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="w-full border rounded px-2 py-1.5"
+        >
+          <option value="">——</option>
+          {!known && value !== "" && <option value={value}>{value}</option>}
+          {options.map((o) => (
+            <option key={o} value={o}>
+              {o}
+            </option>
+          ))}
+        </select>
+      )}
     </label>
   );
 }
@@ -100,8 +107,12 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
     brands: [],
   });
   const [samples, setSamples] = useState<Sample[]>([]);
-  const [loading, setLoading] = useState(false);
+  // REQ-2026-040 T5：加载态初始 true（fetch 开始前不闪「暂无样品」空态）；
+  // 表体按 loading 真值门控（refetch 期间旧样品行不可见）。
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  // 码表来源（型号/规格/等级/牌号四字典）加载中——字典下拉区行内加载中
+  const [dictsLoading, setDictsLoading] = useState(true);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Sample | null>(null);
@@ -158,14 +169,16 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       catalogListBrands({ page: 1, pageSize: 200 }).catch(() => ({
         items: [] as never[],
       })),
-    ]).then(([models, specifications, grades, brands]) =>
+    ]).then(([models, specifications, grades, brands]) => {
       setDicts({
         models: toNames(models.items ?? []),
         specifications: toNames(specifications.items ?? []),
         grades: toNames(grades.items ?? []),
         brands: toNames(brands.items ?? []),
-      }),
-    );
+      });
+      // 四码表落定即解除下拉区门控（错误也算落定——规约 5：不停在永久加载）
+      setDictsLoading(false);
+    });
   }, [fetchSamples, receipt.categoryCode]);
 
   const openCreate = () => {
@@ -312,53 +325,54 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
               </tr>
             </thead>
             <tbody>
-              {loading && samples.length === 0 && (
+              {/* REQ-2026-040 T5：门控写 loading 真值——首载与 refetch 期间旧行不可见 */}
+              {loading ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-gray-400">
                     加载中...
                   </td>
                 </tr>
-              )}
-              {!loading && samples.length === 0 && (
+              ) : samples.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-gray-400">
                     暂无样品，请新建
                   </td>
                 </tr>
-              )}
-              {samples.map((s) => (
-                <tr key={s.id} className="border-t">
-                  <td className="px-3 py-2">{s.sampleCode}</td>
-                  <td className="px-3 py-2">
-                    <div>
-                      {[s.specification, s.model, s.grade, s.brand]
-                        .filter(Boolean)
-                        .join(" / ") || "—"}
-                    </div>
-                  </td>
-                  <td className="px-3 py-2">{s.manufacturer ?? "—"}</td>
-                  <td className="px-3 py-2">{s.structuralPart ?? "—"}</td>
-                  <td className="px-3 py-2">{s.representQuantity ?? "—"}</td>
-                  {!readOnly && (
-                    <td className="px-3 py-2 text-right whitespace-nowrap">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(s)}
-                        className="px-2 py-1 text-blue-600 hover:underline"
-                      >
-                        编辑
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDeleteTarget(s)}
-                        className="px-2 py-1 text-red-600 hover:underline"
-                      >
-                        删除
-                      </button>
+              ) : (
+                samples.map((s) => (
+                  <tr key={s.id} className="border-t">
+                    <td className="px-3 py-2">{s.sampleCode}</td>
+                    <td className="px-3 py-2">
+                      <div>
+                        {[s.specification, s.model, s.grade, s.brand]
+                          .filter(Boolean)
+                          .join(" / ") || "—"}
+                      </div>
                     </td>
-                  )}
-                </tr>
-              ))}
+                    <td className="px-3 py-2">{s.manufacturer ?? "—"}</td>
+                    <td className="px-3 py-2">{s.structuralPart ?? "—"}</td>
+                    <td className="px-3 py-2">{s.representQuantity ?? "—"}</td>
+                    {!readOnly && (
+                      <td className="px-3 py-2 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(s)}
+                          className="px-2 py-1 text-blue-600 hover:underline"
+                        >
+                          编辑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteTarget(s)}
+                          className="px-2 py-1 text-red-600 hover:underline"
+                        >
+                          删除
+                        </button>
+                      </td>
+                    )}
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -411,24 +425,28 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                     label="规格"
                     value={form.specification}
                     options={dicts.specifications}
+                    loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, specification: v })}
                   />
                   <DictSelect
                     label="型号"
                     value={form.model}
                     options={dicts.models}
+                    loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, model: v })}
                   />
                   <DictSelect
                     label="等级"
                     value={form.grade}
                     options={dicts.grades}
+                    loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, grade: v })}
                   />
                   <DictSelect
                     label="牌号"
                     value={form.brand}
                     options={dicts.brands}
+                    loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, brand: v })}
                   />
                   <div>
@@ -536,45 +554,52 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                 </div>
 
-                {extDefs.length > 0 && (
+                {/* REQ-2026-040 T5：界面 schema 源加载期间扩展属性区行内加载中，不静默空渲染 */}
+                {rnInterfaceBundle.loading ? (
                   <div className="border-t pt-3">
-                    <p className="text-xs font-semibold text-gray-700 mb-2">
-                      扩展属性（由报告名称界面「{category?.name}」定义）
-                    </p>
-                    <div className="grid grid-cols-2 gap-3">
-                      {extDefs.map((f) => (
-                        <div key={f.field}>
-                          <label className="block text-xs font-medium text-gray-600 mb-1">
-                            {f.label}
-                          </label>
-                          {f.type === "select" && (f.options ?? []).length > 0 ? (
-                            <select
-                              value={ext[f.field] ?? ""}
-                              onChange={(e) =>
-                                setExt({ ...ext, [f.field]: e.target.value })
-                              }
-                              className="w-full border rounded px-2 py-1.5"
-                            >
-                              <option value="">—</option>
-                              {(f.options ?? []).map((opt) => (
-                                <option key={opt} value={opt}>
-                                  {opt}
-                                </option>
-                              ))}
-                            </select>
-                          ) : (
-                            <input
-                              value={ext[f.field] ?? ""}
-                              onChange={(e) =>
-                                setExt({ ...ext, [f.field]: e.target.value })
-                              }
-                              className="w-full border rounded px-2 py-1.5"
-                            />
-                          )}
-                        </div>
-                      ))}
-                    </div>
+                    <p className="text-xs text-gray-400">加载中...</p>
                   </div>
+                ) : (
+                  extDefs.length > 0 && (
+                    <div className="border-t pt-3">
+                      <p className="text-xs font-semibold text-gray-700 mb-2">
+                        扩展属性（由报告名称界面「{category?.name}」定义）
+                      </p>
+                      <div className="grid grid-cols-2 gap-3">
+                        {extDefs.map((f) => (
+                          <div key={f.field}>
+                            <label className="block text-xs font-medium text-gray-600 mb-1">
+                              {f.label}
+                            </label>
+                            {f.type === "select" && (f.options ?? []).length > 0 ? (
+                              <select
+                                value={ext[f.field] ?? ""}
+                                onChange={(e) =>
+                                  setExt({ ...ext, [f.field]: e.target.value })
+                                }
+                                className="w-full border rounded px-2 py-1.5"
+                              >
+                                <option value="">—</option>
+                                {(f.options ?? []).map((opt) => (
+                                  <option key={opt} value={opt}>
+                                    {opt}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <input
+                                value={ext[f.field] ?? ""}
+                                onChange={(e) =>
+                                  setExt({ ...ext, [f.field]: e.target.value })
+                                }
+                                className="w-full border rounded px-2 py-1.5"
+                              />
+                            )}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )
                 )}
               </div>
               <div className="flex justify-end gap-2 px-5 py-3 border-t bg-gray-50">
