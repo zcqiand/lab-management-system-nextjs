@@ -67,17 +67,27 @@ export function CalculationMethodList() {
   const [error, setError] = useState<string | null>(null);
   const [objects, setObjects] = useState<Opt[]>([]);
   const [params, setParams] = useState<Opt[]>([]);
+  // REQ-2026-040：表单下拉源（检测项目/检测参数）加载门控——任一源未决下拉区
+  // 渲染「加载中...」，全部落定（失败降级空选项）才渲染下拉（空态替身禁抢跑）
+  const [sourcesLoading, setSourcesLoading] = useState(true);
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
 
   // 跟踪当前选中的检测标准（树组件用内部状态，这里提升上来让保存/删除后能刷新）
   useEffect(() => {
-    inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
+    let alive = true;
+    const objectsP = inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
       .then((r) => setObjects((r.items ?? []) as Opt[]))
       .catch(() => {});
-    inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
+    const paramsP = inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
       .then((r) => setParams((r.items ?? []) as Opt[]))
       .catch(() => {});
+    void Promise.all([objectsP, paramsP]).then(() => {
+      if (alive) setSourcesLoading(false);
+    });
+    return () => {
+      alive = false;
+    };
   }, []);
 
   const reloadList = () => {
@@ -231,41 +241,49 @@ export function CalculationMethodList() {
             )}
             <label className="block">
               <span className="text-xs text-gray-600">检测项目</span>
-              <select
-                aria-label="检测项目"
-                value={form.inspectionObjectCode}
-                disabled={Boolean(editRow)}
-                onChange={(e) =>
-                  setForm({ ...form, inspectionObjectCode: e.target.value })
-                }
-                className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-              >
-                <option value="">选择检测项目</option>
-                {objects.map((o) => (
-                  <option key={o.code} value={o.code}>
-                    {o.name}
-                  </option>
-                ))}
-              </select>
+              {sourcesLoading ? (
+                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+              ) : (
+                <select
+                  aria-label="检测项目"
+                  value={form.inspectionObjectCode}
+                  disabled={Boolean(editRow)}
+                  onChange={(e) =>
+                    setForm({ ...form, inspectionObjectCode: e.target.value })
+                  }
+                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                >
+                  <option value="">选择检测项目</option>
+                  {objects.map((o) => (
+                    <option key={o.code} value={o.code}>
+                      {o.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">检测参数</span>
-              <select
-                aria-label="检测参数"
-                value={form.inspectionParameterCode}
-                disabled={Boolean(editRow)}
-                onChange={(e) =>
-                  setForm({ ...form, inspectionParameterCode: e.target.value })
-                }
-                className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-              >
-                <option value="">选择检测参数</option>
-                {params.map((p) => (
-                  <option key={p.code} value={p.code}>
-                    {p.name}
-                  </option>
-                ))}
-              </select>
+              {sourcesLoading ? (
+                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+              ) : (
+                <select
+                  aria-label="检测参数"
+                  value={form.inspectionParameterCode}
+                  disabled={Boolean(editRow)}
+                  onChange={(e) =>
+                    setForm({ ...form, inspectionParameterCode: e.target.value })
+                  }
+                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                >
+                  <option value="">选择检测参数</option>
+                  {params.map((p) => (
+                    <option key={p.code} value={p.code}>
+                      {p.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">检测标准</span>

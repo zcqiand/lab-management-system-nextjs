@@ -469,7 +469,10 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
             )}
           </div>
 
-          {loading && list.length === 0 && (
+          {/* REQ-2026-040：门控写 loading 真值——首载与 refetch（换标准/增删改后
+            reloadSignal）期间数据区一律「加载中...」，旧行不可见（B6 保旧行为翻转）；
+            error 分支（上方 alert）先于本门控渲染 */}
+          {loading && (
             <div className="px-4 py-8 text-center text-sm text-gray-400">加载中...</div>
           )}
           {!loading && list.length === 0 && (
@@ -478,7 +481,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
             </div>
           )}
 
-          {list.length > 0 && (
+          {!loading && list.length > 0 && (
             <DndContext
               sensors={sensors}
               collisionDetection={closestCenter}

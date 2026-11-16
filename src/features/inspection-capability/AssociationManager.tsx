@@ -263,6 +263,9 @@ export function AssociationManager(props: Props) {
     fnId,
   } = props;
   const [rows, setRows] = useState<Row[]>([]);
+  // REQ-2026-040：junction list 加载门控——未决渲染行内「加载中...」，
+  // 数据/错误到达才渲染（「暂无关联」空态替身不再抢跑，B6 语义收口）
+  const [rowsLoading, setRowsLoading] = useState(true);
   const [targets, setTargets] = useState<Row[]>([]);
   const [prefilterOptions, setPrefilterOptions] = useState<Row[]>([]);
   const [prefilterSelected, setPrefilterSelected] = useState("");
@@ -280,12 +283,17 @@ export function AssociationManager(props: Props) {
     if (!junction) {
       setError(`未知关联端点：${endpoint}`);
       setRows([]);
+      setRowsLoading(false);
       return;
     }
+    // REQ-2026-040：error 分支（错误条）在 JSX 上先于 loading 门控；错误到达时
+    // loading 随 finally 结束，不永久卡加载
+    setRowsLoading(true);
     junction
       .list(parentCode)
       .then((items) => setRows(items))
-      .catch(() => setError("加载失败"));
+      .catch(() => setError("加载失败"))
+      .finally(() => setRowsLoading(false));
     const listTargets = MASTER_LIST[targetEndpoint];
     if (listTargets) {
       listTargets()
@@ -451,50 +459,101 @@ export function AssociationManager(props: Props) {
         </div>
       )}
       <ul className="text-sm divide-y">
-        {rows.length === 0 && <li className="px-1 py-2 text-gray-400">暂无关联</li>}
-        {(() => {
-          // 找出第一个声明 groupBy 的字段（通常只一个：role）
-          const groupingField = extraFields.find((f) => f.groupBy);
-          if (groupingField) {
-            // 按 groupingField 值聚合行；空值排到最后
-            const groups = new Map<string, Row[]>();
-            for (const r of rows) {
-              const k = r[groupingField.name] ?? "";
-              const arr = groups.get(k) ?? [];
-              arr.push(r);
-              groups.set(k, arr);
-            }
-            const orderedKeys = [...groups.keys()].sort((a, b) => {
-              if (!a) return 1;
-              if (!b) return -1;
-              return a.localeCompare(b);
-            });
-            const out: React.ReactNode[] = [];
-            for (const key of orderedKeys) {
-              if (key) {
-                out.push(
-                  <li
-                    key={`__hdr_${key}`}
-                    className="px-1 pt-3 pb-1 text-xs font-semibold text-gray-700 bg-gray-50 border-b"
-                    data-group-hdr={key}
-                  >
-                    {groupingField.valueLabels?.[key] ?? key}
-                  </li>,
-                );
+        {rowsLoading ? (
+          <li className="px-1 py-2 text-gray-400">加载中...</li>
+        ) : (
+          <>
+            {rows.length === 0 && <li className="px-1 py-2 text-gray-400">暂无关联</li>}
+            {(() => {
+              // 找出第一个声明 groupBy 的字段（通常只一个：role）
+              const groupingField = extraFields.find((f) => f.groupBy);
+              if (groupingField) {
+                // 按 groupingField 值聚合行；空值排到最后
+                const groups = new Map<string, Row[]>();
+                for (const r of rows) {
+                  const k = r[groupingField.name] ?? "";
+                  const arr = groups.get(k) ?? [];
+                  arr.push(r);
+                  groups.set(k, arr);
+                }
+                const orderedKeys = [...groups.keys()].sort((a, b) => {
+                  if (!a) return 1;
+                  if (!b) return -1;
+                  return a.localeCompare(b);
+                });
+                const out: React.ReactNode[] = [];
+                for (const key of orderedKeys) {
+                  if (key) {
+                    out.push(
+                      <li
+                        key={`__hdr_${key}`}
+                        className="px-1 pt-3 pb-1 text-xs font-semibold text-gray-700 bg-gray-50 border-b"
+                        data-group-hdr={key}
+                      >
+                        {groupingField.valueLabels?.[key] ?? key}
+                      </li>,
+                    );
+                  }
+                  for (const r of groups.get(key) ?? []) {
+                    const code = r[targetParam] ?? "";
+                    const target = targets.find((t) => t[targetValueKey] === code);
+                    const display = target?.[targetTextKey] ?? code;
+                    const extraText = targetExtraTextKey
+                      ? target?.[targetExtraTextKey]
+                      : undefined;
+                    out.push(
+                      <li
+                        key={code + extraFields.map((f) => r[f.name] ?? "").join("#")}
+                        className="flex items-center justify-between px-1 py-2"
+                      >
+                        <span>
+                          {display}
+                          {extraText && extraText !== display ? ` · ${extraText}` : ""}
+                          {showParameterObjects &&
+                            (parameterObjectNames.get(code) ?? [])
+                              .map((n) => ` · ${n}`)
+                              .join("")}
+                          {extraFields
+                            .filter((f) => !f.rowPrefix && !f.groupBy)
+                            .map(
+                              (f) =>
+                                ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
+                            )
+                            .join("")}
+                        </span>
+                        <button
+                          type="button"
+                          aria-label={`移除 ${code}`}
+                          disabled={busy}
+                          onClick={() => remove(code, r)}
+                          className="text-red-600 hover:underline disabled:opacity-40"
+                        >
+                          移除
+                        </button>
+                      </li>,
+                    );
+                  }
+                }
+                return out;
               }
-              for (const r of groups.get(key) ?? []) {
+              // 非分组模式保持原 rowPrefix 行为
+              return rows.map((r) => {
                 const code = r[targetParam] ?? "";
                 const target = targets.find((t) => t[targetValueKey] === code);
                 const display = target?.[targetTextKey] ?? code;
                 const extraText = targetExtraTextKey
                   ? target?.[targetExtraTextKey]
                   : undefined;
-                out.push(
+                return (
                   <li
                     key={code + extraFields.map((f) => r[f.name] ?? "").join("#")}
                     className="flex items-center justify-between px-1 py-2"
                   >
                     <span>
+                      {extraFields
+                        .filter((f) => f.rowPrefix)
+                        .map((f) => f.rowPrefix?.[r[f.name] ?? ""] ?? "")
+                        .join("")}
                       {display}
                       {extraText && extraText !== display ? ` · ${extraText}` : ""}
                       {showParameterObjects &&
@@ -502,7 +561,7 @@ export function AssociationManager(props: Props) {
                           .map((n) => ` · ${n}`)
                           .join("")}
                       {extraFields
-                        .filter((f) => !f.rowPrefix && !f.groupBy)
+                        .filter((f) => !f.rowPrefix)
                         .map(
                           (f) =>
                             ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
@@ -518,55 +577,12 @@ export function AssociationManager(props: Props) {
                     >
                       移除
                     </button>
-                  </li>,
+                  </li>
                 );
-              }
-            }
-            return out;
-          }
-          // 非分组模式保持原 rowPrefix 行为
-          return rows.map((r) => {
-            const code = r[targetParam] ?? "";
-            const target = targets.find((t) => t[targetValueKey] === code);
-            const display = target?.[targetTextKey] ?? code;
-            const extraText = targetExtraTextKey
-              ? target?.[targetExtraTextKey]
-              : undefined;
-            return (
-              <li
-                key={code + extraFields.map((f) => r[f.name] ?? "").join("#")}
-                className="flex items-center justify-between px-1 py-2"
-              >
-                <span>
-                  {extraFields
-                    .filter((f) => f.rowPrefix)
-                    .map((f) => f.rowPrefix?.[r[f.name] ?? ""] ?? "")
-                    .join("")}
-                  {display}
-                  {extraText && extraText !== display ? ` · ${extraText}` : ""}
-                  {showParameterObjects &&
-                    (parameterObjectNames.get(code) ?? []).map((n) => ` · ${n}`).join("")}
-                  {extraFields
-                    .filter((f) => !f.rowPrefix)
-                    .map(
-                      (f) =>
-                        ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
-                    )
-                    .join("")}
-                </span>
-                <button
-                  type="button"
-                  aria-label={`移除 ${code}`}
-                  disabled={busy}
-                  onClick={() => remove(code, r)}
-                  className="text-red-600 hover:underline disabled:opacity-40"
-                >
-                  移除
-                </button>
-              </li>
-            );
-          });
-        })()}
+              });
+            })()}
+          </>
+        )}
       </ul>
       <div className="flex flex-wrap items-end gap-2">
         {prefilter && (

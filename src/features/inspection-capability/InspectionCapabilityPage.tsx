@@ -194,8 +194,8 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
 
   const load = () => {
     const controller = new AbortController();
-    // B6 加载态：refetch 不清空旧列表（首载 items 为空时才由整页 PageLoading 门控；
-    // 筛选/翻页 refetch 期间旧数据保持可见，避免整页回退到加载态）
+    // REQ-2026-040：首载与 refetch 一视同仁——门控写 loading 真值，refetch
+    //（筛选/翻页/搜索）期间数据区翻到 PageLoading，旧行不可见（B6 保旧行为已翻转）
     setState((prev) => ({ ...prev, loading: true, error: null }));
     const params: {
       page: number;
@@ -322,9 +322,8 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     return () => controller.abort();
   }, [key, objectFilter]);
 
-  // B6 加载态：首载未到齐整页 PageLoading，不渲染空壳（列表为空且仍在加载才门控）
-  if (state.loading && state.items.length === 0) return <PageLoading />;
-
+  // REQ-2026-040：chrome（标题/筛选工具栏）可先渲染，数据区（表格+分页）由
+  // loading 真值门控——首载与 refetch 期间一律 PageLoading；error 分支在其之前
   return (
     <div className="space-y-4" data-fn={FN_ID[key]}>
       <header className="flex items-center justify-between">
@@ -412,104 +411,100 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           {state.error}
         </div>
       )}
-      <div className="bg-white rounded shadow overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600">
-            <tr>
-              {COLUMNS[key].map((c) => (
-                <th key={c.header} className="px-4 py-2 text-left">
-                  {c.header}
-                </th>
-              ))}
-              <th className="px-4 py-2 text-left">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {state.loading && state.items.length === 0 && (
-              <tr>
-                <td
-                  colSpan={COLUMNS[key].length + 1}
-                  className="px-4 py-8 text-center text-gray-400"
-                >
-                  加载中...
-                </td>
-              </tr>
-            )}
-            {!state.loading && state.items.length === 0 && (
-              <tr>
-                <td
-                  colSpan={COLUMNS[key].length + 1}
-                  className="px-4 py-8 text-center text-gray-400"
-                >
-                  暂无数据
-                </td>
-              </tr>
-            )}
-            {state.items.map((item) => (
-              <tr
-                key={(item as { code: string }).code}
-                className="border-t hover:bg-gray-50"
-              >
-                {COLUMNS[key].map((c) => (
-                  <td key={c.header} className="px-4 py-2 align-top">
-                    {c.cell(item as AggRow)}
-                  </td>
+      {state.loading ? (
+        <PageLoading />
+      ) : (
+        <>
+          <div className="bg-white rounded shadow overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  {COLUMNS[key].map((c) => (
+                    <th key={c.header} className="px-4 py-2 text-left">
+                      {c.header}
+                    </th>
+                  ))}
+                  <th className="px-4 py-2 text-left">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {state.items.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan={COLUMNS[key].length + 1}
+                      className="px-4 py-8 text-center text-gray-400"
+                    >
+                      暂无数据
+                    </td>
+                  </tr>
+                )}
+                {state.items.map((item) => (
+                  <tr
+                    key={(item as { code: string }).code}
+                    className="border-t hover:bg-gray-50"
+                  >
+                    {COLUMNS[key].map((c) => (
+                      <td key={c.header} className="px-4 py-2 align-top">
+                        {c.cell(item as AggRow)}
+                      </td>
+                    ))}
+                    <td className="px-4 py-2 text-xs whitespace-nowrap align-top">
+                      <button
+                        type="button"
+                        onClick={() => setEditing(item)}
+                        data-fn={FN_CREATE[key]}
+                        aria-label={`编辑 ${(item as { code: string }).code}`}
+                        className="text-blue-600 hover:underline disabled:opacity-40 mr-3"
+                      >
+                        编辑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setDeleting(item);
+                          setDeleteError(null);
+                        }}
+                        data-fn={FN_DELETE[key]}
+                        aria-label={`删除 ${(item as { code: string }).code}`}
+                        disabled={isOfficialRow(key, item)}
+                        className="text-red-600 hover:underline disabled:opacity-40"
+                      >
+                        删除
+                      </button>
+                    </td>
+                  </tr>
                 ))}
-                <td className="px-4 py-2 text-xs whitespace-nowrap align-top">
-                  <button
-                    type="button"
-                    onClick={() => setEditing(item)}
-                    data-fn={FN_CREATE[key]}
-                    aria-label={`编辑 ${(item as { code: string }).code}`}
-                    className="text-blue-600 hover:underline disabled:opacity-40 mr-3"
-                  >
-                    编辑
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleting(item);
-                      setDeleteError(null);
-                    }}
-                    data-fn={FN_DELETE[key]}
-                    aria-label={`删除 ${(item as { code: string }).code}`}
-                    disabled={isOfficialRow(key, item)}
-                    className="text-red-600 hover:underline disabled:opacity-40"
-                  >
-                    删除
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <div className="flex items-center justify-between text-sm text-gray-600">
-        <span>共 {state.total} 条</span>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            aria-label="上一页"
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-2 py-1 border rounded disabled:opacity-40"
-          >
-            上一页
-          </button>
-          <span>
-            第 {page} / {Math.max(1, Math.ceil(state.total / PAGE_SIZE))} 页
-          </span>
-          <button
-            type="button"
-            aria-label="下一页"
-            disabled={page >= Math.ceil(state.total / PAGE_SIZE)}
-            onClick={() => setPage((p) => p + 1)}
-            className="px-2 py-1 border rounded disabled:opacity-40"
-          >
-            下一页
-          </button>
-        </div>
-      </div>
+              </tbody>
+            </table>
+          </div>
+          <div className="flex items-center justify-between text-sm text-gray-600">
+            <span>共 {state.total} 条</span>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="上一页"
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-2 py-1 border rounded disabled:opacity-40"
+              >
+                上一页
+              </button>
+              <span>
+                第 {page} / {Math.max(1, Math.ceil(state.total / PAGE_SIZE))} 页
+              </span>
+              <button
+                type="button"
+                aria-label="下一页"
+                disabled={page >= Math.ceil(state.total / PAGE_SIZE)}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-2 py-1 border rounded disabled:opacity-40"
+              >
+                下一页
+              </button>
+            </div>
+          </div>
+        </>
+      )}
       <InspectionCapabilityFormModal
         resource={key}
         open={createOpen}
