@@ -8,13 +8,16 @@ import { useEffect, useState } from "react";
 import {
   inspectionDictionaryLinkObjectParameter,
   inspectionDictionaryLinkObjectStandard,
+  inspectionDictionaryLinkStandardParameter,
   inspectionDictionaryListObjectParameterLinks,
   inspectionDictionaryListObjects,
   inspectionDictionaryListObjectStandardLinks,
   inspectionDictionaryListParameters,
+  inspectionDictionaryListStandardParameterLinks,
   inspectionDictionaryListStandards,
   inspectionDictionaryUnlinkObjectParameter,
   inspectionDictionaryUnlinkObjectStandard,
+  inspectionDictionaryUnlinkStandardParameter,
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import {
   paramInterfacesLinkParamInterface,
@@ -35,6 +38,7 @@ import {
 import type {
   InspectionDictionaryListObjectParameterLinksParams,
   InspectionDictionaryListObjectStandardLinksParams,
+  InspectionDictionaryListStandardParameterLinksParams,
   InspectionDictionaryUnlinkObjectParameterBody,
   InspectionDictionaryUnlinkObjectStandardBody,
   ObjectParameterLink,
@@ -50,6 +54,7 @@ import type {
   ReportNamesUnlinkObjectReportNameBody,
   ReportNamesUnlinkReportNameParameterBody,
   ReportNamesUnlinkReportNameStandardBody,
+  StandardParameterLink,
 } from "@/api/endpoints/model";
 
 type Row = Record<string, string>;
@@ -145,6 +150,20 @@ const JUNCTION_API: Record<
       paramInterfacesUnlinkParamInterface(
         p as unknown as ParamInterfacesUnlinkParamInterfaceBody,
       ),
+  },
+  // 标准↔参数——InspectionCapabilityFormModal「关联检测标准→关联检测参数」页签用
+  //（M06.F04.I04；2026-11-16 修复：JUNCTION_API 漏登记此键 → live 红条「未知关联端点」）
+  "/inspection-standard-parameters": {
+    list: (parentCode) =>
+      inspectionDictionaryListStandardParameterLinks({
+        inspectionStandardCode: parentCode,
+      } satisfies InspectionDictionaryListStandardParameterLinksParams).then(
+        (r) => (r.items ?? []) as unknown as Row[],
+      ),
+    add: (p) =>
+      inspectionDictionaryLinkStandardParameter(p as unknown as StandardParameterLink),
+    remove: (p) =>
+      inspectionDictionaryUnlinkStandardParameter(p as unknown as StandardParameterLink),
   },
 };
 
