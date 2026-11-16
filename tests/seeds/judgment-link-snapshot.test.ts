@@ -1,14 +1,19 @@
 // REQ-2026-039 T1：判定挂链快照护栏（先红后绿，2026-11-16）。
-// 真源：shared/docs/requirements/REQ-2026-039-standard-kind.md §4 清洗清单
-// （17 条假 JUDGMENT 链：16 删 1 翻转）+ §5 补链清单（+2 JUDGMENT）。
-// 四断言：
+// 真源：shared/docs/requirements/REQ-2026-039-standard-kind.md
+//   §4 清洗清单（17 条假 JUDGMENT 链：16 删 1 翻转）+ §5 补链清单（+2 JUDGMENT）
+//   + §8 二轮洗链（T1.5：TESTING 面镜像错挂，30 删 2 翻转）。
+// 五断言：
 //  ① 不变量：每条判定行 (object, judgmentStandardCode) ∈ JUDGMENT 链集合
 //    ∪ §5 两条显式例外（JGJ 52@P3-细骨料 / GB/T 50082-2009@P5，版本错位挂账钉锚）。
-//  ② JUDGMENT 链全集合 == 清洗后快照锚 EXPECTED_JUDGMENT_STANDARDS（104 对，写死在测试内）。
+//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（106 对，写死在测试内；
+//    T1 后 104 + §8.2 翻转 2）。
 //  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
 //    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
 //  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
-//    全量挂链总行数 == 219（233 − 16 删 + 2 补）。
+//    全量挂链总行数 == 189（219 − §8 二轮 30 删）。
+//  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
+//    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（3 条，§8.3）。
+//    §8.2 两翻转行恰 1 条链且 role=JUDGMENT（原位 UPDATE 非增删）。
 // EXPECTED_JUDGMENT_STANDARDS 导出供 T4 探针消费同源集合。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
@@ -28,13 +33,14 @@ const sharedSeeds = (file: string) =>
 const objectStandards = sharedSeeds("inspection_object_standards.json");
 const techReqs = sharedSeeds("inspection_technical_requirements.json");
 
-// 快照锚：REQ-2026-039 §4 16 删 1 翻转 + §5 2 补执行后的预期 JUDGMENT 链集合
-// （119 − 16 删 − 1 翻转 + 2 补 = 104 对，按 object 再 standard 排序；
+// 快照锚：REQ-2026-039 §4/§5 一轮 + §8 二轮执行后的预期 JUDGMENT 链集合
+// （104 对 + §8.2 翻转 2 = 106 对，按 object 再 standard 排序；
 // 人批件锚定，改锚须回 REQ 走人批）。
 export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P1", "GB 175-2023"],
   ["OBJ-SP01-P1", "GB/T 200-2025"],
   ["OBJ-SP01-P1", "GB/T 2015-2017"],
+  ["OBJ-SP01-P1", "GB/T 21372-2024"],
   ["OBJ-SP01-P1", "GB/T 3183-2025"],
   ["OBJ-SP01-P1", "JC/T 600-2010"],
   ["OBJ-SP01-P1", "TB 10424-2018"],
@@ -101,6 +107,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P7", "GB/T 1596-2017"],
   ["OBJ-SP01-P7", "GB/T 18046-2017"],
   ["OBJ-SP01-P7", "GB/T 50081-2019"],
+  ["OBJ-SP01-P7", "GB/T 51003-2014"],
   ["OBJ-SP01-P7", "JTG F40-2004"],
   ["OBJ-SP01-P7", "TB∕T 3275-2018"],
   ["OBJ-SP01-P8", "DB33/T 1095 -2013"],
@@ -177,8 +184,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (104 pairs)", () => {
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(104);
+  it("JUDGMENT link set equals the post-clean snapshot anchor (106 pairs)", () => {
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(106);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -209,7 +216,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 219", () => {
+  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 189", () => {
     const links = objectStandards.filter(
       (r) =>
         r.inspection_object_code === "OBJ-SP01-P5" &&
@@ -217,6 +224,97 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(219);
+    expect(objectStandards.length, "total object-standards rows").toBe(189);
+  });
+
+  it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
+    const allowed = new Set([
+      ...METHOD_TESTING_STANDARDS,
+      ...WHITELIST_DUAL_CHAIN_STANDARDS,
+    ]);
+    const violations = objectStandards
+      .filter((r) => r.role === "TESTING")
+      .map(
+        (r) =>
+          [r.inspection_object_code, r.inspection_standard_code] as [
+            string,
+            string,
+          ],
+      )
+      .filter(([, s]) => !allowed.has(s));
+    expect(
+      violations,
+      `verdict standards on TESTING links: ${violations.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
+    ).toEqual([]);
+  });
+
+  it("flipped verdict standards (GB/T 21372-2024 @ P1, GB/T 51003-2014 @ P7): exactly 1 link each, role JUDGMENT (in-place UPDATE)", () => {
+    for (const [objectCode, std] of [
+      ["OBJ-SP01-P1", "GB/T 21372-2024"],
+      ["OBJ-SP01-P7", "GB/T 51003-2014"],
+    ] as Array<[string, string]>) {
+      const links = objectStandards.filter(
+        (r) =>
+          r.inspection_object_code === objectCode &&
+          r.inspection_standard_code === std,
+      );
+      expect(links.length, `${std} @ ${objectCode} link count`).toBe(1);
+      expect(links[0]!.role, `${std} @ ${objectCode} flipped role`).toBe(
+        "JUDGMENT",
+      );
+    }
   });
 });
+
+// §8.6#2 防复发不变量的钉锚集合：
+// method 集合（40 条）——机械真源 _work/standard-kind-draft.md（草案 kind=method 行），
+// 由 _work/compute-t1_5-deletions.py 机械生成内联。
+export const METHOD_TESTING_STANDARDS: ReadonlySet<string> = new Set([
+  "GB/T 10294-2008",
+  "GB/T 11969-2020",
+  "GB/T 1345-2026",
+  "GB/T 1346-2024",
+  "GB/T 16777-2008",
+  "GB/T 176-2025",
+  "GB/T 17671-2021",
+  "GB/T 208-2014",
+  "GB/T 21839-2008",
+  "GB/T 228.1-2021",
+  "GB/T 232-2024",
+  "GB/T 2419-2005",
+  "GB/T 2542-2012",
+  "GB/T 2651-2023",
+  "GB/T 2653-2008",
+  "GB/T 28900",
+  "GB/T 28900-2022",
+  "GB/T 328.10-2007",
+  "GB/T 328.11-2007",
+  "GB/T 328.14-2007",
+  "GB/T 328.18-2007",
+  "GB/T 328.20-2007",
+  "GB/T 328.26-2007",
+  "GB/T 328.4-2007",
+  "GB/T 328.8-2007",
+  "GB/T 39693.4-2025",
+  "GB/T 4111-2013",
+  "GB/T 42901-2023",
+  "GB/T 50082-2024",
+  "GB/T 50123-2019",
+  "GB/T 528-2009",
+  "GB/T 531.1-2008",
+  "GB/T 8074-2008",
+  "GBJ 82-85",
+  "JGJ/T 27-2014",
+  "JGJ/T 70-2009",
+  "JTG 3420-2020",
+  "JTG 3432-2024",
+  "JTG 3441-2024",
+  "SL/T 352-2020",
+]);
+
+// §8.3 白名单：双链混合型（方法名实锤 + 判定/计算行真实，机械推定误分类）。
+export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
+  "GB/T 50081-2019",
+  "JTG 3430-2020",
+  "JGJ 52-2006",
+]);

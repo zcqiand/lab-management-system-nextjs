@@ -5,6 +5,12 @@
 // 单面（同 retest-mode-seeds 先例，头注释预授权）。
 import { describe, expect, it } from "vitest";
 import { loadSharedSeedRaw } from "../helpers/shared-seeds";
+// §8.6 钉锚集合真源（method 40 ∪ 白名单 3）在判定挂链快照护栏内，
+// calc 面不变量跨测试模块消费同源集合。
+import {
+  METHOD_TESTING_STANDARDS,
+  WHITELIST_DUAL_CHAIN_STANDARDS,
+} from "./judgment-link-snapshot.test";
 
 const snapshotCalcMethods = loadSharedSeedRaw("inspection_calculation_methods");
 
@@ -67,13 +73,34 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "公式/修约文案与定稿不一致").toEqual([]);
   });
 
-  it("用例2b：绝对计数护栏——全文件 31 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
+  it("用例2b：绝对计数护栏——全文件 30 行、OBJ-SP01-P2 域 11 行（键漂移防假绿）", () => {
     for (const [name, rows] of MIRRORS) {
       // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）+1 → 20→21；
-      // 2026-11-14 批G：人裁放行 --write，calc +10（ce 补锚导入）→ 21→31
-      expect(rows.length, `${name} 全文件行数`).toBe(31);
+      // 2026-11-14 批G：人裁放行 --write，calc +10（ce 补锚导入）→ 21→31；
+      // 2026-11-16 REQ-2026-039 §8.4：IP-0003 GB 175-2023 行删（17671 行已在）
+      // → 31→30
+      expect(rows.length, `${name} 全文件行数`).toBe(30);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(11);
     }
+  });
+
+  it("用例4：calc 行 testing_standard_code ∈ method ∪ 白名单（REQ-2026-039 §8.6#3 防复发不变量）", () => {
+    // method 集合（40）真源 _work/standard-kind-draft.md，机械生成内联；
+    // 白名单（3）= §8.3 双链混合型；GB/T 50082-2009 = §5 版本错位挂账显式例外。
+    const allowed = new Set([
+      ...METHOD_TESTING_STANDARDS,
+      ...WHITELIST_DUAL_CHAIN_STANDARDS,
+      "GB/T 50082-2009",
+    ]);
+    const bad: string[] = [];
+    const rawRows = snapshotCalcMethods as unknown as Row[];
+    for (const r of rawRows) {
+      const std = String(r.testing_standard_code ?? "");
+      if (!allowed.has(std)) {
+        bad.push(`${r.inspection_object_code} ${r.inspection_parameter_code}: ${std}`);
+      }
+    }
+    expect(bad, "calc 行锚定 verdict 标准（∉ method ∪ 白名单）").toEqual([]);
   });
 
   it("用例3：全域扫描——formula 非空的行必属定稿四参数（其余行不得被扰动）", () => {
