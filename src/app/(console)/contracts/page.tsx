@@ -60,10 +60,6 @@ export default function ContractsPage() {
 
   const items = list.data?.items ?? [];
 
-  // B6 加载态：首载未到齐整页 PageLoading，不渲染空壳
-  //（TanStack Query isLoading 自带聚合语义；refetch（isFetching）不回空页）
-  if (list.isLoading) return <PageLoading />;
-
   const editingContract =
     mode.kind === "edit" ? (items.find((c) => c.id === mode.id) ?? null) : null;
 
@@ -138,87 +134,101 @@ export default function ContractsPage() {
         </DialogContent>
       </Dialog>
 
-      <Card className="mt-4">
-        <CardHeader className="flex flex-row items-center justify-between">
-          <CardTitle className="text-base">
-            合同列表（{list.data?.total ?? "…"}）
-          </CardTitle>
-          {list.isFetching && <span className="text-xs text-slate-400">加载中…</span>}
-        </CardHeader>
-        <CardContent className="p-0">
-          <table className="w-full text-sm">
-            <thead className="bg-slate-50 text-xs uppercase text-slate-500">
-              <tr>
-                <th className="px-4 py-2 text-left">合同编号</th>
-                <th className="px-4 py-2 text-left">项目名称</th>
-                <th className="px-4 py-2 text-left">委托单位</th>
-                <th className="px-4 py-2 text-left">见证人</th>
-                <th className="px-4 py-2 text-left">状态</th>
-                <th className="px-4 py-2 text-left">委托日期</th>
-                <th className="px-4 py-2 text-right">操作</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.length === 0 && !list.isLoading && (
+      {/* REQ-2026-040：chrome（标题/筛选条/弹窗）可先渲染；数据区（合同表）由 isFetching
+          真值门控——首载（isLoading）与删除后 invalidate 引发的后台 refetch 期间一律
+          PageLoading，旧行不可见（Review Focus 裁定：isFetching 含后台 refetch 为预期）；
+          error 分支先于加载门控渲染，错误不算数据、加载态随之结束（B6 整页早退门控与
+          :146 行内「加载中…」提示条已随本翻转撤除） */}
+      {list.isError ? (
+        <div role="alert" className="mt-4 text-red-600 text-sm bg-red-50 p-2 rounded">
+          {list.error.message}
+        </div>
+      ) : list.isFetching ? (
+        <div className="mt-4">
+          <PageLoading />
+        </div>
+      ) : (
+        <Card className="mt-4">
+          <CardHeader className="flex flex-row items-center justify-between">
+            <CardTitle className="text-base">
+              合同列表（{list.data?.total ?? "…"}）
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-0">
+            <table className="w-full text-sm">
+              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                    （无数据）
-                  </td>
+                  <th className="px-4 py-2 text-left">合同编号</th>
+                  <th className="px-4 py-2 text-left">项目名称</th>
+                  <th className="px-4 py-2 text-left">委托单位</th>
+                  <th className="px-4 py-2 text-left">见证人</th>
+                  <th className="px-4 py-2 text-left">状态</th>
+                  <th className="px-4 py-2 text-left">委托日期</th>
+                  <th className="px-4 py-2 text-right">操作</th>
                 </tr>
-              )}
-              {items.map((c) => (
-                <tr
-                  key={c.id}
-                  data-fn="M02.F01.I01"
-                  className="border-t hover:bg-slate-50"
-                >
-                  <td className="px-4 py-2 font-mono text-xs">{c.contractCode}</td>
-                  <td className="px-4 py-2">{c.projectName}</td>
-                  <td className="px-4 py-2">{c.clientUnit}</td>
-                  <td className="px-4 py-2">{c.witness}</td>
-                  <td className="px-4 py-2">
-                    <StatusBadge status={c.status} />
-                  </td>
-                  <td className="px-4 py-2 text-xs text-slate-500">
-                    {c.entrustedDate ?? "—"}
-                  </td>
-                  <td className="px-4 py-2 text-right">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setMode({ kind: "edit", id: c.id });
-                      }}
-                    >
-                      编辑
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="ml-2 text-red-600 hover:text-red-700"
-                      data-fn="M02.F01.I05"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        if (confirm(`确认删除合同 ${c.contractCode}？`)) {
-                          remove.mutate(c.id, {
-                            onSuccess: () => {
-                              toast.success("合同已删除");
-                            },
-                            onError: (err) => toast.error(err.message),
-                          });
-                        }
-                      }}
-                    >
-                      删除
-                    </Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </CardContent>
-      </Card>
+              </thead>
+              <tbody>
+                {items.length === 0 && (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
+                      （无数据）
+                    </td>
+                  </tr>
+                )}
+                {items.map((c) => (
+                  <tr
+                    key={c.id}
+                    data-fn="M02.F01.I01"
+                    className="border-t hover:bg-slate-50"
+                  >
+                    <td className="px-4 py-2 font-mono text-xs">{c.contractCode}</td>
+                    <td className="px-4 py-2">{c.projectName}</td>
+                    <td className="px-4 py-2">{c.clientUnit}</td>
+                    <td className="px-4 py-2">{c.witness}</td>
+                    <td className="px-4 py-2">
+                      <StatusBadge status={c.status} />
+                    </td>
+                    <td className="px-4 py-2 text-xs text-slate-500">
+                      {c.entrustedDate ?? "—"}
+                    </td>
+                    <td className="px-4 py-2 text-right">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setMode({ kind: "edit", id: c.id });
+                        }}
+                      >
+                        编辑
+                      </Button>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="ml-2 text-red-600 hover:text-red-700"
+                        data-fn="M02.F01.I05"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (confirm(`确认删除合同 ${c.contractCode}？`)) {
+                            remove.mutate(c.id, {
+                              onSuccess: () => {
+                                toast.success("合同已删除");
+                              },
+                              onError: (err) => toast.error(err.message),
+                            });
+                          }
+                        }}
+                      >
+                        删除
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </CardContent>
+        </Card>
+      )}
     </>
   );
 }

@@ -136,11 +136,13 @@ export function CategoryDictList({
   const [objects, setObjects] = useState<InspectionObject[]>([]);
   const [selectedCode, setSelectedCode] = useState<string | null>(null);
   const [list, setList] = useState<DictItem[]>([]);
-  // B6 加载态：首屏即视为加载中（首帧不渲染空壳；refetch 时列表保持旧数据，不回空页）
+  // REQ-2026-040：首屏即视为加载中（规约 3：fetch 开始前不闪空态）
   const [loading, setLoading] = useState(true);
-  // B6 加载态：检测项目树未就绪也视为整页加载中（树与列表都到齐才出界面）
+  // 检测项目树未就绪也视为整页加载中（树与列表都到齐才出界面）
   const [objectsReady, setObjectsReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // REQ-2026-040：列表加载失败错误（错误条先于加载门控渲染；错误不算数据，加载态随之结束）
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<DictItem | null>(null);
@@ -182,12 +184,13 @@ export function CategoryDictList({
   const fetchList = useCallback(async () => {
     if (!selectedCode) {
       setList([]);
-      // B6 加载态：loading 初值改 true 后，无选中对象分支也必须落定，避免整页加载态卡死
+      // loading 初值改 true 后，无选中对象分支也必须落定，避免整页加载态卡死
       setLoading(false);
       return;
     }
     setLoading(true);
     setError(null);
+    setLoadError(null);
     try {
       const res = await api.list({
         page: 1,
@@ -198,7 +201,9 @@ export function CategoryDictList({
       items.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
       setList(items);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "加载失败");
+      // REQ-2026-040 §2 裁定 3：错误时显示既有错误条，不得停在永久加载（错误不算数据）
+      setList([]);
+      setLoadError(e instanceof Error ? e.message : "加载失败");
     } finally {
       setLoading(false);
     }
@@ -293,10 +298,6 @@ export function CategoryDictList({
     }
   };
 
-  // B6 加载态：检测项目树 + 码表列表都到齐才出界面（loading 由 loading init true 覆盖
-  // 首载，objectsReady 覆盖树未就绪窗口；二者任一未定且列表为空 → 整页加载态）
-  if ((loading || !objectsReady) && list.length === 0) return <PageLoading />;
-
   return (
     <div className="flex flex-col flex-1 min-h-0" data-fn={dataFn}>
       <div className="flex items-center justify-between flex-shrink-0">
@@ -319,97 +320,106 @@ export function CategoryDictList({
           {error}
         </div>
       )}
+      {loadError && (
+        <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+          {loadError}
+        </div>
+      )}
 
-      <div className="grid grid-cols-[240px_1fr] gap-4 flex-1 min-h-0">
-        {/* 左侧：检测项目树 */}
-        <aside className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
-          <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b shrink-0">
-            检测项目
-          </div>
-          <ul className="flex-1 overflow-y-auto min-h-0">
-            {objects.length === 0 && (
-              <li className="px-3 py-4 text-sm text-gray-400 text-center">
-                暂无检测项目
-              </li>
-            )}
-            {objects.map((o) => {
-              const active = o.code === selectedCode;
-              return (
-                <li key={o.code}>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedCode(o.code)}
-                    className={`w-full text-left px-3 py-2 text-sm flex items-center gap-1 ${
-                      active
-                        ? "bg-blue-50 text-blue-700 font-medium border-l-2 border-blue-600"
-                        : "hover:bg-gray-50 text-gray-700 border-l-2 border-transparent"
-                    }`}
-                  >
-                    <span className="text-gray-400">▸</span>
-                    <span className="truncate">{o.name}</span>
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </aside>
-
-        {/* 右侧：可拖拽列表 */}
-        <section className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
-          <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b flex items-center justify-between shrink-0">
-            <span>
-              {selectedObject ? (
-                <>
-                  <span className="text-gray-400">▸</span> {selectedObject.name}
-                </>
-              ) : (
-                "请选择左侧检测项目"
-              )}
-            </span>
-            {list.length > 1 && (
-              <span className="text-gray-400 font-normal">拖拽行调整顺序</span>
-            )}
-          </div>
-
-          {loading && list.length === 0 && (
-            <div className="px-4 py-8 text-center text-sm text-gray-400">加载中...</div>
-          )}
-          {!loading && list.length === 0 && (
-            <div className="px-4 py-8 text-center text-sm text-gray-400">
-              {selectedCode ? "暂无数据" : "请先选择左侧检测项目"}
+      {/* REQ-2026-040：chrome（标题/新建按钮）可先渲染；数据区（检测项目树+码表列表）
+          由 loading 真值门控——首载与 refetch（切项目/保存删除后）期间一律 PageLoading，
+          旧行不可见（B6 `(loading || !objectsReady) && list.length === 0` 保旧行为已翻转） */}
+      {loading || !objectsReady ? (
+        <PageLoading />
+      ) : (
+        <div className="grid grid-cols-[240px_1fr] gap-4 flex-1 min-h-0">
+          {/* 左侧：检测项目树 */}
+          <aside className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
+            <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b shrink-0">
+              检测项目
             </div>
-          )}
+            <ul className="flex-1 overflow-y-auto min-h-0">
+              {objects.length === 0 && (
+                <li className="px-3 py-4 text-sm text-gray-400 text-center">
+                  暂无检测项目
+                </li>
+              )}
+              {objects.map((o) => {
+                const active = o.code === selectedCode;
+                return (
+                  <li key={o.code}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCode(o.code)}
+                      className={`w-full text-left px-3 py-2 text-sm flex items-center gap-1 ${
+                        active
+                          ? "bg-blue-50 text-blue-700 font-medium border-l-2 border-blue-600"
+                          : "hover:bg-gray-50 text-gray-700 border-l-2 border-transparent"
+                      }`}
+                    >
+                      <span className="text-gray-400">▸</span>
+                      <span className="truncate">{o.name}</span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </aside>
 
-          {list.length > 0 && (
-            <DndContext
-              sensors={sensors}
-              collisionDetection={closestCenter}
-              onDragEnd={handleDragEnd}
-            >
-              <SortableContext
-                items={list.map((i) => i.code)}
-                strategy={verticalListSortingStrategy}
+          {/* 右侧：可拖拽列表 */}
+          <section className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
+            <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b flex items-center justify-between shrink-0">
+              <span>
+                {selectedObject ? (
+                  <>
+                    <span className="text-gray-400">▸</span> {selectedObject.name}
+                  </>
+                ) : (
+                  "请选择左侧检测项目"
+                )}
+              </span>
+              {list.length > 1 && (
+                <span className="text-gray-400 font-normal">拖拽行调整顺序</span>
+              )}
+            </div>
+
+            {list.length === 0 && (
+              <div className="px-4 py-8 text-center text-sm text-gray-400">
+                {selectedCode ? "暂无数据" : "请先选择左侧检测项目"}
+              </div>
+            )}
+
+            {list.length > 0 && (
+              <DndContext
+                sensors={sensors}
+                collisionDetection={closestCenter}
+                onDragEnd={handleDragEnd}
               >
-                <ul
-                  data-testid={`${String(endpoint)}-list`}
-                  className="flex-1 overflow-y-auto"
+                <SortableContext
+                  items={list.map((i) => i.code)}
+                  strategy={verticalListSortingStrategy}
                 >
-                  {list.map((item) => (
-                    <SortableRow
-                      key={item.code}
-                      item={item}
-                      editDataFn={editDataFn}
-                      deleteDataFn={deleteDataFn}
-                      onEdit={openEdit}
-                      onDelete={(it) => setDeleteTarget(it)}
-                    />
-                  ))}
-                </ul>
-              </SortableContext>
-            </DndContext>
-          )}
-        </section>
-      </div>
+                  <ul
+                    data-testid={`${String(endpoint)}-list`}
+                    className="flex-1 overflow-y-auto"
+                  >
+                    {list.map((item) => (
+                      <SortableRow
+                        key={item.code}
+                        item={item}
+                        editDataFn={editDataFn}
+                        deleteDataFn={deleteDataFn}
+                        onEdit={openEdit}
+                        onDelete={(it) => setDeleteTarget(it)}
+                      />
+                    ))}
+                  </ul>
+                </SortableContext>
+              </DndContext>
+            )}
+          </section>
+        </div>
+      )}
 
       <ConfirmModal
         open={formOpen}

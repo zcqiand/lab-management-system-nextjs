@@ -1,11 +1,14 @@
-import { describe, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import { fnTest } from "../../fn";
 import { server } from "../../setup.dom";
-import { http, HttpResponse } from "msw";
+import { http, HttpResponse, delay } from "msw";
 import { installShapeAdapters, resetFixtures } from "../../helpers/seed";
 import { CategoryDictList } from "@/features/dicts/CategoryDictList";
 import { loadSharedSeedCamel } from "../../helpers/shared-seeds";
+
+// 内存饥饿下 jsdom 启动可超 10s——loading/pageLoading.dom.test 同款文件级放宽
+vi.setConfig({ testTimeout: 60_000 });
 
 // B1 Phase3 Task 12：码表行改读 shared/seeds 唯一源（vendor fixtures 随 Phase4
 // 退役）——camel 深拷贝每次调用新副本，测试内独立可变。
@@ -283,5 +286,119 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     await waitFor(() => {
       expect(document.querySelector("h3")?.textContent).toBe("删除确认");
     });
+  });
+});
+
+// ---- CategoryDictList 加载态翻转（REQ-2026-040 T3）----
+// §3 规约 2：门控写 loading 真值——切检测项目（refetch）期间数据区一律 PageLoading，
+// 旧行不可见（B6 `loading && list.length === 0` 保旧行为翻转）；chrome（标题/新建
+// 按钮）恒渲染；规约 5：loadError 错误条先于加载门控渲染，错误不算数据、加载态
+// 随之结束。工程设施测试：不挂 fn ID（fn.ts 纪律，loadingGating.dom.test 同款）。
+// 自含 mock 世界：树两对象（OBJ-D1/OBJ-D2），catalog/models 按 inspectionObjectCode
+// 各给一行——不依赖 shared/seeds 行集（三态 handler 需要精确控制放行时机）。
+
+type DictFetchMode = "ok" | "hold" | "error";
+
+describe("CategoryDictList 加载态翻转（REQ-2026-040 T3）", () => {
+  const mode = { value: "ok" as DictFetchMode };
+
+  const DICT_OBJECTS = [
+    { id: "o1", code: "OBJ-D1", name: "对象甲", sortOrder: 1 },
+    { id: "o2", code: "OBJ-D2", name: "对象乙", sortOrder: 2 },
+  ];
+  const dictRow = (code: string, name: string, obj: string) => ({
+    id: code,
+    code,
+    name,
+    inspectionObjectCode: obj,
+    remark: "",
+    sortOrder: 1,
+    createdAt: "2026-01-01T00:00:00Z",
+    updatedAt: "2026-01-01T00:00:00Z",
+  });
+
+  /** 点左侧树中的对象按钮（树按钮无 testid，textContent 含对象名） */
+  function clickTreeObject(name: string) {
+    const btn = [...document.querySelectorAll("aside ul li button")].find((b) =>
+      b.textContent?.includes(name),
+    ) as HTMLElement | undefined;
+    expect(btn).toBeTruthy();
+    fireEvent.click(btn!);
+  }
+
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    mode.value = "ok";
+    // 外层 beforeEach 已装 installCatalogAdapters——msw 后注册者优先，此处覆盖生效
+    server.use(
+      http.get("*/api/inspection/objects", () =>
+        HttpResponse.json({
+          items: DICT_OBJECTS,
+          total: DICT_OBJECTS.length,
+          page: 1,
+          pageSize: 200,
+        }),
+      ),
+      http.get("*/api/catalog/models", async ({ request }) => {
+        if (mode.value === "hold") {
+          await delay("infinite");
+        }
+        if (mode.value === "error") {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        const obj = new URL(request.url).searchParams.get("inspectionObjectCode");
+        const items =
+          obj === "OBJ-D2"
+            ? [dictRow("MD-B", "型号乙", "OBJ-D2")]
+            : [dictRow("MD-A", "型号甲", "OBJ-D1")];
+        return HttpResponse.json({
+          items,
+          page: 1,
+          pageSize: items.length,
+          total: items.length,
+        });
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  it("切检测项目 refetch 期间数据区显示 PageLoading 且旧行不可见，chrome 标题仍在；数据到才渲染", async () => {
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await screen.findByTestId("row-MD-A"); // 首载：默认选中首个对象，行已渲染
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+
+    // 挂 pending 后切树节点：数据区必须翻到加载态，旧行不可见（B6 保旧行为已翻转）
+    mode.value = "hold";
+    clickTreeObject("对象乙");
+    await waitFor(() => {
+      expect(screen.getByTestId("page-loading")).toBeInTheDocument();
+    });
+    expect(screen.getByText("型号维护")).toBeTruthy(); // chrome 恒渲染
+    expect(screen.queryByTestId("row-MD-A")).toBeNull();
+
+    // 放行 + 重挂载：数据到才渲染（对象乙下行可见、加载态消失）
+    mode.value = "ok";
+    cleanup();
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await screen.findByTestId("row-MD-A");
+    clickTreeObject("对象乙");
+    expect(await screen.findByTestId("row-MD-B")).toBeTruthy();
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+  });
+
+  it("error 分支：列表加载失败错误条可见（role=alert），不停在加载态", async () => {
+    mode.value = "error";
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeTruthy();
+    });
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("row-MD-A")).toBeNull();
   });
 });

@@ -48,8 +48,9 @@ describe("页面级加载态（PageLoading 门控）", () => {
     expect(screen.getByText("加载中…")).toBeInTheDocument();
   });
 
-  it("ContractsPage：fetch pending 时整页加载态，空表壳不先渲染；resolve 后内容可见", async () => {
-    // RED（改前）：壳（标题/表头）先渲染，且没有整页加载标记
+  it("ContractsPage：fetch pending 时数据区加载态、表壳不先渲染（chrome 恒渲染）；resolve 后内容可见", async () => {
+    // REQ-2026-040 T3 翻转后：chrome（标题/筛选条）恒渲染，数据区（表格）由
+    // isFetching 门控——pending 期间 page-loading 可见、标题可见、表头不可见
     server.use(pendingGet("*/api/contracts"));
     const { default: ContractsPage } = await import("@/app/(console)/contracts/page");
     mountWithQuery(<ContractsPage />);
@@ -59,23 +60,21 @@ describe("页面级加载态（PageLoading 门控）", () => {
       },
       { timeout: 3000 },
     );
-    expect(screen.queryByText("合同管理")).not.toBeInTheDocument();
+    expect(screen.getByText("合同管理")).toBeInTheDocument();
     expect(screen.queryByText("合同编号")).not.toBeInTheDocument();
 
     // resolve：撤掉 pending 覆盖 → 重挂载走默认 msw handlers → 内容可见
+    //（chrome 标题恒渲染不作数据到达信号——等数据区表头）
     cleanup();
     server.resetHandlers();
     mountWithQuery(<ContractsPage />);
     await waitFor(
       () => {
-        expect(screen.getByText("合同管理")).toBeInTheDocument();
+        expect(screen.getAllByText("合同编号").length).toBeGreaterThan(0);
       },
       { timeout: 3000 },
     );
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
-    await waitFor(() => {
-      expect(screen.getAllByText("合同编号").length).toBeGreaterThan(0);
-    });
   });
 
   it("SummaryPage：三个数据源任一未到即整页加载态，全部到齐才显示界面", async () => {
