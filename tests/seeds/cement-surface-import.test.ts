@@ -46,8 +46,8 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 596 (594 + IP-0596 + IP-0597)", () => {
-    expect(params.length).toBe(596);
+  it("dictionary total pinned at 619 (594 + 2 cement + 23 rebar surface-import codes)", () => {
+    expect(params.length).toBe(619);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
