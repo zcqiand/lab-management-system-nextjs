@@ -412,13 +412,16 @@ describe("CalculationMethodList 表单下拉源加载态（REQ-2026-040）", () 
     expect(screen.queryByText("加载中...")).toBeNull();
   });
 
-  it("error 分支：下拉源失败不永久卡加载（加载中消失、下拉区回到表单）", async () => {
+  it("error 分支：错误条可见（role=alert）、加载中消失、下拉区回到表单", async () => {
     dictMode.value = "error";
     const heading = await openCreateModal();
     const modalBody = heading.parentElement!.parentElement!;
+    // REQ-2026-040 §2 裁定 3：错误时显示既有错误条，不得停在永久加载
     await waitFor(() => {
-      expect(screen.queryByLabelText("检测项目")).toBeTruthy();
+      expect(screen.getByRole("alert")).toBeTruthy();
     });
     expect(within(modalBody).queryByText("加载中...")).toBeNull();
+    expect(screen.queryByLabelText("检测项目")).toBeTruthy();
+    expect(screen.queryByLabelText("检测参数")).toBeTruthy();
   });
 });

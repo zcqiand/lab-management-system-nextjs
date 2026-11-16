@@ -68,22 +68,31 @@ export function CalculationMethodList() {
   const [objects, setObjects] = useState<Opt[]>([]);
   const [params, setParams] = useState<Opt[]>([]);
   // REQ-2026-040：表单下拉源（检测项目/检测参数）加载门控——任一源未决下拉区
-  // 渲染「加载中...」，全部落定（失败降级空选项）才渲染下拉（空态替身禁抢跑）
+  // 渲染「加载中...」，全部落定才渲染下拉；失败落 sourcesError 走既有错误条
+  // （role=alert，保存错误条同款样式），不永久卡加载
   const [sourcesLoading, setSourcesLoading] = useState(true);
+  const [sourcesError, setSourcesError] = useState<string | null>(null);
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
 
   // 跟踪当前选中的检测标准（树组件用内部状态，这里提升上来让保存/删除后能刷新）
   useEffect(() => {
     let alive = true;
+    let failed = false;
     const objectsP = inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
       .then((r) => setObjects((r.items ?? []) as Opt[]))
-      .catch(() => {});
+      .catch(() => {
+        failed = true;
+      });
     const paramsP = inspectionDictionaryListParameters({ page: 1, pageSize: 1000 })
       .then((r) => setParams((r.items ?? []) as Opt[]))
-      .catch(() => {});
+      .catch(() => {
+        failed = true;
+      });
     void Promise.all([objectsP, paramsP]).then(() => {
-      if (alive) setSourcesLoading(false);
+      if (!alive) return;
+      if (failed) setSourcesError("下拉数据源加载失败");
+      setSourcesLoading(false);
     });
     return () => {
       alive = false;
@@ -237,6 +246,12 @@ export function CalculationMethodList() {
             {error && (
               <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
                 {error}
+              </div>
+            )}
+            {/* REQ-2026-040：下拉源加载失败错误条（先于加载门控渲染） */}
+            {sourcesError && (
+              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+                {sourcesError}
               </div>
             )}
             <label className="block">
