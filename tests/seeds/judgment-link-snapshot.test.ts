@@ -28,12 +28,6 @@ const sharedSeeds = (file: string) =>
 const objectStandards = sharedSeeds("inspection_object_standards.json");
 const techReqs = sharedSeeds("inspection_technical_requirements.json");
 
-const pairKey = (r: Row) =>
-  [
-    r.inspection_object_code as string,
-    r.inspection_standard_code as string,
-  ].join("|");
-
 // 快照锚：REQ-2026-039 §4 16 删 1 翻转 + §5 2 补执行后的预期 JUDGMENT 链集合
 // （119 − 16 删 − 1 翻转 + 2 补 = 104 对，按 object 再 standard 排序；
 // 人批件锚定，改锚须回 REQ 走人批）。
