@@ -4,6 +4,34 @@
 
 ## [Unreleased]
 
+- fix(inspection): **REQ-2026-039 技术要求页判定挂链过滤收官（T4 灌库探针+双门）+ 搭车修两笔**
+  ——shared 侧种子洗链详单见 shared CHANGELOG 同日条（一轮 17 条假 JUDGMENT 链 16 删
+  1 翻转 + §5 补链 2 + 二轮 TESTING 面 30 删 2 翻转 + calc 行 4 迁 1 删，终态挂链
+  219→189（TESTING 83 / JUDGMENT 106）/ calc 31→30；shared 77efdcc / 4a7f6bd /
+  f29abdb）。本仓落地五件：①技术要求页树按挂链 role=JUDGMENT 过滤（树组件
+  standardRoleFilter，4253d94——GB/T 1346-2024 等纯方法标准选中路径消失）；
+  ②计算方法页判定依据（TESTING）树过滤（14a0889，用户四裁）；③T3 导入管线挂链维护
+  （b5ea5cb）——`tech-req:import` 落库补缺 JUDGMENT 链 / `calc-method:import` 补
+  TESTING 链（append-only 三键幂等；src/lib/standard-gen/object-standards-links.ts
+  + 单测 254 行先红后绿）；④搭车修1 JUNCTION_API 第 7 键
+  /inspection-standard-parameters（3c4805e——编辑检测标准→关联检测参数 live 红条
+  「未知关联端点」修复，M06.F04.I04）；⑤搭车修2 检测专项/项目页删数据源调试横幅 +
+  SP-SMK-001 smoke 种子清除护栏（73225d4；种子侧 shared f29abdb）。护栏
+  tests/seeds/judgment-link-snapshot.test.ts 六断言全绿（106 对锚
+  EXPECTED_JUDGMENT_STANDARDS 同源导出供 T4 探针消费）+ smoke-seed-cleanup 绿。
+  DB 收口：`seed:db -- --reset` 全量重浇 lab_dev（二轮含删行，常规浇不删孤儿链）
+  → seed:check clean（calc 面 dropped 2 = PK 粒度常态 warn）；psycopg 探针 7 项全过
+  failures=0（①总行 189 ②GBJ 82-85@P5 恰 1 行 TESTING ③REQ §4 17 假链零 JUDGMENT
+  残留 ④GB 175-2023@P1 仅 JUDGMENT ⑤2 补链在 DB ⑥DB JUDGMENT 集合=锚 106 对逐位
+  等价 ⑦specialties 零 SP-SMK* 且总行 9；报告 `_work/req039-probe-report.txt`）。
+  双门绿（shared+nextjs gate exit 0）。挂账：react/vue 树过滤镜像与其余后端栈字典
+  消费面另批（standard-gen HISTORY 账 20）；JGJ 52 / GB/T 50082 / GB/T 28900 版本
+  错位归一另批（账 21）。**兄弟仓同步清单**：react——技术要求页树 JUDGMENT 过滤 +
+  计算方法页 TESTING 过滤镜像（账 20）；vue——同 react（账 20）；其余后端栈
+  （springboot/aspnetcore/fastapi/rails/kotlin/laravel/go/django）——
+  inspection_object_standards 字典消费面 role 语义另批核对（账 20）；shared——零待
+  回放（种子面已随本批落地）。
+
 - fix(standard-gen): **钢筋组导面批（护栏+DB 消费侧）**——shared 侧详单见 shared CHANGELOG
   同日条（四批规划第二批，三裁纪律同批水泥导面；plan `docs/superpowers/plans/2026-11-16-rebar-domain-surface-import.md`）。
   本仓消费面：护栏 `tests/seeds/rebar-surface-import.test.ts` **19 用例**（9cfffe8 T1

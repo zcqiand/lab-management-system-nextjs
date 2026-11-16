@@ -2271,6 +2271,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/associationManagerStdParamJunction.dom.test.tsx::标准↔参数页签不报未知关联端点，list 按标准码过滤加载",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/associationManagerStdParamJunction.dom.test.tsx::添加走 linkStandardParameter（POST body 双码）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/associationManagerStdParamJunction.dom.test.tsx::移除走 unlinkStandardParameter（DELETE body 双码）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准编辑弹窗出现 关联检测参数 页签",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionStandardParameter 仅承载标准↔参数多对多关联"
       ],
@@ -2325,11 +2328,13 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::装配传 TESTING：JUDGMENT-only 标准（GB 1499.1-2024）不进树、TESTING 标准（GB/T 1346-2024）进树，links 请求带 role=TESTING",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::展开检测项目 -> 显示子级检测标准",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::左树渲染检测项目",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::未选标准时右侧显示空态",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::计算方法：点击标准 -> 用 testingStandardCode 过滤 GET",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::选中检测标准 -> 右侧展示列表 + sortOrder + 拖拽把手",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.roleFilter.dom.test.tsx::不传 standardRoleFilter：行为与现状逐字节等（1346 仍渲染=计算方法页回归锚；links role 端点零调用）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionCalculationMethod 至少 object+parameter，可选 testingStandardCode"
       ],
       "entry": [
@@ -2411,6 +2416,9 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准树按检测项目关联过滤（objects.standardCodes 聚合列，非关联标准不显示）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::标准节点渲染技术要求计数徽标（standardCounts）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::选中标准时 listFn 收到 objectCode（右侧按项目+标准双键过滤）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.roleFilter.dom.test.tsx::links role 端点失败：回退仅聚合列过滤 + 既有 error 条展示，不整树空",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.roleFilter.dom.test.tsx::role 过滤是聚合列过滤的交集收窄：TESTING 视角下 TESTING-only 标准（1346）可见、JUDGMENT 标准隐藏",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.roleFilter.dom.test.tsx::standardRoleFilter=JUDGMENT：TESTING-only 标准（GB/T 1346-2024）不进树，JUDGMENT 标准进树且计数徽标不错位",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::右侧列表按选中项目+标准双键过滤 GET，检测参数列显示参数名称",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/techReqDictDropdown.dom.test.tsx::列表排版按 规格→型号→等级→牌号（列头序）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/param-dimension-deps.test.ts::DB 种子面（snake_case 原样）无越维赋值",
