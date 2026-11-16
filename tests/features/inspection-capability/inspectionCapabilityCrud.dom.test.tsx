@@ -49,6 +49,12 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     loginAsAdmin();
   });
 
+  it("检测项目页不渲染数据源调试横幅（B1 批遗留标注清除）", async () => {
+    renderPage("objects");
+    await flush();
+    expect(screen.queryByText(/数据源：契约端点/)).toBeNull();
+  });
+
   fnTest(["M06.F01.I02"], "检测专项页打开“新建专项”弹窗", async () => {
     renderPage("specialties");
     await flush();
