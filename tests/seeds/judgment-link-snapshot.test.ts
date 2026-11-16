@@ -235,11 +235,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     const violations = objectStandards
       .filter((r) => r.role === "TESTING")
       .map(
-        (r) =>
-          [r.inspection_object_code, r.inspection_standard_code] as [
-            string,
-            string,
-          ],
+        (r) => [r.inspection_object_code, r.inspection_standard_code] as [string, string],
       )
       .filter(([, s]) => !allowed.has(s));
     expect(
@@ -255,13 +251,10 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ] as Array<[string, string]>) {
       const links = objectStandards.filter(
         (r) =>
-          r.inspection_object_code === objectCode &&
-          r.inspection_standard_code === std,
+          r.inspection_object_code === objectCode && r.inspection_standard_code === std,
       );
       expect(links.length, `${std} @ ${objectCode} link count`).toBe(1);
-      expect(links[0]!.role, `${std} @ ${objectCode} flipped role`).toBe(
-        "JUDGMENT",
-      );
+      expect(links[0]!.role, `${std} @ ${objectCode} flipped role`).toBe("JUDGMENT");
     }
   });
 });
