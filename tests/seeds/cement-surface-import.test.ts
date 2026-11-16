@@ -1,6 +1,6 @@
 // 水泥组三部标准导面批护栏（2026-11-16）。
 // T1：封两新字典码的形状与唯一性——IP-0596 水溶性铬（Ⅵ）/ IP-0597 白度，
-//     外加字典总数 596 钉死。先红后绿：shared 字典 append 之前必红。
+//     外加字典总数 619 钉死（594 + 2 cement + 23 rebar）。先红后绿：shared 字典 append 之前必红。
 // T3：终态护栏——①76 新行逐值关键面（真源 _work/surface/cement-terminal-values.md
 //     基准 + Task 2 candidates，fixture 钉死）②175 在库搭车面终态（人看闸裁决
 //     2026-11-16：氯离子 model 改空+品种注记；5 行 clause/page 补挂；D5 裁值

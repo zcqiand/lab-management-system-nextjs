@@ -2,7 +2,7 @@
 // 封 IP-0598~IP-0620 的形状与唯一性，外加字典总数 619 钉死（596 + 23）。
 // 先红后绿：shared 字典 append 之前本文件必红。
 // 行形状逐键对齐 IP-0596/0597 既有 11 键形状（无 domain 键，域过滤在 CLI --domain 层）；
-// sort_order 接现行字典尾实测 max+10 起步进 10（597 → 607/617/…/827）。
+// sort_order 全字典零例外口径 = code 数字（IP-0598→598 … IP-0620→620，fix round 1 对齐）。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -95,20 +95,21 @@ describe("rebar surface import T1: new dictionary codes", () => {
     }
   });
 
-  it("new rows sort_order = tail max+10 stepping +10 (607..827), numeric, strictly increasing", () => {
-    const tailMaxBefore = 597; // 实测 append 前字典 sort_order max（IP-0597）
-    for (const allRows of [params]) {
-      const others = allRows.filter((r) => !NEW_CODES.some(([c]) => c === r.code));
-      const existingMax = Math.max(...others.map((r) => r.sort_order as number));
-      expect(existingMax, "pre-existing sort_order tail").toBe(tailMaxBefore);
-    }
-    let expected = tailMaxBefore + 10;
+  it("new rows sort_order == code number (598..620), numeric, strictly increasing", () => {
+    let expected = 598;
     for (const [code] of NEW_CODES) {
       const row = params.find((r) => r.code === code)!;
       expect(row.sort_order, `${code} sort_order`).toBe(expected);
       expect(typeof row.sort_order, `${code} sort_order numeric`).toBe("number");
-      expected += 10;
+      expected += 1;
     }
-    expect(expected).toBe(837); // 607 + 23*10 终值哨兵
+    expect(expected).toBe(621); // 598 + 23 终值哨兵
+  });
+
+  it("dictionary-wide invariant: sort_order == code number for all 619 rows", () => {
+    for (const r of params) {
+      const n = Number.parseInt((r.code as string).split("-")[1]!, 10);
+      expect(r.sort_order, `${r.code} sort_order == code number`).toBe(n);
+    }
   });
 });
