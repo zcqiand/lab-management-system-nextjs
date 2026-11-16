@@ -147,7 +147,13 @@ const EXCEPTION_PAIRS: Array<[string, string]> = [
 
 const judgmentPairs = objectStandards
   .filter((r) => r.role === "JUDGMENT")
-  .map((r) => [r.inspection_object_code as string, r.inspection_standard_code as string] as [string, string]);
+  .map(
+    (r) =>
+      [r.inspection_object_code as string, r.inspection_standard_code as string] as [
+        string,
+        string,
+      ],
+  );
 const judgmentSet = new Set(judgmentPairs.map(([o, s]) => `${o}|${s}`));
 const exceptionSet = new Set(EXCEPTION_PAIRS.map(([o, s]) => `${o}|${s}`));
 const expectedSet = new Set(EXPECTED_JUDGMENT_STANDARDS.map(([o, s]) => `${o}|${s}`));
@@ -155,8 +161,16 @@ const expectedSet = new Set(EXPECTED_JUDGMENT_STANDARDS.map(([o, s]) => `${o}|${
 describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
   it("invariant: every judgment row's (object, judgmentStandardCode) has a JUDGMENT link or a pinned exception", () => {
     const violations = techReqs
-      .map((r) => [(r.inspection_object_code as string), (r.judgment_standard_code as string)] as [string, string])
-      .filter(([o, s]) => !judgmentSet.has(`${o}|${s}`) && !exceptionSet.has(`${o}|${s}`));
+      .map(
+        (r) =>
+          [r.inspection_object_code as string, r.judgment_standard_code as string] as [
+            string,
+            string,
+          ],
+      )
+      .filter(
+        ([o, s]) => !judgmentSet.has(`${o}|${s}`) && !exceptionSet.has(`${o}|${s}`),
+      );
     expect(
       violations,
       `judgment rows without JUDGMENT link: ${violations.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
@@ -177,7 +191,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
       missing,
       `required JUDGMENT links missing: ${missing.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
     ).toEqual([]);
-    expect(new Set(judgmentPairs.map(([o, s]) => `${o}|${s}`)).size).toBe(judgmentPairs.length);
+    expect(new Set(judgmentPairs.map(([o, s]) => `${o}|${s}`)).size).toBe(
+      judgmentPairs.length,
+    );
   });
 
   it("five representative method standards carry zero JUDGMENT links across all objects", () => {
@@ -195,7 +211,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
 
   it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 219", () => {
     const links = objectStandards.filter(
-      (r) => r.inspection_object_code === "OBJ-SP01-P5" && r.inspection_standard_code === "GBJ 82-85",
+      (r) =>
+        r.inspection_object_code === "OBJ-SP01-P5" &&
+        r.inspection_standard_code === "GBJ 82-85",
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
