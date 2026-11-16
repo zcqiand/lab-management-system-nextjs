@@ -38,7 +38,8 @@ interface Props {
  * 当前报告类别无模板时，提示「没有报告模板」。 */
 export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [loading, setLoading] = useState(false);
+  // REQ-2026-040 T6：初始即加载中（首帧不闪空 A4 壳；弹窗未开时本组件渲染 null，无代价）
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [noTemplate, setNoTemplate] = useState(false);
   const [offsetX, setOffsetX] = useState(0);
@@ -104,6 +105,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         }
 
         if (cancelled) return;
+        // REQ-2026-040 T6：A4 数据区按 loading 门控——渲染前先解除门控让容器挂载
+        //（数据已到齐，此处只剩本地 docx 渲染；containerRef 随门控卸载/挂载）
+        setLoading(false);
         await renderPreview({ templateUrl, samples, records, org, receipt });
       } catch (e: unknown) {
         if (!cancelled) setError(e instanceof Error ? e.message : "预览失败");
@@ -208,6 +212,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           .then((r) => r.items ?? [])
           .catch(() => [] as TestRecord[]),
       ]);
+      // REQ-2026-040 T6：同上——渲染前解除数据区门控（补录数据已合并，A4 容器须已挂载）
+      setLoading(false);
       await renderPreview({
         templateUrl,
         samples: updatedSamples,
@@ -300,16 +306,21 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
             )}
 
             <div className="flex-1 overflow-auto bg-gray-100 p-4">
-              {loading && <div className="text-sm text-gray-500 p-4">生成预览中...</div>}
-              <div
-                id="report-print-wrap"
-                className={`mx-auto bg-white shadow ${overlay ? "report-overlay" : ""}`}
-                style={{ width: "210mm", minHeight: "297mm" }}
-              >
-                <div style={{ transform: `translate(${offsetX}mm, ${offsetY}mm)` }}>
-                  <div ref={containerRef} className="report-docx-host" />
+              {/* REQ-2026-040 T6：A4 预览数据区严格门控——数据未到只显示行内提示，
+                  正文不渲染旧数据/空壳；外壳/工具栏/关闭钮在门控之外不动 */}
+              {loading ? (
+                <div className="text-sm text-gray-500 p-4">生成预览中...</div>
+              ) : (
+                <div
+                  id="report-print-wrap"
+                  className={`mx-auto bg-white shadow ${overlay ? "report-overlay" : ""}`}
+                  style={{ width: "210mm", minHeight: "297mm" }}
+                >
+                  <div style={{ transform: `translate(${offsetX}mm, ${offsetY}mm)` }}>
+                    <div ref={containerRef} className="report-docx-host" />
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
 
             <footer className="flex items-center justify-end gap-2 px-5 py-3 border-t bg-gray-50">
