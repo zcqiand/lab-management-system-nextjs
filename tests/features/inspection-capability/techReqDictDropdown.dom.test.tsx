@@ -75,6 +75,23 @@ beforeEach(() => {
         pageSize: 500,
       }),
     ),
+    // REQ-2026-039：技术要求页树新增 standardRoleFilter="JUDGMENT"——steel/concrete
+    // 是本文件虚构对象，seed 挂链面没有它们的 JUDGMENT 行，必须给本文件专属 mock，
+    // 否则树按 role 过滤后 228.1 被滤没（本文件测的是四码表下拉，非过滤语义）。
+    http.get("*/api/inspection/links/object-standard", ({ request }) => {
+      const q = new URL(request.url).searchParams;
+      const items =
+        q.get("role") === "JUDGMENT" && q.get("inspectionObjectCode") === "steel"
+          ? [
+              {
+                inspectionObjectCode: "steel",
+                inspectionStandardCode: "GB/T 228.1-2021",
+                role: "JUDGMENT",
+              },
+            ]
+          : [];
+      return HttpResponse.json({ items, total: items.length, page: 1, pageSize: 500 });
+    }),
     http.get("*/api/inspection/standards", ({ request }) => {
       const url = new URL(request.url);
       const obj = url.searchParams.get("inspectionObjectCode");

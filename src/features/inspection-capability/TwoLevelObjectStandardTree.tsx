@@ -19,10 +19,14 @@ import { CSS } from "@dnd-kit/utilities";
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数；
 // 列表拉取与拖拽 PUT 由父组件注入（计算方法/技术要求的复合键寻址不同）。
 import {
+  inspectionDictionaryListObjectStandardLinks,
   inspectionDictionaryListObjects,
   inspectionDictionaryListStandards,
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
-import type { InspectionDictionaryListStandardsParams } from "@/api/endpoints/model";
+import type {
+  InspectionDictionaryListStandardsParams,
+  InspectionStandardRole,
+} from "@/api/endpoints/model";
 import { PageLoading } from "@/components/app/page-loading";
 
 /** 检测项目节点（1 级） */
@@ -102,6 +106,12 @@ interface Props<T extends TreeListItem> {
   /** 外部数据版本号：父组件增删改后 +1 强制列表 refetch（替代已废弃的
    *  「null→回设」刷新——Object.is bailout 会吞掉终值相等的状态变化） */
   reloadSignal?: number;
+  /** REQ-2026-039：标准树 role 过滤（可选）。技术要求页传 "JUDGMENT"——
+   *  洗链后方法标准（GB/T 1346-2024 等）仍有 TESTING 挂链，必须真过滤；
+   *  计算方法页不传 = 行为与改造前完全一致。role 过滤是
+   *  objects.standardCodes 聚合列过滤的交集收窄（先聚合列，再 ∩ links role
+   *  挂链集合）；links 端点失败回退仅聚合列过滤 + 既有 error 条（不整树空）。 */
+  standardRoleFilter?: InspectionStandardRole;
 }
 
 /**
@@ -129,6 +139,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     onListLoaded,
     sortBy,
     reloadSignal,
+    standardRoleFilter,
   } = props;
 
   const sortKeys = sortBy && sortBy.length > 0 ? sortBy : ["sortOrder"];
@@ -178,13 +189,43 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     const params: InspectionDictionaryListStandardsParams & {
       inspectionObjectCode?: string;
     } = { page: 1, pageSize: 500, inspectionObjectCode: objectCode };
-    inspectionDictionaryListStandards(params)
-      .then((r) => {
-        const items = Array.isArray(r?.items)
-          ? (r.items as unknown as StandardNode[])
-          : [];
-        items.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
-        setStandardsByObject((prev) => ({ ...prev, [objectCode]: items }));
+    const stdsP = inspectionDictionaryListStandards(params).then((r) => {
+      const items = Array.isArray(r?.items) ? (r.items as unknown as StandardNode[]) : [];
+      items.sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+      return items;
+    });
+    if (!standardRoleFilter) {
+      // 不传 prop：与改造前逐字节等——单请求，聚合列过滤留给渲染期
+      stdsP
+        .then((items) =>
+          setStandardsByObject((prev) => ({ ...prev, [objectCode]: items })),
+        )
+        .catch(() => {
+          setStandardsByObject((prev) => ({ ...prev, [objectCode]: [] }));
+        });
+      return;
+    }
+    // REQ-2026-039：role 过滤 = 聚合列过滤的交集收窄——并行拉 links role
+    // 端点，挂链集合 ∩ 聚合列后再入树；拉取失败回退仅聚合列过滤 + 既有
+    // error 条展示（不整树空，2026-11-16 Review Focus 钉死）。
+    const linksP = inspectionDictionaryListObjectStandardLinks({
+      inspectionObjectCode: objectCode,
+      role: standardRoleFilter,
+    }).then(
+      (r): Set<string> | null => {
+        const items = Array.isArray(r?.items) ? r.items : [];
+        return new Set(items.map((l) => l.inspectionStandardCode));
+      },
+      (): Set<string> | null => null,
+    );
+    Promise.all([stdsP, linksP])
+      .then(([items, roleSet]) => {
+        if (roleSet === null) {
+          setError("标准挂链加载失败，已回退仅按项目关联过滤");
+        }
+        const filtered =
+          roleSet === null ? items : items.filter((s) => roleSet.has(s.code));
+        setStandardsByObject((prev) => ({ ...prev, [objectCode]: filtered }));
       })
       .catch(() => {
         setStandardsByObject((prev) => ({ ...prev, [objectCode]: [] }));

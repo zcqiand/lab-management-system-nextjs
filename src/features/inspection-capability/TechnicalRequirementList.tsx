@@ -353,6 +353,9 @@ export function TechnicalRequirementList({
           { key: "minValue", label: "下限", width: "w-20", align: "right" },
         ]}
         reloadSignal={listVersion}
+        // REQ-2026-039：技术要求页只看判定挂链——方法标准（GB/T 1346-2024 等
+        // TESTING-only）不进树；计算方法页不传此 prop，行为不变。
+        standardRoleFilter="JUDGMENT"
         standardCounts={stdCounts}
         selectedStandard={selectedStandard}
         onSelectedStandardChange={setSelectedStandard}
