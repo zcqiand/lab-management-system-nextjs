@@ -22,6 +22,8 @@ import { InspectionCapabilityPage } from "@/features/inspection-capability/Inspe
 import { AssociationManager } from "@/features/inspection-capability/AssociationManager";
 import { TechnicalRequirementList } from "@/features/inspection-capability/TechnicalRequirementList";
 import { CalculationMethodList } from "@/features/inspection-capability/CalculationMethodList";
+import { ParamInterfaceList } from "@/features/inspection-capability/ParamInterfaceList";
+import { ReportNameList } from "@/features/inspection-capability/ReportNameList";
 import { useAuthStore } from "@/state/authStore";
 
 // 内存饥饿下 jsdom 启动可超 10s——loading/pageLoading.dom.test 同款文件级放宽
@@ -423,5 +425,287 @@ describe("CalculationMethodList 表单下拉源加载态（REQ-2026-040）", () 
     expect(within(modalBody).queryByText("加载中...")).toBeNull();
     expect(screen.queryByLabelText("检测项目")).toBeTruthy();
     expect(screen.queryByLabelText("检测参数")).toBeTruthy();
+  });
+});
+
+// ---- ParamInterfaceList / ReportNameList：B6 列表门控翻转（REQ-2026-040 T2）----
+// §3 规约 2：门控写 loading 真值——翻页/保存后 refetch 期间数据区一律 PageLoading，
+// 旧行不可见（禁 `loading && list.length === 0` 保旧）；规约 5：loadError 错误条
+// 先于加载门控渲染，错误不算数据、加载态随之结束。
+
+const piRow = (code: string, name: string) => ({
+  id: code,
+  code,
+  name,
+  config: null,
+  description: "",
+  version: 1,
+});
+
+const rnRow = (code: string, name: string) => ({
+  id: code,
+  code,
+  name,
+  fullName: "",
+  description: "",
+  sortOrder: 1,
+});
+
+/** 列表族三态 handler：hold=无限悬挂；error=500；ok=按 page 参数给行（total 51 制造两页）。 */
+function pagedModeHandler(
+  url: string,
+  mode: { value: FetchMode },
+  rowOf: (page: number) => { id: string; code: string; name: string }[],
+) {
+  return http.get(url, async ({ request }) => {
+    if (mode.value === "hold") {
+      await delay("infinite");
+    }
+    if (mode.value === "error") {
+      return HttpResponse.json({ message: "boom" }, { status: 500 });
+    }
+    const page = Number(new URL(request.url).searchParams.get("page") ?? "1");
+    return HttpResponse.json({
+      items: rowOf(page),
+      total: 51,
+      page,
+      pageSize: 50,
+    });
+  });
+}
+
+describe("ParamInterfaceList 列表加载态（REQ-2026-040 T2）", () => {
+  const mode = { value: "ok" as FetchMode };
+
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    loginAsAdmin();
+    mode.value = "ok";
+    server.use(
+      pagedModeHandler("*/api/param-interfaces", mode, (page) =>
+        page === 1 ? [piRow("PI-A", "界面甲")] : [piRow("PI-B", "界面乙")],
+      ),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  it("翻页 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
+    render(<ParamInterfaceList />);
+    await screen.findByRole("button", { name: "编辑 PI-A" });
+
+    // 挂 pending 后翻页：数据区必须翻到加载态，旧行不可见（B6 保旧行为已翻转）
+    mode.value = "hold";
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "下一页" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("page-loading")).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("button", { name: "编辑 PI-A" })).toBeNull();
+
+    // 放行 + 重挂载：数据到才渲染（第 2 页行可见、加载态消失）
+    mode.value = "ok";
+    cleanup();
+    render(<ParamInterfaceList />);
+    await screen.findByRole("button", { name: "编辑 PI-A" });
+    await user.click(screen.getByRole("button", { name: "下一页" }));
+    expect(await screen.findByRole("button", { name: "编辑 PI-B" })).toBeTruthy();
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+  });
+
+  it("error 分支：列表加载失败错误条可见（role=alert），不停在加载态", async () => {
+    mode.value = "error";
+    render(<ParamInterfaceList />);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeTruthy();
+    });
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+    expect(screen.queryByText("加载中...")).toBeNull();
+  });
+});
+
+describe("ReportNameList 列表加载态（REQ-2026-040 T2）", () => {
+  const mode = { value: "ok" as FetchMode };
+
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    loginAsAdmin();
+    mode.value = "ok";
+    server.use(
+      pagedModeHandler("*/api/report-names", mode, (page) =>
+        page === 1 ? [rnRow("RN-A", "报告甲")] : [rnRow("RN-B", "报告乙")],
+      ),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  it("翻页 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
+    render(<ReportNameList />);
+    await screen.findByRole("button", { name: "编辑 RN-A" });
+
+    // 挂 pending 后翻页：数据区必须翻到加载态，旧行不可见（B6 保旧行为已翻转）
+    mode.value = "hold";
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "下一页" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("page-loading")).toBeInTheDocument();
+    });
+    expect(screen.queryByRole("button", { name: "编辑 RN-A" })).toBeNull();
+
+    // 放行 + 重挂载：数据到才渲染（第 2 页行可见、加载态消失）
+    mode.value = "ok";
+    cleanup();
+    render(<ReportNameList />);
+    await screen.findByRole("button", { name: "编辑 RN-A" });
+    await user.click(screen.getByRole("button", { name: "下一页" }));
+    expect(await screen.findByRole("button", { name: "编辑 RN-B" })).toBeTruthy();
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+  });
+
+  it("error 分支：列表加载失败错误条可见（role=alert），不停在加载态", async () => {
+    mode.value = "error";
+    render(<ReportNameList />);
+    await waitFor(() => {
+      expect(screen.getByRole("alert")).toBeTruthy();
+    });
+    expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
+    expect(screen.queryByText("加载中...")).toBeNull();
+  });
+});
+
+// ---- TwoLevelObjectStandardTree 懒加载子区（树展开节点的「加载中...」行）----
+// 树整页门控（objectsReady，:348）与右列数据区门控已由 T1 翻转/核对；T2 只钉子区锚
+// （§3 规约 4）：展开未就绪节点期间该节点子区显示「加载中...」，已就绪兄弟节点
+// 子区不受外层翻转误伤；数据到才渲染子区标准行。
+
+const D_OBJECTS = [
+  {
+    id: "o1",
+    code: "OBJ-T1",
+    name: "对象一",
+    sortOrder: 1,
+    standardCodes: "STD-A，STD-B",
+  },
+  {
+    id: "o2",
+    code: "OBJ-T2",
+    name: "对象二",
+    sortOrder: 2,
+    standardCodes: "STD-C",
+  },
+];
+const D_STANDARDS = [
+  { id: "s1", code: "STD-A", name: "标准甲", sortOrder: 1 },
+  { id: "s2", code: "STD-B", name: "标准乙", sortOrder: 2 },
+  { id: "s3", code: "STD-C", name: "标准丙", sortOrder: 3 },
+];
+const D_LINKS = [
+  { inspectionObjectCode: "OBJ-T1", inspectionStandardCode: "STD-A", role: "JUDGMENT" },
+  { inspectionObjectCode: "OBJ-T1", inspectionStandardCode: "STD-B", role: "JUDGMENT" },
+  { inspectionObjectCode: "OBJ-T2", inspectionStandardCode: "STD-C", role: "JUDGMENT" },
+];
+
+describe("TwoLevelObjectStandardTree 懒加载子区加载态（REQ-2026-040 T2）", () => {
+  const stdMode = { value: "ok" as FetchMode };
+
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    loginAsAdmin();
+    stdMode.value = "ok";
+    server.use(
+      http.get("*/api/inspection/objects", () =>
+        HttpResponse.json({ items: D_OBJECTS, total: 2, page: 1, pageSize: 500 }),
+      ),
+      http.get("*/api/inspection/standards", async ({ request }) => {
+        if (stdMode.value === "hold") {
+          await delay("infinite");
+        }
+        if (stdMode.value === "error") {
+          return HttpResponse.json({ message: "boom" }, { status: 500 });
+        }
+        const obj = new URL(request.url).searchParams.get("inspectionObjectCode");
+        const items =
+          obj === "OBJ-T1"
+            ? D_STANDARDS.filter((s) => s.code !== "STD-C")
+            : obj === "OBJ-T2"
+              ? D_STANDARDS.filter((s) => s.code === "STD-C")
+              : D_STANDARDS;
+        return HttpResponse.json({
+          items,
+          total: items.length,
+          page: 1,
+          pageSize: 500,
+        });
+      }),
+      http.get("*/api/inspection/links/object-standard", ({ request }) => {
+        const q = new URL(request.url).searchParams;
+        const items = D_LINKS.filter(
+          (l) =>
+            (q.get("role") === null || l.role === q.get("role")) &&
+            (q.get("inspectionObjectCode") === null ||
+              l.inspectionObjectCode === q.get("inspectionObjectCode")),
+        );
+        return HttpResponse.json({
+          items,
+          total: items.length,
+          page: 1,
+          pageSize: 500,
+        });
+      }),
+      http.get("*/api/technical-requirements", ({ request }) => {
+        const std = new URL(request.url).searchParams.get("judgmentStandardCode");
+        const items =
+          std === "STD-A"
+            ? [cRow("tr-a", "STD-A")]
+            : std === "STD-C"
+              ? [cRow("tr-c", "STD-C")]
+              : [];
+        return HttpResponse.json(items);
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  it("展开未就绪节点期间其子区显示「加载中...」，已就绪兄弟节点不受影响；数据到才渲染子区", async () => {
+    render(<TechnicalRequirementList />);
+    // 先展开 OBJ-T1（standards 放行）→ 子区就绪并选中标准
+    fireEvent.click(await screen.findByTestId("object-OBJ-T1"));
+    fireEvent.click(await screen.findByTestId("standard-STD-A"));
+    await screen.findByTestId("row-tr-a");
+
+    // 再展开 OBJ-T2（standards 挂 pending）：OBJ-T2 子区显示「加载中...」，
+    // 已就绪的 OBJ-T1 子区（STD-A/STD-B）不受影响
+    stdMode.value = "hold";
+    fireEvent.click(screen.getByTestId("object-OBJ-T2"));
+    await waitFor(() => {
+      expect(screen.getByText("加载中...")).toBeTruthy();
+    });
+    expect(screen.getByTestId("standard-STD-A")).toBeTruthy();
+    expect(screen.queryByTestId("standard-STD-C")).toBeNull();
+
+    // 放行 + 重挂载：OBJ-T2 子区数据到才渲染
+    stdMode.value = "ok";
+    cleanup();
+    render(<TechnicalRequirementList />);
+    fireEvent.click(await screen.findByTestId("object-OBJ-T2"));
+    await screen.findByTestId("standard-STD-C");
+    expect(screen.queryByText("加载中...")).toBeNull();
   });
 });
