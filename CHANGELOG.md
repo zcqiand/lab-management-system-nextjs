@@ -4,6 +4,29 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): **钢筋组导面批（护栏+DB 消费侧）**——shared 侧详单见 shared CHANGELOG
+  同日条（四批规划第二批，三裁纪律同批水泥导面；plan `docs/superpowers/plans/2026-11-16-rebar-domain-surface-import.md`）。
+  本仓消费面：护栏 `tests/seeds/rebar-surface-import.test.ts` **19 用例**（9cfffe8 T1
+  字典 23 新码先红、b88ad32 T3 扩终态：129 新行逐键锚表 14 字段元组+12 关键行全值锚
+  deep-equal+HF-1~5 终态逐项+绑定面 511 零触碰+全库 405 行 8 键唯一+非搭车 384 行
+  对 pre-hitchfix 快照 canonical 多重集深等；全组 tests/seeds **9 文件 59 用例绿**）；
+  本批 T4 收口加跑 prettier --write（L1 格式门拦 T3 提交件——锚表行宽重排 2471+/548−，
+  纯格式零值动；T3 刻意留门给 T4 收）。DB 收口：`seed:db -- --reset` 全量重浇
+  （本批含删行+改键搭车，常规浇必留旧键孤儿——批 1/水泥组同款指纹，dev 库专用）
+  → seed:check clean（calc 面 dropped 2 = PK 粒度常态 warn）；lab_dev 探针 12 项
+  （psycopg UTF-8 落盘 `_work/rebar-t4-probe-report.txt`）：总面 405、三部 19/180/29、
+  DB↔种子 23 字段多重集深等、IP-0151 9 行 7.5/9.0 零 null、IP-0152 表7/page 11/D=5d、
+  IP-0153 Φ6~12 表4/page 9/-5.5/5.5 唯一行、搭车删行零残留、HF-4/5 remark 逐字在册、
+  疲劳 string/manual+195 MPa、IP-0605 enrich ×3、字典 619+23 新码在册、绑定 511
+  （per-std 6/7/0）、8 键全库唯一——**12/12 全过 failures=0**。
+  计数链：DB tech_req 278（1499.1=8/1499.2=73/20065=20）→ reset 后 405
+  （19/180/29，种子全库 8 键唯一后 dedupe 6 收口归零）；字典 596→619；绑定 511 不变。
+  双门绿（shared+nextjs exit 0；nextjs 首跑 L1 拦 T3 提交件 prettier→修后 L4 一跑
+  假红未复现（负载假红指纹，连跑两绿定绿）；phase 正门出红：T3 写 tests 自动入红
+  （since 09:40），双门绿后 phase.py --to green 正门消费（红灯证据 evidence_at
+  15:13:11 levels=[L4]，禁 --force 路线）。同步清单：**react/vue 零改动**（本批只动
+  shared 种子+nextjs 护栏，消费仓无代码面变化；兄弟仓数据面各自 seed:db 自浇）。
+
 - fix(standard-gen): **水泥组导面批（护栏+DB 消费侧）**——shared 侧详单见 shared CHANGELOG
   同日条（2026-11-16 人裁三裁：按域分四批之首/双证照导+破损挂账/疑点随域批搭车修）。
   本仓消费面：护栏 `tests/seeds/cement-surface-import.test.ts` **14 用例**（e0a4b06 T1
