@@ -119,7 +119,7 @@ export function FlowStagePage({
   const [page, setPage] = useState(1);
   const [keyword, setKeyword] = useState("");
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  // B6 加载态：首屏即视为加载中（首帧不渲染空表壳；refetch 时列表保持旧数据，不回空页）
+  // REQ-2026-040 §3 规约 3：首屏即视为加载中（fetch 开始前不闪空态）
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
@@ -277,9 +277,6 @@ export function FlowStagePage({
   const finalSubmitLabel = submitLabel ?? "提交";
   const colSpan = 11 + extraColumns.length;
 
-  // B6 加载态：首载未到齐整页 PageLoading，不渲染空壳（列表为空且仍在加载才门控）
-  if (loading && list.length === 0) return <PageLoading />;
-
   return (
     <div className="space-y-4" data-fn={dataFn}>
       <div className="flex items-center justify-between">
@@ -361,137 +358,142 @@ export function FlowStagePage({
         </div>
       )}
 
-      <div className="bg-white rounded shadow overflow-hidden">
-        <table className="w-full text-sm">
-          <thead className="bg-gray-50 text-gray-600">
-            <tr>
-              <th className="px-3 py-2 text-left w-8">
-                <input
-                  type="checkbox"
-                  aria-label="全选"
-                  checked={allChecked}
-                  onChange={toggleAll}
-                />
-              </th>
-              <th className="px-4 py-2 text-left">委托日期</th>
-              <th className="px-4 py-2 text-left">报告名称</th>
-              <th className="px-4 py-2 text-left">合同编号</th>
-              <th className="px-4 py-2 text-left">委托书编号</th>
-              <th className="px-4 py-2 text-left">报告编号</th>
-              <th className="px-4 py-2 text-left">检测类别</th>
-              <th className="px-4 py-2 text-left">接样人</th>
-              {extraColumns.map((c) => (
-                <th key={c.header} className="px-4 py-2 text-left">
-                  {c.header}
-                </th>
-              ))}
-              <th className="px-4 py-2 text-left">检测结果</th>
-              <th className="px-4 py-2 text-left">状态</th>
-              <th className="px-4 py-2 text-right">操作</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading && list.length === 0 && (
-              <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-400">
-                  加载中...
-                </td>
-              </tr>
-            )}
-            {!loading && list.length === 0 && (
-              <tr>
-                <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-400">
-                  暂无「{stage ? FLOW_STAGE_LABELS[stage] : "全部"}」环节的单据
-                </td>
-              </tr>
-            )}
-            {list.map((r) => (
-              <tr key={r.id} className="border-t hover:bg-gray-50">
-                <td className="px-3 py-2">
-                  <input
-                    type="checkbox"
-                    aria-label={`选择 ${r.commissionCode}`}
-                    checked={selected.has(r.id)}
-                    onChange={() => toggle(selected, r.id, setSelected)}
-                  />
-                </td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.commissionDate}</td>
-                <td className="px-4 py-2 whitespace-nowrap">
-                  {reportNameLabel(r.categoryCode)}
-                </td>
-                <td className="px-4 py-2 whitespace-nowrap">
-                  {contractCode(r.contractId)}
-                </td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.commissionCode}</td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.reportCode ?? "—"}</td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.testCategory ?? "—"}</td>
-                <td className="px-4 py-2 whitespace-nowrap">{r.receivedBy}</td>
-                {extraColumns.map((c) => (
-                  <td key={c.header} className="px-4 py-2">
-                    {c.render(r)}
-                  </td>
+      {/* REQ-2026-040：数据区（列表+分页）由 loading 真值门控——首载与 refetch（换环节/
+          三态过滤/搜索）期间一律 PageLoading，旧行不可见（B6 `loading && list.length === 0`
+          保旧行为已翻转）；chrome（标题/过滤条/错误条/通知条/批量操作条）恒渲染，
+          error 条排在门控之前（规约 5：错误不算数据，加载态随之结束） */}
+      {loading ? (
+        <PageLoading />
+      ) : (
+        <>
+          <div className="bg-white rounded shadow overflow-hidden">
+            <table className="w-full text-sm">
+              <thead className="bg-gray-50 text-gray-600">
+                <tr>
+                  <th className="px-3 py-2 text-left w-8">
+                    <input
+                      type="checkbox"
+                      aria-label="全选"
+                      checked={allChecked}
+                      onChange={toggleAll}
+                    />
+                  </th>
+                  <th className="px-4 py-2 text-left">委托日期</th>
+                  <th className="px-4 py-2 text-left">报告名称</th>
+                  <th className="px-4 py-2 text-left">合同编号</th>
+                  <th className="px-4 py-2 text-left">委托书编号</th>
+                  <th className="px-4 py-2 text-left">报告编号</th>
+                  <th className="px-4 py-2 text-left">检测类别</th>
+                  <th className="px-4 py-2 text-left">接样人</th>
+                  {extraColumns.map((c) => (
+                    <th key={c.header} className="px-4 py-2 text-left">
+                      {c.header}
+                    </th>
+                  ))}
+                  <th className="px-4 py-2 text-left">检测结果</th>
+                  <th className="px-4 py-2 text-left">状态</th>
+                  <th className="px-4 py-2 text-right">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                {list.length === 0 && (
+                  <tr>
+                    <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-400">
+                      暂无「{stage ? FLOW_STAGE_LABELS[stage] : "全部"}」环节的单据
+                    </td>
+                  </tr>
+                )}
+                {list.map((r) => (
+                  <tr key={r.id} className="border-t hover:bg-gray-50">
+                    <td className="px-3 py-2">
+                      <input
+                        type="checkbox"
+                        aria-label={`选择 ${r.commissionCode}`}
+                        checked={selected.has(r.id)}
+                        onChange={() => toggle(selected, r.id, setSelected)}
+                      />
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">{r.commissionDate}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {reportNameLabel(r.categoryCode)}
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {contractCode(r.contractId)}
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">{r.commissionCode}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">{r.reportCode ?? "—"}</td>
+                    <td className="px-4 py-2 whitespace-nowrap">
+                      {r.testCategory ?? "—"}
+                    </td>
+                    <td className="px-4 py-2 whitespace-nowrap">{r.receivedBy}</td>
+                    {extraColumns.map((c) => (
+                      <td key={c.header} className="px-4 py-2">
+                        {c.render(r)}
+                      </td>
+                    ))}
+                    <td className="px-4 py-2">
+                      <ResultLabel result={r.result} />
+                    </td>
+                    <td className="px-4 py-2">{FLOW_STAGE_LABELS[r.flowStatus]}</td>
+                    <td className="px-4 py-2 text-right space-x-2 whitespace-nowrap">
+                      <button
+                        onClick={() => navigate.push(`/receipts/${r.id}`)}
+                        data-fn={viewDataFn}
+                        className="px-2 py-1 text-gray-600 hover:underline"
+                      >
+                        查看详情
+                      </button>
+                      {rowActions?.(r, refresh)}
+                      {allowSubmit && (
+                        <button
+                          disabled={processing}
+                          onClick={() => runFlow("submit", [r.id])}
+                          data-fn={actionDataFn}
+                          className="px-2 py-1 text-blue-600 hover:underline"
+                        >
+                          {finalSubmitLabel}
+                        </button>
+                      )}
+                      {allowReturn && (
+                        <button
+                          disabled={processing}
+                          onClick={() => runFlow("return", [r.id])}
+                          className="px-2 py-1 text-orange-600 hover:underline"
+                        >
+                          退回
+                        </button>
+                      )}
+                    </td>
+                  </tr>
                 ))}
-                <td className="px-4 py-2">
-                  <ResultLabel result={r.result} />
-                </td>
-                <td className="px-4 py-2">{FLOW_STAGE_LABELS[r.flowStatus]}</td>
-                <td className="px-4 py-2 text-right space-x-2 whitespace-nowrap">
-                  <button
-                    onClick={() => navigate.push(`/receipts/${r.id}`)}
-                    data-fn={viewDataFn}
-                    className="px-2 py-1 text-gray-600 hover:underline"
-                  >
-                    查看详情
-                  </button>
-                  {rowActions?.(r, refresh)}
-                  {allowSubmit && (
-                    <button
-                      disabled={processing}
-                      onClick={() => runFlow("submit", [r.id])}
-                      data-fn={actionDataFn}
-                      className="px-2 py-1 text-blue-600 hover:underline"
-                    >
-                      {finalSubmitLabel}
-                    </button>
-                  )}
-                  {allowReturn && (
-                    <button
-                      disabled={processing}
-                      onClick={() => runFlow("return", [r.id])}
-                      className="px-2 py-1 text-orange-600 hover:underline"
-                    >
-                      退回
-                    </button>
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+              </tbody>
+            </table>
+          </div>
 
-      <div className="flex items-center justify-between text-sm text-gray-600">
-        <span>共 {total} 条</span>
-        <div className="space-x-2">
-          <button
-            disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-3 py-1 border rounded disabled:opacity-50"
-          >
-            上一页
-          </button>
-          <span>
-            {page} / {totalPages}
-          </span>
-          <button
-            disabled={page >= totalPages}
-            onClick={() => setPage((p) => p + 1)}
-            className="px-3 py-1 border rounded disabled:opacity-50"
-          >
-            下一页
-          </button>
-        </div>
-      </div>
+          <div className="flex items-center justify-between text-sm text-gray-600">
+            <span>共 {total} 条</span>
+            <div className="space-x-2">
+              <button
+                disabled={page <= 1}
+                onClick={() => setPage((p) => Math.max(1, p - 1))}
+                className="px-3 py-1 border rounded disabled:opacity-50"
+              >
+                上一页
+              </button>
+              <span>
+                {page} / {totalPages}
+              </span>
+              <button
+                disabled={page >= totalPages}
+                onClick={() => setPage((p) => p + 1)}
+                className="px-3 py-1 border rounded disabled:opacity-50"
+              >
+                下一页
+              </button>
+            </div>
+          </div>
+        </>
+      )}
 
       {nextStage && (
         <div className="bg-white rounded shadow overflow-hidden">

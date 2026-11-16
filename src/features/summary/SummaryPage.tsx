@@ -122,238 +122,268 @@ export function SummaryPage() {
     };
   }, [categoryCode]);
 
-  // B6 加载态：三源（报告名称/仪表盘 stats/汇总表）任一未到即整页加载；
-  // 出过数据后 categoryCode 切换 refetch 不再整页回退（error 也解除门控）；
-  // B6 修复 R1：stats 用落定位 statsReady 门控（失败也算落定），不依赖共享 error
-  if ((!namesReady || !statsReady || !data) && !error) return <PageLoading />;
+  // REQ-2026-040：三源（报告名称/仪表盘 stats/汇总表）ready 聚合翻转——refetch（切
+  // categoryCode）期间 loading 真值门控整页回加载态，旧数字不可见（B6 出过数据后
+  // refetch 不回退的行为已翻转）；stats 落定位 statsReady 门控（失败也算落定，
+  // B6 修复 R1 语义保留——stats 失败不与共享 error 混用，否则切 categoryCode 时
+  // setError(null) 清错后 stats 永不重试仍 null → 门控恒真永久卡死，见上方 effect 注）
+  const sourcesPending = !namesReady || !statsReady || data === null;
 
   return (
     // @entry M05.F01.I02 — 仪表盘容器（包裹 I03/I04 + 汇总表）
     // @entry M05.F01.I06 — 仪表盘统计基础端点（ADR-0033 阶段二自 M05.F02.I01 改挂）
     <div className="space-y-6" data-fn="M05.F01.I02">
-      {/* —— M05.F01.I03 核心指标卡 —— */}
-      <section
-        data-fn="M05.F01.I03"
-        data-testid="dashboard-metrics"
-        className="space-y-3"
-      >
-        <h2 className="text-base font-semibold">核心指标</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-          <MetricCard
-            testid="metric-today-tests"
-            label="今日试验总数"
-            value={stats?.todayTestCount ?? "—"}
-            unit="项"
-          />
-          <MetricCard
-            testid="metric-output"
-            label="报告产出量"
-            customValue={
-              stats ? (
-                <div className="text-sm" data-testid="metric-output-detail">
-                  <div>
-                    已生成：<b>{stats.reportOutputByStatus.generated}</b>
-                  </div>
-                  <div>
-                    待审核：<b>{stats.reportOutputByStatus.pending}</b>
-                  </div>
-                  <div>
-                    已签发：<b>{stats.reportOutputByStatus.issued}</b>
-                  </div>
-                </div>
-              ) : (
-                "—"
-              )
-            }
-          />
-          <MetricCard
-            testid="metric-qualified-rate"
-            label="检测合格率"
-            customValue={
-              stats ? (
-                <ul className="text-sm space-y-1" data-testid="metric-qualified-detail">
-                  {MATERIAL_LABELS.map((m) => {
-                    const e = stats.qualifiedRateByMaterial[m.key];
-                    return (
-                      <li key={m.key}>
-                        {m.label}：<b>{pct(e.rate)}</b>
-                        <span className="text-xs text-slate-500 ml-1">
-                          ({e.pass}/{e.total})
-                        </span>
-                      </li>
-                    );
-                  })}
-                </ul>
-              ) : (
-                "—"
-              )
-            }
-          />
+      {/* REQ-2026-040 §2 裁定 3：错误条先于加载门控渲染——错误不算数据，加载态随之结束 */}
+      {error ? (
+        <div
+          role="alert"
+          className="text-sm text-red-600 border border-red-300 bg-red-50 rounded p-2"
+        >
+          错误：{error}
         </div>
-      </section>
+      ) : null}
 
-      {/* —— M05.F01.I04 任务状态漏斗 —— */}
-      <section data-fn="M05.F01.I04" data-testid="dashboard-funnel" className="space-y-3">
-        <h2 className="text-base font-semibold">试验任务状态</h2>
-        {stats ? (
-          <FunnelChart counts={stats.funnelByStage} />
-        ) : (
-          <div className="text-sm text-slate-500">载入中…</div>
-        )}
-      </section>
+      {loading || (sourcesPending && !error) ? (
+        <PageLoading />
+      ) : (
+        <>
+          {/* —— M05.F01.I03 核心指标卡 —— */}
+          <section
+            data-fn="M05.F01.I03"
+            data-testid="dashboard-metrics"
+            className="space-y-3"
+          >
+            <h2 className="text-base font-semibold">核心指标</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <MetricCard
+                testid="metric-today-tests"
+                label="今日试验总数"
+                value={stats?.todayTestCount ?? "—"}
+                unit="项"
+              />
+              <MetricCard
+                testid="metric-output"
+                label="报告产出量"
+                customValue={
+                  stats ? (
+                    <div className="text-sm" data-testid="metric-output-detail">
+                      <div>
+                        已生成：<b>{stats.reportOutputByStatus.generated}</b>
+                      </div>
+                      <div>
+                        待审核：<b>{stats.reportOutputByStatus.pending}</b>
+                      </div>
+                      <div>
+                        已签发：<b>{stats.reportOutputByStatus.issued}</b>
+                      </div>
+                    </div>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+              <MetricCard
+                testid="metric-qualified-rate"
+                label="检测合格率"
+                customValue={
+                  stats ? (
+                    <ul
+                      className="text-sm space-y-1"
+                      data-testid="metric-qualified-detail"
+                    >
+                      {MATERIAL_LABELS.map((m) => {
+                        const e = stats.qualifiedRateByMaterial[m.key];
+                        return (
+                          <li key={m.key}>
+                            {m.label}：<b>{pct(e.rate)}</b>
+                            <span className="text-xs text-slate-500 ml-1">
+                              ({e.pass}/{e.total})
+                            </span>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  ) : (
+                    "—"
+                  )
+                }
+              />
+            </div>
+          </section>
 
-      {/* —— M05.F01.I05 见证取样跟踪 —— */}
-      <section data-fn="M05.F01.I05" data-testid="witness-tracking" className="space-y-3">
-        <h2 className="text-base font-semibold">见证取样跟踪</h2>
-        {(() => {
-          const w = (stats as StatsWithWitness | null)?.witnessStats;
-          if (!w) return <div className="text-sm text-slate-500">载入中…</div>;
-          return (
-            <div data-testid="witness-tracking-body" className="space-y-2">
-              <div className="border rounded bg-white p-4 flex items-center gap-4">
-                <div className="text-sm text-slate-600">
-                  需见证 <b className="tabular-nums">{w.requireWitness}</b> 单
+          {/* —— M05.F01.I04 任务状态漏斗 —— */}
+          <section
+            data-fn="M05.F01.I04"
+            data-testid="dashboard-funnel"
+            className="space-y-3"
+          >
+            <h2 className="text-base font-semibold">试验任务状态</h2>
+            {stats ? (
+              <FunnelChart counts={stats.funnelByStage} />
+            ) : (
+              <div className="text-sm text-slate-500">载入中…</div>
+            )}
+          </section>
+
+          {/* —— M05.F01.I05 见证取样跟踪 —— */}
+          <section
+            data-fn="M05.F01.I05"
+            data-testid="witness-tracking"
+            className="space-y-3"
+          >
+            <h2 className="text-base font-semibold">见证取样跟踪</h2>
+            {(() => {
+              const w = (stats as StatsWithWitness | null)?.witnessStats;
+              if (!w) return <div className="text-sm text-slate-500">载入中…</div>;
+              return (
+                <div data-testid="witness-tracking-body" className="space-y-2">
+                  <div className="border rounded bg-white p-4 flex items-center gap-4">
+                    <div className="text-sm text-slate-600">
+                      需见证 <b className="tabular-nums">{w.requireWitness}</b> 单
+                    </div>
+                    <div className="text-sm text-slate-600">
+                      已见证 <b className="tabular-nums">{w.witnessed}</b> 单
+                    </div>
+                    <div className="text-sm text-slate-600" data-testid="witness-rate">
+                      见证率 <b className="text-lg tabular-nums">{pct(w.witnessRate)}</b>
+                    </div>
+                  </div>
+                  <div
+                    className="border rounded bg-white overflow-x-auto"
+                    data-testid="witness-details"
+                  >
+                    <table className="w-full text-sm">
+                      <thead>
+                        <tr className="bg-slate-50">
+                          <th className="text-left px-2 py-1 border-b font-medium">
+                            委托书编号
+                          </th>
+                          <th className="text-left px-2 py-1 border-b font-medium">
+                            工程名称
+                          </th>
+                          <th className="text-left px-2 py-1 border-b font-medium">
+                            见证单位
+                          </th>
+                          <th className="text-left px-2 py-1 border-b font-medium">
+                            见证人
+                          </th>
+                          <th className="text-left px-2 py-1 border-b font-medium">
+                            见证状态
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {w.details.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={5}
+                              className="text-center text-slate-500 px-2 py-4"
+                            >
+                              暂无需见证接样单
+                            </td>
+                          </tr>
+                        ) : (
+                          w.details.map((d, i) => (
+                            <tr key={i} className="border-b last:border-b-0">
+                              <td className="px-2 py-1">{d.commissionCode}</td>
+                              <td className="px-2 py-1">{d.projectName}</td>
+                              <td className="px-2 py-1">{d.witnessUnit}</td>
+                              <td className="px-2 py-1">{d.witness}</td>
+                              <td className="px-2 py-1">
+                                {d.witnessed ? (
+                                  <span className="text-green-700">已到位</span>
+                                ) : (
+                                  <span className="text-amber-700">未到位</span>
+                                )}
+                              </td>
+                            </tr>
+                          ))
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
-                <div className="text-sm text-slate-600">
-                  已见证 <b className="tabular-nums">{w.witnessed}</b> 单
-                </div>
-                <div className="text-sm text-slate-600" data-testid="witness-rate">
-                  见证率 <b className="text-lg tabular-nums">{pct(w.witnessRate)}</b>
-                </div>
-              </div>
-              <div
-                className="border rounded bg-white overflow-x-auto"
-                data-testid="witness-details"
+              );
+            })()}
+          </section>
+
+          {/* —— M05.F01.I01 汇总表 —— */}
+          <section
+            data-fn="M05.F01.I01"
+            data-testid="summary-table-section"
+            className="space-y-3"
+          >
+            <h2 className="text-base font-semibold">试验报告汇总表</h2>
+            <div className="flex items-center gap-3">
+              <label htmlFor="summary-category" className="text-sm font-medium">
+                报告类别
+              </label>
+              <select
+                id="summary-category"
+                data-testid="summary-category-select"
+                className="border rounded px-2 py-1 text-sm bg-white"
+                value={categoryCode}
+                onChange={(e) => setCategoryCode(e.target.value)}
               >
-                <table className="w-full text-sm">
+                <option value="ALL">全部（汇总）</option>
+                {reportNames.map((rn) => (
+                  <option key={rn.code} value={rn.code}>
+                    {rn.code} — {rn.name}
+                    {rn.summaryName ? `（${rn.summaryName}）` : ""}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {data ? (
+              <div className="border rounded bg-white overflow-x-auto">
+                <div className="px-3 py-2 text-sm font-medium border-b bg-slate-50">
+                  {data.summaryName || "试验报告汇总表"}
+                  <span className="ml-2 text-xs text-slate-500">
+                    （{data.rows.length} 行）
+                  </span>
+                </div>
+                <table className="w-full text-sm" data-testid="summary-table">
                   <thead>
-                    <tr className="bg-slate-50">
-                      <th className="text-left px-2 py-1 border-b font-medium">
-                        委托书编号
-                      </th>
-                      <th className="text-left px-2 py-1 border-b font-medium">
-                        工程名称
-                      </th>
-                      <th className="text-left px-2 py-1 border-b font-medium">
-                        见证单位
-                      </th>
-                      <th className="text-left px-2 py-1 border-b font-medium">见证人</th>
-                      <th className="text-left px-2 py-1 border-b font-medium">
-                        见证状态
-                      </th>
+                    <tr>
+                      {data.columns.map((c: SummaryColumn) => (
+                        <th
+                          key={c.key}
+                          className="text-left px-2 py-1 border-b font-medium"
+                        >
+                          {c.label}
+                        </th>
+                      ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {w.details.length === 0 ? (
+                    {data.rows.length === 0 ? (
                       <tr>
-                        <td colSpan={5} className="text-center text-slate-500 px-2 py-4">
-                          暂无需见证接样单
+                        <td
+                          colSpan={data.columns.length}
+                          className="text-center text-slate-500 px-2 py-4"
+                        >
+                          无数据
                         </td>
                       </tr>
                     ) : (
-                      w.details.map((d, i) => (
+                      data.rows.map((row, i) => (
                         <tr key={i} className="border-b last:border-b-0">
-                          <td className="px-2 py-1">{d.commissionCode}</td>
-                          <td className="px-2 py-1">{d.projectName}</td>
-                          <td className="px-2 py-1">{d.witnessUnit}</td>
-                          <td className="px-2 py-1">{d.witness}</td>
-                          <td className="px-2 py-1">
-                            {d.witnessed ? (
-                              <span className="text-green-700">已到位</span>
-                            ) : (
-                              <span className="text-amber-700">未到位</span>
-                            )}
-                          </td>
+                          {data.columns.map((c) => (
+                            <td key={c.key} className="px-2 py-1">
+                              {row[c.key] ?? ""}
+                            </td>
+                          ))}
                         </tr>
                       ))
                     )}
                   </tbody>
                 </table>
               </div>
-            </div>
-          );
-        })()}
-      </section>
-
-      {/* —— M05.F01.I01 汇总表 —— */}
-      <section
-        data-fn="M05.F01.I01"
-        data-testid="summary-table-section"
-        className="space-y-3"
-      >
-        <h2 className="text-base font-semibold">试验报告汇总表</h2>
-        <div className="flex items-center gap-3">
-          <label htmlFor="summary-category" className="text-sm font-medium">
-            报告类别
-          </label>
-          <select
-            id="summary-category"
-            data-testid="summary-category-select"
-            className="border rounded px-2 py-1 text-sm bg-white"
-            value={categoryCode}
-            onChange={(e) => setCategoryCode(e.target.value)}
-          >
-            <option value="ALL">全部（汇总）</option>
-            {reportNames.map((rn) => (
-              <option key={rn.code} value={rn.code}>
-                {rn.code} — {rn.name}
-                {rn.summaryName ? `（${rn.summaryName}）` : ""}
-              </option>
-            ))}
-          </select>
-          {loading ? <span className="text-xs text-slate-500">载入中…</span> : null}
-        </div>
-
-        {error ? (
-          <div className="text-sm text-red-600 border border-red-300 bg-red-50 rounded p-2">
-            错误：{error}
-          </div>
-        ) : null}
-
-        {data ? (
-          <div className="border rounded bg-white overflow-x-auto">
-            <div className="px-3 py-2 text-sm font-medium border-b bg-slate-50">
-              {data.summaryName || "试验报告汇总表"}
-              <span className="ml-2 text-xs text-slate-500">
-                （{data.rows.length} 行）
-              </span>
-            </div>
-            <table className="w-full text-sm" data-testid="summary-table">
-              <thead>
-                <tr>
-                  {data.columns.map((c: SummaryColumn) => (
-                    <th key={c.key} className="text-left px-2 py-1 border-b font-medium">
-                      {c.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={data.columns.length}
-                      className="text-center text-slate-500 px-2 py-4"
-                    >
-                      无数据
-                    </td>
-                  </tr>
-                ) : (
-                  data.rows.map((row, i) => (
-                    <tr key={i} className="border-b last:border-b-0">
-                      {data.columns.map((c) => (
-                        <td key={c.key} className="px-2 py-1">
-                          {row[c.key] ?? ""}
-                        </td>
-                      ))}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-      </section>
+            ) : null}
+          </section>
+        </>
+      )}
     </div>
   );
 }
