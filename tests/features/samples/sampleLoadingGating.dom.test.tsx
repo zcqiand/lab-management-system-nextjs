@@ -110,6 +110,11 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
   const mode = { value: "ok" as FetchMode };
   // 字典挂起独立开关：hold 只挂 brands 码表，样品列表照常就绪（mode 会连样品一起挂）
   const dictMode = { value: "ok" as FetchMode };
+  // 可放行的字典挂起（换类别 refetch 用：挂住重挂组件的同一次拉取再放行）
+  const brandsGate: { hold: boolean; release: (() => void) | null } = {
+    hold: false,
+    release: null,
+  };
 
   const receiptA = {
     id: "rc-ld-a",
@@ -119,7 +124,7 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
   const receiptB = {
     id: "rc-ld-b",
     commissionCode: "WT-LD-002",
-    categoryCode: "RN-102-2",
+    categoryCode: "RN-101", // 与 receiptA 不同类别——换类别驱动字典 refetch
   } as never;
 
   const dictRow = (code: string, name: string) => ({
@@ -136,6 +141,8 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
     cleanup();
     mode.value = "ok";
     dictMode.value = "ok";
+    brandsGate.hold = false;
+    brandsGate.release = null;
     installShapeAdapters(server);
     server.use(
       http.get("*/api/samples", async ({ request }) => {
@@ -150,6 +157,12 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
         if (dictMode.value === "hold") {
           await delay("infinite");
         }
+        if (brandsGate.hold) {
+          // 可放行挂起：等测试放行再返回（refetch 同一次拉取的受控延迟）
+          await new Promise<void>((resolve) => {
+            brandsGate.release = resolve;
+          });
+        }
         return HttpResponse.json({
           items: [dictRow("BR-1", "32.5"), dictRow("BR-2", "42.5")],
           page: 1,
@@ -161,6 +174,8 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
   });
 
   afterEach(() => {
+    brandsGate.release?.(); // 放行可能仍挂着的拉取，避免悬挂请求跨用例
+    brandsGate.hold = false;
     cleanup();
     server.resetHandlers();
   });
@@ -215,6 +230,35 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
     );
     render(<SampleManagerModal receipt={receiptA} onClose={() => {}} />);
     fireEvent.click(await screen.findByRole("button", { name: "新建样品" }));
+    const brandSel = (await screen.findByLabelText("牌号")) as HTMLSelectElement;
+    const names = [...brandSel.options].map((o) => o.textContent);
+    expect(names).toContain("32.5");
+    expect(names).toContain("42.5");
+  });
+
+  it("换类别 refetch 期间字典下拉区行内加载中、旧类别选项不可见；新选项到才渲染（fix round 1）", async () => {
+    dictMode.value = "ok";
+    const { rerender } = render(
+      <SampleManagerModal receipt={receiptA} onClose={() => {}} />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "新建样品" }));
+    // 首载完成：牌号下拉已渲染选项
+    const first = (await screen.findByLabelText("牌号")) as HTMLSelectElement;
+    expect([...first.options].map((o) => o.textContent)).toContain("32.5");
+
+    // 换类别（categoryCode 变化驱动字典 effect refetch），brands 受控挂起
+    brandsGate.hold = true;
+    rerender(<SampleManagerModal receipt={receiptB} onClose={() => {}} />);
+    // refetch 期间：字典下拉区加载中、旧下拉本体不可见
+    // （现状红：dictsLoading 不随 refetch 重置，上一类别旧选项继续渲染）
+    await waitFor(() => {
+      expect(screen.getAllByText("加载中...").length).toBeGreaterThanOrEqual(4);
+    });
+    expect(screen.queryByLabelText("牌号")).toBeNull();
+
+    // 放行新类别字典：下拉本体才回来渲染选项
+    brandsGate.hold = false;
+    brandsGate.release?.();
     const brandSel = (await screen.findByLabelText("牌号")) as HTMLSelectElement;
     const names = [...brandSel.options].map((o) => o.textContent);
     expect(names).toContain("32.5");

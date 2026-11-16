@@ -140,13 +140,21 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
   }, [receipt.id]);
 
   useEffect(() => {
+    let alive = true;
     fetchSamples();
+    // REQ-2026-040 T5 fix round 1：换类别 refetch 开头先回加载态——门控写 loading
+    // 真值，refetch 期间上一类别旧字典选项不可见（REQ §3-2）
+    setDictsLoading(true);
     // 报告类别（决定扩展属性）+ 四个码表（供组合框选项）
     reportNamesListReportNames({ page: 1, pageSize: 200 })
-      .then((res) =>
-        setCategory(res.items?.find((r) => r.code === receipt.categoryCode) ?? null),
-      )
-      .catch(() => setCategory(null));
+      .then((res) => {
+        if (!alive) return;
+        setCategory(res.items?.find((r) => r.code === receipt.categoryCode) ?? null);
+      })
+      .catch(() => {
+        if (!alive) return;
+        setCategory(null);
+      });
     // 旧实现按 categoryCode 过滤码表是后端忽略的 no-op（契约参数是 inspectionObjectCode，
     // 语义也不同），迁移后不过滤、拉全量码表，行为与旧线上一致；跨对象重名去重保序。
     const toNames = (items: { name?: string }[]): string[] => {
@@ -170,6 +178,8 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
         items: [] as never[],
       })),
     ]).then(([models, specifications, grades, brands]) => {
+      // alive guard：卸载/换类别后乱序 resolve 不得覆盖新一轮数据（fix round 1）
+      if (!alive) return;
       setDicts({
         models: toNames(models.items ?? []),
         specifications: toNames(specifications.items ?? []),
@@ -179,6 +189,9 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       // 四码表落定即解除下拉区门控（错误也算落定——规约 5：不停在永久加载）
       setDictsLoading(false);
     });
+    return () => {
+      alive = false;
+    };
   }, [fetchSamples, receipt.categoryCode]);
 
   const openCreate = () => {
