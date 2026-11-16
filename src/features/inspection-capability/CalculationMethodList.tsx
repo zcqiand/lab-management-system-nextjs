@@ -171,6 +171,9 @@ export function CalculationMethodList() {
       <TwoLevelObjectStandardTree<CalcRow>
         title="计算方法"
         dataFn="M06.F05.I01"
+        // REQ-2026-039（用户四裁）：计算方法页按检测依据（TESTING）过滤标准树，
+        // 与技术要求页（JUDGMENT）对称；树组件内 links 失败回退聚合列过滤。
+        standardRoleFilter="TESTING"
         listName="calculation-methods"
         listFn={(standardCode) => {
           // 契约参数集只有 inspectionObjectCode/inspectionParameterCode；
