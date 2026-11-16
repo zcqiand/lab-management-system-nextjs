@@ -1469,18 +1469,18 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 2015-2017")).toBe(9);
   });
 
-  it("row counts per standard pinned; tech-req total 284 (208 + 76)", () => {
-    expect(techReqs.length).toBe(284);
+  it("row counts per standard pinned; tech-req total 405 (284 + 129 rebar − 8 hitchfix)", () => {
+    expect(techReqs.length).toBe(405);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
     expect(countFor("GB/T 3183-2025")).toBe(20); // 8 + 12
     expect(countFor("GB/T 2015-2017")).toBe(23); // 12 + 11
-    expect(countFor("GB 1499.2-2024")).toBe(79);
+    expect(countFor("GB 1499.2-2024")).toBe(180); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）
     expect(countFor("JC/T 600-2010")).toBe(23);
     expect(countFor("GB/T 200-2025")).toBe(35);
-    expect(countFor("GB/T 20065-2016")).toBe(20);
-    expect(countFor("GB 1499.1-2024")).toBe(8);
+    expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
+    expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
     expect(countFor("GB/T 14684-2022")).toBe(11);
     expect(countFor("GB/T 14685-2022")).toBe(1);
     expect(countFor("JGJ 52")).toBe(1);

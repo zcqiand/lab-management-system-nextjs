@@ -113,3 +113,1057 @@ describe("rebar surface import T1: new dictionary codes", () => {
     }
   });
 });
+
+// ===========================================================================
+// T3 扩展（钢筋组导面批 Task 3）：129 新行落库终态 + 搭车修 HF-1~5 终态。
+// 先红后绿：搭车修落库前本段对旧形状必红（证据 _work/rebar-t3-hitchfix-red.txt）。
+// 深等基准 = _work/rebar-pre-hitchfix-snapshot.json（--write 落库后 / 搭车修前
+// 413 行快照）；非搭车触碰行全量 deep-equal 零漂移，删行以键缺席 + 计数差钉死。
+// 搭车清单真源 = _work/surface/rebar-hitchfix.md（人看闸 2026-11-16 批准）。
+
+const techReqs = JSON.parse(
+  readFileSync(
+    here(
+      "../lab-management-system-shared/seeds/inspection_technical_requirements.json",
+    ),
+    "utf8",
+  ),
+) as Row[];
+
+const bindings = JSON.parse(
+  readFileSync(
+    here(
+      "../lab-management-system-shared/seeds/inspection_standard_parameters.json",
+    ),
+    "utf8",
+  ),
+) as Row[];
+
+const snapshot = JSON.parse(
+  readFileSync(here("_work/rebar-pre-hitchfix-snapshot.json"), "utf8"),
+) as Row[];
+
+// 129 新行锚表（生成器 _work/rebar-t3-gen-table.mjs，真源=pre-hitchfix 快照
+// ——落库后实际形状，含管线 enrich 语义）：
+// [std, param, brand, spec, grade, comp, min, max, target, expr, unit, vt, clause, page]
+type NewRowTuple = [
+  string,
+  string,
+  string,
+  string,
+  string,
+  string,
+  number | null,
+  number | null,
+  string,
+  string,
+  string,
+  string,
+  string,
+  number,
+];
+const EXPECTED_NEW_ROWS: NewRowTuple[] = [
+  ['GB 1499.1-2024', 'IP-0612', '', 'Φ6~14', '', 'range', -0.3, 0.3, '', '±0.3', 'mm', 'numeric', '表3', 6,],
+  ['GB 1499.1-2024', 'IP-0612', '', 'Φ16~25', '', 'range', -0.4, 0.4, '', '±0.4', 'mm', 'numeric', '表3', 6,],
+  ['GB 1499.1-2024', 'IP-0613', '', '', '', '≤', null, 0.4, '', '≤0.4', 'mm', 'numeric', '表3', 6,],
+  ['GB 1499.1-2024', 'IP-0428', '', '定尺交货', '', 'range', -50, 50, '', '±50', 'mm', 'numeric', '5.4.1', 6,],
+  ['GB 1499.1-2024', 'IP-0609', '', '', '', '≤', null, 4, '', '≤4', 'mm', 'numeric', '5.5.1', 7,],
+  ['GB 1499.1-2024', 'IP-0610', '', '', '', '≤', null, 0.4, '', '≤0.4%×总长度', '%', 'numeric', '5.5.1', 7,],
+  ['GB 1499.1-2024', 'IP-0598', 'HPB300', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5', 7,],
+  ['GB 1499.1-2024', 'IP-0599', 'HPB300', '', '', '≤', null, 0.55, '', '≤0.55', '%', 'numeric', '表5', 7,],
+  ['GB 1499.1-2024', 'IP-0600', 'HPB300', '', '', '≤', null, 1.5, '', '≤1.50', '%', 'numeric', '表5', 7,],
+  ['GB 1499.1-2024', 'IP-0601', 'HPB300', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 7,],
+  ['GB 1499.1-2024', 'IP-0602', 'HPB300', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 7,],
+  ['GB 1499.2-2024', 'IP-0150', 'HRB400E', '', '', '≥', 16, null, '', '≥16', '%', 'numeric', '表6', 10,],
+  ['GB 1499.2-2024', 'IP-0150', 'HRBF400E', '', '', '≥', 16, null, '', '≥16', '%', 'numeric', '表6', 10,],
+  ['GB 1499.2-2024', 'IP-0150', 'HRB500E', '', '', '≥', 15, null, '', '≥15', '%', 'numeric', '表6', 10,],
+  ['GB 1499.2-2024', 'IP-0150', 'HRBF500E', '', '', '≥', 15, null, '', '≥15', '%', 'numeric', '表6', 10,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRB400E', 'Φ28~40', '', 'eq', null, null, 'D=6d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRB400E', 'Φ>40~50', '', 'eq', null, null, 'D=7d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF400E', 'Φ6~25', '', 'eq', null, null, 'D=5d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF400E', 'Φ28~40', '', 'eq', null, null, 'D=6d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF400E', 'Φ>40~50', '', 'eq', null, null, 'D=7d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRB500E', 'Φ6~25', '', 'eq', null, null, 'D=7d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRB500E', 'Φ28~40', '', 'eq', null, null, 'D=8d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRB500E', 'Φ>40~50', '', 'eq', null, null, 'D=9d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF500E', 'Φ6~25', '', 'eq', null, null, 'D=7d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF500E', 'Φ28~40', '', 'eq', null, null, 'D=8d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0152', 'HRBF500E', 'Φ>40~50', '', 'eq', null, null, 'D=9d', '', '', 'string', '表7', 11,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ6', '', '≤', null, 1.8, '', '≤1.8', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ8', '', '≤', null, 2.5, '', '≤2.5', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ10', '', '≤', null, 3.1, '', '≤3.1', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ12', '', '≤', null, 3.7, '', '≤3.7', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ14', '', '≤', null, 4.3, '', '≤4.3', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ16', '', '≤', null, 5, '', '≤5.0', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ18', '', '≤', null, 5.6, '', '≤5.6', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ20', '', '≤', null, 6.2, '', '≤6.2', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ22', '', '≤', null, 6.8, '', '≤6.8', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ25', '', '≤', null, 7.7, '', '≤7.7', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ28', '', '≤', null, 8.6, '', '≤8.6', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ32', '', '≤', null, 9.9, '', '≤9.9', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ36', '', '≤', null, 11.1, '', '≤11.1', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ40', '', '≤', null, 12.4, '', '≤12.4', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', 'Φ50', '', '≤', null, 15.5, '', '≤15.5', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0614', '', 'Φ6', '', 'range', -0.3, 0.3, '', '±0.3', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0614', '', 'Φ22', '', 'range', -0.5, 0.5, '', '±0.5', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0614', '', 'Φ40', '', 'range', -0.7, 0.7, '', '±0.7', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0614', '', 'Φ50', '', 'range', -0.8, 0.8, '', '±0.8', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0615', '', 'Φ6', '', 'range', -0.3, 0.3, '', '±0.3', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0615', '', 'Φ50', '', 'range', -1.2, 1.2, '', '±1.2', 'mm', 'numeric', '表3', 7,],
+  ['GB 1499.2-2024', 'IP-0605', '', 'Φ≤12', '', '≥', 0.055, null, '0.055', '≥0.055', '', 'string', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0605', '', 'Φ14~16', '', '≥', 0.06, null, '0.060', '≥0.060', '', 'string', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0605', '', 'Φ>16', '', '≥', 0.065, null, '0.065', '≥0.065', '', 'string', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0619', '', '', '', '≥', 45, null, '', '≥45', '°', 'numeric', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0618', '', '', '', '≤', null, null, '0.7d', '≤0.7d', '', 'string', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0620', '', '', '', '≥', 45, null, '', '≥45', '°', 'numeric', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0617', '', '', '', '≤', null, null, '0.2×公称周长', '≤0.2×公称周长', '', 'string', '5.3.1', 7,],
+  ['GB 1499.2-2024', 'IP-0428', '', '定尺交货', '', 'range', -50, 50, '', '±50', 'mm', 'numeric', '5.4.1', 9,],
+  ['GB 1499.2-2024', 'IP-0609', '', '', '', '≤', null, 4, '', '≤4', 'mm', 'numeric', '5.5.1', 9,],
+  ['GB 1499.2-2024', 'IP-0610', '', '', '', '≤', null, 0.4, '', '≤0.4%×总长度', '%', 'numeric', '5.5.1', 9,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRB400', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRBF400', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRB400E', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRBF400E', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRB400', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRBF400', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRB400E', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRBF400E', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRB400', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRBF400', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRB400E', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRBF400E', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRB400', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRBF400', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRB400E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRBF400E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRB400', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRBF400', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRB400E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRBF400E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRB400', '', '', '≤', null, 0.54, '', '≤0.54', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRBF400', '', '', '≤', null, 0.54, '', '≤0.54', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRB400E', '', '', '≤', null, 0.54, '', '≤0.54', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRBF400E', '', '', '≤', null, 0.54, '', '≤0.54', '%', 'numeric', '表5', 9,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRB500', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRBF500', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRB500E', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRBF500E', '', '', '≤', null, 0.25, '', '≤0.25', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRB500', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRBF500', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRB500E', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRBF500E', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRB500', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRBF500', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRB500E', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRBF500E', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRB500', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRBF500', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRB500E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRBF500E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRB500', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRBF500', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRB500E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRBF500E', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRB500', '', '', '≤', null, 0.55, '', '≤0.55', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRBF500', '', '', '≤', null, 0.55, '', '≤0.55', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRB500E', '', '', '≤', null, 0.55, '', '≤0.55', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRBF500E', '', '', '≤', null, 0.55, '', '≤0.55', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0598', 'HRB600', '', '', '≤', null, 0.28, '', '≤0.28', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0603', 'HRB600', '', '', '≤', null, 0.58, '', '≤0.58', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0599', 'HRB600', '', '', '≤', null, 0.8, '', '≤0.80', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0600', 'HRB600', '', '', '≤', null, 1.6, '', '≤1.60', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0601', 'HRB600', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0602', 'HRB600', '', '', '≤', null, 0.045, '', '≤0.045', '%', 'numeric', '表5(续)', 10,],
+  ['GB 1499.2-2024', 'IP-0604', '', '', '', '≤', null, 0.012, '', '≤0.012', '%', 'numeric', '6.2.3', 10,],
+  ['GB 1499.2-2024', 'IP-0603', '', '', '', '≤', null, 0.03, '', '≤+0.03', '%', 'numeric', '6.2.4', 10,],
+  ['GB 1499.2-2024', 'IP-0606', 'HRBF400', '', '', '≥', 9, null, '', '≥9', '级', 'numeric', '6.7', 11,],
+  ['GB 1499.2-2024', 'IP-0606', 'HRBF400E', '', '', '≥', 9, null, '', '≥9', '级', 'numeric', '6.7', 11,],
+  ['GB 1499.2-2024', 'IP-0606', 'HRBF500', '', '', '≥', 9, null, '', '≥9', '级', 'numeric', '6.7', 11,],
+  ['GB 1499.2-2024', 'IP-0606', 'HRBF500E', '', '', '≥', 9, null, '', '≥9', '级', 'numeric', '6.7', 11,],
+  ['GB 1499.2-2024', 'IP-0607', '', '', '', 'eq', null, null, '铁素体+珠光体（基圆无回火马氏体）', '', '', 'string', '6.8', 12,],
+  ['GB 1499.2-2024', 'IP-0608', '', '', '', '≤', null, 40, '', '≤40', 'HV', 'numeric', 'B.2.3', 18,],
+  ['GB 1499.2-2024', 'IP-0103', '', '', '', 'eq', null, null, '按GB/T 28900 检验并提供疲劳性能检验报告', '', '', 'string', '6.5', 11,],
+  ['GB/T 20065-2016', 'IP-0602', '', '', '', '≤', null, 0.035, '', '≤0.035', '%', 'numeric', '7.1.1', 7,],
+  ['GB/T 20065-2016', 'IP-0601', '', '', '', '≤', null, 0.035, '', '≤0.035', '%', 'numeric', '7.1.1', 7,],
+  ['GB/T 20065-2016', 'IP-0609', '', '', '', '≤', null, 4, '', '≤4', 'mm', 'numeric', '6.6.1', 6,],
+  ['GB/T 20065-2016', 'IP-0610', '', '', '', '≤', null, 0.4, '', '≤0.4%×总长度', '%', 'numeric', '6.6.1', 6,],
+  ['GB/T 20065-2016', 'IP-0428', '', '定尺/倍尺交货', '', 'range', 0, 20, '', '0~+20', 'mm', 'numeric', '6.5.2', 6,],
+  ['GB/T 20065-2016', 'IP-0153', '', '', '', 'range', -4, 4, '', '±4', '%', 'numeric', '6.7.2', 6,],
+  ['GB/T 20065-2016', 'IP-0611', '', '', 'PSB1080', '≤', null, 2, '', '≤2.0', '级', 'numeric', '7.5', 7,],
+  ['GB/T 20065-2016', 'IP-0611', '', '', 'PSB1200', '≤', null, 2, '', '≤2.0', '级', 'numeric', '7.5', 7,],
+  ['GB/T 20065-2016', 'IP-0103', '', '', '', 'eq', null, null, '2×10^6 次循环 0.7Fm～(0.7Fm+Fr) 不断裂', '', '', 'string', '8.4.2', 8,],
+];
+
+// 搭车触碰行判定（快照/现库两态通用；触碰 = HF-1 删 7+1 / 留 2 补键 +
+// HF-2 回填 9 + HF-3 随 HF-1 + HF-4 订正 8 + HF-5 补注记 2，快照中共 29 行）
+const isTouched = (r: Row): boolean => {
+  const std = r.judgment_standard_code as string;
+  const param = r.inspection_parameter_code as string;
+  if (std === "GB 1499.1-2024") {
+    return (
+      (param === "IP-0086" || param === "IP-0150") && r.clause === "表6"
+    ); // HF-5
+  }
+  if (std !== "GB 1499.2-2024") return false;
+  if (r.clause === "") return true; // HF-1：草稿行（快照态；删 7 / 留 2 补键）
+  if (param === "IP-0151") return true; // HF-2（草稿行已在上面命中）
+  if (param === "IP-0559" || param === "IP-0560") return true; // HF-3/HF-4
+  if (param === "IP-0153" && r.spec === "Φ6~12") return true; // HF-1 同键 dup 删 + 留存行补键
+  if (param === "IP-0152" && r.brand === "HRB400E" && r.spec === "Φ6~25") {
+    return true; // HF-1 留存行补键（现库态 clause 已非空）
+  }
+  return false;
+};
+
+// 键序列化（深等多重集比较用；键序无关）
+const canonical = (r: Row): string =>
+  JSON.stringify(r, Object.keys(r).sort());
+
+describe("rebar surface import T3: 129 new rows terminal facets", () => {
+  const stdCount = (std: string) =>
+    techReqs.filter((r) => r.judgment_standard_code === std).length;
+
+  it("total pinned 405 = 413 snapshot − 8 hitchfix deletes; per-std counts pinned", () => {
+    expect(snapshot.length).toBe(413);
+    expect(techReqs.length).toBe(405);
+    expect(snapshot.length - techReqs.length).toBe(8);
+    // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
+    expect(stdCount("GB 1499.1-2024")).toBe(19);
+    expect(stdCount("GB 1499.2-2024")).toBe(180);
+    expect(stdCount("GB/T 20065-2016")).toBe(29);
+    // 其余标准零触碰（对快照逐 std 对平；三部已单独钉死，跳过）
+    const rebarStds = new Set([
+      "GB 1499.1-2024",
+      "GB 1499.2-2024",
+      "GB/T 20065-2016",
+    ]);
+    const stds = new Set([
+      ...snapshot.map((r) => r.judgment_standard_code as string),
+      ...techReqs.map((r) => r.judgment_standard_code as string),
+    ]);
+    for (const s of stds) {
+      if (rebarStds.has(s)) continue;
+      expect(
+        techReqs.filter((r) => r.judgment_standard_code === s).length,
+        `std ${s} count`,
+      ).toBe(snapshot.filter((r) => r.judgment_standard_code === s).length);
+    }
+  });
+
+  it("each of the 129 new rows matches the pinned key facets exactly once", () => {
+    expect(EXPECTED_NEW_ROWS.length).toBe(129);
+    for (const t of EXPECTED_NEW_ROWS) {
+      const [std, param, brand, spec, grade, comp, min, max, target, expr, unit, vt, clause, page] = t;
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === std &&
+          r.inspection_parameter_code === param &&
+          r.brand === brand &&
+          r.spec === spec &&
+          r.grade === grade &&
+          r.model === "" &&
+          r.sieve === "" &&
+          r.inspection_object_code === "OBJ-SP01-P2",
+      );
+      const label = `${std}/${param}/brand=${brand}/spec=${spec}`;
+      expect(hits.length, `${label} must appear exactly once`).toBe(1);
+      const row = hits[0]!;
+      expect(row.comparison, `${label} comparison`).toBe(comp);
+      expect(row.min_value, `${label} min_value`).toBe(min);
+      expect(row.max_value, `${label} max_value`).toBe(max);
+      expect(row.target_value, `${label} target_value`).toBe(target);
+      expect(row.expression, `${label} expression`).toBe(expr);
+      expect(row.unit, `${label} unit`).toBe(unit);
+      expect(row.value_type, `${label} value_type`).toBe(vt);
+      expect(row.clause, `${label} clause`).toBe(clause);
+      expect(row.source_page, `${label} source_page`).toBe(page);
+      expect(String(row.remark ?? "").length, `${label} remark non-empty`).toBeGreaterThan(0);
+    }
+  });
+
+  it("12 key rows pinned full-value (逐值抽锚，含三冲突/疲劳形状/推导链留痕)", () => {
+    // GB 1499.1-2024/IP-0612/表3/Φ6~14
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.1-2024' &&
+          r.inspection_parameter_code === 'IP-0612' &&
+          r.spec === "Φ6~14",
+      );
+      expect(hits.length, 'GB 1499.1-2024/IP-0612/表3/Φ6~14 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0612",
+          "judgment_standard_code": "GB 1499.1-2024",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": -0.3,
+          "max_value": 0.3,
+          "target_value": "",
+          "expression": "±0.3",
+          "unit": "mm",
+          "comparison": "range",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表3",
+          "source_page": 6,
+          "source_hash": "e766e664534c5f6f",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "Φ6~14",
+          "sieve": "",
+          "remark": "表3 直径允许偏差；原表带 ± 归一 range；OCR 分档行错位（14/16 边界归属待原文）；MED 人看闸",
+          "sort_order": 2184,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0152/表7/Φ28~40
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0152' &&
+          r.brand === "HRB400E" && r.spec === "Φ28~40",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0152/表7/Φ28~40 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0152",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": null,
+          "max_value": null,
+          "target_value": "D=6d",
+          "expression": "",
+          "unit": "",
+          "comparison": "eq",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表7",
+          "source_page": 11,
+          "source_hash": "ffe880ebafca8ccf",
+          "brand": "HRB400E",
+          "model": "",
+          "grade": "",
+          "spec": "Φ28~40",
+          "sieve": "",
+          "remark": "反向弯曲（6.4.2.1 仅 E 牌号）；判定基准：反弯后受弯曲部位表面不应产生裂纹；D=表7 弯曲压头直径+1d（6.4.2.2）；7.2.3 时效工艺（100℃±10℃ 保温≥30min 后反弯 20°，出厂准许室温直接反弯，仲裁检验须时效后）；eq/string",
+          "sort_order": 2334,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0599/表5
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0599' &&
+          r.brand === "HRB400" && r.clause === "表5",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0599/表5 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0599",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": null,
+          "max_value": 0.8,
+          "target_value": "",
+          "expression": "≤0.80",
+          "unit": "%",
+          "comparison": "≤",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表5",
+          "source_page": 9,
+          "source_hash": "e1c768d3b5be3378",
+          "brand": "HRB400",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "表5 400 组；Si dump 三组一致读 0.80（2018 版对照 0.80），gap 报告读 0.55——dump 为准；MED 人看闸",
+          "sort_order": 2794,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0617/表3/Φ50
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0617' &&
+          r.spec === "Φ50",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0617/表3/Φ50 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0617",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": null,
+          "max_value": 15.5,
+          "target_value": "",
+          "expression": "≤15.5",
+          "unit": "mm",
+          "comparison": "≤",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表3",
+          "source_page": 7,
+          "source_hash": "0682d92b969bfdf4",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "Φ50",
+          "sieve": "",
+          "remark": "表3 横肋末端最大间隙（=公称周长10%弦长）；MED 人看闸",
+          "sort_order": 2584,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0605/5.3.1/Φ≤12
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0605' &&
+          r.spec === "Φ≤12",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0605/5.3.1/Φ≤12 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0605",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": 0.055,
+          "max_value": null,
+          "target_value": "0.055",
+          "expression": "≥0.055",
+          "unit": "",
+          "comparison": "≥",
+          "judgment_mode": "manual",
+          "verification_status": "verified",
+          "clause": "5.3.1",
+          "source_page": 7,
+          "source_hash": "6b4b8c1aebc65395",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "Φ≤12",
+          "sieve": "",
+          "remark": "5.3.1-e) 相对肋面积；字典无单位（unit=None）→ string 手判；计算式附录A（资料性）不碍限值入面",
+          "sort_order": 2654,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0618/5.3.1
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0618' &&
+          r.spec === "",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0618/5.3.1 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0618",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": null,
+          "max_value": null,
+          "target_value": "0.7d",
+          "expression": "≤0.7d",
+          "unit": "",
+          "comparison": "≤",
+          "judgment_mode": "manual",
+          "verification_status": "verified",
+          "clause": "5.3.1",
+          "source_page": 7,
+          "source_hash": "6b4b8c1aebc65395",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "5.3.1-b) 横肋公称间距不应大于钢筋公称直径的 70%；比例限值（字典无单位）→ string 手判，target 存 0.7d",
+          "sort_order": 2694,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0617/5.3.1
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0617' &&
+          r.spec === "",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0617/5.3.1 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0617",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": null,
+          "max_value": null,
+          "target_value": "0.2×公称周长",
+          "expression": "≤0.2×公称周长",
+          "unit": "",
+          "comparison": "≤",
+          "judgment_mode": "manual",
+          "verification_status": "verified",
+          "clause": "5.3.1",
+          "source_page": 7,
+          "source_hash": "6b4b8c1aebc65395",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "5.3.1-d) 相邻两面上横肋末端之间的间隙（含纵肋宽度）总和不大于公称周长的 20%；比例限值 → string 手判；与表3 逐档间隙（spec=Φ档）维度互补，8 键不撞",
+          "sort_order": 2714,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB/T 20065-2016/IP-0103/8.4.2
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB/T 20065-2016' &&
+          r.inspection_parameter_code === 'IP-0103' &&
+          r.clause === "8.4.2",
+      );
+      expect(hits.length, 'GB/T 20065-2016/IP-0103/8.4.2 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0103",
+          "judgment_standard_code": "GB/T 20065-2016",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": null,
+          "max_value": null,
+          "target_value": "2×10^6 次循环 0.7Fm～(0.7Fm+Fr) 不断裂",
+          "expression": "",
+          "unit": "",
+          "comparison": "eq",
+          "judgment_mode": "manual",
+          "verification_status": "verified",
+          "clause": "8.4.2",
+          "source_page": 8,
+          "source_hash": "a2c10c9c2484ffdc",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "8.4.2 疲劳试验（协商项：7.4.4「经供需双方协商，可进行疲劳试验」→ 选择性入 remark）；形状提案（flag 人看闸）：eq/string 手判，循环次数+负荷区间+应力范围 195 MPa 记 target/remark，字典单位 kN 不适用；8.4.3 方法按 GB/T 21839 入 remark",
+          "sort_order": 3464,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0103/6.5
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0103' &&
+          r.clause === "6.5",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0103/6.5 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0103",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "string",
+          "min_value": null,
+          "max_value": null,
+          "target_value": "按GB/T 28900 检验并提供疲劳性能检验报告",
+          "expression": "",
+          "unit": "",
+          "comparison": "eq",
+          "judgment_mode": "manual",
+          "verification_status": "verified",
+          "clause": "6.5",
+          "source_page": 11,
+          "source_hash": "d1633638493e4a6b",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "6.5 疲劳性能（选择性：公路桥涵/铁路桥涵/城市轨道交通地下结构等承受动力循环作用的结构或构件时触发）；报告面无数值限值，eq/string 手判；取样 5 支入 remark；型式检验触发 7.1.3、方法矩阵表9；字典单位 kN 不适用（报告性指标），值面 string；flag 人看闸",
+          "sort_order": 3374,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB/T 20065-2016/IP-0611/7.5
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB/T 20065-2016' &&
+          r.inspection_parameter_code === 'IP-0611' &&
+          r.grade === "PSB1080",
+      );
+      expect(hits.length, 'GB/T 20065-2016/IP-0611/7.5 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0611",
+          "judgment_standard_code": "GB/T 20065-2016",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": null,
+          "max_value": 2,
+          "target_value": "",
+          "expression": "≤2.0",
+          "unit": "级",
+          "comparison": "≤",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "7.5",
+          "source_page": 7,
+          "source_hash": "688618b9ece6effc",
+          "brand": "",
+          "model": "",
+          "grade": "PSB1080",
+          "spec": "",
+          "sieve": "",
+          "remark": "7.5 非金属夹杂物（选择性：需方要求+经双方协商才做，选择性入 remark）；「各类夹杂物合格级别应分别不高于2.0级」归一 ≤2.0 级，类别（各类分别判定）维度入 remark；grade≥PSB1080 门槛按档拆行；MED 人看闸",
+          "sort_order": 3444,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0150/表6
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0150' &&
+          r.brand === "HRB400E" && r.clause === "表6",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0150/表6 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0150",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": 16,
+          "max_value": null,
+          "target_value": "",
+          "expression": "≥16",
+          "unit": "%",
+          "comparison": "≥",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表6",
+          "source_page": 10,
+          "source_hash": "7bb3d82502d60d98",
+          "brand": "HRB400E",
+          "model": "",
+          "grade": "",
+          "spec": "",
+          "sieve": "",
+          "remark": "表6 断后伸长率 A，E 牌号补行（表级「不小于」归一 ≥）；E 牌号 A 值 16 与普通 400 组（15）不同",
+          "sort_order": 2294,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+    // GB 1499.2-2024/IP-0614/表3/Φ40
+    {
+      const hits = techReqs.filter(
+        (r) =>
+          r.judgment_standard_code === 'GB 1499.2-2024' &&
+          r.inspection_parameter_code === 'IP-0614' &&
+          r.spec === "Φ40",
+      );
+      expect(hits.length, 'GB 1499.2-2024/IP-0614/表3/Φ40 anchor unique').toBe(1);
+      expect(hits[0]).toEqual(
+        {
+          "inspection_object_code": "OBJ-SP01-P2",
+          "inspection_parameter_code": "IP-0614",
+          "judgment_standard_code": "GB 1499.2-2024",
+          "conditions": "",
+          "value_type": "numeric",
+          "min_value": -0.7,
+          "max_value": 0.7,
+          "target_value": "",
+          "expression": "±0.7",
+          "unit": "mm",
+          "comparison": "range",
+          "judgment_mode": "automatic",
+          "verification_status": "verified",
+          "clause": "表3",
+          "source_page": 7,
+          "source_hash": "0682d92b969bfdf4",
+          "brand": "",
+          "model": "",
+          "grade": "",
+          "spec": "Φ40",
+          "sieve": "",
+          "remark": "表3 内径允许偏差；5.3.3 条件放宽入 remark；仅锚定可直解档，其余挂账 RA-D5；MED 人看闸",
+          "sort_order": 2614,
+          "created_at": "2026-11-16T06:23:35.559Z",
+          "updated_at": "2026-11-16T06:23:35.559Z"
+        },
+      );
+    }
+  });
+
+  it("conflicts/derivation/inheritance traces carried into remark (冲突/推导/继承留痕抽验)", () => {
+    // Si 0.80 vs gap 0.55 冲突行留痕（裁决 1：冲突依据入 remark；dump 为准）
+    const si = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        r.inspection_parameter_code === "IP-0599" &&
+        r.brand === "HRB400",
+    );
+    expect(String(si!.remark)).toContain("Si dump 三组一致读 0.80");
+    expect(String(si!.remark)).toContain("gap 报告读 0.55");
+    // 反弯 6d 推导链留痕（D=表7 弯曲压头直径+1d 入 remark）
+    const bend = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        r.inspection_parameter_code === "IP-0152" &&
+        r.brand === "HRB400E" &&
+        r.spec === "Φ28~40",
+    );
+    expect(String(bend!.remark)).toContain("D=表7 弯曲压头直径+1d（6.4.2.2）");
+    // HRB600 Si/Mn/P/S 合并格继承依据留痕（flag 行）
+    const hr600 = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        r.inspection_parameter_code === "IP-0599" &&
+        r.brand === "HRB600",
+    );
+    expect(String(hr600!.remark)).toContain("合并格继承");
+    expect(String(hr600!.remark)).toContain("flag 人看闸");
+    // 20065 疲劳行 flag 留痕（裁决 2：195 MPa 入 remark）
+    const fatigue = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB/T 20065-2016" &&
+        r.inspection_parameter_code === "IP-0103" &&
+        r.clause === "8.4.2",
+    );
+    expect(String(fatigue!.remark)).toContain("195 MPa");
+    expect(String(fatigue!.remark)).toContain("flag 人看闸");
+    expect(fatigue!.value_type).toBe("string");
+    expect(fatigue!.judgment_mode).toBe("manual");
+    expect(fatigue!.target_value).toBe("2×10^6 次循环 0.7Fm～(0.7Fm+Fr) 不断裂");
+    // 1499.2 6.5 疲劳报告面（裁决 2：eq「按 GB/T 28900 检验并提供报告」）
+    const fatigue2 = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        r.inspection_parameter_code === "IP-0103" &&
+        r.clause === "6.5",
+    );
+    expect(fatigue2!.comparison).toBe("eq");
+    expect(fatigue2!.target_value).toBe(
+      "按GB/T 28900 检验并提供疲劳性能检验报告",
+    );
+    expect(fatigue2!.value_type).toBe("string");
+  });
+});
+
+describe("rebar surface import T3: ride-along fixes HF-1..HF-5 terminal state", () => {
+  const in14992 = (param: string) =>
+    techReqs.filter(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        r.inspection_parameter_code === param,
+    );
+
+  it("HF-1: 9 draft rows normalized — 7 deleted by 8-key, 2 kept with clause/target/page", () => {
+    // 草稿行清零
+    expect(
+      techReqs.filter(
+        (r) => r.judgment_standard_code === "GB 1499.2-2024" && r.clause === "",
+      ).length,
+    ).toBe(0);
+    // 删 7 行按 8 键判：有正式行同键的 5 行删后现库恰剩正式行 1 行
+    const deletedWithFormal: Array<[string, string, string]> = [
+      ["IP-0086", "HRB400", ""],
+      ["IP-0087", "HRBF400", ""],
+      ["IP-0150", "HRB400", ""],
+      ["IP-0151", "HRB400", ""],
+      ["IP-0155", "HRB400", "Φ6~25"],
+    ];
+    for (const [param, brand, spec] of deletedWithFormal) {
+      const hits = in14992(param).filter(
+        (r) =>
+          r.brand === brand &&
+          r.spec === spec &&
+          r.model === "" &&
+          r.grade === "" &&
+          r.sieve === "",
+      );
+      expect(
+        hits.length,
+        `${param}/${brand} draft deleted (one formal row remains)`,
+      ).toBe(1);
+      expect(hits[0]!.clause === "" ? "draft" : "formal").toBe("formal");
+    }
+    // 错挂单行（HF-3）：IP-0559/0560 brand=HRB400 草稿行删后整键清零
+    expect(in14992("IP-0559").filter((r) => r.brand === "HRB400").length).toBe(0);
+    expect(in14992("IP-0560").filter((r) => r.brand === "HRB400").length).toBe(0);
+    // 留 1：IP-0152 HRB400E Φ6~25 补 clause=表7、page=11、target=D=5d（d 为公称直径）
+    const keep152 = in14992("IP-0152").filter(
+      (r) => r.brand === "HRB400E" && r.spec === "Φ6~25",
+    );
+    expect(keep152.length).toBe(1);
+    expect(keep152[0]!.clause).toBe("表7");
+    expect(keep152[0]!.source_page).toBe(11);
+    expect(keep152[0]!.target_value).toBe("D=5d（d 为公称直径）");
+    expect(keep152[0]!.comparison).toBe("eq");
+    // 留 2：IP-0153 Φ6~12 补 clause=表4、page=9（min/max -5.5/5.5 已回填不动）
+    const keep153 = in14992("IP-0153").filter((r) => r.spec === "Φ6~12");
+    expect(keep153.length).toBe(1);
+    expect(keep153[0]!.clause).toBe("表4");
+    expect(keep153[0]!.source_page).toBe(9);
+    expect(keep153[0]!.min_value).toBe(-5.5);
+    expect(keep153[0]!.max_value).toBe(5.5);
+  });
+
+  it("HF-2: IP-0151 Agt backfilled 9.0 (E) / 7.5 (普通), zero null, DDL note gone", () => {
+    const rows = in14992("IP-0151");
+    expect(rows.length).toBe(9); // 10 − HF-1 删 HRB400 草稿行
+    expect(rows.filter((r) => r.min_value == null).length).toBe(0);
+    const eBrands = ["HRB400E", "HRBF400E", "HRB500E", "HRBF500E"];
+    const normalBrands = ["HRB400", "HRBF400", "HRB500", "HRBF500", "HRB600"];
+    for (const r of rows) {
+      if (eBrands.includes(r.brand as string)) {
+        expect(r.min_value, `${r.brand} E 牌号 Agt`).toBe(9);
+      } else if (normalBrands.includes(r.brand as string)) {
+        expect(r.min_value, `${r.brand} 普通 Agt`).toBe(7.5);
+      } else {
+        throw new Error(`unexpected brand on IP-0151 row: ${r.brand}`);
+      }
+    }
+    expect(
+      rows.filter((r) => String(r.remark ?? "").includes("DDL integer 存不下"))
+        .length,
+    ).toBe(0);
+    expect(rows.filter((r) => r.clause === "表6").length).toBe(9);
+  });
+
+  it("HF-3: non-E draft rows of IP-0559/0560 deleted; E formal rows kept (4+4)", () => {
+    expect(
+      in14992("IP-0559").filter((r) => r.brand === "HRB400").length,
+    ).toBe(0);
+    expect(
+      in14992("IP-0560").filter((r) => r.brand === "HRB400").length,
+    ).toBe(0);
+    const eBrands = ["HRB400E", "HRBF400E", "HRB500E", "HRBF500E"];
+    expect(in14992("IP-0559").length).toBe(4);
+    expect(in14992("IP-0560").length).toBe(4);
+    for (const r of in14992("IP-0559")) expect(eBrands).toContain(r.brand);
+    for (const r of in14992("IP-0560")) expect(eBrands).toContain(r.brand);
+    expect(in14992("IP-0559").every((r) => r.clause === "表6")).toBe(true);
+    expect(in14992("IP-0560").every((r) => r.clause === "表6")).toBe(true);
+  });
+
+  it("HF-4: IP-0559/0560 remarks un-swapped to ratio semantics (4+4)", () => {
+    const r559 =
+      "实测强屈比 Rm/ReL ≥1.25（表6 表头 R°m/R°eL 列）；小数落 expression（V014 挂账）";
+    const r560 = "实测超强比 R°eL/ReL ≤1.30；小数落 expression（V014 挂账）";
+    for (const r of in14992("IP-0559")) {
+      expect(r.remark, `IP-0559/${r.brand} remark`).toBe(r559);
+      expect(r.expression).toBe("≥1.25");
+    }
+    for (const r of in14992("IP-0560")) {
+      expect(r.remark, `IP-0560/${r.brand} remark`).toBe(r560);
+      expect(r.expression).toBe("≤1.30");
+    }
+    // 互倒旧字样全库（1499.2）清零
+    const wrong = techReqs.filter(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.2-2024" &&
+        (String(r.remark ?? "").includes("实测下屈服强度比") ||
+          String(r.remark ?? "").includes("实测强屈比上限")),
+    );
+    expect(wrong.length).toBe(0);
+  });
+
+  it("HF-5: 1499.1 IP-0086/IP-0150 remarks carry dump 注区依据 + Agt/A 复核标记 (值面不动)", () => {
+    const tag = "Agt/A 替代方向已对 dump 原文复核，原版 PDF 定稿时再核";
+    const r86 = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.1-2024" &&
+        r.inspection_parameter_code === "IP-0086" &&
+        r.clause === "表6",
+    );
+    expect(r86).toBeDefined();
+    expect(String(r86!.remark)).toContain(
+      "无明显屈服时 ReL 采用规定塑性延伸强度 Rp0.2",
+    );
+    expect(String(r86!.remark)).toContain(tag);
+    expect(r86!.min_value).toBe(300); // 值面不动
+    expect(r86!.expression).toBe("≥300");
+    const r150 = techReqs.find(
+      (r) =>
+        r.judgment_standard_code === "GB 1499.1-2024" &&
+        r.inspection_parameter_code === "IP-0150" &&
+        r.clause === "表6",
+    );
+    expect(r150).toBeDefined();
+    expect(String(r150!.remark)).toContain("出厂检验时准许采用A");
+    expect(String(r150!.remark)).toContain("仲裁检验时采用A");
+    expect(String(r150!.remark)).toContain(tag);
+    expect(r150!.min_value).toBe(25); // 值面不动
+    expect(r150!.expression).toBe("≥25");
+  });
+});
+
+describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
+  it("129 new 8-keys unique in batch and disjoint from all pre-existing rows", () => {
+    const newKeys = new Set<string>();
+    for (const r of techReqs) {
+      const k = [
+        r.inspection_object_code,
+        r.inspection_parameter_code,
+        r.judgment_standard_code,
+        r.brand,
+        r.model,
+        r.spec,
+        r.grade,
+        r.sieve,
+      ].join("|");
+      newKeys.add(k);
+    }
+    // 全库 8 键唯一（搭车删行后批内+历史零撞；历史重复键若残留，此处红 → T4 seed:check 收口）
+    expect(newKeys.size).toBe(techReqs.length);
+  });
+
+  it("binding surface zero-touch: total 511; rebar stds pinned 6/7/0", () => {
+    expect(bindings.length).toBe(511);
+    const countFor = (std: string) =>
+      bindings.filter((b) => b.inspection_standard_code === std).length;
+    expect(countFor("GB 1499.1-2024")).toBe(6);
+    expect(countFor("GB 1499.2-2024")).toBe(7);
+    expect(countFor("GB/T 20065-2016")).toBe(0);
+    // T1 的 23 新字典码零绑定（本批绑定面零触碰；复用旧码 IP-0150 等绑定不在本批面内）
+    const newCodes = new Set(NEW_CODES.map(([code]) => code));
+    for (const b of bindings) {
+      expect(
+        newCodes.has(b.inspection_parameter_code as string),
+        `unexpected binding on new code ${b.inspection_parameter_code}`,
+      ).toBe(false);
+    }
+  });
+
+  it("zero-drift: all non-hitchfix rows deep-equal the pre-hitchfix snapshot", () => {
+    const snapUntouched = snapshot.filter((r) => !isTouched(r));
+    const nowUntouched = techReqs.filter((r) => !isTouched(r));
+    expect(snapUntouched.length).toBe(384);
+    expect(nowUntouched.length).toBe(384);
+    const a = snapUntouched.map(canonical).sort();
+    const b = nowUntouched.map(canonical).sort();
+    expect(b).toEqual(a);
+  });
+
+  it("hitchfix touched rows: exactly 29 in snapshot; deleted 8 gone by 8-key; surviving 21 all changed", () => {
+    const touchedSnap = snapshot.filter(isTouched);
+    expect(touchedSnap.length).toBe(29);
+    const keyOf = (r: Row) =>
+      [
+        r.inspection_object_code,
+        r.inspection_parameter_code,
+        r.judgment_standard_code,
+        r.brand,
+        r.model,
+        r.spec,
+        r.grade,
+        r.sieve,
+      ].join("|");
+    const curKeys = new Set(techReqs.map(keyOf));
+    expect(curKeys.size).toBe(techReqs.length); // 现库 8 键全唯一
+    // 删 8 行按 HF-1 清单身份判定（人裁判据=8 键）：7 条 clause="" 草稿 +
+    // IP-0153 clause=表4 同键空值 dup；每条的快照原文在现库查无
+    const isDeleted = (r: Row): boolean => {
+      if (r.judgment_standard_code !== "GB 1499.2-2024") return false;
+      if (r.clause === "") {
+        const k = `${r.inspection_parameter_code}/${r.brand}/${r.spec}`;
+        return [
+          "IP-0086/HRB400/",
+          "IP-0087/HRBF400/",
+          "IP-0150/HRB400/",
+          "IP-0151/HRB400/",
+          "IP-0155/HRB400/Φ6~25",
+          "IP-0559/HRB400/",
+          "IP-0560/HRB400/",
+        ].includes(k);
+      }
+      return (
+        r.inspection_parameter_code === "IP-0153" &&
+        r.spec === "Φ6~12" &&
+        r.min_value == null &&
+        r.max_value == null
+      );
+    };
+    const deletedSnap = snapshot.filter(isDeleted);
+    expect(deletedSnap.length).toBe(8);
+    for (const r of deletedSnap) {
+      expect(
+        techReqs.some((x) => canonical(x) === canonical(r)),
+        `deleted row must be gone: ${keyOf(r)}`,
+      ).toBe(false);
+    }
+    const goneKeys = new Set(deletedSnap.map(keyOf));
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0086|GB 1499.2-2024|HRB400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0087|GB 1499.2-2024|HRBF400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0150|GB 1499.2-2024|HRB400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0151|GB 1499.2-2024|HRB400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0155|GB 1499.2-2024|HRB400||Φ6~25||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0559|GB 1499.2-2024|HRB400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0560|GB 1499.2-2024|HRB400||||")).toBe(true);
+    expect(goneKeys.has("OBJ-SP01-P2|IP-0153|GB 1499.2-2024|||Φ6~12||")).toBe(true);
+    // 存活 21 行（留 2 草稿补键 2 + HF-2 回填 9 + HF-4 订正 8 + HF-5 补注记 2）
+    // 全部与快照不同（都被改到：现库中不再存在快照原文）
+    const unchanged = touchedSnap.filter((r) =>
+      techReqs.some((x) => canonical(x) === canonical(r)),
+    );
+    expect(unchanged.length).toBe(0);
+  });
+});
