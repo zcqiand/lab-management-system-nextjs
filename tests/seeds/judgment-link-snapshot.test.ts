@@ -1,0 +1,210 @@
+// REQ-2026-039 T1：判定挂链快照护栏（先红后绿，2026-11-16）。
+// 真源：shared/docs/requirements/REQ-2026-039-standard-kind.md §4 清洗清单
+// （17 条假 JUDGMENT 链：16 删 1 翻转）+ §5 补链清单（+2 JUDGMENT）。
+// 四断言：
+//  ① 不变量：每条判定行 (object, judgmentStandardCode) ∈ JUDGMENT 链集合
+//    ∪ §5 两条显式例外（JGJ 52@P3-细骨料 / GB/T 50082-2009@P5，版本错位挂账钉锚）。
+//  ② JUDGMENT 链全集合 == 清洗后快照锚 EXPECTED_JUDGMENT_STANDARDS（104 对，写死在测试内）。
+//  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
+//    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
+//  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
+//    全量挂链总行数 == 219（233 − 16 删 + 2 补）。
+// EXPECTED_JUDGMENT_STANDARDS 导出供 T4 探针消费同源集合。
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { dirname, resolve } from "node:path";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+const here = (rel: string) => resolve(HERE, "../..", rel);
+
+type Row = Record<string, unknown>;
+
+const sharedSeeds = (file: string) =>
+  JSON.parse(
+    readFileSync(here(`../lab-management-system-shared/seeds/${file}`), "utf8"),
+  ) as Row[];
+
+const objectStandards = sharedSeeds("inspection_object_standards.json");
+const techReqs = sharedSeeds("inspection_technical_requirements.json");
+
+const pairKey = (r: Row) =>
+  [
+    r.inspection_object_code as string,
+    r.inspection_standard_code as string,
+  ].join("|");
+
+// 快照锚：REQ-2026-039 §4 16 删 1 翻转 + §5 2 补执行后的预期 JUDGMENT 链集合
+// （119 − 16 删 − 1 翻转 + 2 补 = 104 对，按 object 再 standard 排序；
+// 人批件锚定，改锚须回 REQ 走人批）。
+export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
+  ["OBJ-SP01-P1", "GB 175-2023"],
+  ["OBJ-SP01-P1", "GB/T 200-2025"],
+  ["OBJ-SP01-P1", "GB/T 2015-2017"],
+  ["OBJ-SP01-P1", "GB/T 3183-2025"],
+  ["OBJ-SP01-P1", "JC/T 600-2010"],
+  ["OBJ-SP01-P1", "TB 10424-2018"],
+  ["OBJ-SP01-P1", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P10-防水卷材", "GB 18967-2009"],
+  ["OBJ-SP01-P10-防水卷材", "GB 50208-2011"],
+  ["OBJ-SP01-P10-防水卷材", "GB 55030-2022"],
+  ["OBJ-SP01-P10-防水卷材", "GB/T 18242-2025"],
+  ["OBJ-SP01-P10-防水卷材", "GB/T 326-2007"],
+  ["OBJ-SP01-P10-防水卷材", "GB18242-2008"],
+  ["OBJ-SP01-P10-防水卷材", "GB18243-2008"],
+  ["OBJ-SP01-P10-防水卷材", "JC/T 690-2008"],
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18173.4-2010"],
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.2-2014"],
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.3-2014"],
+  ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 31061-2014"],
+  ["OBJ-SP01-P10-防水涂料", "JC/T 2428-2017"],
+  ["OBJ-SP01-P10-防水涂料", "JC/T 408-2005"],
+  ["OBJ-SP01-P10-防水涂料", "JC/T 864-2023"],
+  ["OBJ-SP01-P13", "GB/T 50081-2019"],
+  ["OBJ-SP01-P15", "GB/T 50081-2019"],
+  ["OBJ-SP01-P2", "GB 13788-2024"],
+  ["OBJ-SP01-P2", "GB 1499.1-2024"],
+  ["OBJ-SP01-P2", "GB 1499.2-2024"],
+  ["OBJ-SP01-P2", "GB 50204-2015"],
+  ["OBJ-SP01-P2", "GB 55008-2021"],
+  ["OBJ-SP01-P2", "GB/T 20065-2016"],
+  ["OBJ-SP01-P2", "JG/T 163-2013"],
+  ["OBJ-SP01-P2", "JGJ 107-2016"],
+  ["OBJ-SP01-P2", "JGJ 18-2012"],
+  ["OBJ-SP01-P2", "Q/ZTG 001-2025"],
+  ["OBJ-SP01-P2", "T/ZBTA 02-2024"],
+  ["OBJ-SP01-P3-粗骨料", "GB 6566-2010"],
+  ["OBJ-SP01-P3-粗骨料", "GB/T 14685-2022"],
+  ["OBJ-SP01-P3-粗骨料", "JGJ 52-2006"],
+  ["OBJ-SP01-P3-粗骨料", "TB 10424-2018"],
+  ["OBJ-SP01-P3-粗骨料", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P3-细骨料", "GB 55008-2021"],
+  ["OBJ-SP01-P3-细骨料", "GB 6566-2010"],
+  ["OBJ-SP01-P3-细骨料", "GB/T 14684-2022"],
+  ["OBJ-SP01-P3-细骨料", "JG/T 494-2016"],
+  ["OBJ-SP01-P3-细骨料", "JGJ 52-2006"],
+  ["OBJ-SP01-P3-细骨料", "TB 10424-2018"],
+  ["OBJ-SP01-P3-细骨料", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P4", "GB/T 11945-2019"],
+  ["OBJ-SP01-P4", "GB/T 11968-2020"],
+  ["OBJ-SP01-P4", "GB/T 13544-2011"],
+  ["OBJ-SP01-P4", "GB/T 13545 - 2014"],
+  ["OBJ-SP01-P4", "GB/T 15762-2020"],
+  ["OBJ-SP01-P4", "GB/T 21144-2023"],
+  ["OBJ-SP01-P4", "GB/T 24492-2009"],
+  ["OBJ-SP01-P4", "GB/T 25779 - 2010"],
+  ["OBJ-SP01-P4", "GB/T 26538-2011"],
+  ["OBJ-SP01-P4", "GB/T 5101-2017"],
+  ["OBJ-SP01-P4", "JC 943-2004"],
+  ["OBJ-SP01-P4", "NY/T 671-2025"],
+  ["OBJ-SP01-P5", "GB 50119-2013"],
+  ["OBJ-SP01-P5", "GB/T 50081-2019"],
+  ["OBJ-SP01-P6", "GB 23439-2009"],
+  ["OBJ-SP01-P6", "GB 50119-2013"],
+  ["OBJ-SP01-P6", "GB 8076-2008"],
+  ["OBJ-SP01-P6", "GB/T 50081-2019"],
+  ["OBJ-SP01-P7", "GB 6566-2010"],
+  ["OBJ-SP01-P7", "GB/T 1596-2017"],
+  ["OBJ-SP01-P7", "GB/T 18046-2017"],
+  ["OBJ-SP01-P7", "GB/T 50081-2019"],
+  ["OBJ-SP01-P7", "JTG F40-2004"],
+  ["OBJ-SP01-P7", "TB∕T 3275-2018"],
+  ["OBJ-SP01-P8", "DB33/T 1095 -2013"],
+  ["OBJ-SP01-P8", "GB/T 25181-2019"],
+  ["OBJ-SP01-P9", "JTG 3430-2020"],
+  ["OBJ-SP02-P1", "GB/T 50081-2019"],
+  ["OBJ-SP02-P2", "GB 1499.2-2024"],
+  ["OBJ-SP02-P4", "GB/T 50081-2019"],
+  ["OBJ-SP02-P6", "GB/T 50081-2019"],
+  ["OBJ-SP02-P7", "GB/T 50081-2019"],
+  ["OBJ-SP05-P1", "GB/T 50081-2019"],
+  ["OBJ-SP05-P10", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-绝热材料", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-采暖散热器", "GB/T 50081-2019"],
+  ["OBJ-SP05-P11-风机盘管机组", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-灯具", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-照明光源", "GB/T 50081-2019"],
+  ["OBJ-SP05-P12-设备", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-太阳能光伏发电系统", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-太阳能光伏组件", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-太阳能热利用系统的太阳能集热系统", "GB/T 50081-2019"],
+  ["OBJ-SP05-P13-太阳能集热器", "GB/T 50081-2019"],
+  ["OBJ-SP05-P2", "GB/T 50081-2019"],
+  ["OBJ-SP05-P3", "GB/T 50081-2019"],
+  ["OBJ-SP05-P4", "GB/T 50081-2019"],
+  ["OBJ-SP05-P5", "GB/T 50081-2019"],
+  ["OBJ-SP05-P6", "GB/T 50081-2019"],
+  ["OBJ-SP05-P7", "GB/T 50081-2019"],
+  ["OBJ-SP05-P8", "GB/T 50081-2019"],
+  ["OBJ-SP05-P9", "GB/T 50081-2019"],
+  ["OBJ-SP07-P11", "GB 1499.2-2024"],
+  ["OBJ-SP07-P14", "GB/T 50081-2019"],
+  ["OBJ-SP07-P8", "GB/T 50081-2019"],
+  ["OBJ-SP07-P9", "GB 175-2023"],
+  ["OBJ-SP08-P5", "GB/T 50081-2019"],
+];
+
+// §5 两条版本错位显式例外（行引用旧版号、字典只有新版——IMPORTED-ONLY 疑点族，
+// 版本归一另批；不变量锚内钉死）。
+const EXCEPTION_PAIRS: Array<[string, string]> = [
+  ["OBJ-SP01-P3-细骨料", "JGJ 52"],
+  ["OBJ-SP01-P5", "GB/T 50082-2009"],
+];
+
+const judgmentPairs = objectStandards
+  .filter((r) => r.role === "JUDGMENT")
+  .map((r) => [r.inspection_object_code as string, r.inspection_standard_code as string] as [string, string]);
+const judgmentSet = new Set(judgmentPairs.map(([o, s]) => `${o}|${s}`));
+const exceptionSet = new Set(EXCEPTION_PAIRS.map(([o, s]) => `${o}|${s}`));
+const expectedSet = new Set(EXPECTED_JUDGMENT_STANDARDS.map(([o, s]) => `${o}|${s}`));
+
+describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
+  it("invariant: every judgment row's (object, judgmentStandardCode) has a JUDGMENT link or a pinned exception", () => {
+    const violations = techReqs
+      .map((r) => [(r.inspection_object_code as string), (r.judgment_standard_code as string)] as [string, string])
+      .filter(([o, s]) => !judgmentSet.has(`${o}|${s}`) && !exceptionSet.has(`${o}|${s}`));
+    expect(
+      violations,
+      `judgment rows without JUDGMENT link: ${violations.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
+    ).toEqual([]);
+  });
+
+  it("JUDGMENT link set equals the post-clean snapshot anchor (104 pairs)", () => {
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(104);
+    const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
+    const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
+      ([o, s]) => !judgmentSet.has(`${o}|${s}`),
+    );
+    expect(
+      extra,
+      `fake JUDGMENT links still present: ${extra.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
+    ).toEqual([]);
+    expect(
+      missing,
+      `required JUDGMENT links missing: ${missing.map(([o, s]) => `${o} x ${s}`).join("; ")}`,
+    ).toEqual([]);
+    expect(new Set(judgmentPairs.map(([o, s]) => `${o}|${s}`)).size).toBe(judgmentPairs.length);
+  });
+
+  it("five representative method standards carry zero JUDGMENT links across all objects", () => {
+    for (const std of [
+      "GB/T 1346-2024",
+      "GB/T 17671-2021",
+      "JTG 3420-2020",
+      "GB/T 228.1-2021",
+      "GBJ 82-85",
+    ]) {
+      const hits = judgmentPairs.filter(([, s]) => s === std);
+      expect(hits, `${std} must have zero JUDGMENT links`).toEqual([]);
+    }
+  });
+
+  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 219", () => {
+    const links = objectStandards.filter(
+      (r) => r.inspection_object_code === "OBJ-SP01-P5" && r.inspection_standard_code === "GBJ 82-85",
+    );
+    expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
+    expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
+    expect(objectStandards.length, "total object-standards rows").toBe(219);
+  });
+});
