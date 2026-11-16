@@ -6,14 +6,26 @@
 // accepted 行落 _work/tech-req-import-accepted.json，不改种子；
 // --write 才回写种子（2 空格缩进 + 尾换行）。文件缺失/JSON 坏/pipeline throw
 // → stderr + exit(1)（fail-fast，无 env 兜底）。
+// REQ-2026-039 T3：--write 落库后按三键补缺 JUDGMENT 挂链（挂链写失败同样
+// 非零退出报阻，判定行落库不回滚）；dry-run 只打印将补链清单零写入。
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { STANDARDS_SEED_PATH, TECH_REQ_SEED_PATH } from "./seed-paths";
+import {
+  OBJECT_STANDARDS_LINK_SEED_PATH,
+  STANDARDS_SEED_PATH,
+  TECH_REQ_SEED_PATH,
+} from "./seed-paths";
 import {
   runTechReqPipeline,
   type StandardsSeedRow,
 } from "../src/lib/standard-gen/tech-req-pipeline";
+import {
+  collectLinkPairs,
+  ensureObjectStandardLinks,
+  writeRowsThenMaintainLinks,
+  type ObjectStandardLinkRow,
+} from "../src/lib/standard-gen/object-standards-links";
 import type {
   TechReqCandidate,
   TechReqSeedRow,
@@ -65,6 +77,11 @@ const workDir = resolve(repoRoot, "_work");
 const candidates = readJson<TechReqCandidate[]>(candidatesPath, "candidates");
 const currentRows = readJson<TechReqSeedRow[]>(techReqSeedPath, "技术要求种子");
 const standards = readJson<StandardsSeedRow[]>(standardsSeedPath, "标准种子");
+// REQ-2026-039 T3：挂链种子只读腿（--write 后按三键补缺 JUDGMENT 链）
+const objectStandardLinks = readJson<ObjectStandardLinkRow[]>(
+  OBJECT_STANDARDS_LINK_SEED_PATH,
+  "挂链种子",
+);
 
 let result: {
   rows: TechReqSeedRow[];
@@ -89,6 +106,15 @@ try {
 
 const { rows, report, accepted } = result;
 
+// REQ-2026-039 T3：挂链维护计划——对落库全行 (object, judgment_standard_code)
+// 三键补缺 JUDGMENT 链（幂等 append-only）。dry-run 只打印将补链清单零写入；
+// --write 落库后执行（下方 write 分支经 writeRowsThenMaintainLinks）。
+const linkPlan = ensureObjectStandardLinks(
+  objectStandardLinks,
+  collectLinkPairs(rows, "judgment_standard_code"),
+  "JUDGMENT",
+);
+
 const reportMd = [
   "# tech-req:import 机械门报告",
   "",
@@ -101,6 +127,7 @@ const reportMd = [
   `- retired(superseded 退役): ${report.retired}`,
   `- rejected: ${report.rejected.length}`,
   `- mode: ${write ? "WRITE（种子已回写）" : "DRY-RUN（种子未改）"}`,
+  `- 挂链维护(JUDGMENT): 将补 ${linkPlan.added} 条 / 三键已在 ${linkPlan.skipped} 条`,
   "",
   "## 拒收明细",
   "",
@@ -111,6 +138,16 @@ const reportMd = [
         (r) => `| ${r.key} | ${r.reason} | ${r.detail.replace(/\|/g, "\\|")} |`,
       )
     : ["| - | - | （无拒收） |"]),
+  "",
+  "## 挂链维护（JUDGMENT 将补链清单）",
+  "",
+  ...(linkPlan.addedPairs.length
+    ? [
+        "| inspection_object_code | inspection_standard_code |",
+        "|---|---|",
+        ...linkPlan.addedPairs.map(([o, s]) => `| ${o} | ${s.replace(/\|/g, "\\|")} |`),
+      ]
+    : ["（无缺链，三键全在）"]),
   "",
 ].join("\n");
 
@@ -124,10 +161,36 @@ writeFileSync(
 
 console.log(reportMd);
 console.log(
-  `mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length}`,
+  `mode=${write ? "WRITE" : "DRY-RUN"} acceptedNew=${report.acceptedNew} skippedExisting=${report.skippedExisting} medCount=${report.medCount} retired=${report.retired} rejected=${report.rejected.length} linkAdd=${linkPlan.added} linkSkip=${linkPlan.skipped}`,
 );
 
 if (write) {
-  writeFileSync(techReqSeedPath, `${JSON.stringify(rows, null, 2)}\n`, "utf-8");
-  console.log(`种子已回写: ${techReqSeedPath}`);
+  // REQ-2026-039 T3：先落判定行，再按三键补缺 JUDGMENT 挂链（幂等 append-only）。
+  // 挂链写失败 → 非零退出报阻（判定行已落库不回滚，fail-fast 禁静默吞）。
+  try {
+    const linkResult = writeRowsThenMaintainLinks({
+      writtenRows: rows,
+      stdField: "judgment_standard_code",
+      links: objectStandardLinks,
+      role: "JUDGMENT",
+      writeRows: () => {
+        writeFileSync(techReqSeedPath, `${JSON.stringify(rows, null, 2)}\n`, "utf-8");
+      },
+      writeLinks: (next) => {
+        writeFileSync(
+          OBJECT_STANDARDS_LINK_SEED_PATH,
+          `${JSON.stringify(next, null, 2)}\n`,
+          "utf-8",
+        );
+      },
+    });
+    console.log(`种子已回写: ${techReqSeedPath}`);
+    if (linkResult.added > 0) {
+      console.log(`挂链种子已回写: ${OBJECT_STANDARDS_LINK_SEED_PATH}`);
+    }
+  } catch (e) {
+    fail(
+      `挂链补链失败（判定行已落库不回滚，按 REQ-2026-039 fail-fast 报阻）: ${String(e)}`,
+    );
+  }
 }

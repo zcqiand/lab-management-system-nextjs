@@ -29,6 +29,12 @@ export const CALC_SEED_PATH = resolve(
   "seeds",
   "inspection_calculation_methods.json",
 );
+/** 项目↔标准挂链种子（REQ-2026-039 T3 导入管线挂链维护：--write 落库后补缺追加） */
+export const OBJECT_STANDARDS_LINK_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_object_standards.json",
+);
 export const IFACE_SEED_PATH = resolve(
   SHARED_ROOT,
   "seeds",
