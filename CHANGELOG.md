@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **账 6 三部解禁批（TB 10424-2018 / TB∕T 3275-2018）tech_req +35**——
+  抽取端 `_work/import-tb-jtg-tech-req.py`（锚自审计 38 锚逐字命中 dump，5 锚
+  引文复用一行多档）→ dry-run 35/0/0 零旗标（38 candidates 中 3 conditions
+  变体行被 limitKey 批内互吞，挂账 31）→ 守卫先行：cement/rebar 两计数断言
+  441 L4 真红（预测差 16/19 实拆 15/20 回改守卫——skip 三行归属按后到弃先到
+  复核）→ --write → phase --to green 正门消费。**新定性面**：JTG 3420-2020
+  实测 137 块=纯试验方法规程（T 05xx 集）零 tech_req 面，calc 公式转录归账 1
+  专门批（账 32）；TB/T 3275 表6/表8 OCR 质量显著优于 10424（表头档位序可读，
+  grade 分档行以此为主锚）；「<」界符行全挂账 30（管线 COMPARISONS 与判定端
+  cement-strength.ts 均无 "<" 枚举——枚举扩展批四处同步另立，本批未放宽）。
+  挂账 27-32 全录 shared 仓同批段。tests/seeds 73/73 绿；seed:check clean；
+  DB 探针全对；双门绿。
+
 - feat(standard-gen): **批AG 骨料组批首行导入（GB/T 14685 粗骨料表观密度）**——
   tech_req 单行：OBJ-SP01-P3-粗骨料 × IP-0177 ≥2600 kg/m³（14685 §6.7 pg=10
   prose 干净面，expression "≥2600"，全类别统一限值；OCR 上标³误读为²，单位取

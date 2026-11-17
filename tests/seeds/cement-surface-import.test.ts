@@ -1469,8 +1469,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 2015-2017")).toBe(9);
   });
 
-  it("row counts per standard pinned; tech-req total 406 (284 + 129 rebar − 8 hitchfix + 批AG 骨料单行)", () => {
-    expect(techReqs.length).toBe(406);
+  it("row counts per standard pinned; tech-req total 441 (406 + 三部批 35: TB 10424 ×16 + TB∕T 3275 ×19)", () => {
+    expect(techReqs.length).toBe(441);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
@@ -1487,6 +1487,9 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 50081-2019")).toBe(1);
     expect(countFor("GB/T 50082-2009")).toBe(1);
     expect(countFor("JTG 3430-2020")).toBe(3);
+    // 账 6 三部批（2026-11-17）：10424 细 10 + 粗 5（冻融吸水率被 limitKey 吞）；3275 细 12 + 粗 8（冻融吸水率/预应力坚固性同吞）
+    expect(countFor("TB 10424-2018")).toBe(15);
+    expect(countFor("TB∕T 3275-2018")).toBe(20); // 全角 U+2215 码形对齐字典与挂链
   });
 
   it("zero-drift anchors: existing rows deep-equal pre-batch snapshots", () => {
