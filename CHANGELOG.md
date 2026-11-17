@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- fix(inspection-capability): **界面标题与内容一致化断言面同步（seeds 本体改动在 shared，见 shared CHANGELOG 同日段）**——
+  reportNamePreview.dom.test.tsx 标题序列断言：剔「+」陈尾（「断后伸长率+
+  最大力总伸长率」→「断后伸长率」、「强屈比+超强比」→「强屈比」）；强屈比
+  改名后与卡内列头同串双命中 → getAllByText[0] 取文档序首个（=卡头）。
+  TDD 正路：测试先红（L4 落 red.json）→ shared 种子三行换版 → 3/3 绿 →
+  phase --to green（红灯证据有效，无 --force）。断裂位置并入 connection-
+  tensile 表格 select 列：键/存储形状不变，nextjs 消费面（algorithms/
+  rebar-mechanics/报表模板 srecord 源）零改动。
+
 - fix(inspection-capability): **预览弹窗标题名称与码分离 + 参数界面段按检测参数排序（2026-11-18 用户裁定）**——
   标题「预览 — 钢筋力学性能RN-102-1」名称与码连排不合规 → `预览 —
   {name}（{code}）` 分离形状（删原 ml-2 font-mono 码 span）；参数界面段

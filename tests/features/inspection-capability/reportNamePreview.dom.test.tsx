@@ -90,18 +90,21 @@ describe("ReportNameList 界面预览", () => {
       ).toBeInTheDocument();
       // 2026-11-18 用户裁定③：参数界面段按检测参数排序（参数 sort_order 升序，
       // 码次序兜底）。期望序列=种子 join 实况（9 参数全有界面）：
+      // 2026-11-18 用户裁定②补：名剔「+」陈尾（Agt/超强比半已拆分出卡，
+      // 标题与内容一致）；强屈比改名后与卡内列头「强屈比」同串双命中 →
+      // getAllByText[0] 取文档序首个（=卡头，卡头在表格前）
       const titles = [
         "钢筋力学性能屈服强度",
         "钢筋力学性能抗拉强度",
         "最大力总伸长率界面",
-        "断后伸长率+最大力总伸长率",
+        "断后伸长率",
         "反向弯曲",
         "重量偏差(%)",
         "弯曲性能",
-        "强屈比+超强比",
+        "强屈比",
         "超强比界面",
       ];
-      const els = titles.map((t) => within(dialog).getByText(t));
+      const els = titles.map((t) => within(dialog).getAllByText(t)[0]);
       for (let i = 1; i < els.length; i++) {
         const prev = els[i - 1];
         const next = els[i];
