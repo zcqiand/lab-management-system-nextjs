@@ -203,13 +203,10 @@ export function ReportNamePreviewModal({
   );
 }
 
-/** 单张界面卡：码 · vN 头（名称在渲染器内参数名已见，避免同串双命中）+ 只读渲染面 */
+/** 单张界面卡（2026-11-18 用户裁定：外层壳 code · vN 头+外框摘除，只留内层界面卡） */
 function InterfaceCard({ row }: { row: InterfaceRow }) {
   return (
-    <div className="border rounded p-3 mb-3 space-y-2">
-      <div className="text-sm font-medium font-mono text-gray-600">
-        {row.code} · v{row.version ?? 1}
-      </div>
+    <div className="mb-3">
       <div className="pointer-events-none">
         <DynamicFormRenderer {...buildPreviewProps(row)} />
       </div>

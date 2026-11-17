@@ -73,10 +73,13 @@ describe("ReportNameList 界面预览", () => {
       // 两段堆叠：样品界面段 + 参数界面段（弹窗先渲染加载态，段标题等链路完成）
       await within(dialog).findByText("样品界面");
       await within(dialog).findByText("参数界面");
-      // 样品界面卡：sri-rebar-mech（种子 5 行 report-name-interface-links 唯一挂 RN-102-1）
+      // 样品界面卡：sri-rebar-mech（种子 5 行 report-name-interface-links 唯一挂
+      // RN-102-1）。2026-11-18 用户裁定：外层壳（code · vN 头 + 外框）摘除，只留
+      // 内层界面卡——断言改为内层卡标题（界面名）+ 外层壳代码串不再渲染
       await waitFor(() => {
-        expect(within(dialog).getByText(/sri-rebar-mech/)).toBeInTheDocument();
+        expect(within(dialog).getByText("钢筋原材样品扩展属性")).toBeInTheDocument();
       });
+      expect(within(dialog).queryByText(/sri-rebar-mech/)).not.toBeInTheDocument();
       // 参数界面卡：RN-102-1 9 参数全有界面（种子 param-interface-links 全覆盖），
       // 至少渲染出屈服强度卡
       await waitFor(() => {

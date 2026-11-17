@@ -39,6 +39,13 @@
   findByText→within(dialog).findByText / 详情端点缺失改列表 join /
   卡头 name 与渲染器内参数名同串双命中——卡头改 `code · vN` 纯 font-mono）。
   直跑 vitest 3/3 绿 + 全门 exit 0。
+- fix(inspection-capability): **预览弹窗摘外层壳（2026-11-18 用户裁定：两层只留内层）**——
+  InterfaceCard 删 `code · vN` 头 + 外框（border/rounded/p-3），只留内层
+  DynamicFormRenderer 界面卡（渲染器自带卡头=界面名+未评定徽标），卡片间
+  仅 mb-3 间距；样品界面段断言改内层卡标题（钢筋原材样品扩展属性）+
+  外层壳代码串（sri-rebar-mech）不再渲染的反向断言钉死。TDD：测试改形
+  真红 → gate L4 取证 → phase --to green → 实现，直跑 3/3 + 全门 exit 0
+  （136/136 测试文件）。
 
 - refactor(standard-gen): **specimen_count 归属迁移 Phase 3——A 档源改语料锚直读 + calc 面全链摘除**——
   装配器：InterfaceCandidate 删 specimenCount 加 `count?`，rowsOrThrow/countOrThrow
