@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 // REF src/features/inspection-capability/CalculationMethodList.tsx 移植。
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数。
 // 计算方法主键是 (inspectionObjectCode, inspectionParameterCode) 复合键而非 id：
@@ -76,6 +76,12 @@ export function CalculationMethodList() {
   const [listVersion, setListVersion] = useState(0);
   // 标准旁统计数量（与技术要求页同款：obj|std → 条数，增删改后 reloadList 联动重算）
   const [stdCounts, setStdCounts] = useState<Record<string, number>>({});
+  // 检测参数列显示名称（2026-11-17 用户裁）：行内 parameterName 后端常缺省，
+  // 字典映射兜底先行，最后回退码——TechnicalRequirementList 2026-11-11 先例同款
+  const paramNameById = useMemo(
+    () => new Map(params.map((p) => [p.code, p.name])),
+    [params],
+  );
 
   // 计数：增删改后 reloadSignal（listVersion）联动重算
   useEffect(() => {
@@ -239,7 +245,10 @@ export function CalculationMethodList() {
             key: "inspectionParameterCode",
             label: "检测参数",
             width: "w-32",
-            render: (it) => it.parameterName ?? it.inspectionParameterCode,
+            render: (it) =>
+              paramNameById.get(it.inspectionParameterCode) ??
+              it.parameterName ??
+              it.inspectionParameterCode,
           },
           { key: "spec", label: "规格", width: "w-24" },
           { key: "model", label: "型号", width: "w-20" },
@@ -247,13 +256,15 @@ export function CalculationMethodList() {
           { key: "grade", label: "等级", width: "w-16" },
           { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
           {
+            // 列头正名（2026-11-17 用户报「上限/下限不对」）：这两列是从技术要求页
+            // 拷贝时的 label 残留——上限列实渲染 ×试件数量、下限列实渲染备注
             key: "specimenCount",
-            label: "上限",
-            width: "w-16",
+            label: "试件数量",
+            width: "w-20",
             align: "right",
             render: (it) => "×" + it.specimenCount,
           },
-          { key: "remark", label: "下限", width: "w-24" },
+          { key: "remark", label: "备注", width: "w-24" },
         ]}
         reloadSignal={listVersion}
         selectedStandard={selectedStandard}

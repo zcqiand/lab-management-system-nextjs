@@ -3,10 +3,10 @@
   "project": "lab-management-system-nextjs",
   "functions": {
     "modules": 7,
-    "features": 26,
-    "items": 160
+    "features": 27,
+    "items": 167
   },
-  "warnings_total": 172,
+  "warnings_total": 186,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F01.I01",
@@ -31,7 +31,14 @@
       "M06.F05.I03",
       "M06.F06.I03",
       "M06.F07.I03",
-      "M06.F08.I03"
+      "M06.F08.I03",
+      "M06.F09.I01",
+      "M06.F09.I02",
+      "M06.F09.I03",
+      "M06.F09.I04",
+      "M06.F09.I05",
+      "M06.F09.I06",
+      "M06.F09.I07"
     ],
     "已上线但无测试引用": [
       "M03.F02.I05",
@@ -167,7 +174,14 @@
       "M06.F08.I03",
       "M06.F08.I04",
       "M06.F08.I05",
-      "M06.F08.I06"
+      "M06.F08.I06",
+      "M06.F09.I01",
+      "M06.F09.I02",
+      "M06.F09.I03",
+      "M06.F09.I04",
+      "M06.F09.I05",
+      "M06.F09.I06",
+      "M06.F09.I07"
     ],
     "开发中但无需求文档引用": [
       "M01.F04.I03",
@@ -2709,9 +2723,110 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::行预览按钮开只读预览弹窗（挂 I06 data-fn）",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12381 (annot)"
       ],
+      "entry": []
+    },
+    "M06.F09.I01": {
+      "name": "界面列表",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::列表渲染标题 + sri-* fixtures 行穿透（shared 种子 5 行）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1238 (annot)"
+      ],
       "entry": [
-        "src/features/inspection-capability/ParamInterfacePreviewModal.tsx"
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
       ]
+    },
+    "M06.F09.I02": {
+      "name": "界面详情",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2412 (annot)"
+      ],
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
+    },
+    "M06.F09.I03": {
+      "name": "创建界面",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建按钮开弹窗：编码/界面名称/描述字段齐备",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:978 (annot)"
+      ],
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
+    },
+    "M06.F09.I04": {
+      "name": "更新界面",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行编辑按钮开弹窗（编辑态，data-fn 挂 I04）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2154 (annot)"
+      ],
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
+    },
+    "M06.F09.I05": {
+      "name": "删除界面",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行删除按钮存在（删除保护：被关联时后端级联/拒绝 → error 提示）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2849 (annot)"
+      ],
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
+    },
+    "M06.F09.I06": {
+      "name": "报告名称↔界面 link",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::编辑弹窗「关联报告名称」页签可达：既有 RN-102-* 链接行可见 + 移除按钮（unlink 语义）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3508 (annot)"
+      ],
+      "entry": [
+        "src/features/inspection-capability/SpecimenInterfaceList.tsx"
+      ]
+    },
+    "M06.F09.I07": {
+      "name": "报告名称↔界面 unlink",
+      "status": "已上线",
+      "type": "接口",
+      "requirements": [],
+      "flows": [],
+      "designs": [],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::编辑弹窗「关联报告名称」页签可达：既有 RN-102-* 链接行可见 + 移除按钮（unlink 语义）",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4464 (annot)"
+      ],
+      "entry": []
     }
   }
 }

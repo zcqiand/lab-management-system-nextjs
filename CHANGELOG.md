@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- fix(inspection-capability): **计算方法列表三列修复（2026-11-17 用户三点）**——
+  ①检测参数列显示参数名称：行内 `parameterName` 后端常缺省（显示码），改
+  `paramNameById` 字典映射兜底先行 → 行内名 → 码三级回退（TechnicalRequirementList
+  2026-11-11 先例同款）；②「上限/下限」两列正名「试件数量」「备注」——纯技术要求页
+  拷贝 label 残留（上限列实渲染 ×试件数量、下限列实渲染备注），列 key/render 零改；
+  ③试件数量字段**保留不删**（用户问「没用就删」——实查 DynamicFormRenderer/
+  DataEntryPage 以 `calcRule?.specimenCount` 驱动录入端试件组数，载重字段）。
+  TDD 全流程：列断言 dom 测试 +1 文件 2 用例 → gate --only L4 真红取证（同时
+  清偿徽标批未走取证通道欠账）→ phase --to green 正门消费 → 改实现 4/4 绿。
+
 - feat(inspection-capability): **计算方法页标准旁统计数量徽标（参考技术要求页同款）**——
   CalculationMethodList 增 stdCounts（list 全量行按 obj|testingStandardCode 聚合，
   reloadList 联动重算）传 `standardCounts`；树组件 TwoLevelObjectStandardTree 增
