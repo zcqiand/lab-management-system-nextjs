@@ -1,23 +1,23 @@
 {
-  "current_task": "报告名称界面预览功能收官（feat 已交，全门 exit 0）——下批：加载态统一修复（用户原话：很多页面加载中只有文字没有图片）",
+  "current_task": "加载态统一补 spinner 批收官（InlineLoading 组件 + 9 文件 13 处替换，全门 exit 0）——两批（预览 + 加载态）均已交",
   "done": [
-    "报告名称界面预览功能全链：入口=ReportNameList 操作列 编辑→预览→删除（用户裁定）；ReportNamePreviewModal 上下两段堆叠（样品界面段 + 参数界面段），DynamicFormRenderer 只读渲染（buildPreviewProps mock 样品）；零后端改动（hub 无 GET /:code 详情端点 → 列表全量回显客户端 join）；data-fn 复用 M06.F09.I02（SpecimenInterfaceList 预览同款先例，不动 shared 树）；TDD 真红→green 正门出红→实现 3 轮迭代（时序/详情端点缺失/同串双命中）；直跑 3/3 绿 + 全门 exit 0",
-    "预览批共两笔：feat(report-names) 主批 + chore(state) 收官交接（本 commit）",
-    "前批（Phase 3 删列）已收官：nextjs 2a740d6+e28b8f9+d3b09c1 / shared a7b8b0c+85028fb，双门 exit 0"
+    "报告名称界面预览功能（feat 737ae12 + chore state b6239c1）：操作列 编辑→预览→删除；弹窗样品界面段+参数界面段两段堆叠；零后端改动（列表全量回显客户端 join）；data-fn 复用 M06.F09.I02；全门 exit 0",
+    "加载态统一补 spinner（2026-11-17 用户需求）：新建 InlineLoading（src/components/app/inline-loading.tsx，Loader2 animate-spin + role=status + 「加载中...」文字，className 透传）；替换 9 文件 13 处裸文字（FlowStagePage/ReceiptDetail/ReceiptFormModal×2/SampleList/SampleManagerModal×3/CalculationMethodList×2/ReportNamePreviewModal/AssociationManager/TwoLevelObjectStandardTree×2/TechnicalRequirementList×3）；文字保留三点形状=16 个既有门控测试断言面零改动；TDD 组件锚测试 2 用例先红 → gate L4 真红 → phase --to green → 实现；L1 prettier 修形 11 文件后全门 exit 0（136/136 测试文件）"
   ],
-  "next": "①加载态统一修复批（用户原话：目前很多页面加载中只有文字没有图片，请修复）——裸「加载中...」文字散布 9 文件 13 处（FlowStagePage/ReceiptDetail/ReceiptFormModal×2/SampleList/SampleManagerModal×3/CalculationMethodList×2/ReportNamePreviewModal/AssociationManager/TwoLevelObjectStandardTree/TechnicalRequirementList×3——grep 实况见本文件 done[0] 文件清单），统一换带 spinner 的加载态；PageLoading（components/app/page-loading.tsx）是整页级（py-24 大块），这些多是行内/下拉区/弹窗内小块——需定形态：复用 PageLoading 不合身，应新建 InlineLoading 小组件（Loader2 animate-spin + 「加载中...」文字，文字保留则 16 个既有测试文件的「加载中」断言面零改动），先 Skill(brainstorming) 快对齐形态还是直接做待分诊；②react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG）③IP-0003/IP-0056 新旧重复裁定",
+  "next": "①react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG；本批 InlineLoading 加载态换装也可一并回放）②IP-0003/IP-0056 新旧重复裁定③suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）",
   "open_questions": [
-    "加载态批形态未对齐（InlineLoading 新组件 vs 直接各处补 spinner；范围=9 文件 13 处是否全改）——brainstorming 首题",
+    "react/vue 镜像批范围裁定（是否并入加载态换装回放）",
     "IP-0003/IP-0056 退役还是补卡（与 IP-0555~0558 家族重复，待人裁）",
-    "suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）"
+    "maintenance.dom 测试 stderr 连刷 Encountered two children with the same key（tr-OBJ-* 复合键撞）——测试 stderr 警告不断言不红，疑似种子同键行重复，归因未查（本批前已存在）"
   ],
   "dont": [
-    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（Phase 3 L3 红 TS18048/TS2322 指纹）",
-    "pull-schema.sh 顺序缺陷：step2 prettier 先于 step3 fix-pulled-schema——TEXT DEFAULT '' 空串 .default(') 会让 prettier 语法错中断；修法=手动 node scripts/fix-pulled-schema.mjs + prettier --write（unused table 回调修复是幂等补跑项）",
-    "phase lock 修旧测试场景：改后即绿、红证据不可再生 → phase.py --to green --force 新写测试场景不适用（本批新测试正常走真红正门）；echo yes | 管道喂确认、AskUserQuestion 拿批准在先",
-    "gate 复合命令含 || 会被 pre_bash_guard 误拦（写 scripts/ 嫌疑假阳性）；重定向到 _work 也拦——直接跑不重定向最稳",
-    "弹窗/异步加载态断言：弹窗先渲染加载态再出内容——段标题断言必须 within(dialog).findByText 等加载完成，getByText 同步断言会红（预览批 T2/T3 先例）",
-    "同串双命中指纹：卡头 name 与 DynamicFormRenderer 内参数名同串 → getByText(/X/) multiple elements——卡头去 name 只留 code · vN（预览批 InterfaceCard 先例）",
+    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（Phase 3 指纹）",
+    "phase lock 新写测试正路：写测试 → gate --only L4 真红（落 red.json）→ phase.py --to green → 写实现；echo yes | 管道喂确认仅限 --force 人批场景",
+    "gate 后台跑带 `; echo EXIT=$?` 时 echo 会把 exit code 抹成 0——定性看输出尾部 [FAIL]/[PASS] 与 GATE_EXIT 行",
+    "gate 复合命令含 || 或重定向会被 pre_bash_guard 误拦——直接跑不重定向最稳",
+    "弹窗/异步加载态断言：within(dialog).findByText 等加载完成，getByText 同步断言会红；卡头 name 与渲染器内参数名同串双命中——卡头去 name 只留 code · vN",
+    "新组件 import 后必跑 prettier（L1 会红 11 文件那种面）——npx prettier --write src tests 收尾",
+    "hub 无 GET /:code 详情端点——界面真身走列表全量回显客户端 join（BIG pageSize=10000）",
     "钢筋族界面是 table+rows 不是 series+count；calc 种子行 snake_case 键",
     "L4 隔离复跑与全门套件成员数可差（gate 注入 env 面）——败因看 gate.log 全文别只看 tail"
   ]

@@ -2751,10 +2751,14 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::RN-101 点预览：样品界面段空态占位 + 参数界面段部分覆盖（9/16 有卡，缺卡提示）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::RN-102-1 点预览开弹窗：样品界面段（sri-rebar-mech）+ 参数界面段（9 张卡）两段堆叠",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::操作列「编辑」旁出现「预览」按钮（data-fn=M06.F09.I02，列序 编辑→预览→删除）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2412 (annot)"
       ],
       "entry": [
+        "src/features/inspection-capability/ReportNameList.tsx",
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
       ]
     },
