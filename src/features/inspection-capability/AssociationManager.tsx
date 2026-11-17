@@ -26,6 +26,7 @@ import {
 } from "@/api/endpoints/param-interfaces/param-interfaces";
 import {
   reportNamesLinkObjectReportName,
+  reportNamesListReportNames,
   reportNamesLinkReportNameParameter,
   reportNamesLinkReportNameStandard,
   reportNamesListObjectReportNameLinks,
@@ -35,6 +36,11 @@ import {
   reportNamesUnlinkReportNameParameter,
   reportNamesUnlinkReportNameStandard,
 } from "@/api/endpoints/report-names/report-names";
+import {
+  reportNameInterfacesLinkReportNameInterface,
+  reportNameInterfacesListReportNameInterfaceLinks,
+  reportNameInterfacesUnlinkReportNameInterface,
+} from "@/api/endpoints/report-name-interfaces/report-name-interfaces";
 import type {
   InspectionDictionaryListObjectParameterLinksParams,
   InspectionDictionaryListObjectStandardLinksParams,
@@ -46,6 +52,9 @@ import type {
   ObjectStandardLink,
   ParamInterfaceLink,
   ParamInterfacesUnlinkParamInterfaceBody,
+  ReportNameInterfaceLink,
+  ReportNameInterfacesListReportNameInterfaceLinksParams,
+  ReportNameInterfacesUnlinkReportNameInterfaceBody,
   ReportNameParameterLink,
   ReportNameStandardLink,
   ReportNamesListObjectReportNameLinksParams,
@@ -151,6 +160,23 @@ const JUNCTION_API: Record<
         p as unknown as ParamInterfacesUnlinkParamInterfaceBody,
       ),
   },
+  // 样品界面↔报告名称（M06.F09.I06/I07）——SpecimenInterfaceList「关联报告名称」页签用
+  "/inspection-report-name-interfaces": {
+    list: (parentCode) =>
+      reportNameInterfacesListReportNameInterfaceLinks({
+        reportNameInterfaceCode: parentCode,
+      } satisfies ReportNameInterfacesListReportNameInterfaceLinksParams).then(
+        (r) => (r.items ?? []) as unknown as Row[],
+      ),
+    add: (p) =>
+      reportNameInterfacesLinkReportNameInterface(
+        p as unknown as ReportNameInterfaceLink,
+      ),
+    remove: (p) =>
+      reportNameInterfacesUnlinkReportNameInterface(
+        p as unknown as ReportNameInterfacesUnlinkReportNameInterfaceBody,
+      ),
+  },
   // 标准↔参数——InspectionCapabilityFormModal「关联检测标准→关联检测参数」页签用
   //（M06.F04.I04；2026-11-16 修复：JUNCTION_API 漏登记此键 → live 红条「未知关联端点」）
   "/inspection-standard-parameters": {
@@ -179,6 +205,11 @@ const MASTER_LIST: Record<string, () => Promise<Row[]>> = {
     ),
   "/inspection-parameters": () =>
     inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }).then(
+      (r) => (r.items ?? []) as unknown as Row[],
+    ),
+  // 报告名称主表——样品界面「关联报告名称」页签 target 下拉（REQ-2026-042）
+  "/report-names": () =>
+    reportNamesListReportNames({ page: 1, pageSize: 1000 }).then(
       (r) => (r.items ?? []) as unknown as Row[],
     ),
 };

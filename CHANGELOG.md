@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- feat(ui): **REQ-2026-042 样品界面维护页 + 菜单接线（T3 前端面）**——形状照
+  ParamInterfaceList（M06.F08），消费既有 M06.F09 端点（/api/report-name-interfaces
+  全套后端已上线，零端点新增→contract-test 零同步）。四件：①`SpecimenInterfaceList.tsx`
+  新建（列表+2 页签编辑弹窗+录入卡预览；锚点挂 M06.F09.I01-I07 树位：I01 容器/
+  I02 预览=详情语义/I03 新建/I04 编辑/I05 删除/I06 关联报告名称页签/Associa­tionManager
+  内移除=I07 语义）+ 路由 `src/app/(console)/specimen-interfaces/page.tsx`；②
+  `AssociationManager` 两处注册表扩面（JUNCTION_API `/inspection-report-name-interfaces`
+  + MASTER_LIST `/report-names`）——样品界面「关联报告名称」页签 target 下拉供货；
+  ③`ParamInterfacePreviewModal` 泛化可选 fnId/label（缺省=原 F08 形状，既有调用方
+  零变化）；④dom 测试 hub：tests/helpers/seed.ts 加 report-name-interfaces 两张表
+  （GET wrapDict+薄 CRUD+links dup 400/linkDelete；vendor canned 数组为空，hub 直读
+  shared/seeds sri-*/RN-102-*）。TDD：先红（组件缺失 import 失败 → phase lock 正门
+  L3 取证 → phase.py --to green 出红区）后绿（6/6）。菜单面（saas 种子 028 行 +
+  基础数据组九项 sortOrder 重排 + 021 path 修正）见 saas shared CHANGELOG 同日条；
+  码表清洗（删 25 改名 13）见 lab shared CHANGELOG 同日条。
+
 - chore(db): **REQ-2026-041 报告名称挂链洗链消费面收官（T-3，零代码零测试改动）**——
   shared 洗链详单见 shared CHANGELOG 同日条（终态 92 行 T64/J28；shared
   78b1750+dd6eaf2）。本仓四件：①`seed:db --reset` 全量重浇 lab_dev（洗链含删行）

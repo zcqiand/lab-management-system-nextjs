@@ -6,17 +6,17 @@
   "passed": false,
   "partial": true,
   "ran": [
-    "L4"
+    "L3"
   ],
-  "checked_at": "2026-11-17T02:24:45+0800",
+  "checked_at": "2026-11-17T11:13:36+0800",
   "gates": [
     {
-      "level": "L4",
-      "name": "测试",
+      "level": "L3",
+      "name": "类型",
       "passed": false,
-      "returncode": 1,
-      "duration_s": 31.921,
-      "output": "[INFO][gate-inject] DATABASE_URL <- L4_DB_INJECT_REPOS 表驱动通道（lab_test @ 127.0.0.1:54321，镜像 db-env.sh）\n[INFO][gate-inject] LAB_JWT_SECRET <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_JWT_ISSUER <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_JWT_TTL_SECONDS <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_JWT_REFRESH_TTL_SECONDS <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] NEXT_PUBLIC_API_BASE_URL <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] NEXT_PUBLIC_API_MODE <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_IDP_URL <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_UI_BASE_URL <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] NEXT_PUBLIC_SAAS_BASE_URL <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] NEXT_PUBLIC_SAAS_OAUTH_CLIENT_ID <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] NEXT_PUBLIC_LAB_APP_CODE <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_SAAS_SERVICE_USER <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_SAAS_SERVICE_PASSWORD <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_SAAS_SERVICE_CLIENT_ID <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_SAAS_CLIENT_ID <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_OAUTH_CLIENT_ID <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_OAUTH_CLIENT_SECRET <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_TENANT_ID <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] SAAS_OAUTH_SCOPE <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] PG_HOST <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] PG_PORT <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] PG_USER <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] PG_DATABASE <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] LAB_CORS_ALLOWED_ORIGINS <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] WEAVIATE_URL <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] WEAVIATE_API_KEY <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\n[INFO][gate-inject] WEAVIATE_COLLECTION <- lab-management-system-nextjs/.env.test（通用通道，调用方未设）\nRUN  v4.1.11 D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs\n\n ❯ |jsdom| tests/features/samples/sampleStore.dom.test.ts (12 tests | 1 failed) 986ms\n     ✓ fetchSamples 成功 113ms\n     ✓ fetchSamples keyword 搜索 22ms\n     ✓ fetchSamples status 过滤 20ms\n     × 初始状态 20ms\n     ✓ fetchSamples 网络错误后 error 填充 21ms\n     ✓ createSample 成功后追加到 list 41ms\n     ✓ createSample 失败后 error 填充 36ms\n     ✓ updateSample 成功后 list 中对应项更新 25ms\n     ✓ updateSample 不存在时 error 填充 26ms\n     ✓ deleteSample 成功后从 list 移除 31ms\n     ✓ deleteSample 不存在时 error 填充 18ms\n     ✓ clearError 清除 error 26ms\n ❯ |jsdom| tests/features/receipts/receiptStore.dom.test.ts (13 tests | 1 failed) 1008ms\n     × 初始状态 41ms\n     ✓ fetchReceipts 成功 87ms\n     ✓ fetchReceipts 支持 keyword 搜索 28ms\n     ✓ fetchReceipts 支持 categoryCode 过滤 19ms\n     ✓ fetchReceipts 空列表场景 18ms\n     ✓ fetchReceipts 网络错误 17ms\n     ✓ createReceipt 成功 60ms\n     ✓ createReceipt 失败 27ms\n     ✓ updateReceipt 成功 28ms\n     ✓ updateReceipt 不存在时 upsert 由 msw 404 → error（REF 语义差异见任务报告） 23ms\n     ✓ deleteReceipt 成功 23ms\n     ✓ deleteReceipt 不存在 28ms\n     ✓ clearError 43ms\n ❯ |jsdom| tests/features/receipts/ReceiptFormModal.dom.test.tsx (4 tests | 1 failed) 1983ms\n     ✓ 缺省显示 无（none），可选 双倍复验 / 原样复验 211ms\n     ✓ 选 双倍复验 后提交，onSubmit values.retestMode = double 221ms\n     ✓ 编辑模式回填 initialValues.retestMode = original 60ms\n     × 来源（报"
+      "returncode": 2,
+      "duration_s": 10.531,
+      "output": "tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx(11,39): error TS2307: Cannot find module '@/features/inspection-capability/SpecimenInterfaceList' or its corresponding type declarations."
     }
   ]
 }

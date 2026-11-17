@@ -48,6 +48,8 @@ import type {
   ObjectStandardLink,
   ParamInterface,
   ParamInterfaceLink,
+  ReportNameInterface,
+  ReportNameInterfaceLink,
   ReportNameParameterLink,
   ReportNameStandardLink,
   Sample,
@@ -109,6 +111,14 @@ const inspectionCalculationMethods = seedOf<CalculationMethod>(
 const technicalRequirements = seedOf<TechnicalRequirement>(
   "inspection_technical_requirements",
 );
+// REQ-2026-042：样品界面（M06.F09）hub 两张表（vendor canned 数组为空，
+// B1 唯一源语义 = hub 直读 shared/seeds sri-* 行）
+const reportNameInterfaces = seedOf<ReportNameInterface>(
+  "inspection_report_name_interfaces",
+);
+const reportNameInterfaceLinks = seedOf<ReportNameInterfaceLink>(
+  "inspection_report_name_interface_links",
+);
 // seedParamInterfaces 会清空重灌这两张表，JSON 别名须独立副本（同数组别名=自噬：
 // length=0 后 piRows 同步变空）。shared 种子与旧 generated JSON 同源同内容。
 const paramInterfacesJson = seedOf<{
@@ -152,6 +162,8 @@ const SNAPSHOTTED: Array<{ arr: unknown[]; snapshot: unknown[] }> = [
   inspectionObjectReportNames,
   inspectionCalculationMethods,
   technicalRequirements,
+  reportNameInterfaces,
+  reportNameInterfaceLinks,
 ].map((arr) => ({ arr: arr as unknown[], snapshot: structuredClone(arr) }));
 
 /** 把 fixtures 恢复到模块加载时的快照（引用不变，内容重置）。 */
@@ -1237,6 +1249,97 @@ export function installShapeAdapters(server: { use: (...h: unknown[]) => void })
       arr.push(row as unknown as Record<string, unknown>);
       return HttpResponse.json(row, { status: 201 });
     }),
+
+    // ———— REQ-2026-042：样品界面（report-name-interfaces）hub 化 ————
+    // GET wrapDict + 写面照 param-interfaces hub 版薄 CRUD（POST code 必填 +
+    // 重复 400；PUT/DELETE /:code；links 复合 PK dup 400 / unlink @body linkDelete）。
+    http.get("*/api/report-name-interfaces", ({ request }) =>
+      wrapDict(
+        reportNameInterfaces as unknown as Array<Record<string, unknown>>,
+        request,
+      ),
+    ),
+    http.get("*/api/report-name-interfaces/links", ({ request }) =>
+      wrapLinks(
+        reportNameInterfaceLinks as unknown as Array<Record<string, unknown>>,
+        request,
+        {
+          reportNameCode: "reportNameCode",
+          reportNameInterfaceCode: "reportNameInterfaceCode",
+        },
+      ),
+    ),
+    http.post("*/api/report-name-interfaces", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      if (!body["code"])
+        return HttpResponse.json({ message: "code 必填" }, { status: 400 });
+      if (
+        (reportNameInterfaces as unknown as Array<{ code?: string }>).some(
+          (r) => r.code === body["code"],
+        )
+      )
+        return HttpResponse.json({ message: "界面编码已存在" }, { status: 400 });
+      const now = new Date().toISOString();
+      const row = {
+        code: body["code"],
+        name: body["name"],
+        description: body["description"] ?? "",
+        version: (body["version"] as number | undefined) ?? 1,
+        config: body["config"] ?? null,
+        createdAt: now,
+        updatedAt: now,
+      };
+      reportNameInterfaces.push(row as unknown as ReportNameInterface);
+      return HttpResponse.json(row, { status: 201 });
+    }),
+    http.put("*/api/report-name-interfaces/:code", async ({ params, request }) => {
+      const arr = reportNameInterfaces as unknown as Array<Record<string, unknown>>;
+      const row = arr.find((r) => r["code"] === params.code);
+      if (!row)
+        return HttpResponse.json(
+          { message: "ReportNameInterface not found" },
+          { status: 404 },
+        );
+      Object.assign(row, (await request.json()) as object, {
+        updatedAt: new Date().toISOString(),
+      });
+      return HttpResponse.json(row);
+    }),
+    http.delete("*/api/report-name-interfaces/:code", ({ params }) => {
+      const arr = reportNameInterfaces as unknown as Array<Record<string, unknown>>;
+      const i = arr.findIndex((r) => r["code"] === params.code);
+      if (i < 0) return HttpResponse.json({ message: "界面不存在" }, { status: 404 });
+      arr.splice(i, 1);
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post("*/api/report-name-interfaces/links", async ({ request }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      if (!body["reportNameCode"] || !body["reportNameInterfaceCode"])
+        return HttpResponse.json(
+          { message: "reportNameCode/reportNameInterfaceCode 必填" },
+          { status: 400 },
+        );
+      const arr = reportNameInterfaceLinks as unknown as Array<Record<string, unknown>>;
+      const dup = arr.some(
+        (r) =>
+          r["reportNameCode"] === body["reportNameCode"] &&
+          r["reportNameInterfaceCode"] === body["reportNameInterfaceCode"],
+      );
+      if (dup) return HttpResponse.json({ message: "关联已存在" }, { status: 400 });
+      const now = new Date().toISOString();
+      const row = {
+        reportNameCode: body["reportNameCode"],
+        reportNameInterfaceCode: body["reportNameInterfaceCode"],
+        createdAt: now,
+        updatedAt: now,
+      };
+      arr.push(row);
+      return HttpResponse.json(row, { status: 201 });
+    }),
+    http.delete(
+      "*/api/report-name-interfaces/links",
+      linkDelete(reportNameInterfaceLinks as unknown as Array<Record<string, unknown>>),
+    ),
 
     http.get("*/api/audit-logs", ({ request }) => {
       const url = new URL(request.url);

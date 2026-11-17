@@ -4,29 +4,37 @@ import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { buildPreviewProps, type PreviewInterfaceRow } from "./previewSampleMock";
 
 /**
- * 参数界面预览弹窗（M06.F08.I06）：按行的 config schema 渲染动态表单渲染器，
- * 只读 + mock 单样品 + 1 条技术要求。让维护者在配置参数界面时直接看到表单长什么样。
+ * 界面预览弹窗：按行的 config schema 渲染动态表单渲染器，
+ * 只读 + mock 单样品 + 1 条技术要求。让维护者在配置界面时直接看到表单长什么样。
+ * 缺省形状 = 参数界面预览（M06.F08.I06）；样品界面（M06.F09.I02，REQ-2026-042）
+ * 经 fnId/label 泛化复用同一渲染面。
  */
 export function ParamInterfacePreviewModal({
   row,
   onClose,
+  fnId = "M06.F08.I06",
+  label = "参数界面",
 }: {
   row: PreviewInterfaceRow;
   onClose: () => void;
+  /** data-fn 锚点（调用方功能树 ID） */
+  fnId?: string;
+  /** 界面类型名（标题回退 + aria-label 前缀，如「参数界面」/「样品界面」） */
+  label?: string;
 }) {
   const props = buildPreviewProps(row);
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="参数界面预览"
-      data-fn="M06.F08.I06"
+      aria-label={`${label}预览`}
+      data-fn={fnId}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
     >
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold">
-            预览 — {row.name ?? "参数界面"}
+            预览 — {row.name ?? label}
             <span className="ml-2 font-mono text-xs text-gray-500">
               v{row.version ?? 1}
             </span>
