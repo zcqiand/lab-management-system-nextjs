@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批AG 骨料组批首行导入（GB/T 14685 粗骨料表观密度）**——
+  tech_req 单行：OBJ-SP01-P3-粗骨料 × IP-0177 ≥2600 kg/m³（14685 §6.7 pg=10
+  prose 干净面，expression "≥2600"，全类别统一限值；OCR 上标³误读为²，单位取
+  参数链 IP-0177 声明）。挂链 +2 JUDGMENT（细骨料×JGJ 52 / P5×GB/T 50082-2009，
+  REQ-2026-039 T3 扫出之既有缺链随批归一；新行挂链三键 粗骨料×14685 JUDGMENT
+  已在 → skip，无新 TESTING 链）。**流程改进：守卫先行顺序**——先改快照守卫钉值
+  （入红）→ gate --only L4 取真红证据（192 vs 194）→ --write 落库 → 正门
+  `--to green`（红灯证据有效），**免 --force 人批**（批R2 曾须人批，本批证实
+  「守卫随批改」可倒序拿真红，出红纪律面收窄）。guard 随批改：judgment-link-
+  snapshot 挂链 192→194 + 快照锚 106→108 对（两归一升格真链，§5 例外集清空）；
+  cement/rebar-surface-import tech-req 总数 405→406 + 14685-2022 面逐 std
+  对平钉 2 / 零漂移滤新行。tests/seeds 73/73 绿；seed:check clean；DB 探针
+  （406/194，新行 min=2600 全字段对）全对；双门 exit 0。挂账：RA-AG 族
+  （14684 七表 + 14685 八表矩阵限值 OCR 塌缩不导）+ RA-J52（JGJ 52 语料碎片化
+  灾难级整标准不导）——见 HISTORY 批AG 段。兄弟仓同步：react/vue 零改动。
+
 - feat(standard-gen): **批R2 JGJ 107-2016 calc 导入 + 账 21 前置护栏落地**——
   ①账 21 前置护栏（TDD 红绿）：`ensureObjectStandardLinks` 增第 4 参
   `knownStandardCodes?: ReadonlySet<string>`——补链 pair 引用不在标准字典的码

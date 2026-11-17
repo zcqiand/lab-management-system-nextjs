@@ -2251,16 +2251,22 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 405 = 413 snapshot − 8 hitchfix deletes; per-std counts pinned", () => {
+  it("total pinned 406 = 413 snapshot − 8 hitchfix + 批AG 骨料单行; per-std counts pinned", () => {
     expect(snapshot.length).toBe(413);
-    expect(techReqs.length).toBe(405);
-    expect(snapshot.length - techReqs.length).toBe(8);
+    expect(techReqs.length).toBe(406);
+    expect(snapshot.length - techReqs.length).toBe(7);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
     expect(stdCount("GB/T 20065-2016")).toBe(29);
-    // 其余标准零触碰（对快照逐 std 对平；三部已单独钉死，跳过）
-    const rebarStds = new Set(["GB 1499.1-2024", "GB 1499.2-2024", "GB/T 20065-2016"]);
+    // 其余标准零触碰（对快照逐 std 对平；三部已单独钉死跳过；批AG 14685-2022
+    // 触碰 +1（IP-0177 表观密度），单独钉死见 cement-surface-import 同名 pin）
+    const rebarStds = new Set([
+      "GB 1499.1-2024",
+      "GB 1499.2-2024",
+      "GB/T 20065-2016",
+      "GB/T 14685-2022",
+    ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
       ...techReqs.map((r) => r.judgment_standard_code as string),
@@ -3018,9 +3024,13 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
 
   it("zero-drift: all non-hitchfix rows deep-equal the pre-hitchfix snapshot", () => {
     const snapUntouched = snapshot.filter((r) => !isTouched(r));
-    const nowUntouched = techReqs.filter((r) => !isTouched(r));
+    const isAgRow = (r: Row) =>
+      r.inspection_object_code === "OBJ-SP01-P3-粗骨料" &&
+      r.inspection_parameter_code === "IP-0177" &&
+      r.judgment_standard_code === "GB/T 14685-2022";
+    const nowUntouched = techReqs.filter((r) => !isTouched(r) && !isAgRow(r));
     expect(snapUntouched.length).toBe(384);
-    expect(nowUntouched.length).toBe(384);
+    expect(nowUntouched.length).toBe(384); // 批AG 骨料单行已滤出（cement 面单独 pin 406）
     const a = snapUntouched.map(canonical).sort();
     const b = nowUntouched.map(canonical).sort();
     expect(b).toEqual(a);

@@ -4,14 +4,16 @@
 //   + §8 二轮洗链（T1.5：TESTING 面镜像错挂，30 删 2 翻转）。
 // 五断言：
 //  ① 不变量：每条判定行 (object, judgmentStandardCode) ∈ JUDGMENT 链集合
-//    ∪ §5 两条显式例外（JGJ 52@P3-细骨料 / GB/T 50082-2009@P5，版本错位挂账钉锚）。
-//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（106 对，写死在测试内；
-//    T1 后 104 + §8.2 翻转 2）。
+//    ∪ 例外集（批AG 起为空——§5 两版本错位例外已升格真链入锚）。
+//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（108 对，写死在测试内；
+//    T1 后 104 + §8.2 翻转 2 + 批AG 归一 2）。
 //  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
 //    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
 //  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
-//    全量挂链总行数 == 192（219 − §8 二轮 30 删 + 批R2 JGJ 107 calc 导入补链 3：
-//    P2×裸 GB/T 28900 / P5×GB/T 50082-2009 / P2×JGJ 107-2016，账 21 既有缺链随批归一）。
+//    全量挂链总行数 == 194（192 + 批AG 骨料组 tech_req 单行批归一 2（JUDGMENT）：
+//    P3-细骨料×JGJ 52（IP-0577 判定行既有缺链）/ P5×GB/T 50082-2009（同上）；
+//    新行 粗骨料×14685 挂链三键已在（JUDGMENT 链先前已在，106 对锚内）→ skip，
+//    无新 TESTING 链——真双链待骨料 calc 批（RA-AG 挂账）。
 //  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
 //    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（4 条，§8.3 + 批R2
 //    JGJ 107-2016 双链）∪ 版本错位例外（GB/T 50082-2009，§5 同源挂账）。
@@ -84,6 +86,7 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P3-细骨料", "GB 6566-2010"],
   ["OBJ-SP01-P3-细骨料", "GB/T 14684-2022"],
   ["OBJ-SP01-P3-细骨料", "JG/T 494-2016"],
+  ["OBJ-SP01-P3-细骨料", "JGJ 52"], // 批AG 既有缺链随批归一（同上）
   ["OBJ-SP01-P3-细骨料", "JGJ 52-2006"],
   ["OBJ-SP01-P3-细骨料", "TB 10424-2018"],
   ["OBJ-SP01-P3-细骨料", "TB∕T 3275-2018"],
@@ -101,6 +104,8 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P4", "NY/T 671-2025"],
   ["OBJ-SP01-P5", "GB 50119-2013"],
   ["OBJ-SP01-P5", "GB/T 50081-2019"],
+  // 批AG 既有缺链随批归一（管线 JUDGMENT 维护补入；原 §5 例外钉锚升格为真链）
+  ["OBJ-SP01-P5", "GB/T 50082-2009"],
   ["OBJ-SP01-P6", "GB 23439-2009"],
   ["OBJ-SP01-P6", "GB 50119-2013"],
   ["OBJ-SP01-P6", "GB 8076-2008"],
@@ -147,12 +152,9 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP08-P5", "GB/T 50081-2019"],
 ];
 
-// §5 两条版本错位显式例外（行引用旧版号、字典只有新版——IMPORTED-ONLY 疑点族，
-// 版本归一另批；不变量锚内钉死）。
-const EXCEPTION_PAIRS: Array<[string, string]> = [
-  ["OBJ-SP01-P3-细骨料", "JGJ 52"],
-  ["OBJ-SP01-P5", "GB/T 50082-2009"],
-];
+// §5 版本错位显式例外——批AG 两对已由管线 JUDGMENT 维护升格为真链入锚
+//（106→108 对），例外集随之清空；历史语义见上锚注释。
+const EXCEPTION_PAIRS: Array<[string, string]> = [];
 
 const judgmentPairs = objectStandards
   .filter((r) => r.role === "JUDGMENT")
@@ -186,8 +188,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (106 pairs)", () => {
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(106);
+  it("JUDGMENT link set equals the post-clean snapshot anchor (108 pairs)", () => {
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(108);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -218,7 +220,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 189", () => {
+  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 194", () => {
     const links = objectStandards.filter(
       (r) =>
         r.inspection_object_code === "OBJ-SP01-P5" &&
@@ -226,7 +228,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(192);
+    expect(objectStandards.length, "total object-standards rows").toBe(194);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
