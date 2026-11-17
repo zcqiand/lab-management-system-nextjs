@@ -78,15 +78,18 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）+1 → 20→21；
       // 2026-11-14 批G：人裁放行 --write，calc +10（ce 补锚导入）→ 21→31；
       // 2026-11-16 REQ-2026-039 §8.4：IP-0003 GB 175-2023 行删（17671 行已在）
-      // → 31→30
-      expect(rows.length, `${name} 全文件行数`).toBe(30);
-      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(11);
+      // → 31→30；
+      // 2026-11-17 批R2：JGJ 107-2016 calc 三行（IP-0087/0154/0151，全 P2）
+      // → 30→33 / 11→14
+      expect(rows.length, `${name} 全文件行数`).toBe(33);
+      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(14);
     }
   });
 
   it("用例4：calc 行 testing_standard_code ∈ method ∪ 白名单（REQ-2026-039 §8.6#3 防复发不变量）", () => {
     // method 集合（40）真源 _work/standard-kind-draft.md，机械生成内联；
-    // 白名单（3）= §8.3 双链混合型；GB/T 50082-2009 = §5 版本错位挂账显式例外。
+    // 白名单（4）= §8.3 双链混合型 + 批R2 JGJ 107-2016（判定+试验真双链）；
+    // GB/T 50082-2009 = §5 版本错位挂账显式例外。
     const allowed = new Set([
       ...METHOD_TESTING_STANDARDS,
       ...WHITELIST_DUAL_CHAIN_STANDARDS,

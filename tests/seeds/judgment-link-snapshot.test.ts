@@ -10,9 +10,11 @@
 //  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
 //    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
 //  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
-//    全量挂链总行数 == 189（219 − §8 二轮 30 删）。
+//    全量挂链总行数 == 192（219 − §8 二轮 30 删 + 批R2 JGJ 107 calc 导入补链 3：
+//    P2×裸 GB/T 28900 / P5×GB/T 50082-2009 / P2×JGJ 107-2016，账 21 既有缺链随批归一）。
 //  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
-//    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（3 条，§8.3）。
+//    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（4 条，§8.3 + 批R2
+//    JGJ 107-2016 双链）∪ 版本错位例外（GB/T 50082-2009，§5 同源挂账）。
 //    §8.2 两翻转行恰 1 条链且 role=JUDGMENT（原位 UPDATE 非增删）。
 // EXPECTED_JUDGMENT_STANDARDS 导出供 T4 探针消费同源集合。
 import { describe, expect, it } from "vitest";
@@ -224,13 +226,16 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(189);
+    expect(objectStandards.length, "total object-standards rows").toBe(192);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
     const allowed = new Set([
       ...METHOD_TESTING_STANDARDS,
       ...WHITELIST_DUAL_CHAIN_STANDARDS,
+      // 版本错位挂账例外（§5 同源）：calc 行引用旧版 50082-2009，字典只有
+      // 50082-2024——批R2 补链把既有真实关系带入挂链表，版本归一另批（账 21）。
+      "GB/T 50082-2009",
     ]);
     const violations = objectStandards
       .filter((r) => r.role === "TESTING")
@@ -306,8 +311,11 @@ export const METHOD_TESTING_STANDARDS: ReadonlySet<string> = new Set([
 ]);
 
 // §8.3 白名单：双链混合型（方法名实锤 + 判定/计算行真实，机械推定误分类）。
+// 批R2 增补 JGJ 107-2016：接头验收判定面（表3.0.5/3.0.7，JUDGMENT 链已在锚内）
+// 与试验方法面（附录A，批R2 calc 三行 TESTING）真双链——限值矩阵挂账 RA-J1/J2。
 export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   "GB/T 50081-2019",
   "JTG 3430-2020",
   "JGJ 52-2006",
+  "JGJ 107-2016",
 ]);

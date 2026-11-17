@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R2 JGJ 107-2016 calc 导入 + 账 21 前置护栏落地**——
+  ①账 21 前置护栏（TDD 红绿）：`ensureObjectStandardLinks` 增第 4 参
+  `knownStandardCodes?: ReadonlySet<string>`——补链 pair 引用不在标准字典的码
+  fail-fast throw（禁挂新错位链），缺省不启用零破坏；`writeRowsThenMaintainLinks`
+  透传同键。两 CLI（scripts/calc-method-import.ts / tech-req-pipeline.ts）读
+  shared/seeds/inspection_standards.json 建 Set 接线（dry-run linkPlan 与 --write
+  双路都过护栏）。护栏单测 4 用例（拒未知码/在册码照常/缺省零破坏/透传且不回滚）
+  15/15 绿。
+  ②批R2 落库：JGJ 107-2016 calc 三行经 calc-method:import --write（3/0/0 零旗标，
+  回归锚 IP-0087 真值 {Fm:270, d:22} 过），挂链 +3（详见 shared CHANGELOG 同条）。
+  ③guard 随批改：judgment-link-snapshot 挂链总数 189→192、TESTING 面 allowed
+  +50082-2009 版本错位例外、WHITELIST_DUAL_CHAIN_STANDARDS 3→4(+JGJ 107-2016)；
+  calc-method-formula 绝对计数 30→33 / P2 11→14。tests/seeds 73/73 绿。
+  ④流程注记：phase lock 守卫随批改无红可取（批后钉值即绿），出红走人批
+  `--to green --force`（ADR-0044 修旧测试分支）。兄弟仓同步：react/vue 零改动。
+
 - feat(ui): **REQ-2026-042 样品界面维护页 + 菜单接线（T3 前端面）**——形状照
   ParamInterfaceList（M06.F08），消费既有 M06.F09 端点（/api/report-name-interfaces
   全套后端已上线，零端点新增→contract-test 零同步）。四件：①`SpecimenInterfaceList.tsx`

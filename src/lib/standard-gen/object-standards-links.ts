@@ -58,17 +58,30 @@ export function collectLinkPairs<T extends { inspection_object_code: string }>(
 /**
  * 三键幂等 append-only 补链：pairs 逐条查重，缺则按 role 追加新行（尾部、
  * stamp=LINK_SEED_STAMP、remark=null），在则 skip 计数。原行原序逐键不动。
+ * 账 21 前置护栏（批 R2）：knownStandardCodes 给出时，pair 引用不在字典的
+ * 标准码 → throw fail-fast（码不在字典即拒绝，防错位链经补链通道渗入挂链表）。
+ * 缺省不启用（既有调用零破坏）。护栏先于任何写入动作。
  */
 export function ensureObjectStandardLinks(
   links: ObjectStandardLinkRow[],
   pairs: Array<[string, string]>,
   role: LinkRole,
+  knownStandardCodes?: ReadonlySet<string>,
 ): {
   rows: ObjectStandardLinkRow[];
   added: number;
   skipped: number;
   addedPairs: Array<[string, string]>;
 } {
+  if (knownStandardCodes) {
+    for (const [, standardCode] of pairs) {
+      if (!knownStandardCodes.has(standardCode)) {
+        throw new Error(
+          `standards-存在性护栏（账 21）: 标准码 "${standardCode}" 不在标准字典——禁挂新错位链，请先入字典或修正行码`,
+        );
+      }
+    }
+  }
   const existing = new Set(
     links.map((r) =>
       objectStandardLinkKey(
@@ -115,16 +128,18 @@ export function writeRowsThenMaintainLinks<
   stdField: keyof R;
   links: ObjectStandardLinkRow[];
   role: LinkRole;
+  knownStandardCodes?: ReadonlySet<string>;
   writeRows: () => void;
   writeLinks: (rows: ObjectStandardLinkRow[]) => void;
 }): { added: number; skipped: number } {
   // ① 先落业务行（判定/计算行）——此步成功后不回滚
   params.writeRows();
-  // ② 补缺挂链：失败异常上抛，①的落库结果不动
+  // ② 补缺挂链（护栏经 knownStandardCodes 透传；失败异常上抛，①的落库结果不动）
   const ensured = ensureObjectStandardLinks(
     params.links,
     collectLinkPairs(params.writtenRows, params.stdField),
     params.role,
+    params.knownStandardCodes,
   );
   if (ensured.added > 0) {
     params.writeLinks(ensured.rows);

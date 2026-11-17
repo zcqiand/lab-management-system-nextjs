@@ -16,7 +16,7 @@
 
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { CALC_SEED_PATH, OBJECT_STANDARDS_LINK_SEED_PATH } from "./seed-paths";
+import { CALC_SEED_PATH, OBJECT_STANDARDS_LINK_SEED_PATH, STANDARDS_SEED_PATH } from "./seed-paths";
 import { runCalcMethodPipeline } from "../src/lib/standard-gen/calc-method-pipeline";
 import {
   collectLinkPairs,
@@ -97,6 +97,10 @@ const objectStandardLinks = readJson<ObjectStandardLinkRow[]>(
   OBJECT_STANDARDS_LINK_SEED_PATH,
   "挂链种子",
 );
+// 账 21 前置护栏（批 R2）：补链 pair 引用的标准码必须在标准字典在册——
+// 码不在字典即 fail-fast（禁挂新错位链）。tech-req CLI 同款接线。
+const standards = readJson<{ code: string }[]>(STANDARDS_SEED_PATH, "标准种子");
+const knownStandardCodes = new Set(standards.map((s) => s.code));
 
 /** contexts JSON 形状：Record<parameterCode, { contexts }[]>（无 expected，REGISTRY 算） */
 type ContextsFile = Record<string, { contexts: Record<string, number>[] }[]>;
@@ -222,6 +226,7 @@ const linkPlan = ensureObjectStandardLinks(
   objectStandardLinks,
   collectLinkPairs(rows, "testing_standard_code"),
   "TESTING",
+  knownStandardCodes,
 );
 
 const reportMd = [
@@ -282,6 +287,7 @@ if (write) {
       stdField: "testing_standard_code",
       links: objectStandardLinks,
       role: "TESTING",
+      knownStandardCodes,
       writeRows: () => {
         writeFileSync(seedPath, `${JSON.stringify(rows, null, 2)}\n`, "utf-8");
       },

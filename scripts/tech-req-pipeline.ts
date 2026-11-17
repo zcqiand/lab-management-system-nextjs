@@ -82,6 +82,9 @@ const objectStandardLinks = readJson<ObjectStandardLinkRow[]>(
   OBJECT_STANDARDS_LINK_SEED_PATH,
   "挂链种子",
 );
+// 账 21 前置护栏（批 R2）：补链 pair 引用的标准码必须在标准字典在册——
+// 码不在字典即 fail-fast（禁挂新错位链）。
+const knownStandardCodes = new Set(standards.map((s) => s.code));
 
 let result: {
   rows: TechReqSeedRow[];
@@ -113,6 +116,7 @@ const linkPlan = ensureObjectStandardLinks(
   objectStandardLinks,
   collectLinkPairs(rows, "judgment_standard_code"),
   "JUDGMENT",
+  knownStandardCodes,
 );
 
 const reportMd = [
@@ -173,6 +177,7 @@ if (write) {
       stdField: "judgment_standard_code",
       links: objectStandardLinks,
       role: "JUDGMENT",
+      knownStandardCodes,
       writeRows: () => {
         writeFileSync(techReqSeedPath, `${JSON.stringify(rows, null, 2)}\n`, "utf-8");
       },

@@ -129,6 +129,64 @@ describe("ensureObjectStandardLinks · (b) 三键幂等", () => {
   });
 });
 
+describe("ensureObjectStandardLinks · (d) standards-存在性护栏（账 21 前置）", () => {
+  it("pair 引用不在字典的标准码 → throw fail-fast（禁挂新错位链）", () => {
+    const known = new Set(["GB/T 111-2020"]);
+    expect(() =>
+      ensureObjectStandardLinks(
+        existingLinks(),
+        [["OBJ-A", "GB/T 999-2099"]],
+        "TESTING",
+        known,
+      ),
+    ).toThrow(/不在标准字典/);
+    // 护栏先于任何写入：rows 未被触碰
+    expect(existingLinks()).toHaveLength(2);
+  });
+
+  it("字典在册码照常追加，护栏不影响正常补链", () => {
+    const known = new Set(["GB/T 111-2020", "GB/T 555-2022"]);
+    const { rows, added } = ensureObjectStandardLinks(
+      existingLinks(),
+      [["OBJ-A", "GB/T 555-2022"]],
+      "TESTING",
+      known,
+    );
+    expect(added).toBe(1);
+    expect(rows).toHaveLength(3);
+  });
+
+  it("knownStandardCodes 缺省 → 护栏不启用（既有调用零破坏）", () => {
+    const { added } = ensureObjectStandardLinks(
+      existingLinks(),
+      [["OBJ-A", "S-UNKNOWN"]],
+      "TESTING",
+    );
+    expect(added).toBe(1);
+  });
+
+  it("writeRowsThenMaintainLinks 透传 knownStandardCodes（writeRows 已执行不回滚）", () => {
+    const known = new Set<string>();
+    let rowsWritten = false;
+    expect(() =>
+      writeRowsThenMaintainLinks({
+        writtenRows: [
+          { inspection_object_code: "OBJ-A", judgment_standard_code: "S-UNKNOWN" },
+        ],
+        stdField: "judgment_standard_code",
+        links: existingLinks(),
+        role: "JUDGMENT",
+        knownStandardCodes: known,
+        writeRows: () => {
+          rowsWritten = true;
+        },
+        writeLinks: () => {},
+      }),
+    ).toThrow(/不在标准字典/);
+    expect(rowsWritten).toBe(true);
+  });
+});
+
 describe("collectLinkPairs", () => {
   it("tech-req 行取 (object, judgment_standard_code) 唯一对，保序去重", () => {
     const rows = [
