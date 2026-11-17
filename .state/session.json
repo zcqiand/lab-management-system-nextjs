@@ -1,23 +1,25 @@
 {
-  "current_task": "specimen_count 归属迁移 Phase 2 收官（录入端摘 calcRule.specimenCount 死回退，nextjs ca48cb5，门禁 exit 0）——Phase 3 删列批待启动",
+  "current_task": "specimen_count 归属迁移 Phase 3 删列批收官（tsp→openapi→DB→种子→管线→UI 全链摘除，nextjs 2a740d6 / shared a7b8b0c，双门 exit 0）——下批：报告名称预览功能（用户 mid-turn 需求，预览界面含样品界面+参数界面）",
   "done": [
-    "Phase 2 落地（ca48cb5）：AlgorithmContext 删 specimenCount / initValuesFromSchema 删第 4 参（f.count ?? 2 直落）/ ParamModelProps 删 calcRule / DynamicFormRenderer 三处 n 链+两处 ctx feed 摘除 / DataEntryPage 删 calcRules state+calcRuleByParam+calcList fetch（少拉一张表）/ previewSampleMock 删 calcRule 构造",
-    "TDD 正门：initValuesFromSchema.test.ts 3 用例 3 参调用锚 → gate L3 TS2554×3 真红 → phase --to green → 摘除实现；门禁 exit 0",
-    "附带测试更新：consistency.test.ts ctx 字面量×6 + 用例4 补 1 长度 values.ratios（count 由 manual.length 驱动——ctx.specimenCount 对纯联立 ctx 不是死路径，教训在档）；dataEntryModelDispatch + ReceiptDetailPage 通用卡探针 IP-0001→IP-0005（IP-0001 已随 Phase 1 挂 cement-setting-time 卡，前提失效）；ReceiptDetailPage 补 IP-0005 记录（详情卡=记录∩白名单，无记录无卡）",
-    "共三笔：ca48cb5 代码 / 19884b9 state / 7777993 alignment 快照"
+    "Phase 3 全链落地：shared a7b8b0c（tsp 三 model 删 specimenCount + openapi 再生 0 命中 + drizzle/0011 DROP COLUMN（lab_dev+lab_test 已应用，列+CHECK 双消）+ 种子 33 行摘键 + remark 措辞 + function-tree M06.F05.I03）；nextjs 2a740d6（assembler rowsOrThrow/countOrThrow fail-fast + 6 锚 target 改 param_interface.count + gate 12 键 sanity 退役 + CalculationMethodList 列/表单/payload 摘除 + route/types/scripts 残留清偿）",
+    "TDD 正门：13 测试文件红区改形 → gate L3 真红 18 处 → phase --to green → 实现；两处漏网旧 dom 测试（maintenance/columns 断言已摘 UI）收官补漏改形，ADR-0044 --to green --force 人批出红区（用户 AskUserQuestion 批准）",
+    "seed:db 重浇 + seed:check clean + DB 探针 31 行（33−2 dedupe 常态）12 列无 specimen_count；contract-test 全量断言审计零命中（CHANGELOG shared 段记录清偿）",
+    "顺手修复三件：①fix-pulled-schema 第 3 类（unused table 回调）补跑 8 处——pull-schema.sh step2 prettier 先于 step3 fix 的顺序坑再证；②vendor/msw orval.config.ts 收容断链修复（gen:handlers 此前实际 ENOENT 跑不了）；③scripts/calc-method-import.ts emptyCtx specimenCount:1（tsconfig include 不含 scripts/ 逃过 L3 的 Phase 2 隐藏遗留）",
+    "共四笔：shared a7b8b0c+85028fb / nextjs 2a740d6+e28b8f9，双门 exit 0"
   ],
-  "next": "①Phase 3 删列批（须先改源再删）：tsp+drizzle schema 迁移（schema.ts :685 specimenCount 列 + :1571 CHECK）+ openapi/SDK 再生 + calc 页表单/列移除（CalculationMethodList 的 specimenCount 表单字段/列）+ 管线 A 档源改语料锚直读（interface-config-assembler rows 派生、锚文件 5 处 target=calc_method.specimen_count、calc-method-gate sanity）+ contract-test 同 commit + DB 列删除 ②IP-0003/IP-0056 新旧重复裁定 ③react/vue 镜像批（徽标+列修复+Phase 2 回退链回放）",
+  "next": "①报告名称预览功能批（用户原话：预览界面包括样品界面，参数界面）——按 skill 正路：Skill(brainstorming) 先做规格对齐（预览入口位置、样品界面/参数界面在预览中的呈现形态、报告模板上下文），再 writing-plans → red-first → executing-plans；面向用户的功能触发元素挂 data-fn（reachability）。可参照 DynamicFormRenderer/previewSampleMock（data-entry 域已有预览形态先例）②react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG）③IP-0003/IP-0056 新旧重复裁定",
   "open_questions": [
-    "IP-0003/IP-0056 退役还是补卡（与 IP-0555~0558 家族重复）",
-    "Phase 3 排期；suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）"
+    "报告名称预览批规格未对齐（入口位置/呈现形态/是否只读）——brainstorming 首题",
+    "IP-0003/IP-0056 退役还是补卡（与 IP-0555~0558 家族重复，待人裁）",
+    "suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）"
   ],
   "dont": [
-    "ctx.specimenCount 不是纯死路径：yield_ratio 纯联立 ctx（无 ratios/loads 输入）时 count 由它定——摘除后该形状 count=2，单试件钉住须显式给 values.ratios=[0]（consistency 用例4 指纹）",
-    "详情页检测数据卡=记录∩白名单驱动：给测试补通用卡必须插 test-record，光加 link/白名单不够",
-    "钢筋族界面是 table+rows 不是 series+count（审计按 series 数会误报 MISS）",
-    "calc 种子行是 snake_case 键（specimen_count），前端契约/测试键形双兼容断言",
-    "phase lock 出红正路：红区先写测试 → gate.py --only L3/L4 取真红 → phase.py --to green → 改实现",
-    "npx --no -- 形状；PowerShell 无 && 且引号嵌套用 _work 脚本；L1 红先 prettier 再复跑门",
+    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（本批 L3 红 TS18048/TS2322 指纹）",
+    "pull-schema.sh 顺序缺陷：step2 prettier 先于 step3 fix-pulled-schema——TEXT DEFAULT '' 空串 .default(') 会让 prettier 语法错中断；修法=手动 node scripts/fix-pulled-schema.mjs + prettier --write（unused table 回调修复是幂等补跑项）",
+    "phase lock 修旧测试场景：改后即绿、红证据不可再生 → phase.py --to green --force 须人批（echo yes 管道喂确认，AskUserQuestion 拿批准在先）",
+    "gate 复合命令含 || 会被 pre_bash_guard 误拦（写 scripts/ 假阳性）；重定向到 _work 也拦——直接跑不重定向最稳",
+    "ctx.specimenCount 不是纯死路径（yield_ratio 纯联立 ctx 形状）——Phase 2 教训仍在档",
+    "钢筋族界面是 table+rows 不是 series+count；calc 种子行 snake_case 键",
     "L4 隔离复跑与全门套件成员数可差（gate 注入 env 面）——败因看 gate.log 全文别只看 tail"
   ]
 }
