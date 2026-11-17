@@ -136,7 +136,6 @@ function SchemaForm({
   stdParams: _stdParams,
   techReqs,
   schema,
-  calcRule,
   crossRecord,
   onChange,
   readOnly = false,
@@ -144,9 +143,8 @@ function SchemaForm({
   void _standards;
   void _stdParams;
   const init = useMemo(
-    () =>
-      initValuesFromSchema(schema, record?.ext, record?.result, calcRule?.specimenCount),
-    [schema, record?.ext, record?.result, calcRule?.specimenCount],
+    () => initValuesFromSchema(schema, record?.ext, record?.result),
+    [schema, record?.ext, record?.result],
   );
   const [values, setValues] = useState<Record<string, unknown>>(init);
   const [techReqSel, setTechReqSel] = useState<string>("");
@@ -230,7 +228,6 @@ function SchemaForm({
               {
                 values: rowVals,
                 params: {},
-                specimenCount: rows,
                 techReq: undefined,
                 techReqId: "",
                 techReqLabel: "",
@@ -259,14 +256,13 @@ function SchemaForm({
         runAlgorithm(c, {
           values: hoistTableBags(values, schema.fields),
           params: schema.params,
-          specimenCount: calcRule?.specimenCount ?? 0,
           techReq: selReq,
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
           crossRecord,
         } satisfies AlgorithmContext),
       ),
-    [schema, values, calcRule, selReq, crossRecord],
+    [schema, values, selReq, crossRecord],
   );
 
   const autoVerdict = outputs.find(
@@ -292,7 +288,6 @@ function SchemaForm({
         runAlgorithm(c, {
           values: hoistTableBags(nextValues, schema.fields),
           params: schema.params,
-          specimenCount: calcRule?.specimenCount ?? 0,
           techReq: selReq,
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
@@ -313,7 +308,7 @@ function SchemaForm({
         ...extra,
       });
     },
-    [schema, calcRule, selReq, crossRecord, readOnly, onChange],
+    [schema, selReq, crossRecord, readOnly, onChange],
   );
 
   const updateValue = (field: string, v: unknown) => {
@@ -380,7 +375,7 @@ function SchemaForm({
     const raw = values[f.field];
     switch (f.type) {
       case "number_series": {
-        const n = f.count ?? calcRule?.specimenCount ?? 2;
+        const n = f.count ?? 2;
         const arr = numSeriesOf(raw, n);
         return (
           <div key={f.field} className="text-xs">
@@ -428,7 +423,7 @@ function SchemaForm({
         );
       }
       case "input_series": {
-        const n = f.count ?? calcRule?.specimenCount ?? 2;
+        const n = f.count ?? 2;
         const arr = strSeriesOf(raw, n);
         return (
           <div key={f.field} className="text-xs">
@@ -451,7 +446,7 @@ function SchemaForm({
         );
       }
       case "select_series": {
-        const n = f.count ?? calcRule?.specimenCount ?? 2;
+        const n = f.count ?? 2;
         const arr = strSeriesOf(raw, n);
         const opts = f.options ?? [];
         return (
@@ -623,7 +618,6 @@ function SchemaForm({
                 {
                   values: rowVals,
                   params: schema.params,
-                  specimenCount: 1,
                   techReq: selReq,
                   techReqId: selReq?.id ?? "",
                   techReqLabel: selReq ? requirementLabel(selReq) : "",

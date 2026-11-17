@@ -54,13 +54,20 @@ const BATCH: Array<[string, number | null]> = [
 describe("param interface link coverage（specimen_count 迁移 Phase 1）", () => {
   it("T1: 本批 12 参数各 ≥1 挂接（append 前必红）", () => {
     const missing = BATCH.filter(([code]) => !paramsWithLink.has(code));
-    expect(missing.map(([c]) => c), "无挂接参数（须补卡）").toEqual([]);
+    expect(
+      missing.map(([c]) => c),
+      "无挂接参数（须补卡）",
+    ).toEqual([]);
   });
 
   it("T2: 挂接零悬挂——interface 码与 param 码都存在", () => {
     const paramCodes = new Set(params.map((p) => p.code as string));
-    const danglingIface = links.filter((l) => !ifaceByCode.has(l.param_interface_code as string));
-    const danglingParam = links.filter((l) => !paramCodes.has(l.inspection_parameter_code as string));
+    const danglingIface = links.filter(
+      (l) => !ifaceByCode.has(l.param_interface_code as string),
+    );
+    const danglingParam = links.filter(
+      (l) => !paramCodes.has(l.inspection_parameter_code as string),
+    );
     expect(danglingIface.map((l) => l.param_interface_code)).toEqual([]);
     expect(danglingParam.map((l) => l.inspection_parameter_code)).toEqual([]);
   });
@@ -88,8 +95,7 @@ describe("param interface link coverage（specimen_count 迁移 Phase 1）", () 
       (r[camel] ?? r[snake]) as number | undefined;
     const calcByParam = new Map(
       calcRows.map((r) => [
-        (pick(r, "inspectionParameterCode", "inspection_parameter_code") ??
-          "") as string,
+        (pick(r, "inspectionParameterCode", "inspection_parameter_code") ?? "") as string,
         pick(r, "specimenCount", "specimen_count"),
       ]),
     );

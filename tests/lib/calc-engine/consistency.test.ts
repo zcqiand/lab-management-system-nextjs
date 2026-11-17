@@ -29,7 +29,6 @@ function ctx(overrides: Partial<AlgorithmContext>): AlgorithmContext {
   return {
     values: {},
     params: {},
-    specimenCount: 2,
     techReq: undefined,
     techReqId: "",
     techReqLabel: "",
@@ -54,9 +53,7 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
   it("用例1 强度：steel_tensile 逐位等价", () => {
     const loads = [82.4, 96.15, 63.8];
     const dias = [25, 25, 25];
-    const code = REGISTRY["steel_tensile"]!(
-      ctx({ values: { loads, diameters: dias }, specimenCount: 3 }),
-    );
+    const code = REGISTRY["steel_tensile"]!(ctx({ values: { loads, diameters: dias } }));
     // 批D 裁定① 后 Fm 键语义=kN（与 REGISTRY loads 同语境，公式内 ×1000）
     const engine = engineStrengths(seedFormula("IP-0087", 4), [
       { Fm: 82.4, d: 25 },
@@ -72,7 +69,7 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
     const t = [561.1, 583.6];
     const y = [412.3, 445.2];
     const code = REGISTRY["yield_ratio"]!(
-      ctx({ crossRecord: { tensileStrengths: t, yieldStrengths: y }, specimenCount: 2 }),
+      ctx({ crossRecord: { tensileStrengths: t, yieldStrengths: y } }),
     );
     const engine = engineStrengths(seedFormula("IP-0559", 9), [
       { Rm: 561.1, ReH: 412.3 },
@@ -88,7 +85,6 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
     const code = REGISTRY["super_ratio"]!(
       ctx({
         crossRecord: { yieldStrengths: y, specStandardYield: 400 },
-        specimenCount: 2,
       }),
     );
     const engine = engineStrengths(seedFormula("IP-0560", 10), [
@@ -102,13 +98,15 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
   });
 
   it("用例4 偏差钉住：1.125 五成双=1.12 vs half-up=1.13（批 3a 修 half-up 后 code 断言改 1.12）", () => {
-    // 强屈比 tie：Rm=450/ReH=400 精确 1.125
+    // 强屈比 tie：Rm=450/ReH=400 精确 1.125。
+    // Phase 2 注：ctx.specimenCount 已退役——count 由 manual.length（values.ratios）
+    // 驱动，钉单试件形状须显式给 1 长度 ratios。
     const engine = engineStrengths(seedFormula("IP-0559", 9), [{ Rm: 450, ReH: 400 }]);
     expect(engine.strengths).toEqual([1.12]);
     const code = REGISTRY["yield_ratio"]!(
       ctx({
+        values: { ratios: [0] },
         crossRecord: { tensileStrengths: [450], yieldStrengths: [400] },
-        specimenCount: 1,
       }),
     );
     expect(code.data["strengths"]).toEqual([1.13]);
@@ -119,8 +117,8 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
     expect(engineSuper.strengths).toEqual([1.12]);
     const codeSuper = REGISTRY["super_ratio"]!(
       ctx({
+        values: { ratios: [0] },
         crossRecord: { yieldStrengths: [405], specStandardYield: 360 },
-        specimenCount: 1,
       }),
     );
     expect(codeSuper.data["superRatios"]).toEqual([1.13]);

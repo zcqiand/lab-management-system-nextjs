@@ -17,7 +17,6 @@ import {
   inspectionDictionaryListStandardParameterLinks,
   inspectionDictionaryListStandards,
 } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
-import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
 import {
   paramInterfacesListParamInterfaceLinks,
   paramInterfacesListParamInterfaces,
@@ -90,13 +89,6 @@ export function EntryModal({
   const [techReqs, setTechReqs] = useState<InspectionTechnicalRequirement[]>([]);
   const [interfaces, setInterfaces] = useState<ParamInterfaceRow[]>([]);
   const [links, setLinks] = useState<ParamInterfaceLink[]>([]);
-  const [calcRules, setCalcRules] = useState<
-    Array<{
-      inspectionParameterCode: string;
-      specimenCount: number;
-      reportNameCode?: string;
-    }>
-  >([]);
   const [info, setInfo] = useState({
     testEnvironment: receipt.testEnvironment ?? "",
     mainEquipment: receipt.mainEquipment ?? "",
@@ -109,7 +101,7 @@ export function EntryModal({
   const [previewOpen, setPreviewOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   // 首屏加载门（2026-11-10 用户反馈）：打开弹窗先显示加载动画，
-  // 全部数据（样品/记录/参数/依据/界面/计算方法）拉完才渲染内容。
+  // 全部数据（样品/记录/参数/依据/界面）拉完才渲染内容。
   const [loading, setLoading] = useState(true);
 
   const load = useCallback(async () => {
@@ -124,31 +116,18 @@ export function EntryModal({
           page: 1,
           pageSize: 200,
         };
-      const [
-        sampRes,
-        recRes,
-        paramRes,
-        stdRes,
-        stdParamRes,
-        reqList,
-        piRes,
-        piLinkRes,
-        calcList,
-      ] = await Promise.all([
-        samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }),
-        testRecordsListTestRecords(testRecordParams),
-        // 全部参数一次拉齐（>500 条），否则接样单选中的高位编码参数(IP-0548..)被分页截断，录入卡缺失。
-        inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
-        inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
-        inspectionDictionaryListStandardParameterLinks(),
-        technicalRequirementsListTechnicalRequirements(),
-        paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
-        paramInterfacesListParamInterfaceLinks(),
-        // 旧实现传的 reportNameCode/page/pageSize 是后端忽略的 no-op
-        // （GET 只认 inspectionObjectCode/inspectionParameterCode/testingStandardCode），
-        // 迁移后拉全量，前端按 reportNameCode 就近匹配。
-        calculationMethodsListCalculationMethods(),
-      ]);
+      const [sampRes, recRes, paramRes, stdRes, stdParamRes, reqList, piRes, piLinkRes] =
+        await Promise.all([
+          samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }),
+          testRecordsListTestRecords(testRecordParams),
+          // 全部参数一次拉齐（>500 条），否则接样单选中的高位编码参数(IP-0548..)被分页截断，录入卡缺失。
+          inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
+          inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
+          inspectionDictionaryListStandardParameterLinks(),
+          technicalRequirementsListTechnicalRequirements(),
+          paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
+          paramInterfacesListParamInterfaceLinks(),
+        ]);
       const sampList = sampRes.items ?? [];
       const recList = recRes.items ?? [];
       let paramList = paramRes.items ?? [];
@@ -186,8 +165,6 @@ export function EntryModal({
       setTechReqs((reqList ?? []) as InspectionTechnicalRequirement[]);
       setInterfaces(piRes.items ?? []);
       setLinks(piLinkRes.items ?? []);
-      // calculation-methods list 按 SSOT 是裸数组。
-      setCalcRules(calcList ?? []);
       setSelectedId((prev) => prev || (sampList[0]?.id ?? ""));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "加载失败");
@@ -218,25 +195,6 @@ export function EntryModal({
 
   // 检测依据候选的查表索引
   const standardByCode = new Map(standards.map((s) => [s.code, s]));
-
-  // 参数 → 计算方法（取 specimenCount 驱动录入卡组数）。
-  // 优先取 reportNameCode 匹配当前收样的规则；未匹配上回退到全局规则（reportNameCode 为空）。
-  const calcRuleByParam = new Map<string, { specimenCount: number }>();
-  for (const cr of calcRules) {
-    const cur = calcRuleByParam.get(cr.inspectionParameterCode);
-    if (!cur) {
-      calcRuleByParam.set(cr.inspectionParameterCode, {
-        specimenCount: cr.specimenCount,
-      });
-      continue;
-    }
-    // 已存的是全局、回退版本；遇到当前 reportNameCode 匹配的则覆盖
-    if (cr.reportNameCode === receipt.categoryCode) {
-      calcRuleByParam.set(cr.inspectionParameterCode, {
-        specimenCount: cr.specimenCount,
-      });
-    }
-  }
 
   // 强屈比(IP-0559)/超强比(IP-0560) 跨记录联立：同样品 IP-0087 抗拉 + IP-0086 屈服 + 标准屈服值。
   // ADR-0056：优先读 rec.ext.strengths（新记录），旧记录回退 result JSON 反解析。
@@ -616,7 +574,6 @@ export function EntryModal({
                               stdParams={stdParams}
                               techReqs={reqOptions}
                               config={ifce?.config}
-                              calcRule={calcRuleByParam.get(p.code)}
                               crossRecord={
                                 RATIO_PARAMS.has(p.code) ? crossRecord : undefined
                               }

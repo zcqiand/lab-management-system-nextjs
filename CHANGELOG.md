@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- refactor(data-entry): **specimen_count 归属迁移 Phase 2——录入端摘 calcRule.specimenCount 死回退**——
+  AlgorithmContext 删 specimenCount 字段（y.length/crossRecord 数组恒先命中，死路径）；
+  initValuesFromSchema 删第 4 参 calcSpecimenCount（fieldCount = f.count ?? 2 直落缺省）；
+  ParamModelProps 删 calcRule prop；DynamicFormRenderer 三处 n 链 `f.count ?? calcRule?.
+  specimenCount ?? 2` → `f.count ?? 2` + 两处 ctx feed/deps 摘除；DataEntryPage 删
+  calcRules state / calcRuleByParam map / calcList fetch（少拉一张表）/ calcRule prop 传递；
+  previewSampleMock 删 calcRule 构造与 specimenCount 推导。零行为变化（27+12 挂卡参数
+  count/rows 全配齐由 Phase 1 护栏 T3 钉死）。TDD：新签名锚测试
+  tests/features/data-entry/models/initValuesFromSchema.test.ts 3 用例 3 参调用
+  → gate L3 TS2554×3 真红取证 → phase --to green 正门出红 → 摘除实现；
+  附带更新：consistency.test.ts 6 处 ctx 字面量 / dataEntryModelDispatch 探针参数
+  IP-0001→IP-0005（IP-0001 已随 Phase 1 挂卡，「未绑定 schema」前提失效）/
+  ReceiptDetailPage 同款探针 + IP-0005 记录补插（卡=记录∩白名单）/
+  consistency 用例4 补 1 长度 values.ratios（count 由 manual.length 驱动）。
+  同步回放清单：react/vue 镜像仓同款 DynamicFormRenderer/DataEntryPage 回退链
+  ——随镜像批（徽标+列修复）一并回放，未动。
+
 - feat(standard-gen): **specimen_count 归属迁移 Phase 1——12 参数补卡批**——
   共享种子 append 12 interface + 12 link（详见 shared 同批段）；nextjs 侧
   护栏测试 tests/seeds/param-interface-link-coverage.test.ts 4 用例先红后绿

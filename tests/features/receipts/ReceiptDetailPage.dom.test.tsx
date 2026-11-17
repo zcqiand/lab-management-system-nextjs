@@ -54,6 +54,22 @@ beforeEach(() => {
     createdAt: "",
     updatedAt: "",
   } as never);
+  // Phase 2 注（2026-11-17）：IP-0001 已随 specimen_count 迁移 Phase 1 挂
+  // cement-setting-time schema 卡（shared 种子），不再是通用卡探针——通用卡
+  // 探针改用 IP-0005（保水率，shared 种子无挂接）。
+  inspectionParameterTable.insert({
+    id: "ip-5",
+    code: "IP-0005",
+    name: "保水率",
+    rawName: "保水率",
+    canonicalName: "保水率",
+    unit: "%",
+    aliases: [],
+    sourceType: "official",
+    sortOrder: 1,
+    createdAt: "",
+    updatedAt: "",
+  } as never);
   // 注入两条标准，详情页会用 code + name 渲染
   inspectionStandardTable.insert({
     id: "std-50081",
@@ -83,7 +99,7 @@ beforeEach(() => {
     receivedBy: "王五",
     sampleSource: "施工送检",
     testCategory: "委托检验",
-    testParameters: ["IP-0001"],
+    testParameters: ["IP-0001", "IP-0005"],
     judgmentBasis: ["GB/T 50081-2019"],
     testingBasis: ["GB/T 50081-2019", "GB 175-2023"],
     retestMode: "double",
@@ -119,6 +135,19 @@ beforeEach(() => {
     createdAt: "",
     updatedAt: "",
   } as never);
+  // IP-0005 记录：通用采集卡（技术要求/检测结果）由记录驱动——无记录则无卡，
+  // 「技术要求」锚点缺席（见 Phase 2 注）。
+  testRecordTable.insert({
+    id: "tr-detail-5",
+    tenantId: "TENANT-001",
+    sampleId: "s-detail-1",
+    parameterCode: "IP-0005",
+    requirement: "",
+    result: "99",
+    verdict: "合格",
+    createdAt: "",
+    updatedAt: "",
+  } as never);
 
   // 参数界面（card 派发）：IP-0001 走 default 卡
   paramInterfaceTable.insert({
@@ -135,6 +164,13 @@ beforeEach(() => {
   inspectionParameterParamInterfaceTable.insert({
     id: "pi-param-1",
     inspectionParameterCode: "IP-0001",
+    paramInterfaceCode: "default",
+    createdAt: "",
+    updatedAt: "",
+  } as never);
+  inspectionParameterParamInterfaceTable.insert({
+    id: "pi-param-5",
+    inspectionParameterCode: "IP-0005",
     paramInterfaceCode: "default",
     createdAt: "",
     updatedAt: "",
@@ -223,7 +259,8 @@ describe("接样单详情页", () => {
       renderDetail();
       // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
       // 通用卡检测依据下拉已除，卡内不再有「检测依据」label；页面头部的
-      // 「检测依据：」是 SPAN 不匹配 exact '检测依据'）
+      // 「检测依据：」是 SPAN 不匹配 exact '检测依据'。锚点由 IP-0005 通用卡
+      // 提供——IP-0001 已随 Phase 1 挂 schema 卡，见 beforeEach Phase 2 注）
       await waitFor(
         () => {
           expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
@@ -248,17 +285,21 @@ describe("接样单详情页", () => {
 
   fnTest(
     ["M03.F09.I02"],
-    "检测数据按参数界面派发：IP-0001 走 default 卡（2 格，检测依据/单项评定均已除）",
+    "检测数据按参数界面派发：IP-0005 走 default 卡 + IP-0001 走 schema 卡（检测依据/单项评定均已除）",
     async () => {
       renderDetail();
       // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
-      // 通用卡检测依据下拉已除，卡内不再有「检测依据」label）
+      // 通用卡检测依据下拉已除，卡内不再有「检测依据」label；锚点由 IP-0005
+      // 通用卡提供，IP-0001 已随 Phase 1 挂 cement-setting-time schema 卡）
       await waitFor(
         () => {
           expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
         },
         { timeout: 5000 },
       );
+      // IP-0001 凝结时间 schema 卡在位（Phase 1 起不再是 default 卡）
+      expect(screen.getByText("初凝时间 (min)")).toBeTruthy();
+      expect(screen.getByText("终凝时间 (min)")).toBeTruthy();
       // default 卡的 2 项 label：技术要求 / 检测结果（单项评定手选已全线退役
       // 2026-11-11 用户裁定；检测依据已除——页面头部「检测依据：」带冒号是 SPAN，
       // exact 不匹配）

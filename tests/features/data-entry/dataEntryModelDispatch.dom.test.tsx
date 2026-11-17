@@ -13,7 +13,9 @@ const { sampleTable } = tablesOf(server);
 import { EntryModal } from "@/features/data-entry/DataEntryPage";
 import type { SampleReceipt } from "@/api/endpoints/model";
 
-/** 构造一个 data_entry 阶段的接样单（testParameters 同时含 已绑定 schema 的 IP-0055 与 未绑定的 IP-0001）。 */
+/** 构造一个 data_entry 阶段的接样单（testParameters 同时含 已绑定 schema 的 IP-0055 与 未绑定的 IP-0005）。
+ * 探针参数选型（Phase 2 注）：IP-0001 已随 specimen_count 迁移 Phase 1 挂 cement-setting-time 卡，
+ * 不再是「未绑定 schema」——通用采集卡回退探针改用 IP-0005（保水率，无挂接）。 */
 function buildReceipt(): SampleReceipt {
   return {
     id: "rc-dispatch-test",
@@ -28,7 +30,7 @@ function buildReceipt(): SampleReceipt {
     flowStatus: "data_entry",
     flowHistory: [],
     lastSubmittedBy: undefined,
-    testParameters: ["IP-0055", "IP-0001"],
+    testParameters: ["IP-0055", "IP-0005"],
     createdAt: "2024-07-01T00:00:00Z",
     updatedAt: "2024-07-01T00:00:00Z",
   };
@@ -62,7 +64,7 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
       <EntryModal receipt={buildReceipt()} onClose={() => {}} />,
     );
 
-    // 等待参数卡渲染完成（IP-0001 通用采集卡的「技术要求」label 出现即代表数据已加载；
+    // 等待参数卡渲染完成（IP-0005 通用采集卡的「技术要求」label 出现即代表数据已加载；
     // 「单项评定」手选已全线退役 2026-11-11 用户裁定，不能再当就绪探针）
     await waitFor(() => {
       expect(screen.queryByText("技术要求")).toBeInTheDocument();
@@ -78,7 +80,7 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
     // (2) 手选「单项评定」全线退役：schema 卡与通用采集卡都不再渲染，恰 0 个
     expect(screen.queryByText("单项评定")).toBeNull();
 
-    // (3) IP-0001（未绑定 schema）→ DynamicFormRenderer 通用采集卡回退：三格
+    // (3) IP-0005（未绑定 schema）→ DynamicFormRenderer 通用采集卡回退：三格
     //     （检测依据下拉已除，2026-11-11 用户裁定——检测依据留在接样单/详情面）
     expect(screen.queryByText("检测依据")).toBeNull();
     expect(screen.getByText("技术要求")).toBeTruthy();

@@ -6,8 +6,8 @@
  * 钢筋力学性能 / 机械连接 通用多组录入卡（rebar-mech-numeric）的纯计算层。
  *
  * 与 rebarWelding.ts（JGJ/T 27 焊接，固定 3 试件 + 断口距/断裂特征）区分：
- * 本模块面向 GB/T 228.1 力学性能与 JGJ 107 机械连接，组数由 calcRule.specimenCount 驱动（常见 2 组），
- * 无断口距 / 无断裂特征。
+ * 本模块面向 GB/T 228.1 力学性能与 JGJ 107 机械连接，组数由界面 schema 的 count/rows 驱动
+ * （number_series.count / table rows；常见 2 组），无断口距 / 无断裂特征。
  *
  * TestRecord.result 存为 JSON（RebarMechResult）：
  *   { diameter?, techReqId?, techReqLabel?, loads, strengths, mean? }

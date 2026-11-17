@@ -46,8 +46,6 @@ export interface AlgorithmContext {
   /** 当前全部字段值（number 系 0=未填；字符串系 ""=未填） */
   values: Record<string, unknown>;
   params: Record<string, unknown>;
-  /** calcRule.specimenCount（字段自带 count 缺省时兜底） */
-  specimenCount: number;
   techReq: InspectionTechnicalRequirement | undefined;
   techReqId: string;
   techReqLabel: string;
@@ -280,7 +278,7 @@ const superRatio: AlgorithmFn = (ctx) => {
   const cr: CrossRecordInput | undefined = ctx.crossRecord;
   const y = cr?.yieldStrengths ?? [];
   const spec = cr?.specStandardYield;
-  const count = y.length || ctx.specimenCount || 2;
+  const count = y.length || 2;
   const strengths =
     y.some((v) => v > 0) && spec && spec > 0
       ? ratioMeasuredOverSpec(y, spec, count)
@@ -305,7 +303,7 @@ const superRatio: AlgorithmFn = (ctx) => {
 /** 强屈比 / 超强比：跨记录联立自动算；缺值回退手动；data 同时落 mean/jz（模板两口径）。 */
 const yieldRatio: AlgorithmFn = (ctx) => {
   const manual = firstFromNumbers(ctx, ["ratios", "loads"]);
-  const count = manual.length || ctx.specimenCount || 2;
+  const count = manual.length || 2;
   const cr: CrossRecordInput | undefined = ctx.crossRecord;
   let auto: number[] | null = null;
   const t = cr?.tensileStrengths;
@@ -588,7 +586,6 @@ export function initValuesFromSchema(
   schema: FormSchema,
   data: DataBag | undefined,
   resultRaw: string | undefined,
-  calcSpecimenCount: number | undefined,
 ): Record<string, unknown> {
   const legacy = parseLegacyResult(resultRaw);
   const bag: DataBag = { ...legacy, ...(data ?? {}) };
@@ -596,7 +593,9 @@ export function initValuesFromSchema(
   const key = primary ? (primary.variant ?? primary.algorithm) : "";
 
   const out: Record<string, unknown> = {};
-  const fieldCount = (f: SchemaField) => f.count ?? calcSpecimenCount ?? 2;
+  // Phase 2（2026-11-17 人裁迁移序）：calcRule.specimenCount 中间层退役——
+  // count/rows 全量在 interface config（护栏 T3 钉死），缺省直接落 2
+  const fieldCount = (f: SchemaField) => f.count ?? 2;
 
   // variant 专属装载器：返回「字段名 → 序列/标量」，未命中的字段走通用 data[field] 直取。
   const specimenList = Array.isArray(bag["specimens"])

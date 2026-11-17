@@ -47,11 +47,6 @@ export interface ParamModelProps {
   techReqs: TechnicalRequirementRow[];
   /** 表单结构 schema（ParamInterface.config）；缺失/解析失败 → 通用采集卡回退。 */
   config: Record<string, unknown> | undefined;
-  /**
-   * 该参数的计算方法（M06.F05，按项目+参数+检测依据）。仅取 specimenCount
-   * 兜底字段未写 count 的序列长度。
-   */
-  calcRule?: { specimenCount: number };
   /** 比值卡（强屈比/超强比）的跨记录联立入参；非比值卡忽略。 */
   crossRecord?: CrossRecordInput;
   /** 把改动上报给父组件（EntryModal）合并入 dirty 缓冲，由保存按钮统一落库。 */
