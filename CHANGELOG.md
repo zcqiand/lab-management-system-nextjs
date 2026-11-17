@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- chore(db): **REQ-2026-041 报告名称挂链洗链消费面收官（T-3，零代码零测试改动）**——
+  shared 洗链详单见 shared CHANGELOG 同日条（终态 92 行 T64/J28；shared
+  78b1750+dd6eaf2）。本仓四件：①`seed:db --reset` 全量重浇 lab_dev（洗链含删行）
+  `inspection_report_name_standards: 92 rows` → seed:check clean；②psycopg 探针
+  15 断言全过 failures=0（总行 92=T64/J28；RN-101 假腿 GB/T 200-2025 /
+  GB/T 21372-2024 TESTING 面 absent；105-2 J=50081 / 108-2 J=25181 /
+  109×3 J=3430 / 110-3 J=50208 翻转到位；103-5、104-3 J 缺失锚 0 行；
+  RN-102-1 1499.2 J 腿保留）；③全量 vitest 130 文件 926 passed | 1 skipped
+  与 REQ-040 基线全等，零测试改动零断言挂死；④双门 gate exit 0。过程件
+  `_work/req041-probe-{out.txt,result.md}`。挂账与兄弟仓同步清单见 shared
+  CHANGELOG 同日条（react/vue 镜像账 23③；RN-105-3 归一随拌合用水域覆盖批
+  人裁三案账 23①；RN-110-1 版本错位归一账 21 扩面）。
+
 - feat(ui): **REQ-2026-040 加载态统一收官（T7 store 初始值翻转+核对面清单收口）**——
   行为标准见 shared `docs/requirements/REQ-2026-040-loading-state.md`（§2/§3/§4）。
   A 组 8 面 B6 翻转（`loading && list.length === 0` 保旧行为 → loading 真值门控，

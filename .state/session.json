@@ -1,24 +1,19 @@
 {
-  "current_task": "B1 种子唯一源改造全收官（终审 verdict=ship + fix pass 完毕，Native inline）",
+  "current_task": "REQ-2026-041 报告名称↔标准挂链洗链批全收官（T-2 shared 洗链 78b1750+dd6eaf2 / T-3 nextjs 零改动双门绿 / T-4 文档收口）；下一批候选=react/vue 镜像批（HISTORY 账 22+23）",
   "done": [
-    "Task 11 前端数据链 API 化（0349721）；Task 12 canned 最小集（5ec7fe9）；Task 13 镜像退役删除批（36c578d + react 59af64e）；Task 14 记忆/CHANGELOG/seed:check 收官（三仓互指条）",
-    "终审 verdict=ship（code-reviewer opus，三仓区间）：1 Important + 7 Minor + 3 Declined，全清单落 suite B1 ledger Final 段",
-    "fix pass（6271391）：Important #1 两处 mock dup（vendor handlers-extra + seed.ts hub）删 reportNameCode 条件对齐 PG 二元组；新守门 param-interface-links-mock-dup.dom.test.ts 双层各钉（RED→GREEN，phase lock 正门）",
-    "陈旧副本假绿清偿（同 6271391）：file: 副本刷新揭盖 4 文件（legacy-client/summary/pageLoading/ReceiptFormModal）仍隐式吃退役镜像种子——Task 13 全门绿部分为副本假绿；换 per-test 注入 / installShapeAdapters 修齐；hub standard-parameter GET 过滤键改契约键优先",
-    "门：nextjs L0-L5 exit 0（756/756+1 skip）；三仓 CHANGELOG/ledger/记忆指纹（file: 副本加牙 + setup.dom resetHandlers 指纹）落盘"
+    "T-3：seed:db --reset 重浇 lab_dev 92 行 + seed:check clean + psycopg 探针 15 断言全过 failures=0 + 全量 vitest 926 passed/1 skipped 与 REQ-040 基线全等 + 双门 gate exit 0（零代码零测试改动，无 commit，HEAD f688919）",
+    "T-4：shared REQ §6 勘误回填+§3 白名单注记+状态已上线+README 台账+CHANGELOG 批条；nextjs CHANGELOG 批条+session.json；HISTORY 批条+账 23+账 21 扩面（suite 根随 controller 收口 commit）",
+    "contract-test 硬约束 §2 核查：无命中（read 面 items/total drop、写面自建 per-target fixture，零种子行数/行内容钉死），无 CT commit"
   ],
-  "next": "收官确认（工作在各仓 master 直提，无 worktree 无分支合并）；挂账人批清单见 suite B1 ledger 与下条 open_questions；下一任务=standard-gen 技能优化（用户排队）",
+  "next": "react/vue 镜像批候选：账 22 加载态 + 账 23③ 报告名称 junction role 面（含账 22 IMP-1/MIN-A~D）是否合并一批待人裁；RN-105-3 归一随拌合用水域覆盖批人裁三案（账 23①）；RN-110-1 版本错位归一入账 21 扩面",
   "open_questions": [
-    "scripts/seed-db.ts + shared scripts/dump-db.mjs 物理删除须人批（hook 保护 scripts/）",
-    "vue 仓 B1 前端数据链同步另批；CT calculation-methods-write/technical-requirements-write POST body 补齐另批",
-    "react orval SDK 重生成为前置的 report-name-interfaces schema 链移植（extFields 补录随链回收）",
-    "E2 report 维度键设计（calc dedupe 吞行）+ calc 抽取端公式转录待人裁",
-    "suite 仓 gitlink 推进 + untracked batchA plan 收官 chore 批"
+    "react/vue 镜像批范围（账 22+账 23③ 同批 or 分批）与排期（用户裁）",
+    "RN-105-3 三案（补链/换挂/删挂）与 RN-110-1 归一批排期"
   ],
   "dont": [
-    "file: 依赖改 vendor 源后必须 rm node_modules/<pkg> 再 npm install——npm install 空转 up to date 不刷副本，旧副本跑门=假绿（4 文件实证）",
-    "setup.dom afterEach resetHandlers() 会重置 beforeAll 装的 handler——installShapeAdapters/server.use 必须 per-test 自装",
-    "本地裸跑 react vitest 须显式 export DATABASE_URL（lab_test）——global-setup fail-fast 不回落 .env.local",
-    "phase lock：写 tests/ 自动入 red 区；出红走 gate --only L4 红灯证据 + phase --to green（ADR-0044 正门）；pre_bash_guard 对 scripts/ 词面一律误拦换专用工具"
+    "禁 --force 出红（ADR-0044）",
+    "react/vue 镜像动工前先开 HISTORY 账 22/23③",
+    "nextjs .state/gate.json 是 untracked（只跟踪 gate.partial.json），绿证口径=phase.json+commit 叙述，别再尝试入它",
+    "loadAssociations 无门控无 catch 是已登记镜像批项（账 22），别当新发现重报"
   ]
 }
