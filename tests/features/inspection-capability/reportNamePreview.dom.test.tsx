@@ -80,11 +80,36 @@ describe("ReportNameList 界面预览", () => {
         expect(within(dialog).getByText("钢筋原材样品扩展属性")).toBeInTheDocument();
       });
       expect(within(dialog).queryByText(/sri-rebar-mech/)).not.toBeInTheDocument();
-      // 参数界面卡：RN-102-1 9 参数全有界面（种子 param-interface-links 全覆盖），
-      // 至少渲染出屈服强度卡
+      // 参数界面卡：RN-102-1 9 参数全有界面（种子 param-interface-links 全覆盖）
       await waitFor(() => {
         expect(within(dialog).getByText(/钢筋力学性能屈服强度/)).toBeInTheDocument();
       });
+      // 2026-11-18 用户裁定②：标题名称与码分离（「钢筋力学性能RN-102-1」连排不合规）
+      expect(
+        within(dialog).getByText("预览 — 钢筋力学性能（RN-102-1）"),
+      ).toBeInTheDocument();
+      // 2026-11-18 用户裁定③：参数界面段按检测参数排序（参数 sort_order 升序，
+      // 码次序兜底）。期望序列=种子 join 实况（9 参数全有界面）：
+      const titles = [
+        "钢筋力学性能屈服强度",
+        "钢筋力学性能抗拉强度",
+        "最大力总伸长率界面",
+        "断后伸长率+最大力总伸长率",
+        "反向弯曲",
+        "重量偏差(%)",
+        "弯曲性能",
+        "强屈比+超强比",
+        "超强比界面",
+      ];
+      const els = titles.map((t) => within(dialog).getByText(t));
+      for (let i = 1; i < els.length; i++) {
+        const prev = els[i - 1];
+        const next = els[i];
+        if (!prev || !next) throw new Error("参数卡标题元素缺失");
+        expect(
+          prev.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+      }
     },
   );
 

@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- fix(inspection-capability): **预览弹窗标题名称与码分离 + 参数界面段按检测参数排序（2026-11-18 用户裁定）**——
+  标题「预览 — 钢筋力学性能RN-102-1」名称与码连排不合规 → `预览 —
+  {name}（{code}）` 分离形状（删原 ml-2 font-mono 码 span）；参数界面段
+  排序乱根因=hub msw 回显序不可控（链接原始序 ≠ 渲染序）→ 运行时显式
+  排序：新拉参数字典 inspectionDictionaryListParameters（排序真源），
+  paramCodes 按 sort_order 升序、码 localeCompare 兜底（MAX_SAFE_INTEGER
+  缺序兜底）。TDD：reportNamePreview.dom.test 加内层卡标题断言 +
+  9 卡序 compareDocumentPosition 断言（期望序列=种子 join 实况 86/87/97/
+  150/152/153/155/559/560）——真红撞 noUncheckedIndexedAccess TS2532/
+  TS2345（L3）null-guard 修复后已绿红证据不可再生 → `phase --to green
+  --force` 出红区（ADR-0044，**用户已批**）。全门 exit 0。
 - fix(ui): **加载态统一补 spinner（2026-11-17 用户需求：很多页面加载中只有文字，没有图片）**——
   新建 InlineLoading 行内加载组件（src/components/app/inline-loading.tsx）：
   PageLoading 同款 lucide Loader2 animate-spin + role=status + 「加载中...」

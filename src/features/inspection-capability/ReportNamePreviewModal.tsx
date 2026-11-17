@@ -19,6 +19,7 @@ import {
   paramInterfacesListParamInterfaces,
   paramInterfacesListParamInterfaceLinks,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
+import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type { ParamInterface } from "@/api/endpoints/model";
 import { InlineLoading } from "@/components/app/inline-loading";
 
@@ -54,21 +55,36 @@ export function ReportNamePreviewModal({
       // 量级 param-interfaces 39 行 / report-name-interfaces 5 行，全量拉零成本）
       const BIG = 10000;
       try {
-        const [rniLinks, rniList, rnParams, piLinks, piList] = await Promise.all([
-          reportNameInterfacesListReportNameInterfaceLinks({ reportNameCode: code }),
-          reportNameInterfacesListReportNameInterfaces({ page: 1, pageSize: BIG }),
-          reportNamesListReportNameParameterLinks({ reportNameCode: code }),
-          paramInterfacesListParamInterfaceLinks(),
-          paramInterfacesListParamInterfaces({ page: 1, pageSize: BIG }),
-        ]);
+        const [rniLinks, rniList, rnParams, piLinks, piList, paramList] =
+          await Promise.all([
+            reportNameInterfacesListReportNameInterfaceLinks({ reportNameCode: code }),
+            reportNameInterfacesListReportNameInterfaces({ page: 1, pageSize: BIG }),
+            reportNamesListReportNameParameterLinks({ reportNameCode: code }),
+            paramInterfacesListParamInterfaceLinks(),
+            paramInterfacesListParamInterfaces({ page: 1, pageSize: BIG }),
+            // 参数字典（卡排序真源，2026-11-18 用户裁定：参数界面段按检测参数排序）
+            inspectionDictionaryListParameters({ page: 1, pageSize: BIG }),
+          ]);
         // 样品界面：报告名 ↔ 界面 links ∩ 界面列表
         const sriCodes = new Set(
           (rniLinks?.items ?? []).map((l) => l.reportNameInterfaceCode),
         );
         const specimen = (rniList?.items ?? []).filter((r) => sriCodes.has(r.code));
         // 参数界面：报告名 ↔ 参数 links → param-interface links 归并 ∩ 界面列表
-        const paramCodes = (rnParams?.items ?? []).map((l) => l.inspectionParameterCode);
+        const paramCodes0 = (rnParams?.items ?? []).map((l) => l.inspectionParameterCode);
         const piByCode = new Map((piList?.items ?? []).map((r) => [r.code, r]));
+        // 排序：参数 sort_order 升序（msw 回显序不可控，显式排），码次序兜底
+        const sortBy = new Map(
+          (paramList?.items ?? []).map((p) => [
+            p.code,
+            p.sortOrder ?? Number.MAX_SAFE_INTEGER,
+          ]),
+        );
+        const paramCodes = [...paramCodes0].sort(
+          (a, b) =>
+            (sortBy.get(a) ?? Number.MAX_SAFE_INTEGER) -
+              (sortBy.get(b) ?? Number.MAX_SAFE_INTEGER) || a.localeCompare(b),
+        );
         const entries: ParamEntry[] = paramCodes.map((pc) => {
           const candidates = (piLinks?.items ?? []).filter(
             (l) => l.inspectionParameterCode === pc,
@@ -117,8 +133,8 @@ export function ReportNamePreviewModal({
       <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
         <div className="flex items-center justify-between">
           <h3 className="text-lg font-semibold">
-            预览 — {name ?? code}
-            <span className="ml-2 font-mono text-xs text-gray-500">{code}</span>
+            {/* 2026-11-18 用户裁定：名称与码分离（「钢筋力学性能RN-102-1」连排不合规） */}
+            {`预览 — ${name ?? code}（${code}）`}
           </h3>
           <button
             type="button"
