@@ -1,19 +1,20 @@
 {
-  "current_task": "REQ-2026-041 报告名称↔标准挂链洗链批全收官（T-2 shared 洗链 78b1750+dd6eaf2 / T-3 nextjs 零改动双门绿 / T-4 文档收口）；下一批候选=react/vue 镜像批（HISTORY 账 22+23）",
+  "current_task": "REQ-2026-042 样品界面维护页+基础数据菜单重排批收官（T1 saas 种子 dfd7f09 / T2 saas_dev 重浇+探针 / T2.5 lab shared 码表清洗 77628d9 / T3 nextjs 维护页+F09 镜像树 ea0e917 / T4 live 探针 15/15 全过）；三仓 CHANGELOG 记账齐",
   "done": [
-    "T-3：seed:db --reset 重浇 lab_dev 92 行 + seed:check clean + psycopg 探针 15 断言全过 failures=0 + 全量 vitest 926 passed/1 skipped 与 REQ-040 基线全等 + 双门 gate exit 0（零代码零测试改动，无 commit，HEAD f688919）",
-    "T-4：shared REQ §6 勘误回填+§3 白名单注记+状态已上线+README 台账+CHANGELOG 批条；nextjs CHANGELOG 批条+session.json；HISTORY 批条+账 23+账 21 扩面（suite 根随 controller 收口 commit）",
-    "contract-test 硬约束 §2 核查：无命中（read 面 items/total drop、写面自建 per-target fixture，零种子行数/行内容钉死），无 CT commit"
+    "T3：SpecimenInterfaceList 照 ParamInterfaceList 形状（列表/新建/编辑/删除/预览/关联页签，锚点 M06.F09.I01-I07）；AssociationManager 注册 /inspection-report-name-interfaces + /report-names；PreviewModal 泛化 fnId/label；hub 直读 shared/seeds；fnTest 6/6；全门 L0-L5 exit 0（932 passed | 1 skipped）",
+    "F09 镜像树：本仓镜像欠账（shared BASE 2026-11-10 已登记）由 L5 暴露，走 ADR-0042 mirror 免批通道两枚令牌落树（模块行+特性行/7 子项段），全门转绿",
+    "T4：live 探针 15/15（_work/probe-req-042-live.py）——菜单快照九项目标顺序/028 path/021 新 path/5 行 sri-*/路由 200/四码表零占位零注水；lab shared 门复核跑批中（b09ymkpg5，docs-only commit 后应绿）"
   ],
-  "next": "react/vue 镜像批候选：账 22 加载态 + 账 23③ 报告名称 junction role 面（含账 22 IMP-1/MIN-A~D）是否合并一批待人裁；RN-105-3 归一随拌合用水域覆盖批人裁三案（账 23①）；RN-110-1 版本错位归一入账 21 扩面",
+  "next": "收工项：①lab shared 门 b09ymkpg5 出绿后收官；②react/vue 镜像批（账 22 加载态+账 23③ junction role 面+F09 消费面镜像）待用户裁排期；③fixtures-token×receipts-pg 跨文件清场竞态作测试健壮性候选另批",
   "open_questions": [
-    "react/vue 镜像批范围（账 22+账 23③ 同批 or 分批）与排期（用户裁）",
-    "RN-105-3 三案（补链/换挂/删挂）与 RN-110-1 归一批排期"
+    "react/vue 镜像批范围与排期（用户裁）",
+    "saas shared 门红（L5.inventory GET /admin/users 0 挂）待并行 admin-users 批收口后复核"
   ],
   "dont": [
-    "禁 --force 出红（ADR-0044）",
-    "react/vue 镜像动工前先开 HISTORY 账 22/23③",
-    "nextjs .state/gate.json 是 untracked（只跟踪 gate.partial.json），绿证口径=phase.json+commit 叙述，别再尝试入它",
-    "loadAssociations 无门控无 catch 是已登记镜像批项（账 22），别当新发现重报"
+    "禁 --force 出红（ADR-0044）；红→green 正门=gate --only L3 取证+phase.py --to green",
+    "tree 令牌一次授权一写——F09 那种「模块行+子项段」要拆两枚令牌两轮提案，别想着一次 Edit 写完",
+    "nextjs .state/gate.json 是 untracked，绿证口径=phase.json+commit 叙述",
+    "live 探针要 -X utf8/PYTHONIOENCODING=utf-8，控制台乱码是显示问题不是断言失败",
+    "msw fixtures 未退役：tests/ 内 hub 直读 shared/seeds 是现行惯例（vendor canned 数组空）"
   ]
 }
