@@ -1,24 +1,23 @@
 {
-  "current_task": "specimen_count 归属迁移 Phase 3 删列批收官（tsp→openapi→DB→种子→管线→UI 全链摘除，nextjs 2a740d6 / shared a7b8b0c，双门 exit 0）——下批：报告名称预览功能（用户 mid-turn 需求，预览界面含样品界面+参数界面）",
+  "current_task": "报告名称界面预览功能收官（feat 已交，全门 exit 0）——下批：加载态统一修复（用户原话：很多页面加载中只有文字没有图片）",
   "done": [
-    "Phase 3 全链落地：shared a7b8b0c（tsp 三 model 删 specimenCount + openapi 再生 0 命中 + drizzle/0011 DROP COLUMN（lab_dev+lab_test 已应用，列+CHECK 双消）+ 种子 33 行摘键 + remark 措辞 + function-tree M06.F05.I03）；nextjs 2a740d6（assembler rowsOrThrow/countOrThrow fail-fast + 6 锚 target 改 param_interface.count + gate 12 键 sanity 退役 + CalculationMethodList 列/表单/payload 摘除 + route/types/scripts 残留清偿）",
-    "TDD 正门：13 测试文件红区改形 → gate L3 真红 18 处 → phase --to green → 实现；两处漏网旧 dom 测试（maintenance/columns 断言已摘 UI）收官补漏改形，ADR-0044 --to green --force 人批出红区（用户 AskUserQuestion 批准）",
-    "seed:db 重浇 + seed:check clean + DB 探针 31 行（33−2 dedupe 常态）12 列无 specimen_count；contract-test 全量断言审计零命中（CHANGELOG shared 段记录清偿）",
-    "顺手修复三件：①fix-pulled-schema 第 3 类（unused table 回调）补跑 8 处——pull-schema.sh step2 prettier 先于 step3 fix 的顺序坑再证；②vendor/msw orval.config.ts 收容断链修复（gen:handlers 此前实际 ENOENT 跑不了）；③scripts/calc-method-import.ts emptyCtx specimenCount:1（tsconfig include 不含 scripts/ 逃过 L3 的 Phase 2 隐藏遗留）",
-    "共四笔：shared a7b8b0c+85028fb / nextjs 2a740d6+e28b8f9，双门 exit 0"
+    "报告名称界面预览功能全链：入口=ReportNameList 操作列 编辑→预览→删除（用户裁定）；ReportNamePreviewModal 上下两段堆叠（样品界面段 + 参数界面段），DynamicFormRenderer 只读渲染（buildPreviewProps mock 样品）；零后端改动（hub 无 GET /:code 详情端点 → 列表全量回显客户端 join）；data-fn 复用 M06.F09.I02（SpecimenInterfaceList 预览同款先例，不动 shared 树）；TDD 真红→green 正门出红→实现 3 轮迭代（时序/详情端点缺失/同串双命中）；直跑 3/3 绿 + 全门 exit 0",
+    "预览批共两笔：feat(report-names) 主批 + chore(state) 收官交接（本 commit）",
+    "前批（Phase 3 删列）已收官：nextjs 2a740d6+e28b8f9+d3b09c1 / shared a7b8b0c+85028fb，双门 exit 0"
   ],
-  "next": "①报告名称预览功能批（用户原话：预览界面包括样品界面，参数界面）——按 skill 正路：Skill(brainstorming) 先做规格对齐（预览入口位置、样品界面/参数界面在预览中的呈现形态、报告模板上下文），再 writing-plans → red-first → executing-plans；面向用户的功能触发元素挂 data-fn（reachability）。可参照 DynamicFormRenderer/previewSampleMock（data-entry 域已有预览形态先例）②react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG）③IP-0003/IP-0056 新旧重复裁定",
+  "next": "①加载态统一修复批（用户原话：目前很多页面加载中只有文字没有图片，请修复）——裸「加载中...」文字散布 9 文件 13 处（FlowStagePage/ReceiptDetail/ReceiptFormModal×2/SampleList/SampleManagerModal×3/CalculationMethodList×2/ReportNamePreviewModal/AssociationManager/TwoLevelObjectStandardTree/TechnicalRequirementList×3——grep 实况见本文件 done[0] 文件清单），统一换带 spinner 的加载态；PageLoading（components/app/page-loading.tsx）是整页级（py-24 大块），这些多是行内/下拉区/弹窗内小块——需定形态：复用 PageLoading 不合身，应新建 InlineLoading 小组件（Loader2 animate-spin + 「加载中...」文字，文字保留则 16 个既有测试文件的「加载中」断言面零改动），先 Skill(brainstorming) 快对齐形态还是直接做待分诊；②react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG）③IP-0003/IP-0056 新旧重复裁定",
   "open_questions": [
-    "报告名称预览批规格未对齐（入口位置/呈现形态/是否只读）——brainstorming 首题",
+    "加载态批形态未对齐（InlineLoading 新组件 vs 直接各处补 spinner；范围=9 文件 13 处是否全改）——brainstorming 首题",
     "IP-0003/IP-0056 退役还是补卡（与 IP-0555~0558 家族重复，待人裁）",
     "suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）"
   ],
   "dont": [
-    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（本批 L3 红 TS18048/TS2322 指纹）",
+    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（Phase 3 L3 红 TS18048/TS2322 指纹）",
     "pull-schema.sh 顺序缺陷：step2 prettier 先于 step3 fix-pulled-schema——TEXT DEFAULT '' 空串 .default(') 会让 prettier 语法错中断；修法=手动 node scripts/fix-pulled-schema.mjs + prettier --write（unused table 回调修复是幂等补跑项）",
-    "phase lock 修旧测试场景：改后即绿、红证据不可再生 → phase.py --to green --force 须人批（echo yes 管道喂确认，AskUserQuestion 拿批准在先）",
-    "gate 复合命令含 || 会被 pre_bash_guard 误拦（写 scripts/ 假阳性）；重定向到 _work 也拦——直接跑不重定向最稳",
-    "ctx.specimenCount 不是纯死路径（yield_ratio 纯联立 ctx 形状）——Phase 2 教训仍在档",
+    "phase lock 修旧测试场景：改后即绿、红证据不可再生 → phase.py --to green --force 新写测试场景不适用（本批新测试正常走真红正门）；echo yes | 管道喂确认、AskUserQuestion 拿批准在先",
+    "gate 复合命令含 || 会被 pre_bash_guard 误拦（写 scripts/ 嫌疑假阳性）；重定向到 _work 也拦——直接跑不重定向最稳",
+    "弹窗/异步加载态断言：弹窗先渲染加载态再出内容——段标题断言必须 within(dialog).findByText 等加载完成，getByText 同步断言会红（预览批 T2/T3 先例）",
+    "同串双命中指纹：卡头 name 与 DynamicFormRenderer 内参数名同串 → getByText(/X/) multiple elements——卡头去 name 只留 code · vN（预览批 InterfaceCard 先例）",
     "钢筋族界面是 table+rows 不是 series+count；calc 种子行 snake_case 键",
     "L4 隔离复跑与全门套件成员数可差（gate 注入 env 面）——败因看 gate.log 全文别只看 tail"
   ]
