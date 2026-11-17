@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **specimen_count 归属迁移 Phase 1——12 参数补卡批**——
+  共享种子 append 12 interface + 12 link（详见 shared 同批段）；nextjs 侧
+  护栏测试 tests/seeds/param-interface-link-coverage.test.ts 4 用例先红后绿
+  （T1 迁移锚/T2 零悬挂/T3 count+rows 全覆盖不变量/T4 裁值锚）；seed:db 重浇
+  27→39 interface / 24→36 link；seed:check clean；DB 探针全对；双门 exit 0。
+  排除待人裁：IP-0003/IP-0056 疑似与 cement-compress/flexural 已挂家族
+  IP-0555~0558 新旧重复——若裁定退役则缩 deletion 面，若裁定保留则下批补卡。
+
 - fix(inspection-capability): **计算方法列表三列修复（2026-11-17 用户三点）**——
   ①检测参数列显示参数名称：行内 `parameterName` 后端常缺省（显示码），改
   `paramNameById` 字典映射兜底先行 → 行内名 → 码三级回退（TechnicalRequirementList
