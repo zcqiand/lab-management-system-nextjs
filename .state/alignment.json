@@ -1474,7 +1474,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数 card 只读：select/输入框 disabled（详情页只读模式）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测参数显示为 名称(单位)，无 IP- 前缀",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按 receipt.testParameters 过滤（IP-9999 不在白名单 → 不显示）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0001 走 default 卡（2 格，检测依据/单项评定均已除）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::检测数据按参数界面派发：IP-0005 走 default 卡 + IP-0001 走 schema 卡（检测依据/单项评定均已除）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPageFn.dom.test.tsx::详情页 3 锚点挂上",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：命中报告名称显示简称",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/detailLabels.dom.test.ts::报告类别：老 categoryCode 找不到回退显示原编码",
@@ -2342,6 +2342,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::列头为「试件数量」与「备注」——无「上限」「下限」残留；试件数量显示 ×1",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::检测参数列显示参数名称「凝结时间」而非 IP-0001（字典映射先于行内名）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::标准旁统计数量徽标：list 全量行按 obj|testingStandardCode 聚合，GB/T 1346-2024 旁显示 2",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::装配传 TESTING：JUDGMENT-only 标准（GB 1499.1-2024）不进树、TESTING 标准（GB/T 1346-2024）进树，links 请求带 role=TESTING",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::展开检测项目 -> 显示子级检测标准",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/TwoLevelObjectStandardTree.dom.test.tsx::左树渲染检测项目",
