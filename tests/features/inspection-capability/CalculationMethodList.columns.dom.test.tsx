@@ -1,10 +1,10 @@
-// 计算方法列表列修复（2026-11-17 用户三点）：
+// 计算方法列表列修复（2026-11-17 用户三点）+ Phase 3 摘列更新（2026-11-17）：
 // ① 检测参数列显示名称（行内 parameterName 缺省时查字典映射，再回退 code——
 //    TechnicalRequirementList 2026-11-11 先例同款）
-// ② 列表「上限/下限」两列是技术要求页拷贝残留错位（上限列实际渲染 ×试件数量、
-//    下限列渲染备注）——正名为「试件数量」「备注」
-// ③ 试件数量字段保留（DynamicFormRenderer/DataEntryPage 以其驱动录入试件组数，
-//    非 dead field——用户问「没用就删」，实查有用，只修列表展示）
+// ② 列表「上限/下限」两列是技术要求页拷贝残留错位——正名后「备注」保留；
+//    「试件数量」列已随 specimen_count 迁移 Phase 3 摘除（行数/组数归属
+//    interface schema rows 面，calc 行不再承载）——现断言三列头均无残留
+// ③ （已失效）原「试件数量字段保留」裁定随 Phase 2/3 录入端与 calc 面摘除一并退役
 import { describe, expect, beforeEach } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
@@ -41,7 +41,6 @@ const CALC_ROWS = [
     inspectionParameterCode: "IP-0001",
     testingStandardCode: "GB/T 1346-2024",
     algorithmType: "manual",
-    specimenCount: 1,
     remark: "凝结时间人工读数",
     id: "c1",
     sortOrder: 1,
@@ -112,7 +111,7 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
 
   fnTest(
     ["M06.F05.I01"],
-    "列头为「试件数量」与「备注」——无「上限」「下限」残留；试件数量显示 ×1",
+    "列头为「备注」——无「上限」「下限」「试件数量」残留（Phase 3 摘列）",
     async () => {
       render(<CalculationMethodList />);
       await screen.findByTestId("object-cement");
@@ -121,11 +120,11 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
         expect(screen.getByTestId("standard-GB/T 1346-2024")).toBeInTheDocument(),
       );
       fireEvent.click(screen.getByTestId("standard-GB/T 1346-2024"));
-      await waitFor(() => expect(screen.getByText("试件数量")).toBeInTheDocument());
-      expect(screen.getByText("备注")).toBeInTheDocument();
+      await waitFor(() => expect(screen.getByText("备注")).toBeInTheDocument());
       expect(screen.queryByText("上限")).not.toBeInTheDocument();
       expect(screen.queryByText("下限")).not.toBeInTheDocument();
-      expect(screen.getByText("×1")).toBeInTheDocument();
+      expect(screen.queryByText("试件数量")).not.toBeInTheDocument();
+      expect(screen.getByText("凝结时间人工读数")).toBeInTheDocument();
     },
   );
 });

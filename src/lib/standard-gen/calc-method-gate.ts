@@ -14,16 +14,17 @@ import type {
   GateRejection,
 } from "@/lib/standard-gen/tech-req-gate";
 
-// ---------- 种子行与 candidate 形状（13 键 snake_case，种子实测行逐字） ----------
+// ---------- 种子行与 candidate 形状（12 键 snake_case，种子实测行逐字） ----------
+// Phase 3 注（2026-11-17）：specimen_count 列删——13 键→12 键，残留键由
+// assertCandidateShape 键集失配拒（tests/lib/standard-gen/calc-method-gate.test.ts ③）。
 
-/** calc 种子行 13 键（src/seeds/inspection_calculation_methods.json 行） */
+/** calc 种子行 12 键（seeds/inspection_calculation_methods.json 行） */
 export interface CalcMethodSeedRow {
   inspection_object_code: string;
   inspection_parameter_code: string;
   testing_standard_code: string;
   report_name_code: string | null;
   algorithm_type: string;
-  specimen_count: number;
   formula: string | null;
   conditions: string | null;
   rounding_rule: string | null;
@@ -65,7 +66,6 @@ const CANONICAL_KEYS: readonly string[] = [
   "testing_standard_code",
   "report_name_code",
   "algorithm_type",
-  "specimen_count",
   "formula",
   "conditions",
   "rounding_rule",
@@ -128,7 +128,8 @@ function valuesEqual(a: number | null, b: number | null): boolean {
 
 /**
  * 机械验证组，门序：a 溯源（evidence 非空）→ b 置信（LOW 拒/MED 过门计数）→
- * d sanity（algorithm_type 七枚举、formula 型须非空公式、specimen_count ≥1 整数、四文本列 string|null）→
+ * d sanity（algorithm_type 七枚举、formula 型须非空公式、四文本列 string|null；
+ * specimen_count 检查已随 Phase 3 列删除退役——残留键在键集失配即 throw）→
  * e 引擎门（formula 非空时 checkFormulaEngine，失败 ENGINE_INVALID；null 跳过引擎与回归）→
  * c 回归锚（逐 case 逐位等价，引擎侧 null 一律拒，任一不等 REGRESSION_MISMATCH；无 cases 放行）。
  * 形状坏 throw；accepted 行原样（calc 面无 verification_status 概念）。
@@ -154,7 +155,7 @@ export function runCalcMethodGate(
       });
     };
 
-    // a 溯源（Ruling：13 键种子无 clause/source_page/source_hash，落 evidence 非空）
+    // a 溯源（Ruling：种子行无 clause/source_page/source_hash，落 evidence 非空）
     if (candidate.evidence.trim() === "") {
       reject("PROVENANCE_INCOMPLETE", `溯源证据空：evidence=""（抽取端未带条文锚）`);
       continue;
@@ -180,13 +181,6 @@ export function runCalcMethodGate(
       reject(
         "SANITY_INVALID",
         `algorithm_type=formula 须携带非空 formula（现值 ${row.formula === null ? "null" : '""'}）`,
-      );
-      continue;
-    }
-    if (!Number.isInteger(row.specimen_count) || row.specimen_count < 1) {
-      reject(
-        "SANITY_INVALID",
-        `specimen_count 须 ≥1 整数: ${String(row.specimen_count)}`,
       );
       continue;
     }

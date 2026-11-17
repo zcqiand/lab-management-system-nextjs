@@ -50,7 +50,6 @@ export async function POST(req: NextRequest) {
   }
   const entry = {
     algorithmType: "manual",
-    specimenCount: 1,
     sortOrder: 0,
     createdAt: NOW(),
     updatedAt: NOW(),

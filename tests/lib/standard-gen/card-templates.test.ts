@@ -53,7 +53,6 @@ function assertSchemaAndRegistry(templateName: string, config: unknown): void {
 describe("card-templates", () => {
   it("steelTensileCard: 抗拉代表卡深等价 + 三断言", () => {
     const config = steelTensileCard({
-      specimenCount: 2,
       label: "抗拉强度",
       loadsLabel: "最大力",
       highlightMin: 540,
@@ -65,7 +64,6 @@ describe("card-templates", () => {
 
   it("steelTensileCard: 屈服卡槽位差异可表达（单模板）", () => {
     const config = steelTensileCard({
-      specimenCount: 2,
       label: "屈服强度",
       loadsLabel: "屈服荷载",
       highlightMin: 400,
@@ -77,7 +75,6 @@ describe("card-templates", () => {
 
   it("elongationCard: 断后伸长率代表卡深等价 + 三断言", () => {
     const config = elongationCard({
-      specimenCount: 2,
       label: "断后伸长率",
       rows: 2,
     });
@@ -87,7 +84,6 @@ describe("card-templates", () => {
 
   it("elongationCard: agt 变体代表卡深等价 + 三断言", () => {
     const config = elongationCard({
-      specimenCount: 2,
       label: "最大力总伸长率",
       variant: "agt",
       rows: 2,
@@ -98,7 +94,6 @@ describe("card-templates", () => {
 
   it("yieldRatioCard: 强屈比代表卡深等价 + 三断言", () => {
     const config = yieldRatioCard({
-      specimenCount: 2,
       label: "强屈比",
       rows: 2,
     });
@@ -108,7 +103,6 @@ describe("card-templates", () => {
 
   it("superRatioCard: 超强比代表卡深等价 + 三断言", () => {
     const config = superRatioCard({
-      specimenCount: 2,
       label: "超强比",
       rows: 2,
     });

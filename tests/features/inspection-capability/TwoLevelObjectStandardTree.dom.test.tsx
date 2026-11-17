@@ -24,7 +24,6 @@ import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/
 interface DemoItem extends TreeListItem {
   id: string;
   algorithmType: string;
-  specimenCount: number;
 }
 
 // 组件 Props 已从 listEndpoint/listFilterParam 收敛为 listFn（TSOT Phase C2）：
@@ -140,7 +139,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
               {
                 id: "r1",
                 algorithmType: "simple_avg",
-                specimenCount: 3,
                 sortOrder: 10,
                 createdAt: "",
                 updatedAt: "",
@@ -148,7 +146,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
               {
                 id: "r2",
                 algorithmType: "manual",
-                specimenCount: 1,
                 sortOrder: 20,
                 createdAt: "",
                 updatedAt: "",
@@ -233,7 +230,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
               {
                 id: "r1",
                 algorithmType: "b_later",
-                specimenCount: 1,
                 sortOrder: 200,
                 createdAt: "",
                 updatedAt: "",
@@ -241,7 +237,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
               {
                 id: "r2",
                 algorithmType: "a_first",
-                specimenCount: 1,
                 sortOrder: 100,
                 createdAt: "",
                 updatedAt: "",
@@ -296,7 +291,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
             {
               id: "r1",
               algorithmType: "simple_avg",
-              specimenCount: 3,
               testingStandardCode: "GB/T 228.1-2021",
               sortOrder: 10,
               createdAt: "",
@@ -305,7 +299,6 @@ describe("TwoLevelObjectStandardTree 2 级树 + 拖拽列表", () => {
             {
               id: "r2",
               algorithmType: "manual",
-              specimenCount: 1,
               testingStandardCode: "GB/T 232-2010",
               sortOrder: 20,
               createdAt: "",

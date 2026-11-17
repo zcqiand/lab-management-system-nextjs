@@ -43,7 +43,6 @@ function normalize(rows: unknown[]) {
     parameter: String(r.inspection_parameter_code),
     formula: r.formula === undefined ? null : (r.formula as string | null),
     roundingRule: (r.rounding_rule ?? null) as string | null,
-    specimenCount: Number(r.specimen_count),
     sortOrder: Number(r.sort_order),
     reportNameCode: (r.report_name_code ?? null) as string | null,
   }));

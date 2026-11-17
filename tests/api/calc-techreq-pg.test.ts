@@ -97,14 +97,12 @@ describe("calc-methods db 层（批6）", () => {
       inspectionParameterCode: MARK + "IP",
       testingStandardCode: MARK + "STD-A",
       algorithmType: "manual",
-      specimenCount: 3,
       formula: "x*2",
       sortOrder: 7,
     };
     const created = await createCalcMethodDb(row);
     if (created === false) throw new Error("首插不应 dup false");
     expect(created.formula).toBe("x*2");
-    expect(created.specimenCount).toBe(3);
 
     const dup = await createCalcMethodDb({ ...row, formula: "y*3" });
     expect(dup).toBe(false); // PK 3 键冲突

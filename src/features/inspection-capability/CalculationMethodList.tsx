@@ -54,7 +54,6 @@ const emptyForm = {
   inspectionParameterCode: "",
   testingStandardCode: "",
   algorithmType: "manual",
-  specimenCount: "1",
   remark: "",
 };
 
@@ -149,7 +148,6 @@ export function CalculationMethodList() {
       inspectionParameterCode: row.inspectionParameterCode,
       testingStandardCode: row.testingStandardCode ?? "",
       algorithmType: row.algorithmType,
-      specimenCount: String(row.specimenCount ?? 1),
       remark: row.remark ?? "",
     });
     setError(null);
@@ -173,7 +171,6 @@ export function CalculationMethodList() {
           testingStandardCode: form.testingStandardCode || undefined,
           algorithmType: (form.algorithmType ||
             "manual") as UpdateCalculationMethodRequest["algorithmType"],
-          specimenCount: Number(form.specimenCount) || 1,
           remark: form.remark || undefined,
         };
         await calculationMethodsUpdateCalculationMethod(
@@ -188,7 +185,6 @@ export function CalculationMethodList() {
           testingStandardCode: form.testingStandardCode || undefined,
           algorithmType:
             form.algorithmType as CreateCalculationMethodRequest["algorithmType"],
-          specimenCount: Number(form.specimenCount) || 1,
           remark: form.remark || undefined,
         };
         await calculationMethodsCreateCalculationMethod(payload);
@@ -255,15 +251,6 @@ export function CalculationMethodList() {
           { key: "brand", label: "牌号", width: "w-24" },
           { key: "grade", label: "等级", width: "w-16" },
           { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
-          {
-            // 列头正名（2026-11-17 用户报「上限/下限不对」）：这两列是从技术要求页
-            // 拷贝时的 label 残留——上限列实渲染 ×试件数量、下限列实渲染备注
-            key: "specimenCount",
-            label: "试件数量",
-            width: "w-20",
-            align: "right",
-            render: (it) => "×" + it.specimenCount,
-          },
           { key: "remark", label: "备注", width: "w-24" },
         ]}
         reloadSignal={listVersion}
@@ -362,16 +349,6 @@ export function CalculationMethodList() {
                   </option>
                 ))}
               </select>
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">试件数量</span>
-              <input
-                aria-label="试件数量"
-                type="number"
-                value={form.specimenCount}
-                onChange={(e) => setForm({ ...form, specimenCount: e.target.value })}
-                className="mt-1 w-full border rounded px-2 py-1.5"
-              />
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">备注</span>

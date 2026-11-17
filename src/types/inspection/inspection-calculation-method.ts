@@ -22,8 +22,6 @@ export interface InspectionCalculationMethod {
   /** 限定到该报告名（适用于 M03.F03 数据录入派卡上下文）；为空表示全局适用。 */
   reportNameCode?: string;
   algorithmType: CalculationAlgorithmType;
-  /** 试件数量。 */
-  specimenCount: number;
   /** 公式或计算说明，formula/manual 时使用。 */
   formula?: string;
   /** 适用条件文本。 */

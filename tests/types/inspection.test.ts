@@ -159,7 +159,6 @@ describe("types/inspection M06 检测能力领域", () => {
         inspectionParameterCode: "IP-CON002",
         testingStandardCode: "GB/T 50081-2019",
         algorithmType: "compressive_strength",
-        specimenCount: 3,
         conditions: "furnaceNo=?",
         roundingRule: "修约到 0.1",
         sortOrder: 1,

@@ -9,8 +9,9 @@
 // T2 悬挂检查：link 的 interface/param 码都必须在字典/界面里存在。
 // T3 count/rows 全覆盖：series 字段必带 count、table 字段必带 rows（迁移 Phase 2
 // 「录入端只认 f.count」的前置不变量）。
-// T4 裁值锚：多试件参数 count 与 calc 行 specimenCount 一致（IP-0002=2、
-// IP-0217=2、IP-0151=3、IP-0154=3、IP-0201=3）。
+// T4 裁值锚：多试件参数 interface count 钉死裁值（IP-0002=2、
+// IP-0217=2、IP-0151=3、IP-0154=3、IP-0201=3）。Phase 3 删列后 interface
+// count 面是试件数唯一源，calc 行对账断言已随列删除摘除（2026-11-17）。
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
@@ -89,16 +90,7 @@ describe("param interface link coverage（specimen_count 迁移 Phase 1）", () 
     expect(bad).toEqual([]);
   });
 
-  it("T4: 多试件参数裁值与 calc 行 specimenCount 一致", () => {
-    const calcRows = sharedSeeds("inspection_calculation_methods.json");
-    const pick = (r: Row, camel: string, snake: string) =>
-      (r[camel] ?? r[snake]) as number | undefined;
-    const calcByParam = new Map(
-      calcRows.map((r) => [
-        (pick(r, "inspectionParameterCode", "inspection_parameter_code") ?? "") as string,
-        pick(r, "specimenCount", "specimen_count"),
-      ]),
-    );
+  it("T4: 多试件参数裁值钉在 interface count 面（Phase 3 删列后唯一源）", () => {
     const ruled = new Map(BATCH.filter(([, n]) => n !== null));
     for (const [code, count] of ruled) {
       const l = links.find((x) => x.inspection_parameter_code === code);
@@ -109,8 +101,6 @@ describe("param interface link coverage（specimen_count 迁移 Phase 1）", () 
         .map((f) => f.count);
       expect(counts.length, `${i.code} series 字段数`).toBeGreaterThan(0);
       for (const c of counts) expect(c, `${i.code} series count`).toBe(count);
-      // 与 calc 行对账（迁移期一致性锚；Phase 3 删列后本断言摘除）
-      expect(calcByParam.get(code), `${code} calc specimenCount`).toBe(count);
     }
   });
 });

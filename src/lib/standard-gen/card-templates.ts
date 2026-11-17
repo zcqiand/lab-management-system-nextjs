@@ -2,12 +2,10 @@
 // C 档工程键（field 键名/组件类型/列组装/showLabel）在此固化，生成器不猜（spec §9）；
 // A/B 档以槽位承载。验收锚 = 模板+现行槽位值 deep-equal 现行种子卡 config
 //（tests/lib/standard-gen/card-templates.test.ts 回归锚）。
-// specimenCount 是 A 档来源值（calc 行试件数），不直接落 config 键——实际行数由
-// rows 槽位承载（retest 翻倍时 rows=2×specimenCount）。
+// Phase 3 注（2026-11-17）：calc 行 specimen_count 列已删——行数/试件数由
+// rows/count 槽位语料锚直读承载（specimen_count 来源值退役）。
 
 type BaseSlots = {
-  /** A 档来源值（calc 行 specimen_count），不落 config 键 */
-  specimenCount: number;
   /** B 档语义词干（如「抗拉强度」「断后伸长率」），派生表头/列头/均值 label */
   label: string;
 };
@@ -17,7 +15,7 @@ export type SteelTensileSlots = BaseSlots & {
   loadsLabel: string;
   /** A 档：越限高亮阈值（技术要求限值） */
   highlightMin: number;
-  /** A 档：表格行数（retest 翻倍策略 = 2×specimenCount） */
+  /** A 档：表格行数（语料锚直读；retest 翻倍策略由抽取端展开成显式 rows） */
   rows: number;
 };
 

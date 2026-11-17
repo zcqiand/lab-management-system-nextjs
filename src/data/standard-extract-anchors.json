@@ -17,7 +17,7 @@
     },
     {
       "id": "specimen-count-prose",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "prose",
       "titlePattern": "试件",
       "note": "钢筋试点试件数条款（拉伸 2 件/弯曲 1 件面）"
@@ -38,7 +38,7 @@
     },
     {
       "id": "ce-strength-table",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "table",
       "titlePattern": "强度",
       "note": "批E 域1 水泥：GB 175-2023 表5 龄期强度表（胶砂强度试件面；GB/T 17671 不在语料，试件数取现行 curated 行 3 件为准，表锚仅定位）"
@@ -52,14 +52,14 @@
     },
     {
       "id": "ce-setting-time-prose",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "clause",
       "titlePattern": "凝结时间",
       "note": "批E 域1 水泥：GB/T 1346-2024 10.3/10.4 初凝/终凝测定段（人工读数面，IP-0001 manual 行锚）"
     },
     {
       "id": "ce-soundness-prose",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "clause",
       "titlePattern": "安定性",
       "note": "批E 域1 水泥：GB/T 1346-2024 11.4/12.4 沸煮安定性判定段（雷氏夹 2 试件/试饼 2 块）"
@@ -171,7 +171,7 @@
     },
     {
       "id": "ce-17671-specimen",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "clause",
       "titlePattern": "配合比",
       "note": "批G 补锚：GB/T 17671-2021 7.1 一锅胶砂成型三条试体"
@@ -192,7 +192,7 @@
     },
     {
       "id": "ce-50081-specimen",
-      "target": "calc_method.specimen_count",
+      "target": "param_interface.count",
       "clauseKind": "clause",
       "titlePattern": "试件尺寸和数量",
       "note": "批G 补锚：GB/T 50081-2019 5.0.2 立方体抗压试件每组3块"

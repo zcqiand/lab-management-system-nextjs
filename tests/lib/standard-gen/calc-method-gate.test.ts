@@ -44,15 +44,16 @@ describe("checkFormulaEngine · 引擎门（批C Task 4）", () => {
 });
 
 // 批C Task 5：P2 计算方法门（a 溯源→b 置信→d sanity→e 引擎→c 回归锚）。
-// Ruling（ledger Task 5）：13 键种子行无 clause/source_page/source_hash——溯源检落
+// Ruling（ledger Task 5）：种子行无 clause/source_page/source_hash——溯源检落
 // candidate.evidence 非空；fixture 值取种子实测行 IP-0559（auto_calc_ratio）。
+// Phase 3 注（2026-11-17）：specimen_count 列删——种子行 13 键→12 键，残留键
+// 由形状契约键集失配拒（③）。
 const genRow = (over: Partial<CalcMethodSeedRow> = {}): CalcMethodSeedRow => ({
   inspection_object_code: "OBJ-SP01-P2",
   inspection_parameter_code: "IP-0559",
   testing_standard_code: "GB/T 228.1-2021",
   report_name_code: null,
   algorithm_type: "auto_calc_ratio",
-  specimen_count: 2,
   formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
   conditions: null,
   rounding_rule: "GB/T 8170 修约到 0.01（五成双）",
@@ -102,16 +103,18 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     expect(high.medCount).toBe(0);
   });
 
-  it("③ sanity：algorithm_type 枚举外拒 / specimen_count 0 拒 / formula 非字符串拒", () => {
+  it("③ sanity：algorithm_type 枚举外拒 / formula 非字符串拒；残留 specimen_count 键 → 键集失配 throw（Phase 3 删列契约）", () => {
     expect(
       firstRejection(
         runCalcMethodGate([cand(genRow({ algorithm_type: "not_real" }))], OPTS),
       ).reason,
     ).toBe("SANITY_INVALID");
-    expect(
-      firstRejection(runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS))
-        .reason,
-    ).toBe("SANITY_INVALID");
+    expect(() =>
+      runCalcMethodGate(
+        [cand({ ...genRow(), specimen_count: 2 } as unknown as CalcMethodSeedRow)],
+        OPTS,
+      ),
+    ).toThrow(/键集失配/);
     expect(
       firstRejection(
         runCalcMethodGate([cand(genRow({ formula: 42 as unknown as string }))], OPTS),
@@ -217,7 +220,7 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     const results = [
       runCalcMethodGate([cand(genRow(), "HIGH", "")], OPTS),
       runCalcMethodGate([cand(genRow(), "LOW")], OPTS),
-      runCalcMethodGate([cand(genRow({ specimen_count: 0 }))], OPTS),
+      runCalcMethodGate([cand(genRow({ algorithm_type: "not_real" }))], OPTS),
       runCalcMethodGate([cand(genRow({ formula: "Rm /" }))], OPTS),
       runCalcMethodGate([cand(genRow())], {
         allowedFormulaKeys: OPTS.allowedFormulaKeys,

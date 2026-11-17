@@ -213,7 +213,6 @@ export interface CalculationMethod {
   testingStandardCode?: string;
   reportNameCode?: string;
   algorithmType: CalculationAlgorithmType;
-  specimenCount: number;
   formula?: string;
   conditions?: string;
   roundingRule?: string;
@@ -262,7 +261,6 @@ export interface CreateCalculationMethodRequest {
   testingStandardCode?: string;
   reportNameCode?: string;
   algorithmType?: CalculationAlgorithmType;
-  specimenCount?: number;
   formula?: string;
   conditions?: string;
   roundingRule?: string;
@@ -328,7 +326,6 @@ export interface CreateInspectionReportNameRequest {
   fullName?: string;
   templatePath?: string;
   summaryName?: string;
-  extFields?: ExtFieldDef[];
   description?: string;
   sortOrder?: number;
 }
@@ -362,6 +359,16 @@ export interface CreateParamInterfaceRequest {
   config?: CreateParamInterfaceRequestConfig;
 }
 
+export type CreateReportNameInterfaceRequestConfig = {[key: string]: unknown};
+
+export interface CreateReportNameInterfaceRequest {
+  code: string;
+  name?: string;
+  description?: string;
+  version?: number;
+  config?: CreateReportNameInterfaceRequestConfig;
+}
+
 export interface CreateSampleReceiptRequest {
   contractId: string;
   commissionCode: string;
@@ -389,7 +396,7 @@ export interface CreateSampleReceiptRequest {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
-  retestMode?: string;
+  retestMode?: RetestMode;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -414,8 +421,6 @@ export interface CreateSampleRequest {
   supplyUnit?: string;
   arrivalDate?: string;
   samplingDate?: string;
-  curingCondition?: string;
-  age?: string;
   ext?: CreateSampleRequestExt;
   remark?: string;
 }
@@ -517,36 +522,6 @@ export interface ErrorResponse {
   message: string;
   details?: ErrorResponseDetails;
 }
-
-export interface ExtFieldDef {
-  key: string;
-  label: string;
-  type: ExtFieldDefType;
-  required?: boolean;
-  options?: string[];
-  tag?: string;
-  source?: ExtFieldDefSource;
-}
-
-export type ExtFieldDefSource = typeof ExtFieldDefSource[keyof typeof ExtFieldDefSource];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const ExtFieldDefSource = {
-  sample: 'sample',
-  receipt: 'receipt',
-} as const;
-
-export type ExtFieldDefType = typeof ExtFieldDefType[keyof typeof ExtFieldDefType];
-
-
-// eslint-disable-next-line @typescript-eslint/no-redeclare
-export const ExtFieldDefType = {
-  text: 'text',
-  number: 'number',
-  date: 'date',
-  select: 'select',
-} as const;
 
 export type FlowAction = typeof FlowAction[keyof typeof FlowAction];
 
@@ -679,7 +654,6 @@ export interface InspectionReportName {
   fullName?: string;
   templatePath?: string;
   summaryName?: string;
-  extFields?: ExtFieldDef[];
   description?: string;
   sortOrder: number;
   createdAt: string;
@@ -861,6 +835,28 @@ export interface RefreshTokenRequest {
   refreshToken: string;
 }
 
+/**
+ * 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。
+ */
+export type ReportNameInterfaceConfig = {[key: string]: unknown};
+
+export interface ReportNameInterface {
+  code: string;
+  name?: string;
+  description?: string;
+  /** 表单结构版本，结构迭代升级用，服务端管理，缺省 1。 */
+  version: number;
+  /** 表单结构定义（Schema）：{ title?, fields[], computed?, params? }。 */
+  config?: ReportNameInterfaceConfig;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface ReportNameInterfaceLink {
+  reportNameCode: string;
+  reportNameInterfaceCode: string;
+}
+
 export interface ReportNameParameterLink {
   reportNameCode: string;
   inspectionParameterCode: string;
@@ -918,6 +914,16 @@ export const RequirementVerificationStatus = {
   rejected: 'rejected',
 } as const;
 
+export type RetestMode = typeof RetestMode[keyof typeof RetestMode];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const RetestMode = {
+  none: 'none',
+  double: 'double',
+  original: 'original',
+} as const;
+
 export type SampleExt = {[key: string]: string};
 
 export interface Sample {
@@ -938,8 +944,6 @@ export interface Sample {
   supplyUnit?: string;
   arrivalDate?: string;
   samplingDate?: string;
-  curingCondition?: string;
-  age?: string;
   ext: SampleExt;
   remark?: string;
   createdAt: string;
@@ -975,7 +979,7 @@ export interface SampleReceipt {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
-  retestMode?: string;
+  retestMode?: RetestMode;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -1146,7 +1150,6 @@ export interface UpdateCalculationMethodRequest {
   testingStandardCode?: string;
   reportNameCode?: string;
   algorithmType?: CalculationAlgorithmType;
-  specimenCount?: number;
   formula?: string;
   conditions?: string;
   roundingRule?: string;
@@ -1208,7 +1211,6 @@ export interface UpdateInspectionReportNameRequest {
   fullName?: string;
   templatePath?: string;
   summaryName?: string;
-  extFields?: ExtFieldDef[];
   description?: string;
   sortOrder?: number;
 }
@@ -1237,6 +1239,15 @@ export interface UpdateParamInterfaceRequest {
   description?: string;
   version?: number;
   config?: UpdateParamInterfaceRequestConfig;
+}
+
+export type UpdateReportNameInterfaceRequestConfig = {[key: string]: unknown};
+
+export interface UpdateReportNameInterfaceRequest {
+  name?: string;
+  description?: string;
+  version?: number;
+  config?: UpdateReportNameInterfaceRequestConfig;
 }
 
 export type UpdateSampleExtRequestExt = {[key: string]: string};
@@ -1272,7 +1283,7 @@ export interface UpdateSampleReceiptRequest {
   testStartDate?: string;
   testEndDate?: string;
   originalRecordNo?: string;
-  retestMode?: string;
+  retestMode?: RetestMode;
   remark?: string;
   judgmentBasis?: string[];
   testingBasis?: string[];
@@ -1297,8 +1308,6 @@ export interface UpdateSampleRequest {
   supplyUnit?: string;
   arrivalDate?: string;
   samplingDate?: string;
-  curingCondition?: string;
-  age?: string;
   ext?: UpdateSampleRequestExt;
   remark?: string;
 }
@@ -1608,6 +1617,40 @@ filter?: string;
 
 export type ReceiptsListReceipts200 = {
   items: SampleReceipt[];
+  /** 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
+  page: number;
+  /** 当前实现仅回显，不切片。 */
+  pageSize: number;
+  total: number;
+};
+
+export type ReportNameInterfacesListReportNameInterfacesParams = {
+page?: number;
+pageSize?: number;
+keyword?: string;
+};
+
+export type ReportNameInterfacesListReportNameInterfaces200 = {
+  items: ReportNameInterface[];
+  /** 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
+  page: number;
+  /** 当前实现仅回显，不切片。 */
+  pageSize: number;
+  total: number;
+};
+
+export type ReportNameInterfacesUnlinkReportNameInterfaceBody = {
+  reportNameCode: string;
+  reportNameInterfaceCode: string;
+};
+
+export type ReportNameInterfacesListReportNameInterfaceLinksParams = {
+reportNameCode?: string;
+reportNameInterfaceCode?: string;
+};
+
+export type ReportNameInterfacesListReportNameInterfaceLinks200 = {
+  items: ReportNameInterfaceLink[];
   /** 当前实现仅回显，不切片：参照实现返回全量，无分页语义。 */
   page: number;
   /** 当前实现仅回显，不切片。 */

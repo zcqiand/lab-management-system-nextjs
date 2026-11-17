@@ -25,7 +25,6 @@ const base = (over: Partial<InterfaceCandidate> = {}): InterfaceCandidate => ({
   interfaceCode: "rebar-mech-tensile",
   templateKey: "steel_tensile",
   label: "抗拉强度",
-  specimenCount: 2,
   loadsLabel: "最大力",
   highlightMin: 540,
   rows: 2,
@@ -98,25 +97,25 @@ describe("assembleInterfaceConfig · 九键映射八函数（批C Task 7）", ()
     expect(assembleInterfaceConfig(c)).toEqual(currentConfig("rebar-bend"));
   });
 
-  it("① weight_deviation → 深等价现行 rebar-weight-deviation（rows 缺省 1）", () => {
+  it("① weight_deviation → 深等价现行 rebar-weight-deviation（rows 语料锚直读）", () => {
     const c = base({
       templateKey: "weight_deviation",
       interfaceCode: "rebar-weight-deviation",
       label: "重量偏差 (%)",
-      rows: undefined,
+      rows: 1,
       loadsLabel: undefined,
       highlightMin: undefined,
     });
     expect(assembleInterfaceConfig(c)).toEqual(currentConfig("rebar-weight-deviation"));
   });
 
-  it("① welding_tensile → 深等价现行 rebar-welding-tensile（count=specimenCount）", () => {
+  it("① welding_tensile → 深等价现行 rebar-welding-tensile（count 显式槽）", () => {
     const c = base({
       templateKey: "welding_tensile",
       interfaceCode: "rebar-welding-tensile",
       label: "抗拉强度",
       loadsLabel: "最大荷重",
-      specimenCount: 3,
+      count: 3,
       diameter: 22,
       highlightMin: undefined,
       rows: undefined,
@@ -130,7 +129,7 @@ describe("assembleInterfaceConfig · 九键映射八函数（批C Task 7）", ()
       interfaceCode: "rebar-welding-bend",
       label: "弯曲性能",
       options: ["合格", "不合格"],
-      specimenCount: 3,
+      count: 3,
       angleDefault: 90,
       resultDefault: "合格",
       loadsLabel: undefined,
@@ -145,8 +144,8 @@ describe("assembleInterfaceConfig · 九键映射八函数（批C Task 7）", ()
     expect(() => assembleInterfaceConfig(c)).toThrow();
   });
 
-  it("③ steel_tensile 缺 specimenCount 且 rows 未给 → throw（A 档缺源）", () => {
-    const c = base({ specimenCount: undefined as unknown as number, rows: undefined });
+  it("③ steel_tensile rows 未给 → throw（A 档缺源，语料锚直读无派生回退）", () => {
+    const c = base({ rows: undefined });
     expect(() => assembleInterfaceConfig(c)).toThrow();
   });
 });
@@ -162,7 +161,6 @@ describe("cement 键装配（批F Task 2）", () => {
       interfaceCode: "cement-compress",
       templateKey: "cement_compress",
       label: "抗压强度",
-      specimenCount: 6,
       terms: [],
       confidence: "HIGH",
       evidence: "测试",
@@ -174,7 +172,6 @@ describe("cement 键装配（批F Task 2）", () => {
       interfaceCode: "cement-flexural",
       templateKey: "cement_flexural",
       label: "抗折强度",
-      specimenCount: 3,
       terms: [],
       confidence: "HIGH",
       evidence: "测试",
@@ -190,7 +187,6 @@ describe("cement 键装配（批F Task 2）", () => {
         interfaceCode: "cement-compress",
         templateKey: "cement_compress",
         label: "",
-        specimenCount: 6,
         terms: [],
         confidence: "HIGH",
         evidence: "测试",

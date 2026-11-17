@@ -13,7 +13,6 @@ import { runAlgorithm } from "@/features/data-entry/models/algorithms";
 const baseCtx = {
   values: {} as Record<string, unknown>,
   params: {} as Record<string, unknown>,
-  specimenCount: 2,
   techReq: undefined,
   techReqId: "",
   techReqLabel: "",

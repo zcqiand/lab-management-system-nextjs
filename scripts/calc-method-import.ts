@@ -107,14 +107,15 @@ type ContextsFile = Record<string, { contexts: Record<string, number>[] }[]>;
 
 /**
  * 显式适配器表（本 CLI 唯一新逻辑）：parameterCode → contexts 组 → REGISTRY 算法上下文。
- * Ruling（ledger Task 6）：REGISTRY AlgorithmContext 形状（values、params、specimenCount、
+ * Ruling（ledger Task 6）：REGISTRY AlgorithmContext 形状（values、params、
  * techReq 三字段、crossRecord 七字段）与抽取端 contexts 键（formulaKey：Fm/d/Rm/ReH/ReH_spec）
  * 之间以最小映射桥接——steel_tensile 走 values.loads+diameters；比值两参数走 crossRecord。
+ * （Phase 2 注：ctx.specimenCount 已随录入端摘除退役；scripts/ 不在 tsconfig
+ * include，此处残留曾逃过 L3——Phase 3 一并清。）
  */
 const emptyCtx = (): AlgorithmContext => ({
   values: {},
   params: {},
-  specimenCount: 1,
   techReq: undefined,
   techReqId: "",
   techReqLabel: "",

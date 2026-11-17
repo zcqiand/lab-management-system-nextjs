@@ -4,6 +4,31 @@
 
 ## [Unreleased]
 
+- refactor(standard-gen): **specimen_count 归属迁移 Phase 3——A 档源改语料锚直读 + calc 面全链摘除**——
+  装配器：InterfaceCandidate 删 specimenCount 加 `count?`，rowsOrThrow/countOrThrow
+  `Number.isInteger` 守卫 fail-fast（11 BUILDERS 全改直读，weight_deviation 不再
+  fallback 1，Phase 3 起无 calc 行派生回退）；锚面：standard-extract-anchors.json
+  6 处 target `param_calc_method.specimen_count` → `param_interface.count`
+  （specimen-count-prose/ce-strength-table/ce-setting-time-prose/ce-soundness-prose/
+  ce-17671-specimen/ce-50081-specimen）；gate：CalcMethodSeedRow 12 键 + sanity
+  specimen_count 块退役（键集失配 throw 锚测试在位）；UI：CalculationMethodList
+  试件数量列+表单字段+payload 三处摘除；API/route/types/脚本残留同批（route.ts
+  specimenCount:1 / inspection-calculation-method.ts 字段 / calc-method-import.ts
+  emptyCtx——tsconfig include 不含 scripts/ 逃过 L3 的 Phase 2 隐藏遗留，顺带清偿）；
+  DB：pull-schema 重拉 schema.ts（357/344 churn，列+CHECK 消）随 shared 0011 迁移；
+  vendor/msw：schema/shim specimen_count 删 + **orval.config.ts input 断链修复**
+  （收容 2cb61b6 后旧兄弟路径 ENOENT——gen:handlers 此前实际跑不了，改
+  `../../../lab-management-system-shared/generated/openapi/openapi.yaml`）。
+  TDD：13 测试文件红区改形 → gate L3 真红 18 处（TS2322/2353/2741/2345 全落
+  契约面）→ phase --to green 正门消费。种子灌库重浇 + seed:check clean + DB 探针
+  12 列无 specimen_count。**收官补漏**：两处漏网旧 dom 测试改形——
+  maintenance.dom（弹窗字段断言摘「试件数量」+ 反向断言 toBeNull）/
+  CalculationMethodList.columns.dom（列头断言改「备注」单留 + 三残留列头
+  queryByText not.toBeInTheDocument + remark 实值钉死）；出红区走 ADR-0044
+  `--to green --force` 人批通道（修旧测试场景，红证据不可再生——实现先于
+  断言已摘除，L4 改后即绿）。同步回放清单：react/vue 契约删列再生+UI 适配随镜像批，
+  本批未动；contract-test 零命中审计见 shared 同批段。
+
 - refactor(data-entry): **specimen_count 归属迁移 Phase 2——录入端摘 calcRule.specimenCount 死回退**——
   AlgorithmContext 删 specimenCount 字段（y.length/crossRecord 数组恒先命中，死路径）；
   initValuesFromSchema 删第 4 参 calcSpecimenCount（fieldCount = f.count ?? 2 直落缺省）；

@@ -36,6 +36,7 @@ import type {
   CreateInspectionSpecialtyRequest,
   CreateInspectionStandardRequest,
   CreateParamInterfaceRequest,
+  CreateReportNameInterfaceRequest,
   CreateSampleReceiptRequest,
   CreateSampleRequest,
   CreateTechnicalRequirementRequest,
@@ -90,6 +91,13 @@ import type {
   ReceiptsListReceipts200,
   ReceiptsListReceiptsParams,
   RefreshTokenRequest,
+  ReportNameInterface,
+  ReportNameInterfaceLink,
+  ReportNameInterfacesListReportNameInterfaceLinks200,
+  ReportNameInterfacesListReportNameInterfaceLinksParams,
+  ReportNameInterfacesListReportNameInterfaces200,
+  ReportNameInterfacesListReportNameInterfacesParams,
+  ReportNameInterfacesUnlinkReportNameInterfaceBody,
   ReportNameParameterLink,
   ReportNameStandardLink,
   ReportNamesListObjectReportNameLinks200,
@@ -129,6 +137,7 @@ import type {
   UpdateInspectionSpecialtyRequest,
   UpdateInspectionStandardRequest,
   UpdateParamInterfaceRequest,
+  UpdateReportNameInterfaceRequest,
   UpdateSampleExtRequest,
   UpdateSampleReceiptRequest,
   UpdateSampleRequest,
@@ -979,6 +988,82 @@ export const receiptsAssignTask = <TData = AxiosResponse<SampleReceipt>>(
 /**
  * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
  */
+export const reportNameInterfacesListReportNameInterfaces = <TData = AxiosResponse<ReportNameInterfacesListReportNameInterfaces200>>(
+    params?: ReportNameInterfacesListReportNameInterfacesParams, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.get(
+      `/api/report-name-interfaces`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+export const reportNameInterfacesCreateReportNameInterface = <TData = AxiosResponse<ReportNameInterface>>(
+    createReportNameInterfaceRequest: CreateReportNameInterfaceRequest, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.post(
+      `/api/report-name-interfaces`,
+      createReportNameInterfaceRequest,options
+    );
+  }
+
+export const reportNameInterfacesLinkReportNameInterface = <TData = AxiosResponse<void>>(
+    reportNameInterfaceLink: ReportNameInterfaceLink, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.post(
+      `/api/report-name-interfaces/links`,
+      reportNameInterfaceLink,options
+    );
+  }
+
+export const reportNameInterfacesUnlinkReportNameInterface = <TData = AxiosResponse<void>>(
+    reportNameInterfacesUnlinkReportNameInterfaceBody: ReportNameInterfacesUnlinkReportNameInterfaceBody, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.delete(
+      `/api/report-name-interfaces/links`,{data:
+      reportNameInterfacesUnlinkReportNameInterfaceBody, ...options}
+    );
+  }
+
+export const reportNameInterfacesListReportNameInterfaceLinks = <TData = AxiosResponse<ReportNameInterfacesListReportNameInterfaceLinks200>>(
+    params?: ReportNameInterfacesListReportNameInterfaceLinksParams, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.get(
+      `/api/report-name-interfaces/links`,{
+    ...options,
+        params: {...params, ...options?.params},}
+    );
+  }
+
+export const reportNameInterfacesGetReportNameInterface = <TData = AxiosResponse<ReportNameInterface>>(
+    code: string, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.get(
+      `/api/report-name-interfaces/${code}`,options
+    );
+  }
+
+export const reportNameInterfacesUpdateReportNameInterface = <TData = AxiosResponse<ReportNameInterface>>(
+    code: string,
+    updateReportNameInterfaceRequest: UpdateReportNameInterfaceRequest, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.put(
+      `/api/report-name-interfaces/${code}`,
+      updateReportNameInterfaceRequest,options
+    );
+  }
+
+export const reportNameInterfacesDeleteReportNameInterface = <TData = AxiosResponse<void>>(
+    code: string, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.delete(
+      `/api/report-name-interfaces/${code}`,options
+    );
+  }
+
+/**
+ * 分页：当前实现仅回显不切片，参照实现返回全量，无分页语义（pageSize 同）。
+ */
 export const reportNamesListReportNames = <TData = AxiosResponse<ReportNamesListReportNames200>>(
     params?: ReportNamesListReportNamesParams, options?: AxiosRequestConfig
  ): Promise<TData> => {
@@ -1380,6 +1465,14 @@ export type ReceiptsUpdateReceiptResult = AxiosResponse<SampleReceipt>
 export type ReceiptsDeleteReceiptResult = AxiosResponse<void>
 export type ReceiptsGetReceiptHistoryResult = AxiosResponse<FlowHistoryEntry[]>
 export type ReceiptsAssignTaskResult = AxiosResponse<SampleReceipt>
+export type ReportNameInterfacesListReportNameInterfacesResult = AxiosResponse<ReportNameInterfacesListReportNameInterfaces200>
+export type ReportNameInterfacesCreateReportNameInterfaceResult = AxiosResponse<ReportNameInterface>
+export type ReportNameInterfacesLinkReportNameInterfaceResult = AxiosResponse<void>
+export type ReportNameInterfacesUnlinkReportNameInterfaceResult = AxiosResponse<void>
+export type ReportNameInterfacesListReportNameInterfaceLinksResult = AxiosResponse<ReportNameInterfacesListReportNameInterfaceLinks200>
+export type ReportNameInterfacesGetReportNameInterfaceResult = AxiosResponse<ReportNameInterface>
+export type ReportNameInterfacesUpdateReportNameInterfaceResult = AxiosResponse<ReportNameInterface>
+export type ReportNameInterfacesDeleteReportNameInterfaceResult = AxiosResponse<void>
 export type ReportNamesListReportNamesResult = AxiosResponse<ReportNamesListReportNames200>
 export type ReportNamesCreateReportNameResult = AxiosResponse<InspectionReportName>
 export type ReportNamesLinkObjectReportNameResult = AxiosResponse<void>

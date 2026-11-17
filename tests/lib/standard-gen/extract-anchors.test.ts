@@ -5,7 +5,7 @@ type AnchorRule = {
   id: string;
   target:
     | "technical_requirements"
-    | "calc_method.specimen_count"
+    | "param_interface.count"
     | "calc_method.formula"
     | "calc_method.rounding_rule";
   clauseKind: "table" | "prose" | "clause";
@@ -15,7 +15,7 @@ type AnchorRule = {
 
 const TARGETS = [
   "technical_requirements",
-  "calc_method.specimen_count",
+  "param_interface.count",
   "calc_method.formula",
   "calc_method.rounding_rule",
 ] as const;

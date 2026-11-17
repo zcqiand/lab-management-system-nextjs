@@ -55,7 +55,7 @@ async function selectStandard(objectTestId: string, standardCode: string) {
 describe("M06.F05 计算方法维护", () => {
   fnTest(
     ["M06.F05.I02"],
-    "选标准后新建按钮开弹窗：检测项目/参数/标准/算法/试件数字段齐备",
+    "选标准后新建按钮开弹窗：检测项目/参数/标准/算法字段齐备（试件数量已随 Phase 3 摘除）",
     async () => {
       render(<CalculationMethodList />);
       // seed 链路：OBJ-SP01-P5（混凝土及拌合用水）→ GB/T 50081-2019 有 20 条计算方法
@@ -66,7 +66,7 @@ describe("M06.F05 计算方法维护", () => {
       expect(screen.getByLabelText("检测项目")).toBeTruthy();
       expect(screen.getByLabelText("检测参数")).toBeTruthy();
       expect(screen.getByLabelText("算法类型")).toBeTruthy();
-      expect(screen.getByLabelText("试件数量")).toBeTruthy();
+      expect(screen.queryByLabelText("试件数量")).toBeNull();
     },
   );
 

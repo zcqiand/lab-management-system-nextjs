@@ -16,7 +16,6 @@ const row = (over: Partial<CalcMethodSeedRow> = {}): CalcMethodSeedRow => ({
   testing_standard_code: "GB/T 228.1-2021",
   report_name_code: null,
   algorithm_type: "auto_calc_ratio",
-  specimen_count: 2,
   formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
   conditions: null,
   rounding_rule: "GB/T 8170 修约到 0.01（五成双）",

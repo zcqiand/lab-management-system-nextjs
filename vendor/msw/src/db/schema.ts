@@ -576,7 +576,6 @@ export const inspectionCalculationMethods = pgTable("inspection_calculation_meth
 	testingStandardCode: text("testing_standard_code"),
 	reportNameCode: text("report_name_code"),
 	algorithmType: text("algorithm_type").default('manual').notNull(),
-	specimenCount: integer("specimen_count").default(1).notNull(),
 	formula: text(),
 	conditions: text(),
 	roundingRule: text("rounding_rule"),

@@ -29,8 +29,11 @@ export interface InterfaceCandidate {
   name?: string;
   /** 行描述槽位（批F FT-1）：现行种子行 description（算法链路文字）；缺省 gate 回退 name→label */
   description?: string;
-  specimenCount: number;
+  /** A 档：表格行数（六 table 族必传，语料锚直读；Phase 3 起不再从 calc 行
+   * specimen_count 派生——retest 翻倍策略由抽取端展开成显式 rows） */
   rows?: number;
+  /** A 档：series 试件数（welding 两族必传，语料锚直读） */
+  count?: number;
   highlightMin?: number;
   loadsLabel?: string;
   options?: string[];
@@ -44,15 +47,25 @@ export interface InterfaceCandidate {
 
 type SlotsBuilder = (candidate: InterfaceCandidate) => unknown;
 
-/** steel_tensile 系 rows 派生：retest 翻倍策略 = 2×specimenCount（card-templates 同规） */
-function rowsOrThrow(candidate: InterfaceCandidate, fallback: number): number {
-  if (candidate.rows !== undefined) return candidate.rows;
-  if (!Number.isInteger(candidate.specimenCount) || candidate.specimenCount < 1) {
+/** 六 table 族 rows 直读：rows 必传（语料锚直读，无派生回退）——缺/非法 fail-fast */
+function rowsOrThrow(candidate: InterfaceCandidate): number {
+  const rows = candidate.rows;
+  // typeof 守卫先行收窄（Number.isInteger 非 TS 类型谓词，单独用收窄不了 undefined）
+  if (typeof rows !== "number" || !Number.isInteger(rows) || rows < 1) {
     throw new Error(
-      `${candidate.interfaceCode}: rows 未给且 specimenCount 缺/非法——A 档缺源 fail-fast`,
+      `${candidate.interfaceCode}: rows 缺/非法——A 档语料锚直读必传（Phase 3 起无 calc 行派生回退）`,
     );
   }
-  return fallback;
+  return rows;
+}
+
+/** welding 两族 count 直读：series 试件数必传——缺/非法 fail-fast */
+function countOrThrow(candidate: InterfaceCandidate): number {
+  const count = candidate.count;
+  if (typeof count !== "number" || !Number.isInteger(count) || count < 1) {
+    throw new Error(`${candidate.interfaceCode}: count 缺/非法——A 档语料锚直读必传`);
+  }
+  return count;
 }
 
 const BUILDERS: Record<string, SlotsBuilder> = {
@@ -60,37 +73,32 @@ const BUILDERS: Record<string, SlotsBuilder> = {
     const loadsLabel = c.loadsLabel;
     if (!loadsLabel) throw new Error(`${c.interfaceCode}: steel_tensile 缺 loadsLabel`);
     return steelTensileCard({
-      specimenCount: c.specimenCount,
       label: c.label,
       loadsLabel,
       highlightMin: c.highlightMin ?? 0,
-      rows: rowsOrThrow(c, 2 * c.specimenCount),
+      rows: rowsOrThrow(c),
     });
   },
   elongation: (c) =>
     elongationCard({
-      specimenCount: c.specimenCount,
       label: c.label,
-      rows: rowsOrThrow(c, 2 * c.specimenCount),
+      rows: rowsOrThrow(c),
     }),
   elongation_agt: (c) =>
     elongationCard({
-      specimenCount: c.specimenCount,
       label: c.label,
       variant: "agt",
-      rows: rowsOrThrow(c, 2 * c.specimenCount),
+      rows: rowsOrThrow(c),
     }),
   yield_ratio: (c) =>
     yieldRatioCard({
-      specimenCount: c.specimenCount,
       label: c.label,
-      rows: rowsOrThrow(c, 2 * c.specimenCount),
+      rows: rowsOrThrow(c),
     }),
   super_ratio: (c) =>
     superRatioCard({
-      specimenCount: c.specimenCount,
       label: c.label,
-      rows: rowsOrThrow(c, 2 * c.specimenCount),
+      rows: rowsOrThrow(c),
     }),
   rebar_bend: (c) => {
     const options = c.options;
@@ -100,13 +108,13 @@ const BUILDERS: Record<string, SlotsBuilder> = {
     return rebarBendCard({
       label: c.label,
       options,
-      rows: rowsOrThrow(c, c.specimenCount),
+      rows: rowsOrThrow(c),
     });
   },
   weight_deviation: (c) =>
     weightDeviationCard({
       label: c.label,
-      rows: rowsOrThrow(c, 1),
+      rows: rowsOrThrow(c),
     }),
   welding_tensile: (c) => {
     const loadsLabel = c.loadsLabel;
@@ -114,7 +122,7 @@ const BUILDERS: Record<string, SlotsBuilder> = {
     return weldingTensileCard({
       label: c.label,
       loadsLabel,
-      count: c.specimenCount,
+      count: countOrThrow(c),
       diameter: c.diameter ?? 0,
     });
   },
@@ -128,13 +136,13 @@ const BUILDERS: Record<string, SlotsBuilder> = {
     }
     return weldingBendCard({
       options,
-      count: c.specimenCount,
+      count: countOrThrow(c),
       angleDefault: c.angleDefault ?? 90,
       resultDefault: c.resultDefault,
     });
   },
   // 水泥两键（批F Task 2）：count/params 为 GB/T 17671-2021 协议常数已在模板固化
-  //（裁定 FT-2），装配器只透传 B 档语义词干 label；specimenCount 不消费。
+  //（裁定 FT-2），装配器只透传 B 档语义词干 label。
   cement_compress: (c) => {
     if (!c.label) throw new Error(`${c.interfaceCode}: cement_compress 缺 label`);
     return cementCompressCard({ label: c.label });
