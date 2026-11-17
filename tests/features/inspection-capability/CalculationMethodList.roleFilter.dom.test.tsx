@@ -110,4 +110,51 @@ describe("CalculationMethodList standardRoleFilter（REQ-2026-039 计算方法�
       expect(captured.q?.get("role")).toBe("TESTING");
     },
   );
+
+  fnTest(
+    ["M06.F05.I01"],
+    "标准旁统计数量徽标：list 全量行按 obj|testingStandardCode 聚合，GB/T 1346-2024 旁显示 2",
+    async () => {
+      server.use(
+        http.get("*/api/calculation-methods", () =>
+          HttpResponse.json([
+            {
+              inspectionObjectCode: "cement",
+              inspectionParameterCode: "IP-0062",
+              testingStandardCode: "GB/T 1346-2024",
+              id: "c1",
+              sortOrder: 1,
+            },
+            {
+              inspectionObjectCode: "cement",
+              inspectionParameterCode: "IP-0063",
+              testingStandardCode: "GB/T 1346-2024",
+              id: "c2",
+              sortOrder: 2,
+            },
+          ]),
+        ),
+      );
+      // 树内标准来自 links（TESTING 过滤）——本用例也要装，否则树空无处挂徽标
+      server.use(
+        http.get("*/api/inspection/links/object-standard", ({ request }) => {
+          const q = new URL(request.url).searchParams;
+          const role = q.get("role");
+          const items = LINKS.filter((l) => role === null || l.role === role);
+          return HttpResponse.json({
+            items,
+            total: items.length,
+            page: 1,
+            pageSize: 500,
+          });
+        }),
+      );
+      render(<CalculationMethodList />);
+      await screen.findByTestId("object-cement");
+      fireEvent.click(screen.getByTestId("object-cement"));
+      await waitFor(() =>
+        expect(screen.getByTestId("std-count-GB/T 1346-2024")).toHaveTextContent("2"),
+      );
+    },
+  );
 });

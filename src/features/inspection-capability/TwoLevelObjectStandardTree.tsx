@@ -64,6 +64,8 @@ interface Props<T extends TreeListItem> {
   /** 技术要求计数徽标：key=`${objectCode}|${standardCode}`（如 "OBJ-SP01-P1|GB 175-2023"）。
    *  不传则不渲染徽标（计算方法页不传）。 */
   standardCounts?: Record<string, number>;
+  /** 计数徽标 title（悬浮提示）；缺省「技术要求条数」（技术要求页语义） */
+  standardCountTitle?: string;
   /** data-testid 基名（仅用于列表容器 testid） */
   listName?: string;
   /** 拖拽排序持久化；不传时拖拽把手仍渲染但 PUT 缺失（当前两个父组件
@@ -134,6 +136,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     onDelete,
     getItemId,
     standardCounts,
+    standardCountTitle,
     selectedStandard: selectedStandardProp,
     onSelectedStandardChange,
     onListLoaded,
@@ -434,7 +437,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                                 <span
                                   data-testid={`std-count-${s.code}`}
                                   className="ml-auto shrink-0 tabular-nums text-[10px] text-gray-400"
-                                  title="技术要求条数"
+                                  title={standardCountTitle ?? "技术要求条数"}
                                 >
                                   {count}
                                 </span>

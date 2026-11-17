@@ -74,6 +74,29 @@ export function CalculationMethodList() {
   const [sourcesError, setSourcesError] = useState<string | null>(null);
   const [selectedStandard, setSelectedStandard] = useState<string | null>(null);
   const [listVersion, setListVersion] = useState(0);
+  // 标准旁统计数量（与技术要求页同款：obj|std → 条数，增删改后 reloadList 联动重算）
+  const [stdCounts, setStdCounts] = useState<Record<string, number>>({});
+
+  // 计数：增删改后 reloadSignal（listVersion）联动重算
+  useEffect(() => {
+    let alive = true;
+    calculationMethodsListCalculationMethods()
+      .then((rows) => {
+        if (!alive) return;
+        const counts: Record<string, number> = {};
+        for (const r of (rows ?? []) as CalcRow[]) {
+          const std = r.testingStandardCode;
+          if (!std) continue;
+          const k = `${r.inspectionObjectCode}|${std}`;
+          counts[k] = (counts[k] ?? 0) + 1;
+        }
+        setStdCounts(counts);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [listVersion]);
 
   // 跟踪当前选中的检测标准（树组件用内部状态，这里提升上来让保存/删除后能刷新）
   useEffect(() => {
@@ -193,6 +216,8 @@ export function CalculationMethodList() {
         // REQ-2026-039（用户四裁）：计算方法页按检测依据（TESTING）过滤标准树，
         // 与技术要求页（JUDGMENT）对称；树组件内 links 失败回退聚合列过滤。
         standardRoleFilter="TESTING"
+        standardCounts={stdCounts}
+        standardCountTitle="计算方法条数"
         listName="calculation-methods"
         listFn={(standardCode) => {
           // 契约参数集只有 inspectionObjectCode/inspectionParameterCode；

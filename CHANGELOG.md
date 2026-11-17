@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **计算方法页标准旁统计数量徽标（参考技术要求页同款）**——
+  CalculationMethodList 增 stdCounts（list 全量行按 obj|testingStandardCode 聚合，
+  reloadList 联动重算）传 `standardCounts`；树组件 TwoLevelObjectStandardTree 增
+  `standardCountTitle` 可选 prop（缺省「技术要求条数」不变，计算方法页传
+  「计算方法条数」）。dom 测试 +1（1346-2024 旁显示 2；links mock 需同例装——
+  树空无处挂徽标）。双门绿。
+
 - feat(standard-gen): **账 6 三部解禁批（TB 10424-2018 / TB∕T 3275-2018）tech_req +35**——
   抽取端 `_work/import-tb-jtg-tech-req.py`（锚自审计 38 锚逐字命中 dump，5 锚
   引文复用一行多档）→ dry-run 35/0/0 零旗标（38 candidates 中 3 conditions
