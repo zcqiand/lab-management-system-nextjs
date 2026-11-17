@@ -69,7 +69,14 @@ export interface SchemaField {
 export interface SchemaTableColumn {
   field: string;
   label: string;
-  mode: "input" | "computed" | "static" | "readonly" | "req_select" | "select";
+  /**
+   * input_text=文本输入列（2026-11-18 表格化批：试样编号/取样部位/断裂特征等
+   * 文本量进表格；mode 命名天然排除 computed 逐行喂入——喂入只收 input/readonly）
+   */
+  mode:
+    "input" | "computed" | "static" | "readonly" | "req_select" | "select" | "input_text";
+  /** 列级默认值（2026-11-18 表格化批：新记录预填，焊接弯曲卡 角度90/合格 同款语义） */
+  defaultValue?: number | string;
   /** computed 列：算法派发键（与 SchemaComputed.variant/algorithm 同域） */
   algorithm?: string;
   /** computed 列：算法域派发键（优先于 algorithm；如 super_ratio） */

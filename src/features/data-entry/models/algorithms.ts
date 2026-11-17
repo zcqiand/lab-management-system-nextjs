@@ -700,7 +700,9 @@ export function initValuesFromSchema(
         break;
       }
       case "table": {
-        // 结构化列形态（input/computed/static/select）：data[field] = { <col>: (number|string)[] }
+        // 结构化列形态（input/computed/static/readonly/req_select/select/input_text）：
+        // data[field] = { <col>: (number|string)[] }；列级 defaultValue 新记录预填
+        // （2026-11-18 表格化批，与渲染器袋 init 同语义：数值 0=未填，default 0 视同无默认）
         if (Array.isArray(f.columns)) {
           const rows = f.rows ?? 2;
           const src = (
@@ -712,11 +714,17 @@ export function initValuesFromSchema(
           for (const c of f.columns) {
             if (typeof c !== "object" || c === null) continue;
             const prev = Array.isArray(src[c.field]) ? (src[c.field] as unknown[]) : [];
+            const isStrCol = c.mode === "select" || c.mode === "input_text";
+            const strDefault = typeof c.defaultValue === "string" ? c.defaultValue : "";
+            const numDefault =
+              typeof c.defaultValue === "number" && c.defaultValue !== 0
+                ? c.defaultValue
+                : 0;
             const arr = Array.from({ length: rows }, (_, i) => {
-              if (c.mode === "select") return typeof prev[i] === "string" ? prev[i] : "";
+              if (isStrCol) return typeof prev[i] === "string" ? prev[i] : strDefault;
               return typeof prev[i] === "number" && Number.isFinite(prev[i])
                 ? prev[i]
-                : 0;
+                : numDefault;
             });
             outBag[c.field] = arr;
           }

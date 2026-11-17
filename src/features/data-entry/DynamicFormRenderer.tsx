@@ -543,12 +543,20 @@ function SchemaForm({
             if (c.mode === "static") continue;
             const arr = Array.isArray(bag[c.field]) ? [...bag[c.field]!] : [];
             while (arr.length < rows) {
+              // 列级 defaultValue 优先（2026-11-18 表格化批：焊接弯曲卡
+              // 角度90/合格 新记录预填语义与 series 字段 defaultValue 对齐；
+              // 数值 0=未填约定，defaultValue=0 视同无默认）
+              const hasDefault =
+                c.defaultValue !== undefined &&
+                !(typeof c.defaultValue === "number" && c.defaultValue === 0);
               arr.push(
-                c.mode === "select"
-                  ? ""
-                  : c.mode === "readonly" && c.source === "sample.specification"
-                    ? specNum
-                    : 0,
+                hasDefault
+                  ? c.defaultValue!
+                  : c.mode === "select" || c.mode === "input_text"
+                    ? ""
+                    : c.mode === "readonly" && c.source === "sample.specification"
+                      ? specNum
+                      : 0,
               );
             }
             // initValuesFromSchema 对所有列先零填充到 rows，上面的 while 分支对新纪录
@@ -706,6 +714,31 @@ function SchemaForm({
                                 value={numToInput(numAt(c.field, ri))}
                                 readOnly
                                 className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
+                              />
+                            </td>
+                          );
+                        // input_text 列（2026-11-18 表格化批）：行内文本输入，
+                        // 值存 string[]；mode 命名天然排除 computed 逐行喂入
+                        if (c.mode === "input_text")
+                          return (
+                            <td
+                              key={c.field}
+                              className="border border-gray-300 px-1 py-1 text-center"
+                            >
+                              <input
+                                type="text"
+                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                value={
+                                  typeof bag[c.field]?.[ri] === "string"
+                                    ? (bag[c.field]?.[ri] as string)
+                                    : ""
+                                }
+                                onChange={(e) => {
+                                  if (readOnly) return;
+                                  setStructuredCellStr(c.field, ri, e.target.value);
+                                }}
+                                disabled={readOnly}
+                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
                               />
                             </td>
                           );

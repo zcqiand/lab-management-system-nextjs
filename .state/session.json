@@ -1,27 +1,28 @@
 {
-  "current_task": "标题/排序批收官（5536fec：标题名称与码分离 + 参数段按 sort_order 排序，全门 exit 0）——下一批=界面表格化（用户已立项）",
+  "current_task": "界面标题一致化三行批收官（shared dff11ca + nextjs cb1fbf2，双仓全门绿）——表格化批对照表已落 _work/ 待人批",
   "done": [
-    "报告名称界面预览功能（feat 737ae12 + chore state b6239c1）：操作列 编辑→预览→删除；弹窗样品界面段+参数界面段两段堆叠；零后端改动（列表全量回显客户端 join）；data-fn 复用 M06.F09.I02；全门 exit 0",
-    "加载态统一补 spinner（2026-11-17 用户需求，4b6727f + 5965fdf）：InlineLoading 组件 + 9 文件 13 处替换；文字保留三点形状=既有门控测试断言面零改动",
-    "预览弹窗摘外层壳（2026-11-18 用户裁定，d2c195c）：InterfaceCard 删 code · vN 头+外框，只留内层 DynamicFormRenderer 卡",
-    "标题/排序批（2026-11-18 用户裁定，5536fec）：标题「预览 — {name}（{code}）」分离；参数段显式按参数字典 sort_order 升序（localeCompare 兜底），新拉 inspectionDictionaryListParameters 为排序真源；9 卡序 compareDocumentPosition 断言；类型修复红证据不可再生 → --force 出红区（ADR-0044 用户已批）；全门 exit 0"
+    "报告名称界面预览（feat 737ae12 + chore b6239c1）：预览按钮+弹窗两段堆叠，零后端改动",
+    "加载态统一 InlineLoading（4b6727f + 5965fdf）：9 文件 13 处替换，断言面零改动",
+    "预览弹窗摘外层壳（d2c195c）+ 标题名称与码分离 + 参数段按 sort_order 排序（5536fec，--force 人批在案）",
+    "界面标题一致化三行（2026-11-18 用户裁定，shared dff11ca + nextjs cb1fbf2）：①elongation 名剔「+最大力总伸长率」陈尾 v3 ②yield-ratio 名剔「+超强比」陈尾 v3 ③connection-tensile 断裂位置并入表格 select 列 v4（键/形状不变消费面零改动）；TDD 正路测试先红→种子→绿（无 --force）；seed:db 重浇 + seed:check clean；双仓全门绿"
   ],
-  "next": "界面表格化批（用户已立项：『标准导入时尽量用表格界面，表格界面更加友好』）：①对照表落 output/lab-management-system-shared/_work/（过程件）交人裁 ②②人批后 shared 种子换版 version+1（standard-gen Step 4 人裁② 正路：npm run interface-config:import --write）③nextjs 渲染验证。盘点已齐：39 interface = 16 表格形（含 type:table）/ 23 卡形（*_series/单值字段）；换表格候选=焊接族 tensile/bend、水泥/混凝土/砂浆抗压族、抗渗、劈裂、连接 agt/residual；建议保留卡形=cement-setting-time 等单值化学项、soil 环刀/灌砂混合、default 四格卡",
+  "next": "表格化批停在人裁②：对照表已落 output/lab-management-system-shared/_work/interface-card-to-table-2026-11-18.md（15 换表格候选/8 保留），人批后种子行 version+1 原位替换 + 渲染验证；注意长 CJK 表格 Write 曾采样退化一次，重写后已回验",
   "open_questions": [
-    "表格化对照表待人裁 ②：哪些卡形换表格、哪些保留（对照表产出后停点）",
-    "react/vue 镜像批（徽标+列修复+Phase 2/3 回放+加载态换装回放——挂账已录两仓 CHANGELOG）",
+    "表格化对照表待人裁②（15 换/8 留清单）",
+    "angular 生成快照仍持陈名（断后伸长率+最大力总伸长率等）——归 angular 镜像批",
+    "react/vue 镜像批（徽标+列修复+Phase 2/3 回放+加载态换装回放）",
     "IP-0003/IP-0056 新旧重复裁定",
-    "maintenance.dom 测试 stderr 连刷 tr-OBJ-* 复合键撞 key 警告（疑似种子同键行重复，本批前已存在）"
+    "maintenance.dom tr-OBJ-* 复合键撞 key 警告归因（本批前已存在）"
   ],
   "dont": [
-    "Number.isInteger 不是 TS 类型谓词——收窄 undefined 必须 typeof x !== \"number\" 先行（Phase 3 指纹）",
-    "phase lock 新写测试正路：写测试 → gate --only L4 真红（落 red.json）→ phase.py --to green → 写实现；echo yes | 管道喂确认仅限 --force 人批场景；修旧测试改后即绿（红证据不可再生）必须 --force 人批",
-    "noUncheckedIndexedAccess：数组索引访问返回 T|undefined——null-guard 局部变量，别用非空断言（L3 TS2532/TS2345）",
-    "gate 后台跑带 `; echo EXIT=$?` 时 echo 会把 exit code 抹成 0——定性看输出尾部 [FAIL]/[PASS] 与 GATE_EXIT 行",
-    "新组件 import 后必跑 prettier（npx prettier --write src tests）——L1 会红",
-    "hub 无 GET /:code 详情端点——界面真身走列表全量回显客户端 join（BIG pageSize=10000）",
-    "hub msw 回显序不可控——依赖顺序的渲染面必须显式排序，链接原始序不可靠",
-    "钢筋族界面是 table+rows 不是 series+count；calc 种子行 snake_case 键（report_name_code/inspection_parameter_code/sort_order）",
-    "L4 隔离复跑与全门套件成员数可差（gate 注入 env 面）——败因看 gate.log 全文别只看 tail"
+    "长 CJK 表格 Write 采样级退化（本会话实锤一次：对照表首写 mojibake/复读/「Write tool failure」注入样字符串）——停手删重写、短行清单式重拼、读盘回验",
+    "Number.isInteger 不是 TS 类型谓词——typeof x !== \"number\" 先行",
+    "phase lock 正路：写测试 → gate --only L4 真红（落 red.json）→ phase.py --to green → 写实现；echo yes | 喂确认仅限 --force 人批场景",
+    "noUncheckedIndexedAccess：索引访问 T|undefined——null-guard 局部变量",
+    "gate 后台跑带 `; echo EXIT=$?` 抹 exit code——看输出尾部 [FAIL]/GATE_EXIT 行",
+    "新组件 import 后必跑 prettier",
+    "hub 无 GET /:code 详情端点——列表全量回显客户端 join；hub msw 回显序不可控——显式排序",
+    "改名面护栏：card-templates/assembler 深等的是 config 非 name——改名零波及；同串双命中（卡头=列头）测试用 getAllByText[0]",
+    "L4 隔离复跑与全门套件成员数可差——败因看 gate.log 全文"
   ]
 }
