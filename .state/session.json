@@ -2,7 +2,8 @@
   "current_task": "加载态统一补 spinner 批收官（InlineLoading 组件 + 9 文件 13 处替换，全门 exit 0）——两批（预览 + 加载态）均已交",
   "done": [
     "报告名称界面预览功能（feat 737ae12 + chore state b6239c1）：操作列 编辑→预览→删除；弹窗样品界面段+参数界面段两段堆叠；零后端改动（列表全量回显客户端 join）；data-fn 复用 M06.F09.I02；全门 exit 0",
-    "加载态统一补 spinner（2026-11-17 用户需求）：新建 InlineLoading（src/components/app/inline-loading.tsx，Loader2 animate-spin + role=status + 「加载中...」文字，className 透传）；替换 9 文件 13 处裸文字（FlowStagePage/ReceiptDetail/ReceiptFormModal×2/SampleList/SampleManagerModal×3/CalculationMethodList×2/ReportNamePreviewModal/AssociationManager/TwoLevelObjectStandardTree×2/TechnicalRequirementList×3）；文字保留三点形状=16 个既有门控测试断言面零改动；TDD 组件锚测试 2 用例先红 → gate L4 真红 → phase --to green → 实现；L1 prettier 修形 11 文件后全门 exit 0（136/136 测试文件）"
+    "加载态统一补 spinner（2026-11-17 用户需求，4b6727f + 5965fdf）：新建 InlineLoading（Loader2 animate-spin + role=status + 「加载中...」文字，className 透传）；替换 9 文件 13 处裸文字；文字保留三点形状=既有门控测试断言面零改动",
+    "预览弹窗摘外层壳（2026-11-18 用户裁定两层只留内层，d2c195c）：InterfaceCard 删 code · vN 头+外框，只留 DynamicFormRenderer 内层卡；测试改形真红→green→实现，全门 exit 0（136/136）"
   ],
   "next": "①react/vue 镜像批（徽标+列修复+Phase 2 回退链回放+Phase 3 契约删列 SDK 再生+UI 适配——挂账已录两仓 CHANGELOG；本批 InlineLoading 加载态换装也可一并回放）②IP-0003/IP-0056 新旧重复裁定③suite 根 .state/gate.json 与 .claude/settings.json 未提交改动（会话外遗留，未动）",
   "open_questions": [
