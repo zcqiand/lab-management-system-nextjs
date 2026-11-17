@@ -1,21 +1,21 @@
 {
-  "current_task": "计算方法列表三列修复收官（用户三点 2026-11-17）：①参数列 paramNameById 字典映射三级回退显名称 ②「上限/下限」列头正名「试件数量」「备注」（拷贝 label 残留）③试件数量字段保留（录入端载重）；TDD 全流程 L4 真红→--to green 正门→4/4 绿→全门 exit 0（nextjs f8214dc）",
+  "current_task": "specimen_count 归属迁移批（2026-11-17 人裁「按迁移序走：先补 interface count 面」）——审计+消费链定性收官，Phase 1 内容批待启动",
   "done": [
-    "列修复批：CalculationMethodList.tsx 增 useMemo paramNameById（params 字典）+ 参数列三级回退 render；specimenCount 列 label 上限→试件数量、remark 列 label 下限→备注（key/render 零改）；dom 测试新文件 2 用例（名称显示/IP 码不出现 + 列头正名/×1）",
-    "phase lock 正路示范：写测试入红 → 隔离 vitest 确认红因是断言 → gate --only L4 取真红（red.json 落盘，同时清偿徽标批未走取证通道欠账）→ phase.py --to green 正门消费 → 改实现 → 绿",
-    "CHANGELOG [Unreleased] 加段（含试件数量载重性定性证据：DynamicFormRenderer/DataEntryPage 消费面）；nextjs f8214dc 提交"
+    "计算方法列表三列修复收官（f8214dc）：参数列 paramNameById 三级回退 / 上限下限列头正名试件数量·备注 / specimenCount 字段保留定性",
+    "specimen_count 归属审计（_work/audit-specimen-count-home.py）：33 calc 行全量对账——A 面 27 interface series count 零缺配；B 面修正后=16 参数无 interface 挂接（水泥族为主，resolveInterfaceByParam 查无 link 不渲染=不在录入流），钢筋族「MISS」是审计脚本形状盲区（table+rows 早已配齐且 live 由 interface 驱动），4 DIFF 参数 calc 副本已陈旧（live 用 iface 值）",
+    "消费链定性：calcRule.specimenCount 对已挂卡参数是死回退（f.count/rows 全配齐）；16 无挂接参数无卡无消费；管线 A 档源=interface-config-assembler 2×specimenCount 派生行数 + 锚文件 5 处 target=calc_method.specimen_count + calc-method-gate sanity 门",
+    "人裁落档：按迁移序走，Phase 1=补 interface count 面（拆两内容批：水泥族非强度参数卡模板批 → 16 参数 Step 4 补挂卡批）",
+    "CHANGELOG 加段（列修复批）；session.json 刷新提交（9470e19）"
   ],
-  "next": "①react/vue 镜像批（账 20/22/23）——徽标功能 + 本次列修复都在镜像面，一并移植 ②方法标 calc 批（JTG 3420 公式转录=账 1 专门批）③RA 族 PDF 解锁批（等用户供原版 PDF）④账 30 < 枚举扩展批 + 账 31 limitKey 扩 conditions 批（两枚管线正式件改动可合并）⑤批量抽取主线等用户裁下批",
+  "next": "Phase 1 两内容批（待人裁排期/继续）：①水泥族非强度参数卡模板批（card-templates.ts 增凝结时间/安定性/细度等模板，锚/验收锚 TDD 流，模板不存在是前置）②16 无挂接参数 Step 4 参数界面配置导入批（模板齐后管线导入+挂卡）③Phase 2 录入端摘 calcRule.specimenCount 回退（16 参数有卡后安全）④Phase 3 删列批（tsp+schema 迁移+openapi/SDK 再生+calc 页表单列移除+种子/管线锚改源+contract-test 同 commit）",
   "open_questions": [
-    "下批排期：react/vue 镜像批（现已含徽标+列修复两项）vs 方法标 calc 批 vs 管线扩展批（用户裁）",
-    "RA 族六账解锁=用户供原版 PDF；账 29 粗骨料链参数扩容=对象参数树变更人批候选",
+    "Phase 1 两内容批排期（模板批先行）；水泥族非强度参数的卡形状待用户锚定（凝结时间人工读数卡、安定性雷氏夹卡等形状无现行参照）",
     "suite 根 .state/gate.json 与 .claude/settings.json 有未提交改动（会话外遗留，未动）"
   ],
   "dont": [
-    "phase lock 出红正路：红区先写测试 → gate.py --only L4 取真红（隔离 vitest 跑红不落 red.json，无证据出不了红区）→ phase.py --to green（不是 gate.py）→ 改实现；纯重构/修旧测试才走 --force 人批",
+    "specimen_count 现状删列=录入/管线双塌：管线 A 档源 fail-fast（assembler rows 派生）+ 锚文件 target 断链；钢筋族界面是 table+rows 不是 series+count（审计脚本按 series 数会误报 MISS）",
+    "phase lock 出红正路：红区先写测试 → gate.py --only L4 取真红（隔离 vitest 不落 red.json）→ phase.py --to green → 改实现",
     "tech_req 行码形必须与 inspection_standards 字典一致（TB∕T 3275-2018 全角 U+2215）",
-    "管线 candidates 行契约：{row,confidence} 包裹 + TechReqSeedRow 完整键集（brand/model/spec/sieve/created_at/updated_at）",
-    "「<」界符禁 ≤ 近似（账 30）；limitKey 八列不含 conditions（账 31）",
-    "npx --no -- 形状；PowerShell 无 &&；pre_bash_guard 对 scripts/ 路径+重定向误报改用读工具；L1 红先 prettier --write 新文件再复跑门"
+    "npx --no -- 形状；PowerShell 无 &&；pre_bash_guard 对 scripts/ 路径+重定向误报改用读工具；L1 红先 prettier 新文件再复跑门"
   ]
 }
