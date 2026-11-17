@@ -28,6 +28,7 @@ import type {
   InspectionStandardRole,
 } from "@/api/endpoints/model";
 import { PageLoading } from "@/components/app/page-loading";
+import { InlineLoading } from "@/components/app/inline-loading";
 
 /** 检测项目节点（1 级） */
 export interface ObjectNode {
@@ -405,8 +406,8 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                   {isOpen && (
                     <ul className="bg-gray-50">
                       {allStds === undefined && (
-                        <li className="px-3 py-1.5 text-xs text-gray-400 pl-8">
-                          加载中...
+                        <li className="px-3 py-1.5 pl-8">
+                          <InlineLoading className="text-xs text-gray-400" />
                         </li>
                       )}
                       {allStds !== undefined && stds.length === 0 && (
@@ -476,7 +477,9 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
             reloadSignal）期间数据区一律「加载中...」，旧行不可见（B6 保旧行为翻转）；
             error 分支（上方 alert）先于本门控渲染 */}
           {loading && (
-            <div className="px-4 py-8 text-center text-sm text-gray-400">加载中...</div>
+            <div className="px-4 py-8 text-center">
+              <InlineLoading />
+            </div>
           )}
           {!loading && list.length === 0 && (
             <div className="px-4 py-8 text-center text-sm text-gray-400">

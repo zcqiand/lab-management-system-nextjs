@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useSampleStore, type SampleQuery } from "@/state/sampleStore";
 import { SampleFormModal, type SampleFormValues } from "./SampleFormModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { InlineLoading } from "@/components/app/inline-loading";
 import type { Sample } from "@/api/endpoints/model";
 
 /** 样品状态（原 @/types SampleStatus = string；UI 筛选值，后端无该过滤参数） */
@@ -160,8 +161,8 @@ export function SampleList() {
                 首载与 refetch（搜索/翻页）期间一律加载中，旧行不可见 */}
             {loading ? (
               <tr>
-                <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
-                  加载中...
+                <td colSpan={5} className="px-4 py-8 text-center">
+                  <InlineLoading />
                 </td>
               </tr>
             ) : list.length === 0 ? (

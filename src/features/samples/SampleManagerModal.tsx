@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { InlineLoading } from "@/components/app/inline-loading";
 import type { InspectionReportName, Sample, SampleReceipt } from "@/api/endpoints/model";
 import {
   catalogListBrands,
@@ -57,7 +58,7 @@ function DictSelect({
     <label className="block">
       <span className="block text-xs font-medium text-gray-600 mb-1">{label}</span>
       {loading ? (
-        <span className="text-sm text-gray-400">加载中...</span>
+        <InlineLoading />
       ) : (
         <select
           value={value}
@@ -341,8 +342,8 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
               {/* REQ-2026-040 T5：门控写 loading 真值——首载与 refetch 期间旧行不可见 */}
               {loading ? (
                 <tr>
-                  <td colSpan={5} className="px-3 py-6 text-center text-gray-400">
-                    加载中...
+                  <td colSpan={5} className="px-3 py-6 text-center">
+                    <InlineLoading />
                   </td>
                 </tr>
               ) : samples.length === 0 ? (
@@ -570,7 +571,9 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 {/* REQ-2026-040 T5：界面 schema 源加载期间扩展属性区行内加载中，不静默空渲染 */}
                 {rnInterfaceBundle.loading ? (
                   <div className="border-t pt-3">
-                    <p className="text-xs text-gray-400">加载中...</p>
+                    <p>
+                      <InlineLoading className="text-xs text-gray-400" />
+                    </p>
                   </div>
                 ) : (
                   extDefs.length > 0 && (

@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- fix(ui): **加载态统一补 spinner（2026-11-17 用户需求：很多页面加载中只有文字，没有图片）**——
+  新建 InlineLoading 行内加载组件（src/components/app/inline-loading.tsx）：
+  PageLoading 同款 lucide Loader2 animate-spin + role=status + 「加载中...」
+  文字，className 透传调用方字号。分工：页级整页占位仍走 PageLoading（B6
+  先例），行内/下拉区/弹窗内小块换 InlineLoading。散布替换 9 文件 13 处裸
+  文字（FlowStagePage 批量撤回表 / ReceiptDetail 数据区 / ReceiptFormModal
+  弹窗体+合同下拉 ×2 / SampleList 表体 / SampleManagerModal 下拉+表体+扩展
+  属性区 ×3 / CalculationMethodList 下拉 ×2 / ReportNamePreviewModal 弹窗 /
+  AssociationManager junction 列表 / TwoLevelObjectStandardTree 树子区+
+  数据区 ×2 / TechnicalRequirementList 下拉 ×3）。文字保留三点形状——16 个
+  既有加载门控测试文件按「加载中...」断言，本批零断言面改动；role=status
+  与 DataEntryPage aria-label="加载中" 页块 spinner、FlowStagePage 绿色状态
+  条不冲突（无未限定名 getByRole("status") 查询）。TDD：inlineLoading.dom
+  组件锚测试 2 用例（spinner/role/文字 + className 透传）先红 → gate L4
+  真红取证 → phase --to green → 实现。直跑组件+PageLoading 回归 7/7 绿，
+  全门 exit 0。
+
 - feat(inspection-capability): **报告名称界面预览功能（2026-11-17 用户需求：预览界面包括样品界面，参数界面）**——
   入口：ReportNameList 操作列「编辑」与「删除」之间加「预览」按钮（用户裁定
   位置），点击开 ReportNamePreviewModal（role=dialog）。弹窗形态：上下两段

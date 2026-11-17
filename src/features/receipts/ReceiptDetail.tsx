@@ -18,6 +18,7 @@ import {
   paramInterfacesListParamInterfaces,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
 import { receiptsGetReceipt } from "@/api/endpoints/receipts/receipts";
+import { InlineLoading } from "@/components/app/inline-loading";
 import { samplesListSamples } from "@/api/endpoints/samples/samples";
 import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
@@ -183,7 +184,9 @@ export function ReceiptDetail({
 
       {/* 数据区按 loading 真值门控（REQ-2026-040 T5）：refetch 期间旧样品数据不可见 */}
       {loading ? (
-        <p className="text-sm text-gray-400 py-4 text-center">加载中...</p>
+        <p className="py-4 text-center">
+          <InlineLoading />
+        </p>
       ) : (
         <>
           {samples.length > 0 && (

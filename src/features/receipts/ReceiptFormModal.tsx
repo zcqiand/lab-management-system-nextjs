@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { InlineLoading } from "@/components/app/inline-loading";
 import { useAuthStore } from "@/state/authStore";
 import { SampleManagerModal } from "@/features/samples/SampleManagerModal";
 import type {
@@ -352,7 +353,9 @@ export function ReceiptFormModal({
             {/* REQ-2026-040 T5：来源加载期间弹窗体数据区行内加载中；
                 标题/关闭/取消按钮在门控之外保持可交互 */}
             {sourcesLoading ? (
-              <p className="text-sm text-gray-400 py-8 text-center">加载中...</p>
+              <p className="py-8 text-center">
+                <InlineLoading />
+              </p>
             ) : (
               <>
                 <div className="grid grid-cols-2 gap-3">
@@ -362,7 +365,9 @@ export function ReceiptFormModal({
                     </label>
                     {/* 合同来源（store）加载期间下拉区行内加载中（REQ-2026-040 T5） */}
                     {contractsLoading ? (
-                      <p className="text-sm text-gray-400 py-1.5">加载中...</p>
+                      <p className="py-1.5">
+                        <InlineLoading />
+                      </p>
                     ) : (
                       <select
                         value={contractId}

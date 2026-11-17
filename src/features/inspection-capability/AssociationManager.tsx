@@ -5,6 +5,7 @@
 // + 3 张主表）；组件 Props 形状保持不变（调用方 ReportNameList / ParamInterfaceList
 // 不感知迁移）。unlink 按 SSOT 走 @body（不再带 query 双发）。
 import { useEffect, useState } from "react";
+import { InlineLoading } from "@/components/app/inline-loading";
 import {
   inspectionDictionaryLinkObjectParameter,
   inspectionDictionaryLinkObjectStandard,
@@ -491,7 +492,9 @@ export function AssociationManager(props: Props) {
       )}
       <ul className="text-sm divide-y">
         {rowsLoading ? (
-          <li className="px-1 py-2 text-gray-400">加载中...</li>
+          <li className="px-1 py-2">
+            <InlineLoading />
+          </li>
         ) : (
           <>
             {rows.length === 0 && <li className="px-1 py-2 text-gray-400">暂无关联</li>}

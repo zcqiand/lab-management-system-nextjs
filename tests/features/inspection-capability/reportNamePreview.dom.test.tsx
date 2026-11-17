@@ -54,9 +54,7 @@ describe("ReportNameList 界面预览", () => {
       expect(btn.getAttribute("data-fn")).toBe("M06.F09.I02");
       // 列序：编辑 → 预览 → 删除（textContent 而非 accessible name——
       // 编辑/删除带 aria-label「编辑 RN-101」会吞精确匹配）
-      const ops = Array.from(row.querySelectorAll("button")).map(
-        (b) => b.textContent,
-      );
+      const ops = Array.from(row.querySelectorAll("button")).map((b) => b.textContent);
       expect(ops.indexOf("编辑")).toBeLessThan(ops.indexOf("预览"));
       expect(ops.indexOf("预览")).toBeLessThan(ops.indexOf("删除"));
     },
@@ -98,9 +96,7 @@ describe("ReportNameList 界面预览", () => {
       // RN-101 无 report-name-interface link → 样品界面段空态占位
       await within(dialog).findByText(/未绑定样品界面/);
       // 参数界面段：16 关联参数 9 有卡 → 汇总缺卡提示一行（种子实况 9/16）
-      expect(
-        within(dialog).getByText(/7 个参数未配置参数界面/),
-      ).toBeInTheDocument();
+      expect(within(dialog).getByText(/7 个参数未配置参数界面/)).toBeInTheDocument();
     },
   );
 });

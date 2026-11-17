@@ -21,6 +21,7 @@ import type {
   UpdateCalculationMethodRequest,
 } from "@/api/endpoints/model";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { InlineLoading } from "@/components/app/inline-loading";
 import {
   TwoLevelObjectStandardTree,
   type TreeListItem,
@@ -280,7 +281,9 @@ export function CalculationMethodList() {
             <label className="block">
               <span className="text-xs text-gray-600">检测项目</span>
               {sourcesLoading ? (
-                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+                <span className="mt-1 block">
+                  <InlineLoading className="text-xs text-gray-400" />
+                </span>
               ) : (
                 <select
                   aria-label="检测项目"
@@ -303,7 +306,9 @@ export function CalculationMethodList() {
             <label className="block">
               <span className="text-xs text-gray-600">检测参数</span>
               {sourcesLoading ? (
-                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+                <span className="mt-1 block">
+                  <InlineLoading className="text-xs text-gray-400" />
+                </span>
               ) : (
                 <select
                   aria-label="检测参数"

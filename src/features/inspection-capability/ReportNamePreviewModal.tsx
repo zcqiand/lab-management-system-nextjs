@@ -20,6 +20,7 @@ import {
   paramInterfacesListParamInterfaceLinks,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
 import type { ParamInterface } from "@/api/endpoints/model";
+import { InlineLoading } from "@/components/app/inline-loading";
 
 type InterfaceRow = PreviewInterfaceRow & { code: string };
 
@@ -137,7 +138,9 @@ export function ReportNamePreviewModal({
           </div>
         )}
         {loading ? (
-          <div className="text-sm text-gray-400 py-4">加载中...</div>
+          <div className="py-4">
+            <InlineLoading />
+          </div>
         ) : (
           <>
             {/* 样品界面段 */}

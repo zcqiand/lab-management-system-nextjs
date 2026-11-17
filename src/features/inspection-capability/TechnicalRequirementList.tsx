@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { InlineLoading } from "@/components/app/inline-loading";
 // REF src/features/inspection-capability/TechnicalRequirementList.tsx 移植。
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数。
 // 技术要求主键是 (object, parameter, judgmentStandard) 三段复合键而非 id：
@@ -74,7 +75,9 @@ function DictSelect({
     <label className="block">
       <span className="text-xs text-gray-600">{label}</span>
       {loading ? (
-        <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+        <span className="mt-1 block">
+          <InlineLoading className="text-xs text-gray-400" />
+        </span>
       ) : (
         <select
           aria-label={label}
@@ -403,7 +406,9 @@ export function TechnicalRequirementList({
             <label className="block">
               <span className="text-xs text-gray-600">检测项目</span>
               {sourcesLoading ? (
-                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+                <span className="mt-1 block">
+                  <InlineLoading className="text-xs text-gray-400" />
+                </span>
               ) : (
                 <select
                   aria-label="检测项目"
@@ -426,7 +431,9 @@ export function TechnicalRequirementList({
             <label className="block">
               <span className="text-xs text-gray-600">检测参数</span>
               {sourcesLoading ? (
-                <span className="mt-1 block text-xs text-gray-400">加载中...</span>
+                <span className="mt-1 block">
+                  <InlineLoading className="text-xs text-gray-400" />
+                </span>
               ) : (
                 <select
                   aria-label="检测参数"

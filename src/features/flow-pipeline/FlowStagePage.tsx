@@ -5,6 +5,7 @@ import { contractsListContracts } from "@/api/endpoints/contracts/contracts";
 import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
 import { receiptsListReceipts } from "@/api/endpoints/receipts/receipts";
 import { PageLoading } from "@/components/app/page-loading";
+import { InlineLoading } from "@/components/app/inline-loading";
 import type {
   Contract,
   FlowAction,
@@ -526,7 +527,9 @@ export function FlowStagePage({
             <tbody>
               {submittedLoading ? (
                 <tr>
-                  <td className="px-4 py-4 text-center text-gray-400">加载中...</td>
+                  <td className="px-4 py-4 text-center">
+                    <InlineLoading />
+                  </td>
                 </tr>
               ) : (
                 <>
