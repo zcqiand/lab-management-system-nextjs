@@ -186,20 +186,26 @@ describe("parseBendRecord 反解析（扁平结构：1 样品 = 3 试件）", ()
 const TENSILE_SCHEMA = {
   fields: [
     {
-      field: "loads",
-      type: "number_series",
-      label: "最大荷重 (kN)",
-      count: 3,
-      unit: "kN",
+      field: "strengthTable",
+      type: "table",
+      label: "抗拉强度测定",
+      rows: 3,
+      columns: [
+        { field: "loads", label: "最大荷重 (kN)", mode: "input" },
+        { field: "fractureDistances", label: "断口距 (mm)", mode: "input" },
+        { field: "fractureFeatures", label: "断裂特征", mode: "input_text" },
+        {
+          field: "strengths",
+          label: "抗拉强度 (MPa)",
+          mode: "computed",
+          algorithm: "steel_tensile",
+          variant: "welding_tensile",
+          decimals: 0,
+        },
+        { field: "req", label: "标准要求", mode: "req_select" },
+      ],
+      showLabel: false,
     },
-    {
-      field: "fractureDistances",
-      type: "number_series",
-      label: "断口距 (mm)",
-      count: 3,
-      unit: "mm",
-    },
-    { field: "fractureFeatures", type: "input_series", label: "断裂特征", count: 3 },
   ],
   computed: [
     {
@@ -216,19 +222,21 @@ const TENSILE_SCHEMA = {
 const BEND_SCHEMA = {
   fields: [
     {
-      field: "angles",
-      type: "number_series",
-      label: "弯曲角度 (°)",
-      count: 3,
-      defaultValue: 90,
-    },
-    {
-      field: "results",
-      type: "select_series",
-      label: "弯曲结果",
-      count: 3,
-      defaultValue: "合格",
-      options: ["合格", "不合格"],
+      field: "bendTable",
+      type: "table",
+      label: "弯曲性能测定",
+      rows: 3,
+      columns: [
+        { field: "angles", label: "弯曲角度 (°)", mode: "input", defaultValue: 90 },
+        {
+          field: "results",
+          label: "弯曲结果",
+          mode: "select",
+          options: ["合格", "不合格"],
+          defaultValue: "合格",
+        },
+      ],
+      showLabel: false,
     },
   ],
   computed: [
@@ -244,12 +252,16 @@ const BEND_SCHEMA = {
 
 describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 进 params）", () => {
   beforeEach(() => cleanup()); // 防上一测试 DOM 残留干扰
-  it("空 record → 1 共享技术要求 + 3 行输入（最大荷重 / 断口距 / 断裂特征）", () => {
+  it("空 record → 3 行表格（荷重/断口距/断裂特征/逐行标准要求），底部技术要求下拉不重复渲染", () => {
     render(<DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />);
-    expect(screen.getAllByLabelText("技术要求", { selector: "select" })).toHaveLength(1);
+    // 卡内 req_select 列承接技术要求 → 底部下拉不渲染（2026-11-11 hasReqSelectColumn 裁定）
+    expect(screen.queryAllByLabelText("技术要求", { selector: "select" })).toHaveLength(
+      0,
+    );
     expect(screen.getAllByLabelText(/最大荷重/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断口距/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断裂特征/)).toHaveLength(TRIAL_COUNT);
+    expect(screen.getAllByLabelText(/标准要求/)).toHaveLength(TRIAL_COUNT);
   });
 
   it("输入 F=270kN ×3（Φ22 硬编码在 params）→ 抗拉强度均值 710（整数）+ onChange 上报 strengths", () => {

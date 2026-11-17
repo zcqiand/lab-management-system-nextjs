@@ -168,9 +168,28 @@ const verifiedReq: InspectionTechnicalRequirement = {
   updatedAt: "",
 };
 
-/** schema 形状与 src/seeds/inspection_param_interfaces.json 的 cement-compress / cement-flexural 同构。 */
+/** schema 形状与 src/seeds/inspection_param_interfaces.json 的 cement-compress / cement-flexural 同构（2026-11-18 表格形）。 */
 const compressSchema = {
-  fields: [{ field: "loads", type: "number_series", label: "破坏荷载 (kN)", count: 6 }],
+  fields: [
+    {
+      field: "strengthTable",
+      type: "table",
+      label: "抗压强度测定",
+      rows: 6,
+      columns: [
+        { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+        {
+          field: "strengths",
+          label: "抗压强度 (MPa)",
+          mode: "computed",
+          algorithm: "compressive_strength",
+          variant: "gb17671_compress",
+          decimals: 1,
+        },
+      ],
+      showLabel: false,
+    },
+  ],
   computed: [
     {
       field: "strengths",
@@ -184,7 +203,26 @@ const compressSchema = {
 };
 
 const flexuralSchema = {
-  fields: [{ field: "loads", type: "number_series", label: "破坏荷载 (kN)", count: 3 }],
+  fields: [
+    {
+      field: "strengthTable",
+      type: "table",
+      label: "抗折强度测定",
+      rows: 3,
+      columns: [
+        { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+        {
+          field: "strengths",
+          label: "抗折强度 (MPa)",
+          mode: "computed",
+          algorithm: "flexural_strength",
+          variant: "gb17671_flexural",
+          decimals: 1,
+        },
+      ],
+      showLabel: false,
+    },
+  ],
   computed: [
     {
       field: "strengths",
@@ -199,9 +237,9 @@ const flexuralSchema = {
 describe("水泥抗压（gb17671_compress）渲染与评定", () => {
   beforeEach(() => cleanup());
 
-  it("渲染 6 个破坏荷载输入框", () => {
+  it("渲染 6 行破坏荷载输入（表格形第 N 行 aria）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: compressSchema })} />);
-    expect(screen.getAllByLabelText(/试件 \d+ 破坏荷载/)).toHaveLength(6);
+    expect(screen.getAllByLabelText(/第 \d+ 行 破坏荷载/)).toHaveLength(6);
   });
 
   it("有技术要求：录入均值达标 → 自动判合格并 onChange", () => {
@@ -211,7 +249,7 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
         {...makeProps({ techReqs: [verifiedReq], onChange, config: compressSchema })}
       />,
     );
-    const inputs = screen.getAllByLabelText(/试件 \d+ 破坏荷载/);
+    const inputs = screen.getAllByLabelText(/第 \d+ 行 破坏荷载/);
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } })); // → 50 MPa ≥ 17
     const last = onChange.mock.calls.at(-1)![0] as { verdict?: string };
     expect(last.verdict).toBe("合格");
@@ -240,7 +278,7 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
         })}
       />,
     );
-    const input = screen.getAllByLabelText(/试件 \d+ 破坏荷载/)[0]!;
+    const input = screen.getAllByLabelText(/第 \d+ 行 破坏荷载/)[0]!;
     fireEvent.change(input, { target: { value: "80" } });
     expect(onChange).not.toHaveBeenCalled();
   });
@@ -249,7 +287,7 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
 describe("水泥抗折（gb17671_flexural）渲染", () => {
   beforeEach(() => cleanup());
 
-  it("渲染 3 个破坏荷载输入框 + 抗折强度列", () => {
+  it("渲染 3 行破坏荷载输入 + 抗折强度列（表格形）", () => {
     const { container } = render(
       <DynamicFormRenderer
         {...makeProps({
@@ -258,7 +296,7 @@ describe("水泥抗折（gb17671_flexural）渲染", () => {
         })}
       />,
     );
-    expect(screen.getAllByLabelText(/试件 \d+ 破坏荷载/)).toHaveLength(3);
+    expect(screen.getAllByLabelText(/第 \d+ 行 破坏荷载/)).toHaveLength(3);
     const disp = container.querySelector("div.text-xs.text-gray-600");
     expect(disp?.textContent).toContain("抗折强度 (MPa)");
   });

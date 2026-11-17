@@ -6,7 +6,7 @@
 // - 焊接弯曲卡默认值（角度 90 / 结果 合格）在 series 字段有 defaultValue，
 //   表格化后需列级 defaultValue 承接（新记录预填语义不变）。
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, cleanup } from "@testing-library/react";
+import { render, fireEvent, cleanup } from "@testing-library/react";
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import type { InspectionParameter } from "@/api/endpoints/model";
 

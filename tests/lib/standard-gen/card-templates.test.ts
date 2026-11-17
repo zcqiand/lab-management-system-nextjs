@@ -127,10 +127,10 @@ describe("card-templates", () => {
   });
 });
 
-// 焊接两形态扩族（批C Task 2）：fixture = _work/welding-card-configs-dump.txt
-// 现行 config 字面量（焊接卡是平铺 number_series/input_series/select_series 形状，
-// 非 table 六族形状——schema/REGISTRY 断言不适用，deep-equal 为验收锚）。
-describe("welding 扩族（批C Task 2）", () => {
+// 焊接两形态扩族（批C Task 2 → 2026-11-18 表格化批换表格形）：字面量钉新表格
+// config + live 种子深等双锚（同 cement 扩族姿势）。断裂特征 input_text 列 /
+// 标准要求 req_select 列——断裂位置列位移同款（connection-tensile v4 先例）。
+describe("welding 扩族（批C Task 2，表格形）", () => {
   it("weldingTensileCard: 焊接抗拉卡深等价现行 rebar-welding-tensile config", () => {
     const config = weldingTensileCard({
       label: "抗拉强度",
@@ -138,28 +138,29 @@ describe("welding 扩族（批C Task 2）", () => {
       count: 3,
       diameter: 22,
     });
+    assertSchemaAndRegistry("weldingTensileCard", config);
     expect(config).toEqual({
       fields: [
         {
-          field: "loads",
-          type: "number_series",
-          label: "最大荷重 (kN)",
-          required: true,
-          count: 3,
-          unit: "kN",
-        },
-        {
-          field: "fractureDistances",
-          type: "number_series",
-          label: "断口距 (mm)",
-          count: 3,
-          unit: "mm",
-        },
-        {
-          field: "fractureFeatures",
-          type: "input_series",
-          label: "断裂特征",
-          count: 3,
+          field: "strengthTable",
+          type: "table",
+          label: "抗拉强度测定",
+          rows: 3,
+          columns: [
+            { field: "loads", label: "最大荷重 (kN)", mode: "input" },
+            { field: "fractureDistances", label: "断口距 (mm)", mode: "input" },
+            { field: "fractureFeatures", label: "断裂特征", mode: "input_text" },
+            {
+              field: "strengths",
+              label: "抗拉强度 (MPa)",
+              mode: "computed",
+              algorithm: "steel_tensile",
+              variant: "welding_tensile",
+              decimals: 0,
+            },
+            { field: "req", label: "标准要求", mode: "req_select" },
+          ],
+          showLabel: false,
         },
       ],
       computed: [
@@ -173,6 +174,7 @@ describe("welding 扩族（批C Task 2）", () => {
       ],
       params: { diameter: 22 },
     });
+    expect(config).toEqual(currentConfig("rebar-welding-tensile"));
   });
 
   it("weldingBendCard: 焊接弯曲卡深等价现行 rebar-welding-bend config（无 params 键）", () => {
@@ -182,24 +184,25 @@ describe("welding 扩族（批C Task 2）", () => {
       angleDefault: 90,
       resultDefault: "合格",
     });
+    assertSchemaAndRegistry("weldingBendCard", config);
     expect(config).toEqual({
       fields: [
         {
-          field: "angles",
-          type: "number_series",
-          label: "弯曲角度 (°)",
-          required: true,
-          count: 3,
-          defaultValue: 90,
-          unit: "°",
-        },
-        {
-          field: "results",
-          type: "select_series",
-          label: "弯曲结果",
-          count: 3,
-          defaultValue: "合格",
-          options: ["合格", "不合格"],
+          field: "bendTable",
+          type: "table",
+          label: "弯曲性能测定",
+          rows: 3,
+          columns: [
+            { field: "angles", label: "弯曲角度 (°)", mode: "input", defaultValue: 90 },
+            {
+              field: "results",
+              label: "弯曲结果",
+              mode: "select",
+              options: ["合格", "不合格"],
+              defaultValue: "合格",
+            },
+          ],
+          showLabel: false,
         },
       ],
       computed: [
@@ -212,11 +215,13 @@ describe("welding 扩族（批C Task 2）", () => {
         },
       ],
     });
+    expect(config).toEqual(currentConfig("rebar-welding-bend"));
   });
 });
 
-// 水泥两形态扩族（批F Task 1）：GB/T 17671-2021 胶砂强度卡。验收锚双钉——
-// ① 种子行 live 深等（种子漂移即红，Review Focus 1）；② 字面量钉协议常数（FT-2）。
+// 水泥两形态扩族（批F Task 1 → 2026-11-18 表格化批换表格形）：GB/T 17671-2021
+// 胶砂强度卡。裁定 FT-2：rows 6/3、采集列 label「破坏荷载 (kN)」、params
+//（area 1600 / span 100 / width 40）均为 GB/T 17671-2021 协议常数 → 模板固化不设槽。
 describe("cement 扩族（批F Task 1）", () => {
   const seedRows = interfaceSeeds as { code: string; config: unknown }[];
 
@@ -232,16 +237,26 @@ describe("cement 扩族（批F Task 1）", () => {
     expect(cementFlexuralCard({ label: "抗折强度" })).toEqual(curated.config);
   });
 
-  it("协议常数钉：count 6/3、破坏荷载 (kN)、area 1600、span 100/width 40（字面量）", () => {
+  it("协议常数钉：rows 6/3、破坏荷载 (kN)、area 1600、span 100/width 40（字面量）", () => {
     expect(cementCompressCard({ label: "抗压强度" })).toEqual({
       fields: [
         {
-          field: "loads",
-          type: "number_series",
-          label: "破坏荷载 (kN)",
-          required: true,
-          count: 6,
-          unit: "kN",
+          field: "strengthTable",
+          type: "table",
+          label: "抗压强度测定",
+          rows: 6,
+          columns: [
+            { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+            {
+              field: "strengths",
+              label: "抗压强度 (MPa)",
+              mode: "computed",
+              algorithm: "compressive_strength",
+              variant: "gb17671_compress",
+              decimals: 1,
+            },
+          ],
+          showLabel: false,
         },
       ],
       computed: [
@@ -258,12 +273,22 @@ describe("cement 扩族（批F Task 1）", () => {
     expect(cementFlexuralCard({ label: "抗折强度" })).toEqual({
       fields: [
         {
-          field: "loads",
-          type: "number_series",
-          label: "破坏荷载 (kN)",
-          required: true,
-          count: 3,
-          unit: "kN",
+          field: "strengthTable",
+          type: "table",
+          label: "抗折强度测定",
+          rows: 3,
+          columns: [
+            { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+            {
+              field: "strengths",
+              label: "抗折强度 (MPa)",
+              mode: "computed",
+              algorithm: "flexural_strength",
+              variant: "gb17671_flexural",
+              decimals: 1,
+            },
+          ],
+          showLabel: false,
         },
       ],
       computed: [

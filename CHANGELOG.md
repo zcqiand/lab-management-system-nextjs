@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **表格化批子批 2+3 收官——15 张 series 卡换表格界面（对照表人批 2026-11-18，shared 种子同批）**——
+  模板四函数换表格形（card-templates.ts：weldingTensile/weldingBend/
+  cementCompress/cementFlexural，config.computed 原样保留——引擎/verdict/
+  record JSON 形状不变，per-row 强度做 computed 列，断口距/断裂特征/标准
+  要求进表格列）。报表 resolver：walkJsonPathWithTableBags 表格袋回退
+  （平铺优先 miss 扫 ext 顶层对象袋含路径首键者——input/select/input_text
+  列值进袋后 manifest srecord:/record: 平铺路径直取会断；顺带覆盖前批
+  connection-tensile v4 fractureLocations 潜在断点）。manifest 键校正：
+  IP-0087 fractureCharacteristics→fractureFeatures（卡键拼写错位，102 焊接
+  报告该列一直渲染空；manifests.ts + inject.json 各 12 处，shared
+  assets/templates 单源同批回填 + sync-templates 四消费位刷新）。
+  测试面 8 文件换表格形（TDD：红相先落 L4 red.json → phase --to green →
+  绿相实现+种子，红灯证据 2026-11-18T07:29:52 6 败全设计红，无 --force）。
+  种子消费：seed:db 重浇 + seed:check clean + DB 探针 15 行全 table 形。
+  L2 顺带清偿：tableColumnExt.dom.test.tsx 删未用 screen 导入（子批 1
+  漏网 error，裸 eslint warning 30 条全在 codegen 生成物不置 rc）。
+  全门 exit 0（nextjs + shared）。shared 种子段见 shared CHANGELOG 同日段。
+
 - fix(inspection-capability): **界面标题与内容一致化断言面同步（seeds 本体改动在 shared，见 shared CHANGELOG 同日段）**——
   reportNamePreview.dom.test.tsx 标题序列断言：剔「+」陈尾（「断后伸长率+
   最大力总伸长率」→「断后伸长率」、「强屈比+超强比」→「强屈比」）；强屈比

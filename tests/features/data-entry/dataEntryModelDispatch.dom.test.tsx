@@ -70,10 +70,10 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
       expect(screen.queryByText("技术要求")).toBeInTheDocument();
     });
 
-    // (1) IP-0055 → concrete-compress schema（compressive_strength 算法）：
-    //     3 个「破坏荷载 (kN)」输入框（schema fields count=3）
+    // (1) IP-0055 → concrete-compress schema（compressive_strength 算法，2026-11-18 表格形）：
+    //     3 行「破坏荷载 (kN)」输入（表格 aria 第 N 行）
     const loadInputs = container.querySelectorAll(
-      'input[type="number"][placeholder="破坏荷载 (kN)"]',
+      'input[type="number"][aria-label$="破坏荷载 (kN)"]',
     );
     expect(loadInputs.length).toBe(3);
 

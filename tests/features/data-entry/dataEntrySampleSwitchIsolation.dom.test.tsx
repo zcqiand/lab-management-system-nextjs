@@ -77,7 +77,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
 
     // —— 阶段 1：S1（默认选中）下，3 个荷载输入框，前两个填值 —— //
     const s1Loads = document.querySelectorAll(
-      'input[placeholder="破坏荷载 (kN)"]',
+      'input[aria-label$="破坏荷载 (kN)"]',
     ) as NodeListOf<HTMLInputElement>;
     expect(s1Loads.length).toBe(3);
     await user.type(s1Loads[0]!, "120");
@@ -90,7 +90,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
     // S2 的 IP-0055 卡片应该是另一份空卡（3 个空输入）
     await waitFor(() => {
       const s2Loads = document.querySelectorAll(
-        'input[placeholder="破坏荷载 (kN)"]',
+        'input[aria-label$="破坏荷载 (kN)"]',
       ) as NodeListOf<HTMLInputElement>;
       expect(s2Loads.length).toBe(3);
       expect(s2Loads[0]!.value).toBe("");
@@ -108,7 +108,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
 
     // S2 的输入框仍然应该是空（没污染）
     const s2LoadsAfter = document.querySelectorAll(
-      'input[placeholder="破坏荷载 (kN)"]',
+      'input[aria-label$="破坏荷载 (kN)"]',
     ) as NodeListOf<HTMLInputElement>;
     expect(s2LoadsAfter[0]!.value).toBe("");
     expect(s2LoadsAfter[1]!.value).toBe("");
@@ -124,7 +124,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
 
     // S1 默认选中 → 录 1 个荷载 + 保存
     const s1Loads = document.querySelectorAll(
-      'input[placeholder="破坏荷载 (kN)"]',
+      'input[aria-label$="破坏荷载 (kN)"]',
     ) as NodeListOf<HTMLInputElement>;
     await user.type(s1Loads[0]!, "120");
     await user.click(screen.getByRole("button", { name: /保存/ }));
@@ -139,7 +139,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
     // S1 的输入框已经落库：dirty 缓冲清掉，渲染应该基于 record.result
     // 这里不强断言具体值，只断言 dirty 缓冲没把 S1 的输入再次显示为空 + 没串到 S2
     const s1Back = document.querySelectorAll(
-      'input[placeholder="破坏荷载 (kN)"]',
+      'input[aria-label$="破坏荷载 (kN)"]',
     ) as NodeListOf<HTMLInputElement>;
     expect(s1Back.length).toBe(3);
     // 切换回来后，输入框的值要么显示「已落库的 record.result」（非空），
@@ -151,7 +151,7 @@ describe("DataEntryPage 切换样品 dirty 缓冲隔离", () => {
     fireEvent.click(screen.getByRole("button", { name: /RC-SWITCH-01-S2/ }));
     await new Promise((r) => setTimeout(r, 50));
     const s2Again = document.querySelectorAll(
-      'input[placeholder="破坏荷载 (kN)"]',
+      'input[aria-label$="破坏荷载 (kN)"]',
     ) as NodeListOf<HTMLInputElement>;
     expect(s2Again.length).toBe(3);
     expect(s2Again[0]!.value).toBe("");

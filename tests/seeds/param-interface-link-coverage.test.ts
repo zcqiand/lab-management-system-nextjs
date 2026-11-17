@@ -90,17 +90,19 @@ describe("param interface link coverage（specimen_count 迁移 Phase 1）", () 
     expect(bad).toEqual([]);
   });
 
-  it("T4: 多试件参数裁值钉在 interface count 面（Phase 3 删列后唯一源）", () => {
+  it("T4: 多试件参数裁值钉在 interface 试件数面（Phase 3 删列后唯一源；2026-11-18 表格化批 5 卡换表格形 → table rows 同锚）", () => {
     const ruled = new Map(BATCH.filter(([, n]) => n !== null));
     for (const [code, count] of ruled) {
       const l = links.find((x) => x.inspection_parameter_code === code);
       expect(l, `${code} 无挂接`).toBeDefined();
       const i = ifaceByCode.get(l!.param_interface_code as string)!;
-      const counts = ((i.config as { fields?: Row[] }).fields ?? [])
-        .filter((f) => SERIES.has(f.type as string))
-        .map((f) => f.count);
-      expect(counts.length, `${i.code} series 字段数`).toBeGreaterThan(0);
-      for (const c of counts) expect(c, `${i.code} series count`).toBe(count);
+      const counts = ((i.config as { fields?: Row[] }).fields ?? []).flatMap((f) => {
+        if (SERIES.has(f.type as string)) return [f.count as number];
+        if (f.type === "table") return [f.rows as number];
+        return [];
+      });
+      expect(counts.length, `${i.code} series/table 字段数`).toBeGreaterThan(0);
+      for (const c of counts) expect(c, `${i.code} 裁值`).toBe(count);
     }
   });
 });

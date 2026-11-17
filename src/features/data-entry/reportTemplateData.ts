@@ -633,10 +633,10 @@ function resolveSource(
     const path = parts.slice(2).join(":"); // path 可含冒号外的字符；通常不带 ':'
     const rec = records?.find((r) => r.parameterCode === code);
     if (!rec) return "";
-    const fromData = rec.ext ? walkJsonPath(rec.ext, path) : undefined;
+    const fromData = rec.ext ? walkJsonPathWithTableBags(rec.ext, path) : undefined;
     if (fromData !== undefined && fromData !== null) return String(fromData);
     try {
-      const v = walkJsonPath(JSON.parse(rec.result) as unknown, path);
+      const v = walkJsonPathWithTableBags(JSON.parse(rec.result) as unknown, path);
       return v === undefined || v === null ? "" : String(v);
     } catch {
       return "";
@@ -655,10 +655,10 @@ function resolveSource(
     if (!sid) return "";
     const rec = records?.find((r) => r.sampleId === sid && r.parameterCode === code);
     if (!rec) return "";
-    const fromData = rec.ext ? walkJsonPath(rec.ext, path) : undefined;
+    const fromData = rec.ext ? walkJsonPathWithTableBags(rec.ext, path) : undefined;
     if (fromData !== undefined && fromData !== null) return String(fromData);
     try {
-      const v = walkJsonPath(JSON.parse(rec.result) as unknown, path);
+      const v = walkJsonPathWithTableBags(JSON.parse(rec.result) as unknown, path);
       return v === undefined || v === null ? "" : String(v);
     } catch {
       return "";
@@ -692,6 +692,32 @@ function walkJsonPath(obj: unknown, path: string): unknown {
     }
   }
   return cur;
+}
+
+/**
+ * 表格袋回退（2026-11-18 表格化批）：卡换表格形后 input/select 列值存 ext
+ * 表格袋（{strengthTable: {loads: [...], ...}}），manifest 平铺路径
+ * `key[0]` 直取会 miss——平铺优先，miss 扫 ext 顶层「对象袋」中含路径首键者，
+ * 袋内重走同路径（首命中即返，ext 键序=卡字段序，确定性）。
+ */
+function walkJsonPathWithTableBags(obj: unknown, path: string): unknown {
+  const direct = walkJsonPath(obj, path);
+  if (direct !== undefined && direct !== null) return direct;
+  if (typeof obj !== "object" || obj === null || Array.isArray(obj)) return undefined;
+  const head = path.split(/[.[]/, 1)[0] ?? "";
+  if (!head) return undefined;
+  for (const v of Object.values(obj as Record<string, unknown>)) {
+    if (
+      typeof v === "object" &&
+      v !== null &&
+      !Array.isArray(v) &&
+      head in (v as Record<string, unknown>)
+    ) {
+      const hit = walkJsonPath(v, path);
+      if (hit !== undefined && hit !== null) return hit;
+    }
+  }
+  return undefined;
 }
 
 /**

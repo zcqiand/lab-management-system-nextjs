@@ -289,16 +289,17 @@ export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
   };
 }
 
-// 焊接两形态扩族（批C Task 2）：平铺 series 形状（非 table 六族），
-// 验收锚 = 现行 rebar-welding-tensile / rebar-welding-bend config 深等价
-//（_work/welding-card-configs-dump.txt 字面量）。
+// 焊接两形态扩族（批C Task 2 → 2026-11-18 表格化批换表格形）：
+// 断裂特征 input_text 列 / 标准要求 req_select 列（connection-tensile v4 同款）；
+// 顶层 config.computed 原样保留（引擎/verdict/record JSON 形状不变），per-row
+// 强度做 computed 列。
 
 export type WeldingTensileSlots = {
   /** B 档语义词干（如「抗拉强度」），computed 列 label 派生 `${label} (MPa)` */
   label: string;
   /** B 档：荷重采集列 label 词干（最大荷重 / 最大力） */
   loadsLabel: string;
-  /** 试件数（number_series count） */
+  /** 试件数（table rows） */
   count: number;
   /** C 档工程参数：母材公称直径（params.diameter，steel_tensile 计算输入） */
   diameter: number;
@@ -309,25 +310,25 @@ export function weldingTensileCard(slots: WeldingTensileSlots): unknown {
   return {
     fields: [
       {
-        field: "loads",
-        type: "number_series",
-        label: `${loadsLabel} (kN)`,
-        required: true,
-        count,
-        unit: "kN",
-      },
-      {
-        field: "fractureDistances",
-        type: "number_series",
-        label: "断口距 (mm)",
-        count,
-        unit: "mm",
-      },
-      {
-        field: "fractureFeatures",
-        type: "input_series",
-        label: "断裂特征",
-        count,
+        field: "strengthTable",
+        type: "table",
+        label: `${label}测定`,
+        rows: count,
+        columns: [
+          { field: "loads", label: `${loadsLabel} (kN)`, mode: "input" },
+          { field: "fractureDistances", label: "断口距 (mm)", mode: "input" },
+          { field: "fractureFeatures", label: "断裂特征", mode: "input_text" },
+          {
+            field: "strengths",
+            label: `${label} (MPa)`,
+            mode: "computed",
+            algorithm: "steel_tensile",
+            variant: "welding_tensile",
+            decimals: 0,
+          },
+          { field: "req", label: "标准要求", mode: "req_select" },
+        ],
+        showLabel: false,
       },
     ],
     computed: [
@@ -346,7 +347,7 @@ export function weldingTensileCard(slots: WeldingTensileSlots): unknown {
 export type WeldingBendSlots = {
   /** B 档：弯曲结果 select 候选（如 合格/不合格） */
   options: string[];
-  /** 试件数（series count） */
+  /** 试件数（table rows） */
   count: number;
   /** C 档工程键：弯曲角度缺省（现行卡 90） */
   angleDefault: number;
@@ -359,21 +360,26 @@ export function weldingBendCard(slots: WeldingBendSlots): unknown {
   return {
     fields: [
       {
-        field: "angles",
-        type: "number_series",
-        label: "弯曲角度 (°)",
-        required: true,
-        count,
-        defaultValue: angleDefault,
-        unit: "°",
-      },
-      {
-        field: "results",
-        type: "select_series",
-        label: "弯曲结果",
-        count,
-        defaultValue: resultDefault,
-        options,
+        field: "bendTable",
+        type: "table",
+        label: "弯曲性能测定",
+        rows: count,
+        columns: [
+          {
+            field: "angles",
+            label: "弯曲角度 (°)",
+            mode: "input",
+            defaultValue: angleDefault,
+          },
+          {
+            field: "results",
+            label: "弯曲结果",
+            mode: "select",
+            options,
+            defaultValue: resultDefault,
+          },
+        ],
+        showLabel: false,
       },
     ],
     computed: [
@@ -388,9 +394,10 @@ export function weldingBendCard(slots: WeldingBendSlots): unknown {
   };
 }
 
-// 水泥两形态（批F Task 1）：GB/T 17671-2021 胶砂强度卡。
-// 裁定 FT-2：count 6/3、采集列 label「破坏荷载 (kN)」、params（area 1600 /
+// 水泥两形态（批F Task 1 → 2026-11-18 表格化批换表格形）：GB/T 17671-2021 胶砂强度卡。
+// 裁定 FT-2：rows 6/3、采集列 label「破坏荷载 (kN)」、params（area 1600 /
 // span 100 / width 40）均为 GB/T 17671-2021 协议常数 → 模板固化不设槽。
+// 顶层 config.computed 原样保留（±10% 剔除均值/评定在表下），per-row 强度做 computed 列。
 export type CementStrengthSlots = {
   /** B 档：语义词干（抗压强度 / 抗折强度），派生 computed label `${label} (MPa)` */
   label: string;
@@ -401,12 +408,22 @@ export function cementCompressCard(slots: CementStrengthSlots): unknown {
   return {
     fields: [
       {
-        field: "loads",
-        type: "number_series",
-        label: "破坏荷载 (kN)",
-        required: true,
-        count: 6,
-        unit: "kN",
+        field: "strengthTable",
+        type: "table",
+        label: `${label}测定`,
+        rows: 6,
+        columns: [
+          { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+          {
+            field: "strengths",
+            label: `${label} (MPa)`,
+            mode: "computed",
+            algorithm: "compressive_strength",
+            variant: "gb17671_compress",
+            decimals: 1,
+          },
+        ],
+        showLabel: false,
       },
     ],
     computed: [
@@ -427,12 +444,22 @@ export function cementFlexuralCard(slots: CementStrengthSlots): unknown {
   return {
     fields: [
       {
-        field: "loads",
-        type: "number_series",
-        label: "破坏荷载 (kN)",
-        required: true,
-        count: 3,
-        unit: "kN",
+        field: "strengthTable",
+        type: "table",
+        label: `${label}测定`,
+        rows: 3,
+        columns: [
+          { field: "loads", label: "破坏荷载 (kN)", mode: "input" },
+          {
+            field: "strengths",
+            label: `${label} (MPa)`,
+            mode: "computed",
+            algorithm: "flexural_strength",
+            variant: "gb17671_flexural",
+            decimals: 1,
+          },
+        ],
+        showLabel: false,
       },
     ],
     computed: [

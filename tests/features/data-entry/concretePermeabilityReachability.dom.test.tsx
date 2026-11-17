@@ -126,9 +126,9 @@ describe("concrete-permeability reachability RC-2024-0712-02（数据录入 + �
         },
         { timeout: 5000 },
       );
-      // 6 个试件行（aria-label="试件 N 渗水压力"）
-      expect(screen.getAllByLabelText(/试件 \d+ 渗水压力/)).toHaveLength(6);
-      expect(screen.getAllByLabelText(/试件 \d+ 渗水情况/)).toHaveLength(6);
+      // 6 行试件（表格形 aria-label="第 N 行 渗水压力/渗水情况"，2026-11-18 表格化批）
+      expect(screen.getAllByLabelText(/第 \d+ 行 渗水压力/)).toHaveLength(6);
+      expect(screen.getAllByLabelText(/第 \d+ 行 渗水情况/)).toHaveLength(6);
     },
   );
 
@@ -145,8 +145,8 @@ describe("concrete-permeability reachability RC-2024-0712-02（数据录入 + �
         },
         { timeout: 5000 },
       );
-      // 6 个试件行（详情页也是只读模式）
-      expect(screen.getAllByLabelText(/试件 \d+ 渗水压力/)).toHaveLength(6);
+      // 6 行试件（详情页也是只读模式；表格形 aria）
+      expect(screen.getAllByLabelText(/第 \d+ 行 渗水压力/)).toHaveLength(6);
       // 详情页不应出现「无可录入的检测参数」空态
       expect(
         screen.queryByText("无可录入的检测参数（接样单未关联参数）"),

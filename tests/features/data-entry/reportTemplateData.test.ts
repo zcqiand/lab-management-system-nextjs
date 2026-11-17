@@ -361,7 +361,9 @@ describe("flattenForDocx", () => {
         loads: [270, 268, 272],
         strengths: [550, 546, 554.1],
         fractureDistances: [50, 55, 45],
-        fractureCharacteristics: ["母材断裂", "母材断裂", "焊缝断裂"],
+        // 2026-11-18 manifest 键校正：卡键是 fractureFeatures（曾错写 fractureCharacteristics，
+        // 真实报告该列一直渲染空——本批顺带修正）
+        fractureFeatures: ["母材断裂", "母材断裂", "焊缝断裂"],
       },
       result: "550", // 摘要文本
       verdict: "",
@@ -404,5 +406,65 @@ describe("flattenForDocx", () => {
     expect(flat.s1_tz0).toBe("母材断裂");
     expect(flat.s1_jz).toBe("≥ 540 MPa");
     expect(flat.s1_wq0).toBe("合格");
+  });
+});
+
+// 2026-11-18 表格化批：卡换表格形后 input/select 列值进 ext 表格袋
+//（{strengthTable: {loads: [...], ...}}），manifest 平铺路径 srecord:<i>:<code>:<key>
+// 直取会 miss —— resolver 需表格袋回退（平铺优先，miss 扫袋）。
+describe("srecord 表格袋回退（2026-11-18 表格化批）", () => {
+  it("srecord:2 平铺 miss → 扫 ext 表格袋列键直取（jcz0 平铺 computed 不受影响作对照）", () => {
+    const samples = [
+      sample("s0"),
+      sample("s1"),
+      sample("s2"),
+      sample("s3"),
+      sample("s4"),
+    ];
+    const rec = (parameterCode: string, ext: Record<string, unknown>): TestRecord =>
+      ({
+        id: `t-${parameterCode}`,
+        tenantId: "T",
+        sampleId: "s2",
+        parameterCode,
+        requirement: "",
+        ext,
+        result: JSON.stringify(ext),
+        verdict: "",
+        createdAt: "",
+        updatedAt: "",
+      }) as unknown as TestRecord;
+    const tensileRec = rec("IP-0087", {
+      strengthTable: {
+        loads: [270, 268, 272],
+        fractureDistances: [50, 55, 45],
+        fractureFeatures: ["母材断裂", "母材断裂", "焊缝断裂"],
+      },
+      strengths: [710, 705, 716],
+      techReqLabel: "≥ 540 MPa",
+    });
+    const bendRec = rec("IP-0155", {
+      bendTable: { angles: [90, 90, 90], results: ["合格", "合格", "合格"] },
+    });
+    const records = [tensileRec, bendRec];
+    const out = assembleReport({
+      receipt: receipt("RN-102-3"),
+      samples,
+      records,
+      org: null,
+    });
+    const flat = flattenForDocx(
+      "RN-102-3",
+      "102_钢筋焊接接头检测报告",
+      out,
+      samples,
+      records,
+    ) as Record<string, string>;
+    // 对照：strengths 是顶层 computed 平铺输出，平铺路径直取（表格化前后不变）
+    expect(flat.s2_jcz0).toBe("710");
+    // 袋内列：荷重 input 列 / 断口距 input 列 / 断裂特征 input_text 列 / 弯曲结果 select 列
+    expect(flat.s2_jl0).toBe("50");
+    expect(flat.s2_tz0).toBe("母材断裂");
+    expect(flat.s2_wq0).toBe("合格");
   });
 });
