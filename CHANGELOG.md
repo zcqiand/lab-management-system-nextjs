@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **报告名称界面预览功能（2026-11-17 用户需求：预览界面包括样品界面，参数界面）**——
+  入口：ReportNameList 操作列「编辑」与「删除」之间加「预览」按钮（用户裁定
+  位置），点击开 ReportNamePreviewModal（role=dialog）。弹窗形态：上下两段
+  堆叠（用户裁定）——样品界面段（report-name-interfaces links 按
+  reportNameCode ∩ 界面列表，空态「未绑定样品界面」）+ 参数界面段（
+  report-names 参数 links → param-interface links 归并：reportNameCode
+  专属优先、null 通用兜底 ∩ 界面列表；缺卡渲染「N 个参数未配置参数界面」
+  汇总行）。渲染面复用 ParamInterfacePreviewModal 同款
+  DynamicFormRenderer 只读视图（buildPreviewProps mock 单样品 + 示例技术
+  要求，pointer-events-none）。**零后端改动**（全 SDK 现有端点；hub 无
+  GET /:code 详情端点 → 界面真身走列表全量回显客户端 join，量级 39/5 行
+  全量拉零成本，hub/生产两端点面一致）。data-fn 裁定：复用 M06.F09.I02
+  （样品界面链数据源行，SpecimenInterfaceList 预览同款先例，不新增
+  shared 树行）。TDD：reportNamePreview.dom.test.tsx 3 fnTest 真红 →
+  gate L4 取证 → phase --to green → 实现；迭代三轮（弹窗加载态时序
+  findByText→within(dialog).findByText / 详情端点缺失改列表 join /
+  卡头 name 与渲染器内参数名同串双命中——卡头改 `code · vN` 纯 font-mono）。
+  直跑 vitest 3/3 绿 + 全门 exit 0。
+
 - refactor(standard-gen): **specimen_count 归属迁移 Phase 3——A 档源改语料锚直读 + calc 面全链摘除**——
   装配器：InterfaceCandidate 删 specimenCount 加 `count?`，rowsOrThrow/countOrThrow
   `Number.isInteger` 守卫 fail-fast（11 BUILDERS 全改直读，weight_deviation 不再

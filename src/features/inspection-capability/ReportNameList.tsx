@@ -22,6 +22,7 @@ import type {
   UpdateInspectionReportNameRequest,
 } from "@/api/endpoints/model";
 import { AssociationManager } from "./AssociationManager";
+import { ReportNamePreviewModal } from "./ReportNamePreviewModal";
 
 type ReportName = InspectionReportName;
 
@@ -81,6 +82,8 @@ export function ReportNameList() {
   const [stdByRn, setStdByRn] = useState<Record<string, string[]>>({});
   const [paramByRn, setParamByRn] = useState<Record<string, string[]>>({});
   const [paramNameByCode, setParamNameByCode] = useState<Record<string, string>>({});
+  // 界面预览（2026-11-17：样品界面 + 参数界面两段堆叠，M06.F09.I02）
+  const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
 
   const load = () => {
     setLoading(true);
@@ -285,6 +288,14 @@ export function ReportNameList() {
                           className="text-blue-600 hover:underline mr-3"
                         >
                           编辑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setPreviewRow(r)}
+                          data-fn="M06.F09.I02"
+                          className="text-blue-600 hover:underline mr-3"
+                        >
+                          预览
                         </button>
                         <button
                           type="button"
@@ -551,6 +562,14 @@ export function ReportNameList() {
             )}
           </div>
         </div>
+      )}
+
+      {previewRow && (
+        <ReportNamePreviewModal
+          code={previewRow.code}
+          name={previewRow.name}
+          onClose={() => setPreviewRow(null)}
+        />
       )}
     </div>
   );

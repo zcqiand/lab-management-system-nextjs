@@ -1,0 +1,217 @@
+"use client";
+// 报告名称界面预览弹窗（2026-11-17 用户需求：预览界面包括样品界面，参数界面）。
+// 按报告名拉两条链并上下两段堆叠渲染（用户裁定），全部只读 + mock 样品，
+// 复用 ParamInterfacePreviewModal 同款 DynamicFormRenderer 渲染面：
+// - 样品界面链：report-name-interfaces links（按 reportNameCode）→ 界面详情 config
+// - 参数界面链：report-names 参数 links → param-interfaces links 归并
+//   （reportNameCode 专属优先、null 通用兜底）→ 界面详情 config
+// 零后端改动（全 SDK 现有端点）；data-fn=M06.F09.I02（样品界面链数据源行，
+// SpecimenInterfaceList 预览同款先例，不新增 shared 树行）。
+import { useEffect, useState } from "react";
+import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
+import { buildPreviewProps, type PreviewInterfaceRow } from "./previewSampleMock";
+import {
+  reportNameInterfacesListReportNameInterfaces,
+  reportNameInterfacesListReportNameInterfaceLinks,
+} from "@/api/endpoints/report-name-interfaces/report-name-interfaces";
+import { reportNamesListReportNameParameterLinks } from "@/api/endpoints/report-names/report-names";
+import {
+  paramInterfacesListParamInterfaces,
+  paramInterfacesListParamInterfaceLinks,
+} from "@/api/endpoints/param-interfaces/param-interfaces";
+import type { ParamInterface } from "@/api/endpoints/model";
+
+type InterfaceRow = PreviewInterfaceRow & { code: string };
+
+/** 单条参数界面项：参数码 + 命中的界面（未命中 = 缺卡，渲染占位） */
+type ParamEntry = {
+  paramCode: string;
+  iface: ParamInterface | null;
+};
+
+export function ReportNamePreviewModal({
+  code,
+  name,
+  onClose,
+  fnId = "M06.F09.I02",
+}: {
+  code: string;
+  name?: string;
+  onClose: () => void;
+  /** data-fn 锚点（缺省样品界面链数据源行） */
+  fnId?: string;
+}) {
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [specimenRows, setSpecimenRows] = useState<InterfaceRow[]>([]);
+  const [paramEntries, setParamEntries] = useState<ParamEntry[]>([]);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      // 界面真身走列表全量回显客户端 join（hub 无 GET /:code 详情端点；
+      // 量级 param-interfaces 39 行 / report-name-interfaces 5 行，全量拉零成本）
+      const BIG = 10000;
+      try {
+        const [rniLinks, rniList, rnParams, piLinks, piList] = await Promise.all([
+          reportNameInterfacesListReportNameInterfaceLinks({ reportNameCode: code }),
+          reportNameInterfacesListReportNameInterfaces({ page: 1, pageSize: BIG }),
+          reportNamesListReportNameParameterLinks({ reportNameCode: code }),
+          paramInterfacesListParamInterfaceLinks(),
+          paramInterfacesListParamInterfaces({ page: 1, pageSize: BIG }),
+        ]);
+        // 样品界面：报告名 ↔ 界面 links ∩ 界面列表
+        const sriCodes = new Set(
+          (rniLinks?.items ?? []).map((l) => l.reportNameInterfaceCode),
+        );
+        const specimen = (rniList?.items ?? []).filter((r) => sriCodes.has(r.code));
+        // 参数界面：报告名 ↔ 参数 links → param-interface links 归并 ∩ 界面列表
+        const paramCodes = (rnParams?.items ?? []).map((l) => l.inspectionParameterCode);
+        const piByCode = new Map((piList?.items ?? []).map((r) => [r.code, r]));
+        const entries: ParamEntry[] = paramCodes.map((pc) => {
+          const candidates = (piLinks?.items ?? []).filter(
+            (l) => l.inspectionParameterCode === pc,
+          );
+          // 归并：报告名专属 link 优先，其余取通用（reportNameCode 空）兜底
+          const hit =
+            candidates.find((l) => l.reportNameCode === code) ??
+            candidates.find((l) => !l.reportNameCode);
+          return {
+            paramCode: pc,
+            iface: hit ? (piByCode.get(hit.paramInterfaceCode) ?? null) : null,
+          };
+        });
+        if (cancelled) return;
+        setSpecimenRows(
+          specimen.map((r) => ({
+            code: r.code,
+            name: r.name ?? undefined,
+            version: r.version,
+            config: (r.config ?? null) as PreviewInterfaceRow["config"],
+          })),
+        );
+        setParamEntries(entries);
+        setLoading(false);
+      } catch (e) {
+        if (cancelled) return;
+        setError(e instanceof Error ? e.message : String(e));
+        setLoading(false);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [code]);
+
+  const missing = paramEntries.filter((e) => !e.iface).length;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label={`报告名称界面预览 — ${name ?? code}`}
+      data-fn={fnId}
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
+    >
+      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
+        <div className="flex items-center justify-between">
+          <h3 className="text-lg font-semibold">
+            预览 — {name ?? code}
+            <span className="ml-2 font-mono text-xs text-gray-500">{code}</span>
+          </h3>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="关闭"
+            className="text-gray-400 hover:text-gray-700 text-xl"
+          >
+            ×
+          </button>
+        </div>
+        <p className="text-xs text-gray-500">
+          只读预览（mock 单样品 + 示例技术要求）；实际录入以数据录入页为准。
+        </p>
+        {error && (
+          <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+            {error}
+          </div>
+        )}
+        {loading ? (
+          <div className="text-sm text-gray-400 py-4">加载中...</div>
+        ) : (
+          <>
+            {/* 样品界面段 */}
+            <section aria-label="样品界面">
+              <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
+                样品界面
+              </h4>
+              {specimenRows.length === 0 ? (
+                <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
+              ) : (
+                specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
+              )}
+            </section>
+            {/* 参数界面段 */}
+            <section aria-label="参数界面">
+              <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
+                参数界面
+              </h4>
+              {paramEntries.length === 0 ? (
+                <div className="text-xs text-gray-400 py-2">未关联检测参数</div>
+              ) : (
+                <>
+                  {paramEntries
+                    .filter((e) => e.iface)
+                    .map((e) => (
+                      <InterfaceCard
+                        key={e.paramCode}
+                        row={{
+                          code: e.iface!.code,
+                          name: e.iface!.name ?? undefined,
+                          version: e.iface!.version,
+                          config: (e.iface!.config ?? null) as Record<
+                            string,
+                            unknown
+                          > | null,
+                        }}
+                      />
+                    ))}
+                  {missing > 0 && (
+                    <div className="text-xs text-gray-400 py-2">
+                      {missing} 个参数未配置参数界面
+                    </div>
+                  )}
+                </>
+              )}
+            </section>
+          </>
+        )}
+        <div className="flex justify-end pt-1">
+          <button
+            type="button"
+            onClick={onClose}
+            className="px-3 py-1.5 text-sm border rounded hover:bg-gray-50"
+          >
+            关闭
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 单张界面卡：码 · vN 头（名称在渲染器内参数名已见，避免同串双命中）+ 只读渲染面 */
+function InterfaceCard({ row }: { row: InterfaceRow }) {
+  return (
+    <div className="border rounded p-3 mb-3 space-y-2">
+      <div className="text-sm font-medium font-mono text-gray-600">
+        {row.code} · v{row.version ?? 1}
+      </div>
+      <div className="pointer-events-none">
+        <DynamicFormRenderer {...buildPreviewProps(row)} />
+      </div>
+    </div>
+  );
+}
+
+export default ReportNamePreviewModal;
