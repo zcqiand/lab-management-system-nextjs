@@ -1,6 +1,9 @@
 {
-  "current_task": "computed 并排 + 灰底扩面 + 顶栏 chip 批收官: 71cb47d (inline display 并入技术要求行 + 独立 display 行灰底) + 1dd5a4c (user-display-name chip 化), 双门全绿",
+  "current_task": "REQ-2026-042 T4 收口: live 探针六项 ALL_OK (lab 登录→菜单链九项顺序=裁定 + saas SSOT 面同序 + /specimen-interfaces 200) + lab 两仓单跑门全绿; saas shared 门红为在途批欠账 (见 dont)",
   "done": [
+    "REQ-2026-042 T4 live 验证: _work/probe-req-042-live.py 六步 ALL_OK——①lab 登录代理 saas ②③lab menus 基础数据组九项顺序+path=REQ §2 裁定 ④⑤saas 直登+me/menus 同序 ⑥/specimen-interfaces 200; 探针两修: token 键=token 非 accessToken, find_group 认 label+title 双字段 (saas 原始面=title)",
+    "T4 三门实况: lab shared EXIT=0 (L5.inventory lab family PASS) + lab nextjs EXIT=0; saas shared L5.inventory 红=admin-users.tsp 0 挂 (11-05 在途批 untracked+树行未提交, 文件头自注 fn-ID 走人批另批)——非本批引入, 修复属被推迟人批项不代做",
+    "发现并核实: gate.py -p 是单值参数 (scripts/gate.py:797, 无 nargs)——重复 -p A -p B 只有 B 生效, 此前本会话所有「双门」实际只跑了最后一仓; 多仓=逐仓单跑或 --all",
     "DynamicFormRenderer computed 分流 inlineComputed/blockComputed: showReqRow 时单行 display 并入技术要求下拉同一排 (span text-gray-600, 值 font-medium); 多行面/showDisplay:false/无下拉卡走 blockComputed (bg-gray-50 rounded p-2 盒, 空内容 return null)",
     " cementStrength.dom 旧选择器镜像修: div.text-xs.text-gray-600 → .bg-gray-50 (display 已并入行)",
     "顶栏 chip 批: app-shell user-display-name span 加 rounded-md border bg-slate-50 px-2.5 py-1.5 (2026-11-18 用户裁定「要有背景，要有边距」); header-session 新增样式面用例 (不挂 fnTest, import 补 it)",
@@ -13,6 +16,9 @@
     "soundness/fineness 加 req 列候选扩面——过人裁"
   ],
   "dont": [
+    "gate.py -p 单值: 重复 -p 只跑最后一仓 (23:05 实证——'双门 EXIT=0' 实为单仓绿), 多仓必须逐仓单跑; saas shared 门别在 admin-users 在途批落库前当绿",
+    "saas shared L5.inventory 红 (GET /admin/users 0 挂) 是 11-05 在途批欠账, fn-ID 注解被人裁推迟另批——别顺手补注解 (那是人批项), 也别当本批红修",
+    "saas 原始菜单 payload 字段=title (lab 快照映射后=label), 跨面探针两字段都认",
     "green 期写 tests/ 自动入红并清 red.json——修旧测试单独落会死锁 (无法自产红证据), 必须与新行为合红区或走手动 --to red 正门",
     "测试选择器 .closest('div') 可能命中自身内层空 div——取样式盒用 .closest('.bg-gray-50')",
     "L4 假红先隔离复跑定性 (负载假红在册指纹), 禁顺手修"
