@@ -1,18 +1,20 @@
 {
-  "current_task": "参数去重批镜像: RN-101 16→14 注释校正 (a16e339, 随 shared 6528982), 双门全绿零红",
+  "current_task": "UI 表格化批收官: T3 标签带单位冒号 + 种子护栏 + 镜像前移 (b867a09, shared 同批 dfea300), 双门全绿",
   "done": [
-    "测试面侦察收口: 四码 (IP-0001/0002/0004/0044) 断言面零钉值——seed.ts 仅注释/calc 计数仅注释/cement-surface 钉 tech_req 面不动/link-coverage T1 钉 link 面不动",
-    "receiptFormParamFilter 注释 17→14 (本就陈旧, 删前实值 16)",
-    "lab_dev --reset 重浇 + seed:check clean + 探针 0 余留"
+    "DynamicFormRenderer 两 face 技术要求标签「带单位和冒号」: GenericParamCard 通用卡 label + SchemaForm 底部下拉, unit 取 parameter.unit (无单位退「技术要求:」); 表格内「标准要求」列头不动",
+    "种子护栏 tests/seeds/flat-card-table-form.test.ts 新建 (凝结时间 4 列 + 六单值卡两列形状)",
+    "镜像前移三文件: ReceiptDetailPage (表格列标签 + 「技术要求 (%)」锚) / DynamicFormRenderer / dataEntryModelDispatch",
+    "红-first 一轮: 镜像修+T3 同红区 (真红 6 failed/3 files, red.json 21:55:26 取证) → --to green → 实现 → 34/34 绿",
+    "seed:check clean + 双门全绿 (EXIT=0)"
   ],
-  "next": "UI 表格化改造批 (用户已排): ①凝结时间等参数卡改表格形式 (列含标准要求) ②氯离子含量等同卡表格化+技术要求列从 tech_req 取值 ③④技术要求标签统一「带单位和冒号」——先 recon DynamicFormRenderer/参数卡渲染面盘点「类似卡」清单。此时顺裁 specific 码 (IP-0550/0551/0552/0553) interface link 缺面。账 7 产线优化排后",
+  "next": "若做 T3 扩面 (soundness/fineness 加 req 列) 或 IP-0550/0551 机判拆分——均另批过人裁; 否则回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批 / 账 52②/52① 余四仓放一放",
   "open_questions": [
     "账 43/45/46/48 扩面逐域人批 (推荐序 48→46→45→43)",
     "账 52② 预存漂移族/52① 余四仓——范围外放一放"
   ],
   "dont": [
-    "无链参数在 RN 预览被 filter 掉 (不渲染) / 在数据录入走通用采集卡回退——删通用关联不改变 specific 码行为 (它们今天就是 fallback)",
+    "green 期改测试自动入红——修旧测试/镜像前移与新行为测试合进同一红区周期 (真红当证据), 落单修旧测试会卡死需 --force 人批",
     "L4 假红先隔离复跑定性 (负载假红在册指纹), 禁顺手修"
   ],
-  "last_gate_passed_at": "2026-11-18T20:35:00"
+  "last_gate_passed_at": "2026-11-18T21:57:00"
 }
