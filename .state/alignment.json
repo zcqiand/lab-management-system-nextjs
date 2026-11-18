@@ -2641,7 +2641,8 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST config 非对象（数组）→ 400 BAD_REQUEST",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST 无 componentPath → 201（componentPath 已随契约删除，不再必填）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST 缺 version → 落服务端缺省 1",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::列表渲染标题 + 表头 4 列（fixtures 穿透；组件路径列随 ADR-0056 退役）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::列表渲染标题 + 表头 4 列（fixtures 穿透；组件路径列随 ADR-0056 退役）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::表头含 关联标准/关联报告 两列；作用域行解析主表名称，全通用行显示「通用」"
       ],
       "entry": [
         "src/features/inspection-capability/ParamInterfaceList.tsx"
@@ -2691,7 +2692,12 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::抗渗报告三个样品块分别取到各自样品的数据",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::模板 record:/srecord: 引用的参数都绑定了带 computed 的 schema",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::每个界面的 schema 都能被 parseFormSchema 解析，computed 派发键都在算法注册表内",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数（实测值强断言；限值格数据面见批注）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/entryToReportChain.test.ts::颗粒级配落库形状带累计筛余与细度模数（实测值强断言；限值格数据面见批注）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::作用域留空添加：POST body 仅双码（空串键不得混入——通用 link 语义）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::关联行显示作用域（报告名称/检测标准解析名称）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::带作用域添加：POST body 四键（双码+双作用域，空作用域 omit）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::添加行含 检测标准/报告名称 两个主表源下拉（选项为标准/报告名称）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::移除走双键契约：DELETE body 不带作用域键（ParamInterfacesUnlinkParamInterfaceBody）"
       ],
       "entry": [
         "src/features/inspection-capability/ParamInterfaceList.tsx"
@@ -2752,7 +2758,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::每个界面卡带序号（2026-11-18 用户追加：样品段起连续编号）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::序号只挂参数界面段（2026-11-19 用户裁定：样品界面段无序号；参数段自 1 连续编号）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::水泥 RN-101：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::预览弹窗标题栏可拖拽（点住移动，2026-11-18 用户需求）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",

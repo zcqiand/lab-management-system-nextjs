@@ -228,6 +228,18 @@ interface ExtraField {
    * - 适用于 role 字段（JUDGMENT/TESTING 分组），比行内前缀更可读
    */
   groupBy?: boolean;
+  /**
+   * 主表源下拉（MASTER_LIST 键，如 /inspection-standards /report-names）。
+   * 设了则选项来自主表全量（value=code，label=name——主表列集统一 code/name）。
+   */
+  sourceEndpoint?: string;
+  /**
+   * 作用域字段（2026-11-19 用户裁定「增加检测标准，报告名称」）：
+   * - 留空=通用：add payload omit 空串键（防止通用 link 被写成绑定空码）
+   * - remove payload 不携带（ParamInterfacesUnlinkParamInterfaceBody 双键契约）
+   * - 行渲染解析主表名称，未绑显示「通用」
+   */
+  scope?: boolean;
 }
 
 /**
@@ -305,10 +317,22 @@ export function AssociationManager(props: Props) {
   const [parameterObjectNames, setParameterObjectNames] = useState<Map<string, string[]>>(
     new Map(),
   );
+  // 作用域字段的主表选项缓存（键=sourceEndpoint；下拉与行渲染共用）
+  const [scopeMasterRows, setScopeMasterRows] = useState<Record<string, Row[]>>({});
   const [selected, setSelected] = useState("");
   const [extra, setExtra] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // 作用域字段行渲染：解析主表名称；未绑（空/缺键）=通用
+  const scopeDisplay = (f: ExtraField, r: Row) => {
+    const code = r[f.name];
+    if (!code) return "通用";
+    const hit = (scopeMasterRows[f.sourceEndpoint ?? ""] ?? []).find(
+      (t) => String(t.code ?? "") === code,
+    );
+    return String(hit?.name ?? code);
+  };
 
   const loadAll = () => {
     const junction = JUNCTION_API[endpoint];
@@ -337,6 +361,17 @@ export function AssociationManager(props: Props) {
       if (listPrefilter) {
         listPrefilter()
           .then((items) => setPrefilterOptions(items))
+          .catch(() => {});
+      }
+    }
+    // 作用域字段：拉主表全量做下拉选项 + code→name 行渲染解析
+    for (const f of extraFields) {
+      const listMaster = f.sourceEndpoint ? MASTER_LIST[f.sourceEndpoint] : undefined;
+      if (listMaster) {
+        listMaster()
+          .then((items) =>
+            setScopeMasterRows((m) => ({ ...m, [f.sourceEndpoint!]: items })),
+          )
           .catch(() => {});
       }
     }
@@ -429,6 +464,10 @@ export function AssociationManager(props: Props) {
       [targetParam]: selected,
       ...extra,
     };
+    // 作用域字段留空=通用：omit 空串键（防止通用 link 被写成绑定空码）
+    for (const f of extraFields) {
+      if (f.scope && !payload[f.name]) delete payload[f.name];
+    }
     try {
       const body = (await junction.add(payload)) as unknown;
       if (
@@ -466,6 +505,8 @@ export function AssociationManager(props: Props) {
       [targetParam]: targetCode,
     };
     for (const f of extraFields) {
+      // 作用域不进 unlink body（ParamInterfacesUnlinkParamInterfaceBody 双键契约）
+      if (f.scope) continue;
       const v = row[f.name];
       if (v !== undefined) payload[f.name] = v;
     }
@@ -549,9 +590,10 @@ export function AssociationManager(props: Props) {
                               .join("")}
                           {extraFields
                             .filter((f) => !f.rowPrefix && !f.groupBy)
-                            .map(
-                              (f) =>
-                                ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
+                            .map((f) =>
+                              f.scope
+                                ? ` · ${f.label}: ${scopeDisplay(f, r)}`
+                                : ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
                             )
                             .join("")}
                         </span>
@@ -596,9 +638,10 @@ export function AssociationManager(props: Props) {
                           .join("")}
                       {extraFields
                         .filter((f) => !f.rowPrefix)
-                        .map(
-                          (f) =>
-                            ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
+                        .map((f) =>
+                          f.scope
+                            ? ` · ${f.label}: ${scopeDisplay(f, r)}`
+                            : ` · ${f.label}: ${f.valueLabels?.[r[f.name] ?? ""] ?? r[f.name] ?? ""}`,
                         )
                         .join("")}
                     </span>
@@ -675,7 +718,20 @@ export function AssociationManager(props: Props) {
         {extraFields.map((f) => (
           <label key={f.name} className="text-sm">
             <span className="text-xs text-gray-600">{f.label}</span>
-            {f.type === "select" ? (
+            {f.sourceEndpoint ? (
+              <select
+                value={extra[f.name] ?? ""}
+                onChange={(e) => setExtra({ ...extra, [f.name]: e.target.value })}
+                className="ml-1 border rounded px-2 py-1"
+              >
+                <option value="">不限</option>
+                {(scopeMasterRows[f.sourceEndpoint] ?? []).map((o) => (
+                  <option key={String(o.code ?? "")} value={String(o.code ?? "")}>
+                    {String(o.name ?? o.code ?? "")}
+                  </option>
+                ))}
+              </select>
+            ) : f.type === "select" ? (
               <select
                 value={extra[f.name] ?? ""}
                 onChange={(e) => setExtra({ ...extra, [f.name]: e.target.value })}

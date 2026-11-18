@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- feat(ui): **参数界面作用域两则（2026-11-19 用户裁定，各带截图）**——
+  ①「增加检测标准，报告名称」：编辑参数界面弹窗「关联检测参数」页签添加行增
+  检测标准/报告名称两个作用域选择器（AssociationManager ExtraField 扩展
+  sourceEndpoint/scope：主表源下拉、留空=通用 omit 空串键、行渲染解析主表名称
+  未绑显示「通用」）；②「增加关联报告和关联标准列」：参数界面列表增两列，
+  聚合该界面 link 作用域（有作用域→主表名称；link 全通用→「通用」；无关联→「-」；
+  colSpan 4→6）。契约零改动——ParamInterfaceLink.reportNameCode?/
+  inspectionStandardCode? 与 unlink 双键契约（ParamInterfacesUnlinkParamInterfaceBody，
+  remove 永不带作用域）本就在（ADR-0056 三档特异性在案），缺的只是录入/展示面。
+  red-first：paramInterfaceScope.dom.test 6 用例真红（evidence 07:36:17）→
+  --to green → 实现。双门全绿（nextjs+shared EXIT=0）。
+
 - feat(ui): **预览弹窗序号改版+默认卡表格化（2026-11-19 用户裁定两则）**——
   ①ReportNamePreviewModal 序号只挂参数界面段（样品界面段无序号；参数段自 1
   连续编号；InterfaceCard seq 改可选）——dom 测试换 RN-102-1 试金石（RN-101

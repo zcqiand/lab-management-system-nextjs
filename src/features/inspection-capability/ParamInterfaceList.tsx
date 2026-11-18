@@ -11,7 +11,11 @@ import {
   paramInterfacesListParamInterfaces,
   paramInterfacesUpdateParamInterface,
 } from "@/api/endpoints/param-interfaces/param-interfaces";
-import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  inspectionDictionaryListParameters,
+  inspectionDictionaryListStandards,
+} from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
 import type {
   CreateParamInterfaceRequest,
   InspectionParameter,
@@ -77,6 +81,12 @@ export function ParamInterfaceList() {
   // 聚合列数据：参数界面 → 参数编码集，以及参数编码→名称
   const [paramByPi, setParamByPi] = useState<Record<string, string[]>>({});
   const [paramNameByCode, setParamNameByCode] = useState<Record<string, string>>({});
+  // 作用域聚合列（2026-11-19 用户裁定「增加关联报告和关联标准列」）：
+  // 界面 → 作用域码集（有作用域的 link 才进），以及码→主表名称
+  const [stdByPi, setStdByPi] = useState<Record<string, string[]>>({});
+  const [reportByPi, setReportByPi] = useState<Record<string, string[]>>({});
+  const [stdNameByCode, setStdNameByCode] = useState<Record<string, string>>({});
+  const [rnNameByCode, setRnNameByCode] = useState<Record<string, string>>({});
   const [previewRow, setPreviewRow] = useState<InspectionParamInterface | null>(null);
 
   const load = () => {
@@ -104,22 +114,55 @@ export function ParamInterfaceList() {
     Promise.all([
       paramInterfacesListParamInterfaceLinks(),
       inspectionDictionaryListParameters({ page: 1, pageSize: BIG_PAGE }),
-    ]).then(([paramRes, paramMasterRes]) => {
+      inspectionDictionaryListStandards({ page: 1, pageSize: BIG_PAGE }),
+      reportNamesListReportNames({ page: 1, pageSize: BIG_PAGE }),
+    ]).then(([paramRes, paramMasterRes, stdMasterRes, rnMasterRes]) => {
       const paramMap: Record<string, string[]> = {};
+      const stdMap: Record<string, string[]> = {};
+      const rnMap: Record<string, string[]> = {};
       for (const link of (paramRes?.items ?? []) as ParamInterfaceParameterLink[]) {
         const pk = link.paramInterfaceCode ?? "";
         const arr = paramMap[pk] ?? [];
         if (link.inspectionParameterCode && !arr.includes(link.inspectionParameterCode))
           arr.push(link.inspectionParameterCode);
         paramMap[pk] = arr;
+        if (link.inspectionStandardCode) {
+          const s = stdMap[pk] ?? [];
+          if (!s.includes(link.inspectionStandardCode))
+            s.push(link.inspectionStandardCode);
+          stdMap[pk] = s;
+        }
+        if (link.reportNameCode) {
+          const r = rnMap[pk] ?? [];
+          if (!r.includes(link.reportNameCode)) r.push(link.reportNameCode);
+          rnMap[pk] = r;
+        }
       }
       for (const k of Object.keys(paramMap)) paramMap[k]!.sort();
+      for (const k of Object.keys(stdMap)) stdMap[k]!.sort();
+      for (const k of Object.keys(rnMap)) rnMap[k]!.sort();
       setParamByPi(paramMap);
+      setStdByPi(stdMap);
+      setReportByPi(rnMap);
 
       const nameMap: Record<string, string> = {};
       for (const p of (paramMasterRes?.items ?? []) as InspectionParameter[])
         nameMap[p.code] = p.name;
       setParamNameByCode(nameMap);
+      const stdNames: Record<string, string> = {};
+      for (const s of (stdMasterRes?.items ?? []) as Array<{
+        code: string;
+        name?: string;
+      }>)
+        stdNames[s.code] = s.name ?? s.code;
+      setStdNameByCode(stdNames);
+      const rnNames: Record<string, string> = {};
+      for (const r of (rnMasterRes?.items ?? []) as Array<{
+        code: string;
+        name?: string;
+      }>)
+        rnNames[r.code] = r.name ?? r.code;
+      setRnNameByCode(rnNames);
     });
   };
   useEffect(loadAssociations, []);
@@ -203,6 +246,20 @@ export function ParamInterfaceList() {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const canAssociate = !!savedCode;
 
+  /** 作用域单元格：有作用域 link → 名称清单；link 全通用 → 「通用」；无关联 → 「-」。 */
+  const scopeCell = (
+    scopedCodes: string[] | undefined,
+    nameByCode: Record<string, string>,
+    hasLinks: boolean,
+  ) => {
+    if (scopedCodes && scopedCodes.length > 0)
+      return (
+        <AggregateList items={scopedCodes.map((c) => nameByCode[c] ?? c)} emptyText="-" />
+      );
+    if (hasLinks) return <span className="text-gray-500">通用</span>;
+    return <AggregateList items={[]} emptyText="-" />;
+  };
+
   const closeForm = () => {
     setFormOpen(false);
     // 关联可能在弹窗页签里被改过，刷新聚合列
@@ -241,13 +298,15 @@ export function ParamInterfaceList() {
                   <th className="px-4 py-2 text-left">编码</th>
                   <th className="px-4 py-2 text-left">界面名称</th>
                   <th className="px-4 py-2 text-left">关联参数</th>
+                  <th className="px-4 py-2 text-left">关联标准</th>
+                  <th className="px-4 py-2 text-left">关联报告</th>
                   <th className="px-4 py-2 text-left">操作</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.length === 0 && (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-gray-400">
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
                       暂无数据
                     </td>
                   </tr>
@@ -256,12 +315,19 @@ export function ParamInterfaceList() {
                   const params = (paramByPi[r.code] ?? []).map(
                     (c) => paramNameByCode[c] ?? c,
                   );
+                  const hasLinks = (paramByPi[r.code] ?? []).length > 0;
                   return (
                     <tr key={r.code} className="border-t hover:bg-gray-50 align-top">
                       <td className="px-4 py-2 font-mono text-xs">{r.code}</td>
                       <td className="px-4 py-2 whitespace-nowrap">{r.name}</td>
                       <td className="px-4 py-2 text-xs text-gray-700">
                         <AggregateList items={params} emptyText="-" />
+                      </td>
+                      <td className="px-4 py-2 text-xs text-gray-700">
+                        {scopeCell(stdByPi[r.code], stdNameByCode, hasLinks)}
+                      </td>
+                      <td className="px-4 py-2 text-xs text-gray-700">
+                        {scopeCell(reportByPi[r.code], rnNameByCode, hasLinks)}
                       </td>
                       <td className="px-4 py-2 text-xs whitespace-nowrap">
                         <button
@@ -455,6 +521,22 @@ export function ParamInterfaceList() {
                   targetValueKey="code"
                   targetTextKey="name"
                   targetExtraTextKey="unit" // 显示 name · unit（如「凝结时间 · min」）
+                  // 作用域选择器（2026-11-19 用户裁定「增加检测标准，报告名称」）：
+                  // 主表源下拉、留空=通用（omit 空串键）；remove 走双键契约不带作用域
+                  extraFields={[
+                    {
+                      name: "inspectionStandardCode",
+                      label: "检测标准",
+                      sourceEndpoint: "/inspection-standards",
+                      scope: true,
+                    },
+                    {
+                      name: "reportNameCode",
+                      label: "报告名称",
+                      sourceEndpoint: "/report-names",
+                      scope: true,
+                    },
+                  ]}
                   prefilter={{
                     label: "检测项目",
                     endpoint: "/inspection-objects",
