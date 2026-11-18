@@ -6,7 +6,14 @@
 // 卡头显示真实参数名（inspection dictionary name）。
 import { describe, expect, beforeEach } from "vitest";
 import { server } from "../../setup.dom";
-import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  cleanup,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { fnTest } from "../../fn";
 import { resetFixtures, installShapeAdapters } from "../../helpers/seed";
 import { ReportNamePreviewModal } from "@/features/inspection-capability/ReportNamePreviewModal";
@@ -49,19 +56,27 @@ describe("报告名称预览弹窗（RN 预览）", () => {
 
   fnTest(
     ["M06.F09.I02"],
-    "每个界面卡带序号（2026-11-18 用户追加：样品段起连续编号）",
+    "序号只挂参数界面段（2026-11-19 用户裁定：样品界面段无序号；参数段自 1 连续编号）",
     async () => {
-      render(<ReportNamePreviewModal code="RN-101" name="水泥" onClose={() => {}} />);
+      // RN-102-1 有样品界面绑定（sri-rebar-mech）——RN-101 零样品绑定鉴别不了旧形状
+      render(
+        <ReportNamePreviewModal code="RN-102-1" name="钢筋力学性能" onClose={() => {}} />,
+      );
       await waitFor(
         () => {
-          expect(screen.getByText(/3 天抗折强度/)).toBeTruthy();
+          expect(screen.getAllByText(/屈服强度/).length).toBeGreaterThan(0);
         },
         { timeout: 5000 },
       );
-      const nums = screen.getAllByText(/^\d+\.$/).map((el) => el.textContent);
+      const specimenSection = screen.getByLabelText("样品界面");
+      const paramSection = screen.getByLabelText("参数界面");
+      // 样品段零序号
+      expect(within(specimenSection).queryAllByText(/^\d+\.$/)).toEqual([]);
+      // 参数段连续编号：1. 2. 3. … 不跳号
+      const nums = within(paramSection)
+        .getAllByText(/^\d+\.$/)
+        .map((el) => el.textContent);
       expect(nums.length).toBeGreaterThanOrEqual(2);
-      expect(nums[0]).toBe("1.");
-      // 连续编号：1. 2. 3. … 不跳号
       expect(nums).toEqual(nums.map((_, i) => `${i + 1}.`));
     },
   );

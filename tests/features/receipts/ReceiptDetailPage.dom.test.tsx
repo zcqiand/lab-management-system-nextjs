@@ -153,7 +153,7 @@ beforeEach(() => {
   paramInterfaceTable.insert({
     id: "pi-default",
     code: "default",
-    name: "默认四格卡",
+    name: "默认卡",
     componentPath: "default",
     description: "",
     sortOrder: 1,

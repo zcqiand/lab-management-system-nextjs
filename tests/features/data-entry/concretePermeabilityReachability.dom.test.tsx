@@ -121,7 +121,7 @@ describe("concrete-permeability reachability RC-2024-0712-02（数据录入 + �
       // 等接口派发完成 + 卡片渲染
       await waitFor(
         () => {
-          // 「抗渗等级」是 concrete-permeability 卡独占的 label（默认四格卡没有）
+          // 「抗渗等级」是 concrete-permeability 卡独占的 label（默认卡没有）
           expect(screen.queryByText(/抗渗等级/)).toBeInTheDocument();
         },
         { timeout: 5000 },

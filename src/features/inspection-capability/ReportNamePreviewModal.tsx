@@ -181,9 +181,7 @@ export function ReportNamePreviewModal({
               {specimenRows.length === 0 ? (
                 <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
               ) : (
-                specimenRows.map((r, i) => (
-                  <InterfaceCard key={r.code} row={r} seq={i + 1} />
-                ))
+                specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
               )}
             </section>
             {/* 参数界面段 */}
@@ -200,7 +198,7 @@ export function ReportNamePreviewModal({
                     .map((e, i) => (
                       <InterfaceCard
                         key={e.paramCode}
-                        seq={specimenRows.length + i + 1}
+                        seq={i + 1}
                         row={{
                           code: e.iface!.code,
                           name: e.iface!.name ?? undefined,
@@ -238,16 +236,18 @@ export function ReportNamePreviewModal({
 }
 
 /** 单张界面卡（2026-11-18 用户裁定：外层壳 code · vN 头+外框摘除，只留内层界面卡；
- * 序号 = 弹窗内连续编号——样品段起 1. 2. 3. …，参数段接续） */
-function InterfaceCard({ row, seq }: { row: InterfaceRow; seq: number }) {
+ * 序号仅参数界面段（2026-11-19 用户裁定：样品段无序号）——参数段自 1 连续编号） */
+function InterfaceCard({ row, seq }: { row: InterfaceRow; seq?: number }) {
   return (
     <div className="mb-3 flex items-start gap-2">
-      <span
-        aria-label={`界面序号 ${seq}`}
-        className="text-xs text-gray-400 mt-1 shrink-0 w-5 text-right"
-      >
-        {seq}.
-      </span>
+      {seq !== undefined && (
+        <span
+          aria-label={`界面序号 ${seq}`}
+          className="text-xs text-gray-400 mt-1 shrink-0 w-5 text-right"
+        >
+          {seq}.
+        </span>
+      )}
       <div className="flex-1 min-w-0 pointer-events-none">
         <DynamicFormRenderer {...buildPreviewProps(row)} />
       </div>

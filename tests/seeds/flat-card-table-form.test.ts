@@ -4,7 +4,8 @@
 // ②「氯离子含量界面布局应改成表格形式，一般都需要有技术要求，其他类似的也要改成表格形式」
 //   图示：技术要求 / ✳检验结果 / 评定（评定保留卡头右上角自动评定，表内不做——
 //   GB 175 氯离子行 max=null 技术要求面未拆，机判不成立，裁定在案）。
-// 「类似卡」清单（本批全量平铺卡，default 兜底卡除外）：
+// 「类似卡」清单（本批全量平铺卡，default 兜底卡除外；default 兜底卡 2026-11-19
+// 用户裁定补入——更名「默认卡」+表格化，见末位用例）：
 //   cement-setting-time / cement-chloride / cement-alkali / cement-so3 /
 //   cement-loss-on-ignition / concrete-elastic-modulus / soil-optimum-moisture。
 // 种子形状护栏：config 全部 table 形 + version+1；渲染行为（table/req_select 通用面）
@@ -25,6 +26,7 @@ const interfaces = readSeed("inspection_param_interfaces.json");
 const byCode = (code: string) =>
   interfaces.find((r) => r.code === code) as {
     code: string;
+    name: string;
     version: number;
     config: { fields: Array<Record<string, unknown>> };
   };
@@ -79,5 +81,20 @@ describe("平铺卡表格化（2026-11-18 表格化批种子护栏）", () => {
       expect(cols[0]!.label, code).toBe("技术要求");
       expect(cols[1]!.label, code).toBe(`检验结果 (${unit})`);
     }
+  });
+
+  it("default 兜底卡 v2：更名「默认卡」+ 表格 技术要求(req_select)+检验结果(input)（2026-11-19 用户裁定）", () => {
+    const i = byCode("default");
+    expect(i.name).toBe("默认卡");
+    expect(i.version).toBe(2);
+    const table = i.config.fields[0] as Record<string, unknown>;
+    expect(table.type).toBe("table");
+    expect(table.rows).toBe(1);
+    expect(table.showLabel).toBe(false);
+    const cols = table.columns as Col[];
+    expect(cols.map((c) => c.mode)).toEqual(["req_select", "input"]);
+    expect(cols[0]!.label).toBe("技术要求");
+    // 通用兜底卡无域单位——检验结果不带单位后缀
+    expect(cols[1]!.label).toBe("检验结果");
   });
 });

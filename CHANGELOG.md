@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- feat(ui): **预览弹窗序号改版+默认卡表格化（2026-11-19 用户裁定两则）**——
+  ①ReportNamePreviewModal 序号只挂参数界面段（样品界面段无序号；参数段自 1
+  连续编号；InterfaceCard seq 改可选）——dom 测试换 RN-102-1 试金石（RN-101
+  零样品绑定鉴别不了旧形状，红线教训：试金石要先验「能鉴别旧形状」再取证）；
+  ②default 兜底卡消费面随 shared d476590 v2 表格形（护栏 flat-card-table-form
+  末位追钉）；三处测试旧名「默认四格卡」同步更名。双门全绿（nextjs+shared EXIT=0）。
+
 - feat(seeds): **批CE4 同步（shared d8b3fe6，挂账 53①）**——种子护栏三处随批：
   calc-method-formula.test.ts 全文件 61→64（+批CE4 注记）；cement-surface-import/
   rebar-surface-import.test.ts 挂链总数 511→514（cement 档加钉 176-2025=7）。

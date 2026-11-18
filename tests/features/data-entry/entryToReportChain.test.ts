@@ -93,7 +93,7 @@ describe("录入卡 → 报告模板 取数链路", () => {
         (l) => !codes.has(l.paramInterfaceCode),
       );
       // 历史 bug：4 条关联把 componentPath('rebar-mech-numeric') 当成了 code，
-      // resolveInterfaceByParam 会静默丢弃 → 录入页悄悄回退默认四格卡。
+      // resolveInterfaceByParam 会静默丢弃 → 录入页悄悄回退默认卡。
       expect(dangling).toEqual([]);
     },
   );
