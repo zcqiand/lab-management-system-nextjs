@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **计算方法备注内容批——33 行备注换标准计算方法说明（含公式）（种子本体改动在 shared，见 shared CHANGELOG 同日段；2026-11-18 用户需求）**——
+  本仓消费面零代码改动：MarkdownRemark 列表列/弹窗预览直接渲染新备注
+  （公式 LaTeX→KaTeX）。seed:db 重浇 + seed:check clean + DB 探针 27/31 行
+  带 $ 公式；双仓全门绿。差异表人批见 shared 同日段。
+
 - fix(inspection-capability): **「公式渲染没有看到」修复（2026-11-18 用户反馈）**——
   ①列表备注列：KaTeX 节点被单元格 truncate（w-24）裁成省略号——
   TwoLevelObjectStandardTree 单元格渲染契约再扩展：render 回 React 节点时

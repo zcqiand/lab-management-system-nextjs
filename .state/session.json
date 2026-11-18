@@ -1,8 +1,8 @@
 {
-  "current_task": "「计算方法备注公式渲染没有看到」修复批收官——弹窗实时预览 + 列表单元格去截断，全门绿",
+  "current_task": "计算方法备注内容批收官（shared 33 行 remark 换标准计算方法说明含公式，差异表人批 2026-11-18）——本仓消费面零代码改动，种子直灌",
   "done": [
-    "md 公式渲染第一轮（40a9164）：MarkdownRemark 组件 + 列表备注列渲染 + 编辑弹窗 textarea",
-    "「没有看到」修复批：①TwoLevelObjectStandardTree 单元格 render 回 React 节点不走 truncate（whitespace-normal break-words）②编辑弹窗备注非空时下方「预览」块 MarkdownRemark 同源实时渲染；columns dom 测追加两断言（katex host 无 truncate + 弹窗预览 .katex-html 在场）；流程注记：首轮红=收集期失败未落 red.json，出红区走 ADR-0044 --force 人批（用户批 2026-11-18）；全门 exit 0"
+    "「没有看到」修复批（3e55506）：弹窗实时预览 + 列表单元格去截断，全门绿",
+    "备注内容批（种子在 shared）：33 行 remark LaTeX 化+标准判读说明，seed:db 重浇 + seed:check clean + DB 探针 27/31 行带 $ 公式，双仓全门绿"
   ],
   "next": "无挂起任务。可选后续：①react/vue 镜像批（表格形消费能力 + MarkdownRemark/预览回放）②remark md 面推广到其他备注列（技术要求/报告名称等）",
   "open_questions": [
