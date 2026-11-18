@@ -10,13 +10,13 @@
 //  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
 //    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
 //  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
-//    全量挂链总行数 == 194（192 + 批AG 骨料组 tech_req 单行批归一 2（JUDGMENT）：
-//    P3-细骨料×JGJ 52（IP-0577 判定行既有缺链）/ P5×GB/T 50082-2009（同上）；
-//    新行 粗骨料×14685 挂链三键已在（JUDGMENT 链先前已在，106 对锚内）→ skip，
-//    无新 TESTING 链——真双链待骨料 calc 批（RA-AG 挂账）。
+//    全量挂链总行数 == 195（194 + 批R3 P2×GB 13788-2024 TESTING 补链 1：
+//    13788 calc 一行（IP-0153 7.5 式(3)）落库随批挂链；192 + 批AG 归一 2
+//    （JUDGMENT）+ 批R3 TESTING 1）。
 //  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
-//    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（4 条，§8.3 + 批R2
-//    JGJ 107-2016 双链）∪ 版本错位例外（GB/T 50082-2009，§5 同源挂账）。
+//    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（5 条，§8.3 + 批R2
+//    JGJ 107-2016 + 批R3 GB 13788-2024 双链）∪ 版本错位例外（GB/T 50082-2009，
+//    §5 同源挂账）。
 //    §8.2 两翻转行恰 1 条链且 role=JUDGMENT（原位 UPDATE 非增删）。
 // EXPECTED_JUDGMENT_STANDARDS 导出供 T4 探针消费同源集合。
 import { describe, expect, it } from "vitest";
@@ -220,7 +220,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 194", () => {
+  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 195", () => {
     const links = objectStandards.filter(
       (r) =>
         r.inspection_object_code === "OBJ-SP01-P5" &&
@@ -228,7 +228,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(194);
+    expect(objectStandards.length, "total object-standards rows").toBe(195);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
@@ -315,9 +315,13 @@ export const METHOD_TESTING_STANDARDS: ReadonlySet<string> = new Set([
 // §8.3 白名单：双链混合型（方法名实锤 + 判定/计算行真实，机械推定误分类）。
 // 批R2 增补 JGJ 107-2016：接头验收判定面（表3.0.5/3.0.7，JUDGMENT 链已在锚内）
 // 与试验方法面（附录A，批R2 calc 三行 TESTING）真双链——限值矩阵挂账 RA-J1/J2。
+// 批R3 增补 GB 13788-2024：冷轧带肋钢筋产品标准——判定链（JUDGMENT 链已在锚内）
+// 与试验方法面（表4 重量偏差→7.5 本标准，批R3 calc 一行 TESTING）真双链——
+// 表2 力学性能矩阵 OCR 塌缩挂账 RA-13788-1。
 export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   "GB/T 50081-2019",
   "JTG 3430-2020",
   "JGJ 52-2006",
   "JGJ 107-2016",
+  "GB 13788-2024",
 ]);

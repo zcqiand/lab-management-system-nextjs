@@ -1,17 +1,16 @@
 {
-  "current_task": "计算方法列表摘备注列 + 编辑弹窗双宽批收官（2026-11-18 用户两裁，TDD 正路两轮红无 --force，全门绿）",
+  "current_task": "批R3 钢筋方法标批收官（GB 13788-2024 IP-0153 重量偏差 calc 单行 + P2×13788 TESTING 挂链，双门绿）",
   "done": [
-    "列表摘备注列 + ConfirmModal widthClass prop（w-96→w-[768px] 双宽，默认值零波及）：全门绿，本批待提交",
-    "「没有看到」修复批（3e55506）：弹窗实时预览 + 列表单元格去截断",
-    "备注内容批（种子在 shared cdf1438）：33 行 remark LaTeX 化+标准判读说明，seed:db 重浇 + seed:check clean + DB 探针 27/31 行带 $ 公式"
+    "calc +1 行落 shared 种子（manual，7.5 式(3) 锚，rounding=YB/T 081）+ 挂链 P2×13788 TESTING（真双链成形，白名单 4→5）",
+    "守卫随批改真红 6 条在案（计数 33→34/P2 14→15、挂链 194→195、白名单）；tests/seeds 77/77 绿；seed:db+seed:check clean；DB 探针 repr 回验 remark 无 TAB、双链齐",
+    "五标零导面定性 + 挂账 33-35 登记（HISTORY 批R3 段）；shared/nextjs CHANGELOG 批R3 条"
   ],
-  "next": "无挂起任务。可选后续：①react/vue 镜像批（表格形消费能力 + MarkdownRemark/预览回放 + widthClass 传导）②remark md 面推广到其他备注列（技术要求/报告名称等）",
+  "next": "覆盖推进批次队列等用户裁序：CE2 水泥方法标批 / B 砖砌块新域批（需人裁域键+锚）/ WP 防水 / AD 外加剂 / M 砂浆 / 零散定性批（50204/55008/6566/50123/10294）/ 16 部仍缺语料（JTG 3430-2020 等）",
   "open_questions": [
-    "react/vue 镜像批（表格形消费能力 + MarkdownRemark 回放 + ConfirmModal widthClass）",
-    "angular 生成快照陈名——归 angular 镜像批",
-    "IP-0003/IP-0056 新旧重复裁定",
-    "maintenance.dom tr-OBJ-* 复合键撞 key 警告归因（本批前已存在）",
-    "codegen 生成物 30 条 unused eslint-disable warning（裸 eslint 不置 rc，不挡门；要清需动 shared 生成器模板，另批）"
+    "覆盖推进下一批选哪个（队列见 next；B/WP/AD/M 新域批需先人裁域键+补锚批流程）",
+    "react/vue 镜像批（摘列+双宽、remark md 面、specimen 支渲染、junction 消费面——多批合并镜像窗口等用户裁）",
+    "账 11 兄弟仓 PK 收链（阻断级）",
+    "IP-0003/IP-0056 新旧重复裁定"
   ],
   "dont": [
     "摘列后旧测试锚点失效：等「备注」列头的 waitFor 在列表摘列后必须换锚（本批换「凝结时间」列表行 + findByLabelText）——摘列批先全量 grep 测试里对被摘列头文本的等待断言",
@@ -21,6 +20,7 @@
     "gate L4 输出截断看不到败因——直跑 vitest（DATABASE_URL 用 lab_test 双键显式）落 _work/ 再 grep",
     "react/vue 门禁负载假红：双门连跑互踩超时——隔离复跑再定性",
     "长 CJK 表格 Write 采样级退化——停手删重写、读盘回验、确定性变换重拼",
-    "noUncheckedIndexedAccess / prettier 新文件 / hub msw 回显序显式排序——沿用既有纪律"
+    "noUncheckedIndexedAccess / prettier 新文件 / hub msw 回显序显式排序——沿用既有纪律",
+    "bash heredoc 写含 \\t 等转义序列的 Python 串：工具层吞一层反斜杠\\u2192Python \\t 解析成 TAB 进种子/DB（批R3 转义事故实锤）——含转义的抽取端一律 Edit 工具写或 chr(92) 构造，写完 python -I repr 回验字节"
   ]
 }

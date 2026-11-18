@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批R3 钢筋方法标批收官件（2026-11-18，shared 同批 seeds）**——
+  守卫随批改：calc-method-formula 绝对计数 33→34 / P2 14→15（真红 6 条在案后
+  改）；judgment-link-snapshot 挂链总 194→195、WHITELIST_DUAL_CHAIN_STANDARDS
+  4→5（+GB 13788-2024 真双链）。抽取端 `_work/import-r3-calc.py` 过程件留档
+  （锚自审计 6 锚；bash heredoc 吞反斜杠→TAB 进种子的转义事故与 Edit 工具修复
+  在案，指纹入 HISTORY）。tests/seeds 77/77 绿；seed:db 重浇 + seed:check clean +
+  DB 探针全对；双门 exit 0。种子面归 shared CHANGELOG 批R3 条。
+
 - feat(inspection-capability): **计算方法列表摘备注列 + 编辑弹窗双宽（2026-11-18 用户两裁：「计算方法列表中不需要备注」「计算方法编辑表单宽度增大一倍」）**——
   ①列表 columns 摘除 remark 列项（备注只在编辑弹窗看，公式面=弹窗预览；
   原位留用户裁注释）。②弹窗宽度 w-96→w-[768px]：ConfirmModal 通用组件新增
