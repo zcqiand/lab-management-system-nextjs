@@ -1,27 +1,25 @@
 {
-  "current_task": "REQ-2026-042 T4 收口: live 探针六项 ALL_OK (lab 登录→菜单链九项顺序=裁定 + saas SSOT 面同序 + /specimen-interfaces 200) + lab 两仓单跑门全绿; saas shared 门红为在途批欠账 (见 dont)",
+  "current_task": "顶栏用户菜单下拉化批收官 (047c62f): 用户名改 saas UserMenu 同款下拉按钮, 登出收进菜单项, 独立登出按钮退役; e2e AC-2 两步点击同批 (e2e 仓 54d39b4)",
   "done": [
-    "REQ-2026-042 T4 live 验证: _work/probe-req-042-live.py 六步 ALL_OK——①lab 登录代理 saas ②③lab menus 基础数据组九项顺序+path=REQ §2 裁定 ④⑤saas 直登+me/menus 同序 ⑥/specimen-interfaces 200; 探针两修: token 键=token 非 accessToken, find_group 认 label+title 双字段 (saas 原始面=title)",
-    "T4 三门实况: lab shared EXIT=0 (L5.inventory lab family PASS) + lab nextjs EXIT=0; saas shared L5.inventory 红=admin-users.tsp 0 挂 (11-05 在途批 untracked+树行未提交, 文件头自注 fn-ID 走人批另批)——非本批引入, 修复属被推迟人批项不代做",
-    "发现并核实: gate.py -p 是单值参数 (scripts/gate.py:797, 无 nargs)——重复 -p A -p B 只有 B 生效, 此前本会话所有「双门」实际只跑了最后一仓; 多仓=逐仓单跑或 --all",
-    "DynamicFormRenderer computed 分流 inlineComputed/blockComputed: showReqRow 时单行 display 并入技术要求下拉同一排 (span text-gray-600, 值 font-medium); 多行面/showDisplay:false/无下拉卡走 blockComputed (bg-gray-50 rounded p-2 盒, 空内容 return null)",
-    " cementStrength.dom 旧选择器镜像修: div.text-xs.text-gray-600 → .bg-gray-50 (display 已并入行)",
-    "顶栏 chip 批: app-shell user-display-name span 加 rounded-md border bg-slate-50 px-2.5 py-1.5 (2026-11-18 用户裁定「要有背景，要有边距」); header-session 新增样式面用例 (不挂 fnTest, import 补 it)",
-    "手动红区正门流程立住: green 期修旧测试卡死 → 手动 --to red → gate 真红取证 (测试缺陷=真失败) → 红区修 → --to green, 全程未用 --force",
-    "双门全绿 (EXIT=0), 71cb47d/1dd5a4c 已提交"
+    "user-menu.tsx 新组件: outline chip 触发器 (UserCircle2 + 用户名 + ChevronsUpDown) + DropdownMenuItem 登出; data-fn 随功能迁移 M00.F01.I01 (user-display-name) / M01.F05.I05 (登出菜单项)",
+    "app-shell 提取 handleLogout 保 JSX 单行 (满足 header-session 严格正则 /<UserMenu / 且 prettier 不折)",
+    "空串回退回归锁 (|| 链) 从 header-session 迁 user-menu.tsx 消费面; auth.dom M01.F05.I05 描述注明下拉化迁移",
+    "红→绿正门完整循环: 测试回退严格正则真红 (evidence 23:54:28) → phase --to green → 实现 → 全门绿, 未用 --force",
+    "e2e session.spec AC-2 nextjs 分支两步点击 (先 user-menu-trigger 开菜单再 user-menu-logout), react/vue 直点不变; nextjs project 2 passed",
+    "复跑全绿: nextjs EXIT=0 + e2e EXIT=0 (逐仓单跑)"
   ],
-  "next": "回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批 / 账 52②/52① 余四仓放一放; T3 扩面 (soundness/fineness req 列) 与 IP-0550/0551 机判拆分另批过人裁",
+  "next": "回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批; 用户浏览器硬刷新验证下拉登出后即可收工",
   "open_questions": [
     "账 43/45/46/48 扩面逐域人批 (推荐序 48→46→45→43)",
-    "soundness/fineness 加 req 列候选扩面——过人裁"
+    "saas shared L5.inventory 红 (admin-users fn-ID) 仍待人批另批"
   ],
   "dont": [
-    "gate.py -p 单值: 重复 -p 只跑最后一仓 (23:05 实证——'双门 EXIT=0' 实为单仓绿), 多仓必须逐仓单跑; saas shared 门别在 admin-users 在途批落库前当绿",
-    "saas shared L5.inventory 红 (GET /admin/users 0 挂) 是 11-05 在途批欠账, fn-ID 注解被人裁推迟另批——别顺手补注解 (那是人批项), 也别当本批红修",
-    "saas 原始菜单 payload 字段=title (lab 快照映射后=label), 跨面探针两字段都认",
-    "green 期写 tests/ 自动入红并清 red.json——修旧测试单独落会死锁 (无法自产红证据), 必须与新行为合红区或走手动 --to red 正门",
-    "测试选择器 .closest('div') 可能命中自身内层空 div——取样式盒用 .closest('.bg-gray-50')",
-    "L4 假红先隔离复跑定性 (负载假红在册指纹), 禁顺手修"
+    "gate.py -p 单值: 多仓必须逐仓单跑, 重复 -p 只跑最后一仓",
+    "green 期修旧测试会死锁 (无法自产红证据): 测试回退到对当前实现真失败的严格断言取新红 → --to green → 实现侧真实调整转绿",
+    "JSX 多属性会被 prettier 强制折行——测试正则耦合格式时提取 handler 变量保单行, 别放宽测试正则 (放宽即绿无红证据卡红区)",
+    "陈旧 dev server 伪影: 改完组件验 UI 前先重启 5201 (taskkill /T) 再 npm run dev",
+    "saas 原始菜单 payload 字段=title (lab 快照=label), 跨面探针两字段都认",
+    "L4 假红先隔离复跑定性, 禁顺手修"
   ],
-  "last_gate_passed_at": "2026-11-18T22:40:00"
+  "last_gate_passed_at": "2026-11-19T00:05:00"
 }
