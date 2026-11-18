@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- refactor(tech-req): **DTO 摘 tenantId 镜像（2026-11-18 人裁账 49，shared 同 commit）**——
+  shared 契约 TechnicalRequirement 删 tenantId（tech_req 全局共享、DB 无列），本仓
+  gen-shared 重浇（生成物不入库，marker 刷至 shared 契约 commit）；两 dom 测试
+  （cementStrength/rebarWelding）构造行摘 tenantId 注水（TechnicalRequirementRow
+  派生自生成 DTO，TS2353）。POST dup=400「已存在」语义经人裁维持（账 50：六后端
+  merge 200 分叉记录在案，两端各自语义合法，暂不收口）。
 - feat(standard-gen): **批M 砂浆域立域批收官件（2026-11-18，shared 同批 seeds 52→63 + 挂链 195→199，五域大批次第五域收官）**——
   域面/锚面：semantic-dictionary.json 增 mortar 域（label 砂浆，terms 空数组起步
   ——域零卡模板禁倒挂）；standard-extract-anchors.json 增 mortar 五锚

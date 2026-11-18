@@ -153,7 +153,6 @@ function makeProps(over: Partial<ParamModelProps> = {}): ParamModelProps {
 }
 
 const verifiedReq: InspectionTechnicalRequirement = {
-  tenantId: "TENANT-001",
   id: "req-42.5",
   inspectionObjectCode: "OBJ-SP01-P1",
   inspectionParameterCode: "IP-0556",

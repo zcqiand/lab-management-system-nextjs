@@ -37,7 +37,6 @@ const PARAM: InspectionParameter = {
 
 const REQ: InspectionTechnicalRequirement = {
   id: "req-540",
-  tenantId: "TENANT-001",
   inspectionObjectCode: "OBJ-SP99",
   inspectionParameterCode: "IP-0087",
   judgmentStandardCode: "JGJ/T 27-2014",
