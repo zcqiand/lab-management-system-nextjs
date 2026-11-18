@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- refactor(tech-req): **三键寻址改精确行级（2026-11-18 人裁账 51：统一六后端 spring
+  '' 哨兵行语义，旧族级作废）**——getTechReqDb/updateTechReqDb/deleteTechReqDb
+  三键 WHERE 追加变体五列全 `''` 条件（brand/model/spec/grade/sieve），变体行不入
+  三键寻址：无 '' 行时 GET/PUT/DELETE 全 404/幂等 false，DELETE 不再删全变体族；
+  get 摘族级稳定序 tiebreak（PK 精确命中无需排序）。变体行入库通路（create 8 键
+  dup 预查）与 list 稳定序不变。TDD：变体用例改精确行级断言真红（gate L4 red.json
+  取证 19:05:52 → phase --to green）→ 实现 → 8/8 绿，双门全绿。POST dup=400 语义
+  维持（账 50 人裁同批）。
 - refactor(tech-req): **DTO 摘 tenantId 镜像（2026-11-18 人裁账 49，shared 同 commit）**——
   shared 契约 TechnicalRequirement 删 tenantId（tech_req 全局共享、DB 无列），本仓
   gen-shared 重浇（生成物不入库，marker 刷至 shared 契约 commit）；两 dom 测试

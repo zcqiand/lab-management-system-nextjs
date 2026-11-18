@@ -167,7 +167,7 @@ export async function listTechReqDb(q: ListTechReqQuery): Promise<Row[]> {
   return rows.map(catalogRowToDto);
 }
 
-/** 单条（三元组精确；变体族多条时取稳定序首个；未命中 → null）。 */
+/** 单条（三元组精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中，变体行不入三键寻址；未命中 → null）。 */
 export async function getTechReqDb(
   obj: string,
   param: string,
@@ -182,15 +182,12 @@ export async function getTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.brand, ""),
+        eq(trq.model, ""),
+        eq(trq.spec, ""),
+        eq(trq.grade, ""),
+        eq(trq.sieve, ""),
       ),
-    )
-    .orderBy(
-      asc(trq.sortOrder),
-      asc(trq.brand),
-      asc(trq.model),
-      asc(trq.spec),
-      asc(trq.grade),
-      asc(trq.sieve),
     )
     .limit(1)) as Row[];
   return rows[0] ? catalogRowToDto(rows[0]) : null;
@@ -230,7 +227,7 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
   return catalogRowToDto(inserted[0]!);
 }
 
-/** PATCH 合并（三元组路径 = 变体族级作用——族内全部变体行同 patch，V020；PK 8 键成员不可被 patch 改写；盖戳）。 */
+/** PATCH 合并（三元组路径 = 精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中；PK 8 键成员不可被 patch 改写；盖戳；未命中 → null）。 */
 export async function updateTechReqDb(
   obj: string,
   param: string,
@@ -263,13 +260,18 @@ export async function updateTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.brand, ""),
+        eq(trq.model, ""),
+        eq(trq.spec, ""),
+        eq(trq.grade, ""),
+        eq(trq.sieve, ""),
       ),
     )
     .returning()) as Row[];
   return rows[0] ? catalogRowToDto(rows[0]) : null;
 }
 
-/** DELETE（三元组路径 = 删全变体族，V020 族语义与 seed-db 按键族对齐；幂等 boolean）。 */
+/** DELETE（三元组路径 = 精确删 '' 哨兵行，账 51 人裁：变体族保留（旧「删全族」作废）；幂等 boolean）。 */
 export async function deleteTechReqDb(
   obj: string,
   param: string,
@@ -283,6 +285,11 @@ export async function deleteTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.brand, ""),
+        eq(trq.model, ""),
+        eq(trq.spec, ""),
+        eq(trq.grade, ""),
+        eq(trq.sieve, ""),
       ),
     )
     .returning({ o: trq.inspectionObjectCode });

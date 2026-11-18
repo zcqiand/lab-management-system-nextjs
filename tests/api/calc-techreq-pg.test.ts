@@ -204,9 +204,10 @@ describe("tech-req db 层（批6）", () => {
   });
 
   // V020（2026-11-15 方案 A 人批）：PK 扩维 3→8 键——变体行入库通路。
-  // 同 3 键不同 brand 各自成行；8 键全等才 dup false；list 同键变体按 brand 升序稳定；
-  // 三键 delete 删全族（变体族语义，与 seed-db 按键族对齐）。
-  it("变体行：同 3 键不同 brand 均可插（PK 8 键）；8 键全等才 dup；list 稳定序；delete 删全族", async () => {
+  // 同 3 键不同 brand 各自成行；8 键全等才 dup false；list 同键变体按 brand 升序稳定。
+  // 账 51（2026-11-18 人裁）：三键寻址=精确命中 '' 哨兵行（六后端 spring 语义统一，
+  // 旧族级语义作废）——GET/PUT/DELETE 三键只作用于变体列全 '' 的行，变体行不入寻址。
+  it("变体行：同 3 键不同 brand 均可插（PK 8 键）；8 键全等才 dup；list 稳定序；三键寻址精确命中 '' 行（账 51）", async () => {
     const base = {
       inspectionObjectCode: MARK + "OBJ",
       inspectionParameterCode: MARK + "IP",
@@ -235,25 +236,54 @@ describe("tech-req db 层（批6）", () => {
     if (!first) throw new Error("all[0] 缺失");
     expect(first.minValue).toBe("400.0000"); // dup 未覆盖首行
 
-    // PATCH 不可改写 PK 成员列（brand 保持 HRB400）
-    await updateTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A", { brand: "HRB999" });
-    const brandsAfterPatch = (
-      await listTechReqDb({
-        inspectionObjectCode: MARK + "OBJ",
-        inspectionParameterCode: MARK + "IP",
-        judgmentStandardCode: MARK + "STD-A",
-      })
-    ).map((r) => r.brand as string);
-    expect(brandsAfterPatch).toEqual(["HRB400", "HRB500"]);
-
-    expect(await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBe(true);
+    // 账 51 精确行级：族内只有变体行、无 '' 行 → 三键 GET/PUT/DELETE 全不命中
+    expect(await getTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBeNull();
+    const patchedMiss = await updateTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A", {
+      remark: "x",
+    });
+    expect(patchedMiss).toBeNull(); // 404 面（旧族级语义会 patch 全族，作废）
+    expect(await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBe(false);
+    // 变体行不被波及
     expect(
-      await listTechReqDb({
-        inspectionObjectCode: MARK + "OBJ",
-        inspectionParameterCode: MARK + "IP",
-        judgmentStandardCode: MARK + "STD-A",
-      }),
-    ).toHaveLength(0); // 三键 delete 删全族
+      (
+        await listTechReqDb({
+          inspectionObjectCode: MARK + "OBJ",
+          inspectionParameterCode: MARK + "IP",
+          judgmentStandardCode: MARK + "STD-A",
+        })
+      ).length,
+    ).toBe(2);
+
+    // 落一行 '' 哨兵行（变体缺省归一 ''）→ 三键寻址命中且只命中该行
+    const s = await createTechReqDb({ ...base, minValue: "0" });
+    if (s === false) throw new Error("'' 哨兵行首插不应 false");
+    const got = await getTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A");
+    expect(got?.brand).toBe(""); // 精确命中 '' 行，非族首变体行
+    const patchedOk = await updateTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A", {
+      remark: "sentinel",
+    });
+    expect(patchedOk?.remark).toBe("sentinel");
+    // PATCH 只落 '' 行，变体行数值列不被波及
+    const afterPatch = await listTechReqDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-A",
+    });
+    expect(afterPatch.length).toBe(3);
+    expect(afterPatch.find((r) => r.brand === "HRB400")?.minValue).toBe("400.0000");
+
+    // DELETE 只删 '' 行，变体族保留
+    expect(await deleteTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBe(true);
+    const afterDelete = await listTechReqDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-A",
+    });
+    expect(afterDelete.length).toBe(2); // 两变体行仍在（旧族级断言「删全族」作废）
+    expect(afterDelete.map((r) => r.brand as string).sort()).toEqual([
+      "HRB400",
+      "HRB500",
+    ]);
   });
 
   // 终审 Important #1（2026-11-15）：契约 optional 面合法的显式 null 变体列——
