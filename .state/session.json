@@ -1,20 +1,21 @@
 {
-  "current_task": "UI 表格化批收官: T3 标签带单位冒号 + 种子护栏 + 镜像前移 (b867a09, shared 同批 dfea300), 双门全绿",
+  "current_task": "computed 并排 + 灰底扩面 + 顶栏 chip 批收官: 71cb47d (inline display 并入技术要求行 + 独立 display 行灰底) + 1dd5a4c (user-display-name chip 化), 双门全绿",
   "done": [
-    "DynamicFormRenderer 两 face 技术要求标签「带单位和冒号」: GenericParamCard 通用卡 label + SchemaForm 底部下拉, unit 取 parameter.unit (无单位退「技术要求:」); 表格内「标准要求」列头不动",
-    "种子护栏 tests/seeds/flat-card-table-form.test.ts 新建 (凝结时间 4 列 + 六单值卡两列形状)",
-    "镜像前移三文件: ReceiptDetailPage (表格列标签 + 「技术要求 (%)」锚) / DynamicFormRenderer / dataEntryModelDispatch",
-    "红-first 一轮: 镜像修+T3 同红区 (真红 6 failed/3 files, red.json 21:55:26 取证) → --to green → 实现 → 34/34 绿",
-    "seed:check clean + 双门全绿 (EXIT=0)"
+    "DynamicFormRenderer computed 分流 inlineComputed/blockComputed: showReqRow 时单行 display 并入技术要求下拉同一排 (span text-gray-600, 值 font-medium); 多行面/showDisplay:false/无下拉卡走 blockComputed (bg-gray-50 rounded p-2 盒, 空内容 return null)",
+    " cementStrength.dom 旧选择器镜像修: div.text-xs.text-gray-600 → .bg-gray-50 (display 已并入行)",
+    "顶栏 chip 批: app-shell user-display-name span 加 rounded-md border bg-slate-50 px-2.5 py-1.5 (2026-11-18 用户裁定「要有背景，要有边距」); header-session 新增样式面用例 (不挂 fnTest, import 补 it)",
+    "手动红区正门流程立住: green 期修旧测试卡死 → 手动 --to red → gate 真红取证 (测试缺陷=真失败) → 红区修 → --to green, 全程未用 --force",
+    "双门全绿 (EXIT=0), 71cb47d/1dd5a4c 已提交"
   ],
-  "next": "若做 T3 扩面 (soundness/fineness 加 req 列) 或 IP-0550/0551 机判拆分——均另批过人裁; 否则回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批 / 账 52②/52① 余四仓放一放",
+  "next": "回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批 / 账 52②/52① 余四仓放一放; T3 扩面 (soundness/fineness req 列) 与 IP-0550/0551 机判拆分另批过人裁",
   "open_questions": [
     "账 43/45/46/48 扩面逐域人批 (推荐序 48→46→45→43)",
-    "账 52② 预存漂移族/52① 余四仓——范围外放一放"
+    "soundness/fineness 加 req 列候选扩面——过人裁"
   ],
   "dont": [
-    "green 期改测试自动入红——修旧测试/镜像前移与新行为测试合进同一红区周期 (真红当证据), 落单修旧测试会卡死需 --force 人批",
+    "green 期写 tests/ 自动入红并清 red.json——修旧测试单独落会死锁 (无法自产红证据), 必须与新行为合红区或走手动 --to red 正门",
+    "测试选择器 .closest('div') 可能命中自身内层空 div——取样式盒用 .closest('.bg-gray-50')",
     "L4 假红先隔离复跑定性 (负载假红在册指纹), 禁顺手修"
   ],
-  "last_gate_passed_at": "2026-11-18T21:57:00"
+  "last_gate_passed_at": "2026-11-18T22:40:00"
 }
