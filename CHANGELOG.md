@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- feat(ui): **报告预览三改（2026-11-18 用户需求）**——① RN 预览卡头改显示真实参数名
+  （PreviewInterfaceRow.parameterName 覆盖，此前取界面名致同界面多参数——cement-flexural
+  × IP-0555「3 天抗折强度」/IP-0557「28 天抗折强度」——两卡一模一样）；② 每张界面卡带
+  连续序号（样品段起 1. 2. 3. …，参数段接续）；③ 全弹窗标题栏可拖拽（新 hook
+  use-dialog-drag：pointerdown 起拖 + window move/up 收尾，按钮/输入件/页签内按下
+  不触发，零偏移不写 style；接线 9 弹窗面 = RN/参数/样品三预览 + 四编辑弹窗 +
+  样品管理双层弹窗 + 样品扩展属性）。红-first 两轮（真红 red.json ×3）→ phase
+  --to green；测试 reportNamePreview.dom.test.tsx 新建 3 用例 + specimenInterfaceList
+  拖拽 1 用例。
 - test(seeds): **账 44 护栏镜像——calc 228.1 双胞胎删 null 孪生两行（shared 同批，2026-11-18）**——
   calc-method-formula 2b 绝对计数 63→61 / P2 域 15→13；consistency 用例 1 锚
   IP-0087 sort4（被删普通行）→ sort16（RN-102-2 幸存行，formula 原文逐字节相同）；

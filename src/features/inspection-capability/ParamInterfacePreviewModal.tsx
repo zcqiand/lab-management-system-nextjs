@@ -2,6 +2,7 @@
 // REF 同名组件移植（ADR-0056：registry/componentPath 退役，预览改为渲染 DynamicFormRenderer 只读视图）。
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { buildPreviewProps, type PreviewInterfaceRow } from "./previewSampleMock";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 /**
  * 界面预览弹窗：按行的 config schema 渲染动态表单渲染器，
@@ -23,6 +24,8 @@ export function ParamInterfacePreviewModal({
   label?: string;
 }) {
   const props = buildPreviewProps(row);
+  // 标题栏拖拽（2026-11-18 用户需求）
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
   return (
     <div
       role="dialog"
@@ -31,8 +34,14 @@ export function ParamInterfacePreviewModal({
       data-fn={fnId}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
     >
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between">
+      <div
+        style={panelStyle}
+        className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+      >
+        <div
+          onPointerDown={onHeaderPointerDown}
+          className="flex items-center justify-between cursor-move select-none"
+        >
           <h3 className="text-lg font-semibold">
             预览 — {row.name ?? label}
             <span className="ml-2 font-mono text-xs text-gray-500">

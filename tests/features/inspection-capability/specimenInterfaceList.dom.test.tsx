@@ -4,7 +4,7 @@
 // 数据走 hub fixtures（shared/seeds inspection_report_name_interfaces 5 行 sri-*）。
 import { describe, expect, beforeEach } from "vitest";
 import { server } from "../../setup.dom";
-import { render, screen, waitFor, cleanup } from "@testing-library/react";
+import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { fnTest } from "../../fn";
 import { resetFixtures, installShapeAdapters } from "../../helpers/seed";
@@ -64,6 +64,27 @@ describe("M06.F09 样品界面维护面", () => {
     expect(screen.getByLabelText("界面名称")).toBeTruthy();
     expect(screen.getByLabelText("描述")).toBeTruthy();
   });
+
+  fnTest(
+    ["M06.F09.I03"],
+    "新建样品界面弹窗标题栏可拖拽（编辑界面同款，2026-11-18 用户需求）",
+    async () => {
+      render(<SpecimenInterfaceList />);
+      await flush();
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "新建样品界面" }));
+      const dialog = await screen.findByRole("dialog");
+      const panel = dialog.firstElementChild as HTMLElement;
+      const header = screen.getByRole("heading", {
+        name: "新建样品界面",
+      }).parentElement as HTMLElement;
+      fireEvent.pointerDown(header, { clientX: 50, clientY: 50, button: 0 });
+      fireEvent.pointerMove(window, { clientX: 95, clientY: 85 });
+      fireEvent.pointerUp(window, { clientX: 95, clientY: 85 });
+      expect(panel.style.transform).toContain("translate(45px");
+      expect(panel.style.transform).toContain("35px");
+    },
+  );
 
   fnTest(["M06.F09.I04"], "行编辑按钮开弹窗（编辑态，data-fn 挂 I04）", async () => {
     render(<SpecimenInterfaceList />);

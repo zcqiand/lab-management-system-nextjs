@@ -23,6 +23,7 @@ import type {
 } from "@/api/endpoints/model";
 import { AssociationManager } from "./AssociationManager";
 import { ReportNamePreviewModal } from "./ReportNamePreviewModal";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 type ReportName = InspectionReportName;
 
@@ -70,6 +71,8 @@ export function ReportNameList() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
+  // 编辑弹窗标题栏拖拽（2026-11-18 用户需求）
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
   // 编辑中的报告名称 code（契约按 code 寻址；新建后暂存 code 让关联页签立即可用）
   const [editId, setEditId] = useState<string | null>(null);
   const [savedCode, setSavedCode] = useState<string | null>(null); // 用于关联页签
@@ -348,8 +351,14 @@ export function ReportNameList() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
+          <div
+            style={panelStyle}
+            className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+          >
+            <div
+              onPointerDown={onHeaderPointerDown}
+              className="flex items-center justify-between cursor-move select-none"
+            >
               <h3 className="text-lg font-semibold">
                 {editId ? `编辑报告名称 — ${savedCode}` : "新建报告名称"}
               </h3>

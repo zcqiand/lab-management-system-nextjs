@@ -20,6 +20,7 @@ import type {
 } from "@/api/endpoints/model";
 import { AssociationManager } from "./AssociationManager";
 import { ParamInterfacePreviewModal } from "./ParamInterfacePreviewModal";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 const PAGE_SIZE = 50;
 /** 拉全量关联用的大页。 */
@@ -61,6 +62,8 @@ export function SpecimenInterfaceList() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
+  // 编辑弹窗标题栏拖拽（2026-11-18 用户需求）
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
   const [editId, setEditId] = useState<string | null>(null);
   const [savedCode, setSavedCode] = useState<string | null>(null); // 用于关联页签
   const [activeTab, setActiveTab] = useState<TabKey>("basic");
@@ -326,8 +329,14 @@ export function SpecimenInterfaceList() {
           aria-modal="true"
           className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
         >
-          <div className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between">
+          <div
+            style={panelStyle}
+            className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+          >
+            <div
+              onPointerDown={onHeaderPointerDown}
+              className="flex items-center justify-between cursor-move select-none"
+            >
               <h3 className="text-lg font-semibold">
                 {editId ? `编辑样品界面 — ${savedCode}` : "新建样品界面"}
               </h3>

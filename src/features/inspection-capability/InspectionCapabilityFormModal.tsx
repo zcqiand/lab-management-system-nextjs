@@ -5,6 +5,7 @@
 import { useEffect, useState } from "react";
 import { apiClient, API_ROUTES } from "@/api/legacy-client";
 import { AssociationManager } from "./AssociationManager";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 type Resource = "specialties" | "objects" | "parameters" | "standards";
 
@@ -144,6 +145,8 @@ export function InspectionCapabilityFormModal({
   const [error, setError] = useState<string | null>(null);
   const [internalOpen, setInternalOpen] = useState(open);
   const [tab, setTab] = useState<TabKey>("basic");
+  // 标题栏拖拽（2026-11-18 用户需求）——本弹窗无独立 header 容器，handler 挂 h3
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
 
   useEffect(() => {
     if (open) {
@@ -234,9 +237,13 @@ export function InspectionCapabilityFormModal({
     >
       <form
         onSubmit={handleSubmit}
+        style={panelStyle}
         className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
       >
-        <h3 className="text-lg font-semibold">
+        <h3
+          onPointerDown={onHeaderPointerDown}
+          className="text-lg font-semibold cursor-move select-none"
+        >
           {editing ? EDIT_TITLES[resource] : TITLES[resource]}
         </h3>
         {error && (

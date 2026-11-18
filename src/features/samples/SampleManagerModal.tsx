@@ -17,6 +17,7 @@ import {
 } from "@/api/endpoints/samples/samples";
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 interface Props {
   receipt: SampleReceipt;
@@ -101,6 +102,11 @@ const emptyForm = {
  */
 export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props) {
   const [category, setCategory] = useState<InspectionReportName | null>(null);
+  // 标题栏拖拽（2026-11-18 用户需求）——外层主弹窗 + 内层新建/编辑样品弹窗各一份；
+  // inline 嵌入形态不参与拖拽
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
+  const { panelStyle: formPanelStyle, onHeaderPointerDown: formHeaderPointerDown } =
+    useDialogDrag();
   const [dicts, setDicts] = useState<DictOptions>({
     models: [],
     specifications: [],
@@ -283,13 +289,17 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       aria-modal="true"
     >
       <div
+        style={inline ? undefined : panelStyle}
         className={
           inline
             ? "w-full"
             : "bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[92vh] overflow-y-auto"
         }
       >
-        <div className="flex items-center justify-between px-5 py-3 border-b">
+        <div
+          onPointerDown={inline ? undefined : onHeaderPointerDown}
+          className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
+        >
           <div>
             <h3 className="text-base font-semibold">
               样品管理 — {receipt.commissionCode}
@@ -397,8 +407,14 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
             role="dialog"
             aria-modal="true"
           >
-            <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-              <div className="flex items-center justify-between px-5 py-3 border-b">
+            <div
+              style={formPanelStyle}
+              className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+            >
+              <div
+                onPointerDown={formHeaderPointerDown}
+                className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
+              >
                 <h3 className="text-lg font-semibold">
                   {editing ? "编辑样品" : "新建样品"}
                 </h3>

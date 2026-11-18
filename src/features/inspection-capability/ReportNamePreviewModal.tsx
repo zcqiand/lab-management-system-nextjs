@@ -22,12 +22,14 @@ import {
 import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type { ParamInterface } from "@/api/endpoints/model";
 import { InlineLoading } from "@/components/app/inline-loading";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 type InterfaceRow = PreviewInterfaceRow & { code: string };
 
-/** 单条参数界面项：参数码 + 命中的界面（未命中 = 缺卡，渲染占位） */
+/** 单条参数界面项：参数码 + 参数名（卡头显示）+ 命中的界面（未命中 = 缺卡，渲染占位） */
 type ParamEntry = {
   paramCode: string;
+  paramName?: string;
   iface: ParamInterface | null;
 };
 
@@ -73,6 +75,9 @@ export function ReportNamePreviewModal({
         // 参数界面：报告名 ↔ 参数 links → param-interface links 归并 ∩ 界面列表
         const paramCodes0 = (rnParams?.items ?? []).map((l) => l.inspectionParameterCode);
         const piByCode = new Map((piList?.items ?? []).map((r) => [r.code, r]));
+        // 参数名真源（检测参数字典）——卡头显示参数名（2026-11-18 用户裁定：
+        // 卡头原取界面名，同界面多参数（cement-flexural × IP-0555/0557）两卡一模一样）
+        const nameByCode = new Map((paramList?.items ?? []).map((p) => [p.code, p.name]));
         // 排序：参数 sort_order 升序（msw 回显序不可控，显式排），码次序兜底
         const sortBy = new Map(
           (paramList?.items ?? []).map((p) => [
@@ -95,6 +100,7 @@ export function ReportNamePreviewModal({
             candidates.find((l) => !l.reportNameCode);
           return {
             paramCode: pc,
+            paramName: nameByCode.get(pc),
             iface: hit ? (piByCode.get(hit.paramInterfaceCode) ?? null) : null,
           };
         });
@@ -121,6 +127,8 @@ export function ReportNamePreviewModal({
   }, [code]);
 
   const missing = paramEntries.filter((e) => !e.iface).length;
+  // 标题栏拖拽（2026-11-18 用户需求）
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
 
   return (
     <div
@@ -130,8 +138,14 @@ export function ReportNamePreviewModal({
       data-fn={fnId}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
     >
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-4 max-h-[85vh] overflow-y-auto">
-        <div className="flex items-center justify-between">
+      <div
+        style={panelStyle}
+        className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-4 max-h-[85vh] overflow-y-auto"
+      >
+        <div
+          onPointerDown={onHeaderPointerDown}
+          className="flex items-center justify-between cursor-move select-none"
+        >
           <h3 className="text-lg font-semibold">
             {/* 2026-11-18 用户裁定：名称与码分离（「钢筋力学性能RN-102-1」连排不合规） */}
             {`预览 — ${name ?? code}（${code}）`}
@@ -167,7 +181,9 @@ export function ReportNamePreviewModal({
               {specimenRows.length === 0 ? (
                 <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
               ) : (
-                specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
+                specimenRows.map((r, i) => (
+                  <InterfaceCard key={r.code} row={r} seq={i + 1} />
+                ))
               )}
             </section>
             {/* 参数界面段 */}
@@ -181,12 +197,14 @@ export function ReportNamePreviewModal({
                 <>
                   {paramEntries
                     .filter((e) => e.iface)
-                    .map((e) => (
+                    .map((e, i) => (
                       <InterfaceCard
                         key={e.paramCode}
+                        seq={specimenRows.length + i + 1}
                         row={{
                           code: e.iface!.code,
                           name: e.iface!.name ?? undefined,
+                          parameterName: e.paramName,
                           version: e.iface!.version,
                           config: (e.iface!.config ?? null) as Record<
                             string,
@@ -219,11 +237,18 @@ export function ReportNamePreviewModal({
   );
 }
 
-/** 单张界面卡（2026-11-18 用户裁定：外层壳 code · vN 头+外框摘除，只留内层界面卡） */
-function InterfaceCard({ row }: { row: InterfaceRow }) {
+/** 单张界面卡（2026-11-18 用户裁定：外层壳 code · vN 头+外框摘除，只留内层界面卡；
+ * 序号 = 弹窗内连续编号——样品段起 1. 2. 3. …，参数段接续） */
+function InterfaceCard({ row, seq }: { row: InterfaceRow; seq: number }) {
   return (
-    <div className="mb-3">
-      <div className="pointer-events-none">
+    <div className="mb-3 flex items-start gap-2">
+      <span
+        aria-label={`界面序号 ${seq}`}
+        className="text-xs text-gray-400 mt-1 shrink-0 w-5 text-right"
+      >
+        {seq}.
+      </span>
+      <div className="flex-1 min-w-0 pointer-events-none">
         <DynamicFormRenderer {...buildPreviewProps(row)} />
       </div>
     </div>

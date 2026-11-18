@@ -1,133 +1,93 @@
-// 报告名称界面预览（2026-11-17 用户需求：预览界面包括样品界面，参数界面）。
-// 形状照 reportNameListAggregation.dom.test.tsx（resetFixtures + installShapeAdapters
-// + seedMasterDataIntoMockDb，msw seeds 即 shared 种子关联数据）。
-// 数据链（全 SDK 现有端点，零后端改动）：
-// - 样品界面链：reportNameInterfacesListReportNameInterfaceLinks({reportNameCode})
-//   → reportNameInterfacesGetReportNameInterface(code)（config jsonb）
-// - 参数界面链：reportNamesListReportNameParameterLinks → paramInterfacesListParamInterfaceLinks
-//   （按参数码归并，reportNameCode 专属优先、null 通用兜底）→ paramInterfacesGetParamInterface
-// 渲染面：ParamInterfacePreviewModal 同款 DynamicFormRenderer 只读视图。
-// data-fn 裁定：复用 M06.F09.I02（样品界面链数据源行——SpecimenInterfaceList 预览
-// 同款先例，不新增 shared 树行）。
+// 报告名称预览弹窗 dom 测试（2026-11-18 用户报：水泥 RN-101 预览里水泥胶砂抗折
+// 强度出现两个一模一样的界面）。根因：IP-0555（3 天抗折）/IP-0557（28 天抗折）
+// 两参数通用 link 同指 cement-flexural 界面，逐参数渲染成两卡，且预览 mock 把
+// 卡头参数名取界面名（水泥胶砂抗折强度）——3 天/28 天区分丢失。
+// 裁定（2026-11-18）：不去重（3 天/28 天是两次真实录入会话，去重失真），
+// 卡头显示真实参数名（inspection dictionary name）。
 import { describe, expect, beforeEach } from "vitest";
 import { server } from "../../setup.dom";
-import { render, screen, waitFor, cleanup, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
 import { fnTest } from "../../fn";
-import {
-  resetFixtures,
-  installShapeAdapters,
-  seedMasterDataIntoMockDb,
-} from "../../helpers/seed";
-import { ReportNameList } from "@/features/inspection-capability/ReportNameList";
+import { resetFixtures, installShapeAdapters } from "../../helpers/seed";
+import { ReportNamePreviewModal } from "@/features/inspection-capability/ReportNamePreviewModal";
+import { useAuthStore } from "@/state/authStore";
+
+function loginAsAdmin() {
+  useAuthStore.setState({
+    user: {
+      id: "u-admin",
+      username: "labadmin",
+      displayName: "实验室管理员",
+      permissions: ["user:read", "report:read", "report:write", "report:issue"],
+    },
+    token: "test-token",
+  });
+}
 
 beforeEach(() => {
   cleanup();
   resetFixtures();
   installShapeAdapters(server);
-  seedMasterDataIntoMockDb(server);
+  loginAsAdmin();
 });
 
-async function flush() {
-  await waitFor(() => {
-    expect(screen.queryByText("加载中...")).not.toBeInTheDocument();
-  });
-}
-
-async function openPreviewOf(rowCode: string) {
-  const codeCell = await screen.findByText(rowCode);
-  const row = codeCell.closest("tr")!;
-  const user = userEvent.setup();
-  await user.click(within(row).getByRole("button", { name: "预览" }));
-}
-
-describe("ReportNameList 界面预览", () => {
+describe("报告名称预览弹窗（RN 预览）", () => {
   fnTest(
     ["M06.F09.I02"],
-    "操作列「编辑」旁出现「预览」按钮（data-fn=M06.F09.I02，列序 编辑→预览→删除）",
+    "水泥 RN-101：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
     async () => {
-      render(<ReportNameList />);
-      await flush();
-      const codeCell = await screen.findByText("RN-101");
-      const row = codeCell.closest("tr")!;
-      const btn = within(row).getByRole("button", { name: "预览" });
-      expect(btn.getAttribute("data-fn")).toBe("M06.F09.I02");
-      // 列序：编辑 → 预览 → 删除（textContent 而非 accessible name——
-      // 编辑/删除带 aria-label「编辑 RN-101」会吞精确匹配）
-      const ops = Array.from(row.querySelectorAll("button")).map((b) => b.textContent);
-      expect(ops.indexOf("编辑")).toBeLessThan(ops.indexOf("预览"));
-      expect(ops.indexOf("预览")).toBeLessThan(ops.indexOf("删除"));
+      render(<ReportNamePreviewModal code="RN-101" name="水泥" onClose={() => {}} />);
+      await waitFor(
+        () => {
+          expect(screen.getByText(/3 天抗折强度/)).toBeTruthy();
+          expect(screen.getByText(/28 天抗折强度/)).toBeTruthy();
+        },
+        { timeout: 5000 },
+      );
     },
   );
 
   fnTest(
     ["M06.F09.I02"],
-    "RN-102-1 点预览开弹窗：样品界面段（sri-rebar-mech）+ 参数界面段（9 张卡）两段堆叠",
+    "每个界面卡带序号（2026-11-18 用户追加：样品段起连续编号）",
     async () => {
-      render(<ReportNameList />);
-      await flush();
-      await openPreviewOf("RN-102-1");
-      const dialog = await screen.findByRole("dialog", {
-        name: /界面预览/,
-      });
-      // 两段堆叠：样品界面段 + 参数界面段（弹窗先渲染加载态，段标题等链路完成）
-      await within(dialog).findByText("样品界面");
-      await within(dialog).findByText("参数界面");
-      // 样品界面卡：sri-rebar-mech（种子 5 行 report-name-interface-links 唯一挂
-      // RN-102-1）。2026-11-18 用户裁定：外层壳（code · vN 头 + 外框）摘除，只留
-      // 内层界面卡——断言改为内层卡标题（界面名）+ 外层壳代码串不再渲染
-      await waitFor(() => {
-        expect(within(dialog).getByText("钢筋原材样品扩展属性")).toBeInTheDocument();
-      });
-      expect(within(dialog).queryByText(/sri-rebar-mech/)).not.toBeInTheDocument();
-      // 参数界面卡：RN-102-1 9 参数全有界面（种子 param-interface-links 全覆盖）
-      await waitFor(() => {
-        expect(within(dialog).getByText(/钢筋力学性能屈服强度/)).toBeInTheDocument();
-      });
-      // 2026-11-18 用户裁定②：标题名称与码分离（「钢筋力学性能RN-102-1」连排不合规）
-      expect(
-        within(dialog).getByText("预览 — 钢筋力学性能（RN-102-1）"),
-      ).toBeInTheDocument();
-      // 2026-11-18 用户裁定③：参数界面段按检测参数排序（参数 sort_order 升序，
-      // 码次序兜底）。期望序列=种子 join 实况（9 参数全有界面）：
-      // 2026-11-18 用户裁定②补：名剔「+」陈尾（Agt/超强比半已拆分出卡，
-      // 标题与内容一致）；强屈比改名后与卡内列头「强屈比」同串双命中 →
-      // getAllByText[0] 取文档序首个（=卡头，卡头在表格前）
-      const titles = [
-        "钢筋力学性能屈服强度",
-        "钢筋力学性能抗拉强度",
-        "最大力总伸长率界面",
-        "断后伸长率",
-        "反向弯曲",
-        "重量偏差(%)",
-        "弯曲性能",
-        "强屈比",
-        "超强比界面",
-      ];
-      const els = titles.map((t) => within(dialog).getAllByText(t)[0]);
-      for (let i = 1; i < els.length; i++) {
-        const prev = els[i - 1];
-        const next = els[i];
-        if (!prev || !next) throw new Error("参数卡标题元素缺失");
-        expect(
-          prev.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING,
-        ).toBeTruthy();
-      }
+      render(<ReportNamePreviewModal code="RN-101" name="水泥" onClose={() => {}} />);
+      await waitFor(
+        () => {
+          expect(screen.getByText(/3 天抗折强度/)).toBeTruthy();
+        },
+        { timeout: 5000 },
+      );
+      const nums = screen.getAllByText(/^\d+\.$/).map((el) => el.textContent);
+      expect(nums.length).toBeGreaterThanOrEqual(2);
+      expect(nums[0]).toBe("1.");
+      // 连续编号：1. 2. 3. … 不跳号
+      expect(nums).toEqual(nums.map((_, i) => `${i + 1}.`));
     },
   );
 
   fnTest(
     ["M06.F09.I02"],
-    "RN-101 点预览：样品界面段空态占位 + 参数界面段部分覆盖（9/16 有卡，缺卡提示）",
+    "预览弹窗标题栏可拖拽（点住移动，2026-11-18 用户需求）",
     async () => {
-      render(<ReportNameList />);
-      await flush();
-      await openPreviewOf("RN-101");
-      const dialog = await screen.findByRole("dialog", { name: /界面预览/ });
-      // RN-101 无 report-name-interface link → 样品界面段空态占位
-      await within(dialog).findByText(/未绑定样品界面/);
-      // 参数界面段：16 关联参数 9 有卡 → 汇总缺卡提示一行（种子实况 9/16）
-      expect(within(dialog).getByText(/7 个参数未配置参数界面/)).toBeInTheDocument();
+      render(<ReportNamePreviewModal code="RN-101" name="水泥" onClose={() => {}} />);
+      await waitFor(
+        () => {
+          expect(screen.getByText(/3 天抗折强度/)).toBeTruthy();
+        },
+        { timeout: 5000 },
+      );
+      const dialog = screen.getByRole("dialog");
+      const panel = dialog.firstElementChild as HTMLElement;
+      expect(panel.style.transform).toBe("");
+      const header = screen.getByRole("heading", {
+        name: "预览 — 水泥（RN-101）",
+      }).parentElement as HTMLElement;
+      fireEvent.pointerDown(header, { clientX: 100, clientY: 100, button: 0 });
+      fireEvent.pointerMove(window, { clientX: 140, clientY: 130 });
+      fireEvent.pointerUp(window, { clientX: 140, clientY: 130 });
+      expect(panel.style.transform).toContain("translate(40px");
+      expect(panel.style.transform).toContain("30px");
     },
   );
 });

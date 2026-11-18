@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from "react";
 import type { Sample } from "@/api/endpoints/model";
 import { type ExtFieldDefLike } from "./models/reportNameInterface";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
 export type { ExtFieldDefLike };
 
@@ -39,6 +40,8 @@ export function SampleExtFieldsModal({
 }: SampleExtFieldsModalProps) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // 标题栏拖拽（2026-11-18 用户需求）
+  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
 
   // 打开时用 initialExt 同步；extFields 列表变化时也重置，避免陈旧 key 残留。
   useEffect(() => {
@@ -111,9 +114,13 @@ export function SampleExtFieldsModal({
     >
       <form
         onSubmit={handleSubmit}
+        style={panelStyle}
         className="bg-white rounded-lg shadow-xl w-md max-w-[92vw] max-h-[85vh] flex flex-col"
       >
-        <div className="px-6 py-4 border-b border-gray-200">
+        <div
+          onPointerDown={onHeaderPointerDown}
+          className="px-6 py-4 border-b border-gray-200 cursor-move select-none"
+        >
           <h3 className="text-lg font-semibold">{title}</h3>
           <p className="text-xs text-gray-500 mt-1">
             补录结果会持久化到当前样品的扩展属性，下次预览自动带入。

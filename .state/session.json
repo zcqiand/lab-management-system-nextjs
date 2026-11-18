@@ -1,22 +1,21 @@
 {
-  "current_task": "批M 砂浆域立域批收官（2026-11-18）：mortar 域键+锚五件+70-2009 calc 十一行（52→63）；三键裁定+挂链 195→199——五域大批次第五域收官；种子面归 shared",
+  "current_task": "账44收口镜像: 三处护栏测试随 shared 8fe7883 同批改绿 (f814964), 双门全绿",
   "done": [
-    "域面/锚面：semantic-dictionary.json 增 mortar 域（terms 空数组起步禁倒挂）+ standard-extract-anchors.json 增 mortar 五锚（m-cube-compressive-formula / m-tensile-bond-formula / m-setting-time-avg / m-layering-degree-diff / m-consistency-avg，titlePattern 全单行 verbatim 命中语料 dump，target 全 calc_method.formula、clauseKind 全 clause）",
-    "三键裁定：calcMethodKey 两键（param|std）实现漂移修正为三键（obj|param|std）对齐 DB PK（schema.ts:694 V018 批H 注记）——⑧ 同 param|std 不同 object 双 append / ⑧b 同三键批内重复 skip 红测试先行；真红 red.json 15:04:23/15:12:41 → phase --to green",
-    "挂链维护：judgment-link-snapshot 钉值 195→199（linkAdd=4）；钉值改晚于落库两次诚实例序重建取证（snapshot 钉值+gate 旧键形状钉，red.json 15:17:30/15:19:12，回退→改→真红→--to green→幂等重浇复库），零 --force 零假红",
-    "calc 导入：import-m-calc.py（新增 STDLINK_FAIL 挂链前置审计；L() token 构造 LaTeX）→ 11 行全 manual prose 计算面（公式 LaTeX 入 remark；修约枚举新增 0.1 MPa/1mm）→ --write 52→63；锚自审计 5 条引文全命中",
-    "验证：种子+standard-gen 265/265 绿；seed:db 重浇（calc 61=63−2 账44 dropped、object_standards 199）+ seed:check clean；psycopg 探针 70-2009 11/11 全实+补链 4 条全实（_work/probe-m-calc.py）；nextjs+shared 双门 exit 0"
+    "calc-method-formula 2b 绝对计数 63→61 / OBJ-SP01-P2 域 15→13（历史注释逐批累加至账 44）",
+    "consistency 用例 1 锚 IP-0087 sort4→16（RN-102-2 幸存行，formula 原文与旧 sort=4 行逐字节相同）",
+    "calc-method-gate steel_tensile 公式行下限 ≥4→≥3（批44 注释）",
+    "L4 真红 3 failed 取证（红1 consistency 断言 / 红2 gate 下限 / 红3 dict-pg 562 负载假红隔离复跑 8/8 绿）→ phase --to green；nextjs 门 exit 0"
   ],
-  "next": "批后队列：账 43/45/46/48 扩面（新 IP 码/挂链补/单位分叉，均须人批）、react/vue 镜像批、账 11 兄弟仓 PK 收链（阻断级）、账 44 人裁、IP-0003/0056 裁定",
+  "next": "新批排队（用户已下）：UI 表格化改造批——①凝结时间等参数卡改表格形式（列含标准要求）②氯离子含量等同卡表格化+技术要求列从 tech_req 取值 ③④技术要求标签统一「带单位和冒号」格式（如「技术要求 (MPa)：」）——先 recon DynamicFormRenderer/参数卡渲染面盘点「类似卡」清单再动手。另：报告预览 bug（水泥胶砂抗折强度出现两个一模一样的界面）待修。账 7 产线优化排后",
   "open_questions": [
-    "账 44（228.1 双胞胎变体行）待人裁或随账 2 收口",
-    "账 46/48 扩面三类（参数未立码/单位分叉/挂链补）等裁序",
-    "五域大批次已收官（S1/S2/B/WP/M 全落；AD 零导面）——下一域或批序待人裁"
+    "账 43/45/46/48 扩面逐域人批（推荐序 48→46→45→43）",
+    "账 52② 预存漂移族/52① 余四仓——范围外记录放一放"
   ],
   "dont": [
-    "python 源码禁直写 LaTeX 字面转义（\\times=TAB、\\bar=退格）——token 构造+控制字符回验（import-m-calc.py 先例）",
-    "护栏/钉值测试批改尽量在种子落库之前；落库后暴露走诚实例序重建，禁 --force 禁假红",
-    "字典供词禁倒挂：wp/brick/soil/mortar terms 空数组起步，供词等 BUILDERS 落对应卡字段键",
-    "calcMethodKey 已三键化（obj|param|std）——动判重/行键面先读 HISTORY 批M 段；现行两键双占仅账 44 双胞胎"
-  ]
+    "护栏/钉值测试批改在种子落库之前；落库后暴露走诚实例序重建，禁 --force",
+    "dict-pg 计数红先隔离复跑定性（负载假红在册指纹），禁顺手修",
+    "账 49/50/51 人裁语义在案：tech_req 无 tenantId / POST dup 语义分叉（nextjs 400 vs 后端 merge 200）双方合法不得再报缺陷 / 三键寻址精确命中 '' 哨兵行",
+    "calcMethodKey 已三键化（obj|param|std）——动判重/行键面先读 HISTORY 批M 段"
+  ],
+  "last_gate_passed_at": "2026-11-18T19:08:28"
 }

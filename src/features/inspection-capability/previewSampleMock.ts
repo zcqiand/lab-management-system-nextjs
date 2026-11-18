@@ -8,6 +8,9 @@ import type { InspectionParameter } from "@/api/endpoints/model";
 /** 参数界面预览的最小输入：一行参数界面（name + version + config）。 */
 export interface PreviewInterfaceRow {
   name?: string;
+  /** 卡头参数名覆盖（2026-11-18 用户裁定：卡头显示真实参数名——同界面多参数
+   * （如 cement-flexural × IP-0555/0557）时界面名会让两卡一模一样）；缺省回界面名 */
+  parameterName?: string;
   version?: number;
   config?: Record<string, unknown> | null;
 }
@@ -21,7 +24,7 @@ export interface PreviewInterfaceRow {
  */
 export function buildPreviewProps(row: PreviewInterfaceRow): ParamModelProps {
   const cfg = (row.config ?? undefined) as Record<string, unknown> | undefined;
-  const name = row.name ?? "预览参数";
+  const name = row.parameterName ?? row.name ?? "预览参数";
   const parameter: InspectionParameter = {
     id: "PREVIEW",
     code: "PREVIEW",
