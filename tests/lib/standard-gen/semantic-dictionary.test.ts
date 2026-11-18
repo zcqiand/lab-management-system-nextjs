@@ -279,4 +279,17 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     expect(lookupTerm(dict, "soil", "最大干密度")).toBeUndefined();
     expect(lookupTerm(dict, "rebar", "压实系数")).toBeUndefined();
   });
+
+  // 批B（砖/砌块域）：brick 域起步=零 terms——域零卡模板（BUILDERS 无 brick 面），
+  // 供词即倒挂；calc 导入面（IP-0055/0056/0059/0189/0195 × 2542/4111/11969）
+  // 不消费字典词，零 terms 不阻断。
+  it("⑪ brick 域存在且零 terms（域零卡模板禁倒挂）", () => {
+    const brick = dict.domains.brick;
+    if (!brick) throw new Error("brick 域存在");
+    expect(brick.label).toBe("砖与砌块");
+    expect(brick.terms).toEqual([]);
+    expect(dictionaryFormulaKeys(dict, "brick")).toEqual([]);
+    expect(lookupTerm(dict, "brick", "抗压强度")).toBeUndefined();
+    expect(lookupTerm(dict, "ce", "最大干密度")).toBeUndefined();
+  });
 });

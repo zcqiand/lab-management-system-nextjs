@@ -308,6 +308,48 @@
       "clauseKind": "clause",
       "titlePattern": "关系曲线",
       "note": "批S2 土工域立域锚：GB/T 50123-2019 13.4.4（干密度-含水率关系曲线峰值点=最大干密度/最优含水率）"
+    },
+    {
+      "id": "brick-density-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "干密度按式",
+      "note": "批B 砖砌块域锚：GB/T 11969-2020 3.5.1（干密度 ρ0=M0/V×10⁶）"
+    },
+    {
+      "id": "brick-compressive-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "抗压强度按式",
+      "note": "批B 砖砌块域锚：GB/T 11969-2020 4.4.1 / GB/T 2542-2012 7.6.1 / GB/T 4111-2013 A.6.1（抗压强度=破坏荷载/受压面积族）"
+    },
+    {
+      "id": "brick-flexural-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "抗折强度按式",
+      "note": "批B 砖砌块域锚：GB/T 11969-2020 4.4.2（抗折强度 f=(P·L)/(b·h²)）"
+    },
+    {
+      "id": "brick-frost-strength-loss",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "强度损失率按式",
+      "note": "批B 砖砌块域锚：GB/T 2542-2012 8.4.2（强度损失率 Pm）/ GB/T 4111-2013 12.4.2-12.4.3（抗压强度损失率 式(12)/(13)）；11969 6.4.5 抗压强度损失按式 同族"
+    },
+    {
+      "id": "brick-frost-mass-loss",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "质量损失率按式",
+      "note": "批B 砖砌块域锚：GB/T 2542-2012 8.4.3（质量损失率 Gm=(m0−m1)/m0×100）"
+    },
+    {
+      "id": "brick-absorption-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "吸水率按式",
+      "note": "批B 砖砌块域锚：GB/T 2542-2012 12.4.1-12.4.2（W24/W3）/ GB/T 4111-2013 8.4.2 / GB/T 11969-2020 3.5.4（质量吸水率）"
     }
   ]
 }

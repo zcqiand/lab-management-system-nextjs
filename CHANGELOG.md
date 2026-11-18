@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批B 砖砌块域立域批收官件（2026-11-18，shared 同批 seeds）**——
+  域面/锚面：semantic-dictionary.json 增 brick 域（label 砖与砌块，terms 空数组
+  起步——域零卡模板禁倒挂，calc 导入不消费字典词零阻断）；standard-extract-anchors.json
+  增 brick 六锚（density-formula=11969 3.5.1 / compressive-formula=11969 4.4.1 ·
+  2542 7.6.1 · 4111 A.6.1 抗压族 / flexural-formula=11969 4.4.2 /
+  frost-strength-loss=2542 8.4.2 · 4111 12.4.2-3 / frost-mass-loss=2542 8.4.3 /
+  absorption-formula=2542 12.4.1-2 · 4111 8.4.2，clauseKind=clause 照三标
+  block_type 实测）。锚/字典期望测试先红后绿（extract-anchors brick 用例 +
+  semantic-dictionary ⑪ brick 用例；phase lock 正门：L4 真红取证 →
+  phase --to green，替代 --force）。守卫随批改：calc-method-formula 绝对计数
+  37→47（P4 域计数无钉；真红 1 条在案——guard 批改在落库之后，按纪律
+  shared stash 回滚种子→L4 真红→phase green→复库取的证据，工序教训入
+  HISTORY 教训 7）。抽取端 `_work/import-brick-calc.py` 过程件留档（照抄
+  import-soil-calc.py 形状；锚自审计 17 锚全命中；**转义纪律升级：token 替换
+  构造（源码零反斜杠字面转义）+控制字符回验 exit 1 双防——首版直写
+  LaTeX 字面转义被自查拦下（TAB/退格=批R3 指纹源码变体）**）。
+  tests/lib/standard-gen 182/182 绿；seed:db 重浇 + seed:check clean
+  （dropped 2=账 44 既知）；psycopg 探针 P4 十行全实；双门绿。
+  种子面归 shared CHANGELOG 批B 条。
+
 - feat(standard-gen): **批S2 土工域立域批收官件（2026-11-18，shared 同批 seeds）**——
   域面/锚面：semantic-dictionary.json 增 soil 域（label 土工，terms 空数组起步
   ——域零卡模板禁倒挂，calc 导入不消费字典词零阻断）；standard-extract-anchors.json

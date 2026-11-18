@@ -169,4 +169,33 @@ describe("standard-extract-anchors", () => {
       );
     }
   });
+
+  // 批B（砖/砌块域）：brick 六件——2542/4111/11969 三方法标公式面。
+  // titlePattern 均经语料 dump 首行实测（_work/bdomain-corpus-dump.txt）。
+  // 三标语料 block_type 实值：clause/text/table/figure——prose 禁用照 soil 先例。
+  it("brick 规则六件存在且覆盖三方法标公式面", () => {
+    const brickIds = data.rules.filter((r) => r.id.startsWith("brick-")).map((r) => r.id);
+    expect(brickIds).toEqual([
+      "brick-density-formula",
+      "brick-compressive-formula",
+      "brick-flexural-formula",
+      "brick-frost-strength-loss",
+      "brick-frost-mass-loss",
+      "brick-absorption-formula",
+    ]);
+    const brick = data.rules.filter((r) => r.id.startsWith("brick-"));
+    for (const rule of brick) {
+      expect(
+        rule.clauseKind === "prose",
+        `${rule.id} 禁用 prose（三标语料无此 block_type）`,
+      ).toBe(false);
+      expect(
+        rule.clauseKind === "clause",
+        `${rule.id} 应为 clause（三标条款正文=clause）`,
+      ).toBe(true);
+      expect(rule.target, `${rule.id} target 应为 calc_method.formula`).toBe(
+        "calc_method.formula",
+      );
+    }
+  });
 });
