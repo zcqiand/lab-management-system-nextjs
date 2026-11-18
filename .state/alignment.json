@@ -215,7 +215,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::AppShell header 挂 user-display-name（displayName，/api/auth/me hydrate）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::AppShell 渲染 UserMenu（触发器挂 user-display-name，displayName hydrate）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::SSO 真后端 displayName 为空串时回退 username 渲染（空串回退回归锁）",
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:518 (annot)",
@@ -237,7 +237,7 @@
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
       "entry": [
-        "src/components/app/app-shell.tsx"
+        "src/components/app/user-menu.tsx"
       ]
     },
     "M00.F02.I01": {
@@ -459,10 +459,10 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::POST /api/auth/logout 返回 204；登出按钮 data-fn=M01.F05.I05"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::POST /api/auth/logout 返回 204；登出菜单项 data-fn=M01.F05.I05（2026-11-18 下拉化迁移）"
       ],
       "entry": [
-        "src/components/app/app-shell.tsx"
+        "src/components/app/user-menu.tsx"
       ]
     },
     "M01.F05.I06": {
