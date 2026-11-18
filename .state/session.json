@@ -1,21 +1,18 @@
 {
-  "current_task": "账44收口镜像: 三处护栏测试随 shared 8fe7883 同批改绿 (f814964), 双门全绿",
+  "current_task": "参数去重批镜像: RN-101 16→14 注释校正 (a16e339, 随 shared 6528982), 双门全绿零红",
   "done": [
-    "calc-method-formula 2b 绝对计数 63→61 / OBJ-SP01-P2 域 15→13（历史注释逐批累加至账 44）",
-    "consistency 用例 1 锚 IP-0087 sort4→16（RN-102-2 幸存行，formula 原文与旧 sort=4 行逐字节相同）",
-    "calc-method-gate steel_tensile 公式行下限 ≥4→≥3（批44 注释）",
-    "L4 真红 3 failed 取证（红1 consistency 断言 / 红2 gate 下限 / 红3 dict-pg 562 负载假红隔离复跑 8/8 绿）→ phase --to green；nextjs 门 exit 0"
+    "测试面侦察收口: 四码 (IP-0001/0002/0004/0044) 断言面零钉值——seed.ts 仅注释/calc 计数仅注释/cement-surface 钉 tech_req 面不动/link-coverage T1 钉 link 面不动",
+    "receiptFormParamFilter 注释 17→14 (本就陈旧, 删前实值 16)",
+    "lab_dev --reset 重浇 + seed:check clean + 探针 0 余留"
   ],
-  "next": "新批排队（用户已下）：UI 表格化改造批——①凝结时间等参数卡改表格形式（列含标准要求）②氯离子含量等同卡表格化+技术要求列从 tech_req 取值 ③④技术要求标签统一「带单位和冒号」格式（如「技术要求 (MPa)：」）——先 recon DynamicFormRenderer/参数卡渲染面盘点「类似卡」清单再动手。另：报告预览 bug（水泥胶砂抗折强度出现两个一模一样的界面）待修。账 7 产线优化排后",
+  "next": "UI 表格化改造批 (用户已排): ①凝结时间等参数卡改表格形式 (列含标准要求) ②氯离子含量等同卡表格化+技术要求列从 tech_req 取值 ③④技术要求标签统一「带单位和冒号」——先 recon DynamicFormRenderer/参数卡渲染面盘点「类似卡」清单。此时顺裁 specific 码 (IP-0550/0551/0552/0553) interface link 缺面。账 7 产线优化排后",
   "open_questions": [
-    "账 43/45/46/48 扩面逐域人批（推荐序 48→46→45→43）",
-    "账 52② 预存漂移族/52① 余四仓——范围外记录放一放"
+    "账 43/45/46/48 扩面逐域人批 (推荐序 48→46→45→43)",
+    "账 52② 预存漂移族/52① 余四仓——范围外放一放"
   ],
   "dont": [
-    "护栏/钉值测试批改在种子落库之前；落库后暴露走诚实例序重建，禁 --force",
-    "dict-pg 计数红先隔离复跑定性（负载假红在册指纹），禁顺手修",
-    "账 49/50/51 人裁语义在案：tech_req 无 tenantId / POST dup 语义分叉（nextjs 400 vs 后端 merge 200）双方合法不得再报缺陷 / 三键寻址精确命中 '' 哨兵行",
-    "calcMethodKey 已三键化（obj|param|std）——动判重/行键面先读 HISTORY 批M 段"
+    "无链参数在 RN 预览被 filter 掉 (不渲染) / 在数据录入走通用采集卡回退——删通用关联不改变 specific 码行为 (它们今天就是 fallback)",
+    "L4 假红先隔离复跑定性 (负载假红在册指纹), 禁顺手修"
   ],
-  "last_gate_passed_at": "2026-11-18T19:08:28"
+  "last_gate_passed_at": "2026-11-18T20:35:00"
 }
