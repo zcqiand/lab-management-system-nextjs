@@ -5,7 +5,7 @@
 //    「试件数量」列已随 specimen_count 迁移 Phase 3 摘除（行数/组数归属
 //    interface schema rows 面，calc 行不再承载）——现断言三列头均无残留
 // ③ （已失效）原「试件数量字段保留」裁定随 Phase 2/3 录入端与 calc 面摘除一并退役
-import { describe, expect, beforeEach } from "vitest";
+import { describe, expect, beforeEach, it } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { server } from "../../setup.dom";
@@ -129,6 +129,30 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
       // KaTeX 可见渲染面在列表单元格内出现，文字与公式并存
       expect(screen.getByText(/凝结时间人工读数/)).toBeInTheDocument();
       expect(document.querySelector(".katex-html")).not.toBeNull();
+      // 公式不是被 truncate 裁掉的：节点单元格不走截断样式（2026-11-18
+      // 用户反馈「没有看到」——w-24 truncate 会把 KaTeX 裁成省略号）
+      const katexHost = document.querySelector(".katex-html")?.closest("span");
+      expect(katexHost?.className).not.toContain("truncate");
     },
   );
+
+  it("编辑弹窗备注实时预览：textarea 下方渲染 md 公式（2026-11-18 用户反馈）", async () => {
+    render(<CalculationMethodList />);
+    await screen.findByTestId("object-cement");
+    fireEvent.click(screen.getByTestId("object-cement"));
+    await waitFor(() =>
+      expect(screen.getByTestId("standard-GB/T 1346-2024")).toBeInTheDocument(),
+    );
+    fireEvent.click(screen.getByTestId("standard-GB/T 1346-2024"));
+    await waitFor(() => expect(screen.getByText("备注")).toBeInTheDocument());
+    // 开编辑弹窗（行内编辑按钮）
+    fireEvent.click(screen.getByRole("button", { name: "编辑" }));
+    const remarkBox = await screen.findByLabelText("备注");
+    fireEvent.change(remarkBox, {
+      target: { value: "人工读数；$R_m = \\frac{4000 F}{\\pi d^2}$" },
+    });
+    // 弹窗内出现「预览」区，KaTeX 可见渲染面在场
+    expect(await screen.findByText("预览")).toBeInTheDocument();
+    expect(document.querySelector(".katex-html")).not.toBeNull();
+  });
 });

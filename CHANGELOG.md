@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- fix(inspection-capability): **「公式渲染没有看到」修复（2026-11-18 用户反馈）**——
+  ①列表备注列：KaTeX 节点被单元格 truncate（w-24）裁成省略号——
+  TwoLevelObjectStandardTree 单元格渲染契约再扩展：render 回 React 节点时
+  不走 truncate 截断样式（whitespace-normal break-words，title 省略同免），
+  字符串通路截断行为不变。②编辑弹窗：备注 textarea 本就按设计显示 md 原文
+  （非渲染面），用户期待看到渲染——补实时预览块：备注非空时 textarea 下方
+  「预览」区经 MarkdownRemark 同源渲染，所见即所得。测试：columns dom 测
+  追加两断言（katex host span className 不含 truncate；弹窗内选行→编辑→
+  输入公式→findByText("预览") + .katex-html 在场）。流程注记：首轮红灯是
+  测试文件收集期失败（it 未导入）非断言红、未落 red.json，实现已绿后回退
+  再生真红被 phase lock 拦——出红区走 ADR-0044 --force 人批（用户批准
+  2026-11-18）。
+
 - feat(inspection-capability): **计算方法备注 Markdown+公式渲染（2026-11-18 用户需求：「备注里面写md计算方法说明（包括公式），最好可以渲染公式格式」）**——
   新组件 MarkdownRemark（src/components/app/markdown-remark.tsx）：
   react-markdown@9 + remark-math@6 + rehype-katex@7 + katex@0.16（npmmirror，

@@ -369,10 +369,16 @@ export function CalculationMethodList() {
                 value={form.remark}
                 rows={4}
                 onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（展示面渲染公式）"
+                placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（下方实时预览）"
                 className="mt-1 w-full border rounded px-2 py-1.5"
               />
             </label>
+            {(form.remark ?? "").trim() !== "" && (
+              <div className="border rounded px-2 py-1.5 bg-gray-50">
+                <span className="text-xs text-gray-400">预览</span>
+                <MarkdownRemark text={form.remark ?? ""} className="text-sm mt-1" />
+              </div>
+            )}
           </div>
         }
         confirmText="保存"

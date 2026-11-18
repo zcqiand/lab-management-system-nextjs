@@ -622,7 +622,7 @@ function SortableRow<T extends TreeListItem>({
         return (
           <span
             key={i}
-            className={`${c.width} ${c.align === "right" ? "text-right" : c.align === "center" ? "text-center" : ""} truncate px-1 text-gray-700 shrink-0`}
+            className={`${c.width} ${c.align === "right" ? "text-right" : c.align === "center" ? "text-center" : ""} px-1 text-gray-700 shrink-0 ${isNode ? "whitespace-normal break-words" : "truncate"}`}
             title={isNode ? undefined : display}
           >
             {isNode ? (raw as React.ReactNode) : display}
