@@ -2752,9 +2752,9 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::RN-101 点预览：样品界面段空态占位 + 参数界面段部分覆盖（9/16 有卡，缺卡提示）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::RN-102-1 点预览开弹窗：样品界面段（sri-rebar-mech）+ 参数界面段（9 张卡）两段堆叠",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::操作列「编辑」旁出现「预览」按钮（data-fn=M06.F09.I02，列序 编辑→预览→删除）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::每个界面卡带序号（2026-11-18 用户追加：样品段起连续编号）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::水泥 RN-101：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::预览弹窗标题栏可拖拽（点住移动，2026-11-18 用户需求）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2412 (annot)"
       ],
@@ -2772,6 +2772,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建按钮开弹窗：编码/界面名称/描述字段齐备",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建样品界面弹窗标题栏可拖拽（编辑界面同款，2026-11-18 用户需求）",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:978 (annot)"
       ],
       "entry": [

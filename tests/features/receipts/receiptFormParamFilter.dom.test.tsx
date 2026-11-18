@@ -51,7 +51,7 @@ describe("ReceiptFormModal 检测参数按报告过滤", () => {
       renderModal();
       const user = userEvent.setup();
 
-      // 选中水泥报告 → 参数收窄到 RN-101 关联的 17 项。
+      // 选中水泥报告 → 参数收窄到 RN-101 关联的 14 项（2026-11-18 去重批删 IP-0001/IP-0002）。
       const cementOption = await screen.findByRole("option", { name: "水泥" });
       const reportSelect = cementOption.closest("select") as HTMLSelectElement;
       await user.selectOptions(reportSelect, "RN-101");

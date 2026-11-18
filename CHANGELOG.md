@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- test(seeds): **参数去重批镜像（2026-11-18，随 shared 四行删）**——RN-101 关联
+  16→14（删 IP-0001/IP-0002）、RN-105-3 删 IP-0004、RN-110-1 删 IP-0044；
+  receiptFormParamFilter 注释「17 项」随批校正为 14（本就陈旧——删前实值 16）。
+  断言面零扰动实证：双门全绿零红（fixtures 按 shared 种子派生，无独立钉值）；
+  lab_dev --reset 重浇后 seed:check clean + 探针 0 行余留。
 - feat(ui): **报告预览三改（2026-11-18 用户需求）**——① RN 预览卡头改显示真实参数名
   （PreviewInterfaceRow.parameterName 覆盖，此前取界面名致同界面多参数——cement-flexural
   × IP-0555「3 天抗折强度」/IP-0557「28 天抗折强度」——两卡一模一样）；② 每张界面卡带
