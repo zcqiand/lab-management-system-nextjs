@@ -198,4 +198,32 @@ describe("standard-extract-anchors", () => {
       );
     }
   });
+
+  // 批WP（防水域）：wp 五件——16777（涂料三公式面）+ 328.8（卷材结果计算面）。
+  // titlePattern 均经语料 dump 首行实测（_work/wpdomain-corpus-dump.txt）。
+  // 两标语料 block_type 实值：clause/text/chapter/figure——prose 禁用照 brick 先例。
+  it("wp 规则五件存在且覆盖防水方法标计算面", () => {
+    const wpIds = data.rules.filter((r) => r.id.startsWith("wp-")).map((r) => r.id);
+    expect(wpIds).toEqual([
+      "wp-solid-content-formula",
+      "wp-bond-strength-formula",
+      "wp-tensile-strength-formula",
+      "wp-tensile-force-avg",
+      "wp-elongation-avg",
+    ]);
+    const wp = data.rules.filter((r) => r.id.startsWith("wp-"));
+    for (const rule of wp) {
+      expect(
+        rule.clauseKind === "prose",
+        `${rule.id} 禁用 prose（两标语料无此 block_type）`,
+      ).toBe(false);
+      expect(
+        rule.clauseKind === "clause",
+        `${rule.id} 应为 clause（两标条款正文=clause）`,
+      ).toBe(true);
+      expect(rule.target, `${rule.id} target 应为 calc_method.formula`).toBe(
+        "calc_method.formula",
+      );
+    }
+  });
 });

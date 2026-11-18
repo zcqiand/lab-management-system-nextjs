@@ -292,4 +292,17 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     expect(lookupTerm(dict, "brick", "抗压强度")).toBeUndefined();
     expect(lookupTerm(dict, "ce", "最大干密度")).toBeUndefined();
   });
+
+  // 批WP（防水域）：wp 域起步=零 terms——域零卡模板（BUILDERS 无 wp 面），
+  // 供词即倒挂；calc 导入面（IP-0034/0045/0057 × 16777 + IP-0010/0011 × 328.8）
+  // 不消费字典词，零 terms 不阻断。
+  it("⑫ wp 域存在且零 terms（域零卡模板禁倒挂）", () => {
+    const wp = dict.domains.wp;
+    if (!wp) throw new Error("wp 域存在");
+    expect(wp.label).toBe("防水材料");
+    expect(wp.terms).toEqual([]);
+    expect(dictionaryFormulaKeys(dict, "wp")).toEqual([]);
+    expect(lookupTerm(dict, "wp", "拉伸强度")).toBeUndefined();
+    expect(lookupTerm(dict, "rebar", "固体含量")).toBeUndefined();
+  });
 });

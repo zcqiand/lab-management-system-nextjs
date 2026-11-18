@@ -1,21 +1,19 @@
 {
-  "current_task": "批B 砖砌块域立域批收官（2026-11-18）：brick 域键+锚六件+2542/4111/11969 三方法标 calc 十行（37→47）；种子面归 shared",
+  "current_task": "批WP 防水域立域批收官（2026-11-18）：wp 域键+锚五件+16777/328.8 calc 五行（47→52）；种子面归 shared",
   "done": [
-    "域面/锚面：semantic-dictionary.json 增 brick 域（terms 空数组起步禁倒挂）+ standard-extract-anchors.json 增 brick 六锚（density/compressive/flexural/frost-strength-loss/frost-mass-loss/absorption，clauseKind=clause 照三标 block_type 实测）",
-    "锚/字典期望测试先红后绿（phase lock 正门 L4 真红取证 → phase --to green）；calc 抽取端 import-brick-calc.py token 替换构造+控制字符回验（首版直写 LaTeX 转义被自查拦下），锚自审计 17 锚全命中 → dry-run acceptedNew=10 零旗标 → --write",
-    "守卫计数 37→47 随批改——guard 改在落库之后无红灯证据，按纪律 shared stash 回滚→L4 真红落 red.json→phase green→复库；工序教训入 HISTORY 教训 7",
-    "tests/lib/standard-gen 182/182 绿；seed:db+seed:check clean（dropped 2=账 44 既知）；psycopg 探针 P4 十行全实；双门绿"
-  ]
-  ,
-  "next": "WP 防水/AD 外加剂/M 砂浆三域续推（对象链：WP=P10-防水族 12/14/34 参+SP07-P15 50 参、AD=P6 23 参+SP07-P12 15 参、M=P8 8 参+SP07-P13 8 参；语料标先侦察 dump）；队列：账 45 B 域扩面（新 IP 码面）、账 43 土工扩面、react/vue 镜像批、账 11 兄弟仓 PK 收链（阻断级）",
+    "域面/锚面：semantic-dictionary.json 增 wp 域（terms 空数组起步禁倒挂）+ standard-extract-anchors.json 增 wp 五锚（solid-content-formula / bond-strength-formula / tensile-strength-formula {IP-0034/0045/0057} ×16777 + tensile-force-avg / elongation-avg {IP-0010/0011} ×328.8，clauseKind=clause；328.8 9.1 为 prose 计算面无公式体，两锚同条款分挂两参数）",
+    "锚/字典期望测试扩入 wp 用例先红后绿（phase lock 正门 L4 真红 2 failed → phase --to green）；calc 抽取端 import-wp-calc.py token 构造+控制字符回验+junction 前置审计，锚自审计 5 条引文全命中 → dry-run acceptedNew=5 零旗标 → --write 47→52",
+    "守卫计数 47→52 在落库之前改（教训 7 工序走正，零 stash）；seed:db+seed:check clean（dropped 2=账 44 既知）；psycopg 探针 WP 五行全实（库 50=52−2）；双门绿"
+  ],
+  "next": "AD/M 两域续推（8076/50119/1596/25181/70 五标 dump 侦察先行）；队列：账 46 WP 扩面（三类待裁）、账 43/45 扩面、react/vue 镜像批、账 11 兄弟仓 PK 收链（阻断级）",
   "open_questions": [
     "账 44（228.1 双胞胎变体行）待人裁或随账 2 收口",
-    "账 43/45 扩面需新 IP 码设计面等裁序"
+    "账 46 WP 扩面三类（①参数未立码/②单位分叉/③式体丢失）等裁序",
+    "AD/M 两域语料在库情况未侦察"
   ],
   "dont": [
-    "字典供词禁倒挂：brick/soil terms 空数组起步，供词等 BUILDERS 落对应卡字段键",
-    "python 源码禁直写 LaTeX 字面转义（\\times=TAB、\\bar=退格）——token 替换构造+控制字符回验（import-brick-calc.py 先例）",
-    "护栏计数批改必须在种子落库之前（先改 guard→L4 红→phase green→--write），顺序颠倒须 stash 回滚取证",
-    "gate 直跑禁与重定向/echo 拼同命令；phase lock 出红走正门（L4 真红取证 → --to green，禁 --force）"
+    "python 源码禁直写 LaTeX 字面转义（\\times=TAB、\\bar=退格）——token 构造+控制字符回验（import-wp-calc.py 先例）",
+    "护栏计数批改必须在种子落库之前（教训 7；批WP 已走正流程）",
+    "字典供词禁倒挂：wp/brick/soil terms 空数组起步，供词等 BUILDERS 落对应卡字段键"
   ]
 }

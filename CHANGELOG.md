@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批WP 防水域立域批收官件（2026-11-18，shared 同批 seeds 47→52）**——
+  域面/锚面：semantic-dictionary.json 增 wp 域（label 防水材料，terms 空数组起步
+  ——域零卡模板禁倒挂）；standard-extract-anchors.json 增 wp 五锚（solid-content-
+  formula=16777 5.3 / bond-strength-formula=16777 7.3 / tensile-strength-formula=
+  16777 9.3.1 / tensile-force-avg=328.8 9.1 / elongation-avg=328.8 9.1，全部
+  clauseKind=clause；328.8 9.1 为 prose 计算面无公式体，两锚同条款分挂两参数）。
+  锚/字典期望测试先红后绿（extract-anchors wp 用例 + semantic-dictionary ⑫ wp
+  用例；phase lock 正门：L4 真红 2 failed 落 red.json → phase --to green）。
+  守卫随批改：calc-method-formula 绝对计数 47→52（**在种子落库之前改——批B 教训 7
+  工序本批走正**，零 stash 取证）。calc 导入：抽取端 _work/import-wp-calc.py
+  （token 构造+控制字符回验+junction 前置审计）→ dry-run acceptedNew=5 零旗标零
+  缺链 → --write 47→52。验证：seed:db 重浇 + seed:check clean（dropped 2=账 44
+  既知）；psycopg 探针 lab_dev WP 五行全实；双门 exit 0。
 - feat(standard-gen): **批B 砖砌块域立域批收官件（2026-11-18，shared 同批 seeds）**——
   域面/锚面：semantic-dictionary.json 增 brick 域（label 砖与砌块，terms 空数组
   起步——域零卡模板禁倒挂，calc 导入不消费字典词零阻断）；standard-extract-anchors.json
