@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批CE2 水泥方法标批收官件（2026-11-18，shared 同批 seeds）**——
+  守卫随批改：calc-method-formula 绝对计数 34→35（P1 域计数无钉；真红 1 条
+  在案 `_work/ce2-seed-tests-red.txt` 后改）。抽取端 `_work/import-ce2-calc.py`
+  过程件留档（锚自审计 6 锚「士/土」一字修正后全命中；**转义纪律落地首例**：
+  Write 工具写源+chr(92) 构造 LaTeX，批R3 heredoc 指纹应用，一次干净）。
+  tests/seeds 77/77 绿；seed:db 重浇 + seed:check clean + DB 探针干净 +
+  种子字节复核；shared 门 exit 0。种子面归 shared CHANGELOG 批CE2 条。
+
 - feat(standard-gen): **批R3 钢筋方法标批收官件（2026-11-18，shared 同批 seeds）**——
   守卫随批改：calc-method-formula 绝对计数 33→34 / P2 14→15（真红 6 条在案后
   改）；judgment-link-snapshot 挂链总 194→195、WHITELIST_DUAL_CHAIN_STANDARDS

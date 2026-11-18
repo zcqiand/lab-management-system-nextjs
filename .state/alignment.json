@@ -2342,7 +2342,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::列头为「备注」——无「上限」「下限」「试件数量」残留（Phase 3 摘列）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::列表无「备注」列——也无「上限」「下限」「试件数量」残留（2026-11-18 用户裁：备注只在编辑弹窗看，列表不占列宽）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::检测参数列显示参数名称「凝结时间」而非 IP-0001（字典映射先于行内名）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::标准旁统计数量徽标：list 全量行按 obj|testingStandardCode 聚合，GB/T 1346-2024 旁显示 2",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::装配传 TESTING：JUDGMENT-only 标准（GB 1499.1-2024）不进树、TESTING 标准（GB/T 1346-2024）进树，links 请求带 role=TESTING",
