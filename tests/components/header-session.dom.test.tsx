@@ -5,7 +5,7 @@
 //   - M00.F02.I01：TenantSwitcher 挂 data-fn + 走 switchTenant（POST /api/auth/switch-tenant 换真 JWT）
 // 请求链行为由 sidebar-nav.direct.dom.test.tsx（/me mock 分流）+ m98-wiring（switch-tenant 真 JWT）
 // + contract-test auth-write（四方 3 段 JWT 比对）分层锁死，此处不重复。
-import { describe, expect } from "vitest";
+import { describe, expect, it } from "vitest";
 import { fnTest } from "../fn";
 
 function readSrc(rel: string): Promise<string> {
@@ -63,4 +63,17 @@ describe("M00 顶栏会话信息与租户切换", () => {
       expect(shell).toMatch(/<TenantSwitcher \/>/);
     },
   );
+
+  // 样式面（不挂 fnTest）：用户显示名 chip 化——与技术要求行同款思路，
+  // 「要有背景，要有边距」（2026-11-18 用户截图：alice@acme.io 裸文本
+  // 与租户 chip/登出按钮并排，观感突兀）。saas/lab 家族 nextjs 同改。
+  it("用户显示名 chip 化：背景 + 圆角 + 内边距", async () => {
+    const shell = await readSrc("src/components/app/app-shell.tsx");
+    const open = shell.match(/<span[^>]*data-testid="user-display-name"[^>]*>/)![0];
+    expect(open).toMatch(/rounded-md/);
+    expect(open).toMatch(/border/);
+    expect(open).toMatch(/bg-slate-50/);
+    expect(open).toMatch(/px-2\.5/);
+    expect(open).toMatch(/py-1\.5/);
+  });
 });

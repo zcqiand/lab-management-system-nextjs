@@ -94,9 +94,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex items-center gap-3 text-xs text-slate-500">
             {token ? (
               <>
-                {/* 登录用户显示名（M00.F01.I01，/api/auth/me hydrate） */}
+                {/* 登录用户显示名（M00.F01.I01，/api/auth/me hydrate）；
+                    chip 化：背景+圆角+内边距，与租户 chip/登出按钮同观感
+                    （2026-11-18 用户裁定「要有背景，要有边距」） */}
                 <span
-                  className="font-medium text-slate-900"
+                  className="rounded-md border bg-slate-50 px-2.5 py-1.5 font-medium text-slate-900"
                   data-testid="user-display-name"
                   data-fn="M00.F01.I01"
                 >
