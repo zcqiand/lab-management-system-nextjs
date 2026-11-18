@@ -253,13 +253,7 @@ export function CalculationMethodList() {
           { key: "brand", label: "牌号", width: "w-24" },
           { key: "grade", label: "等级", width: "w-16" },
           { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
-          {
-            key: "remark",
-            label: "备注",
-            width: "w-24",
-            render: (it) =>
-              it.remark ? <MarkdownRemark text={it.remark} className="text-xs" /> : "",
-          },
+          // 2026-11-18 用户裁：列表不挂备注列（备注只在编辑弹窗看，公式面=弹窗预览）
         ]}
         reloadSignal={listVersion}
         selectedStandard={selectedStandard}
@@ -383,6 +377,7 @@ export function CalculationMethodList() {
         }
         confirmText="保存"
         loading={false}
+        widthClass="w-[768px]"
         onConfirm={save}
         onCancel={() => setOpen(false)}
       />

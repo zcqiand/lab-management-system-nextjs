@@ -21,6 +21,8 @@ interface ConfirmModalProps {
   loadingText?: string;
   /** 确认按钮危险样式（红色），默认 true */
   danger?: boolean;
+  /** 弹窗宽度 class，默认 w-96（表单类弹窗可传 w-[768px] 双宽） */
+  widthClass?: string;
 }
 
 /**
@@ -39,6 +41,7 @@ export function ConfirmModal({
   loading = false,
   loadingText = "处理中...",
   danger = true,
+  widthClass = "w-96",
 }: ConfirmModalProps) {
   if (!open) return null;
 
@@ -50,7 +53,7 @@ export function ConfirmModal({
         if (e.target === e.currentTarget) onCancel();
       }}
     >
-      <div className="bg-white rounded-lg shadow-xl w-96 max-w-[90vw]">
+      <div className={`bg-white rounded-lg shadow-xl ${widthClass} max-w-[90vw]`}>
         <div className="px-6 py-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold">{title}</h3>
         </div>

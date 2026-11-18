@@ -112,7 +112,7 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
 
   fnTest(
     ["M06.F05.I01"],
-    "列头为「备注」——无「上限」「下限」「试件数量」残留（Phase 3 摘列）",
+    "列表无「备注」列——也无「上限」「下限」「试件数量」残留（2026-11-18 用户裁：备注只在编辑弹窗看，列表不占列宽）",
     async () => {
       render(<CalculationMethodList />);
       await screen.findByTestId("object-cement");
@@ -121,22 +121,17 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
         expect(screen.getByTestId("standard-GB/T 1346-2024")).toBeInTheDocument(),
       );
       fireEvent.click(screen.getByTestId("standard-GB/T 1346-2024"));
-      await waitFor(() => expect(screen.getByText("备注")).toBeInTheDocument());
+      await waitFor(() => expect(screen.getByText("凝结时间")).toBeInTheDocument());
+      expect(screen.queryByText("备注")).not.toBeInTheDocument();
       expect(screen.queryByText("上限")).not.toBeInTheDocument();
       expect(screen.queryByText("下限")).not.toBeInTheDocument();
       expect(screen.queryByText("试件数量")).not.toBeInTheDocument();
-      // 备注 md 公式面（2026-11-18）：备注列经 MarkdownRemark 渲染——
-      // KaTeX 可见渲染面在列表单元格内出现，文字与公式并存
-      expect(screen.getByText(/凝结时间人工读数/)).toBeInTheDocument();
-      expect(document.querySelector(".katex-html")).not.toBeNull();
-      // 公式不是被 truncate 裁掉的：节点单元格不走截断样式（2026-11-18
-      // 用户反馈「没有看到」——w-24 truncate 会把 KaTeX 裁成省略号）
-      const katexHost = document.querySelector(".katex-html")?.closest("span");
-      expect(katexHost?.className).not.toContain("truncate");
+      // 列表不渲染备注=不渲染 KaTeX（公式面只剩编辑弹窗预览）
+      expect(document.querySelector(".katex-html")).toBeNull();
     },
   );
 
-  it("编辑弹窗备注实时预览：textarea 下方渲染 md 公式（2026-11-18 用户反馈）", async () => {
+  it("编辑弹窗备注实时预览：textarea 下方渲染 md 公式，弹窗双宽（2026-11-18 用户反馈）", async () => {
     render(<CalculationMethodList />);
     await screen.findByTestId("object-cement");
     fireEvent.click(screen.getByTestId("object-cement"));
@@ -144,8 +139,8 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
       expect(screen.getByTestId("standard-GB/T 1346-2024")).toBeInTheDocument(),
     );
     fireEvent.click(screen.getByTestId("standard-GB/T 1346-2024"));
-    await waitFor(() => expect(screen.getByText("备注")).toBeInTheDocument());
-    // 开编辑弹窗（行内编辑按钮）
+    await waitFor(() => expect(screen.getByText("凝结时间")).toBeInTheDocument());
+    // 开编辑弹窗（行内编辑按钮）——备注 label 在弹窗内（列表已不挂备注列）
     fireEvent.click(screen.getByRole("button", { name: "编辑" }));
     const remarkBox = await screen.findByLabelText("备注");
     fireEvent.change(remarkBox, {
@@ -154,5 +149,8 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
     // 弹窗内出现「预览」区，KaTeX 可见渲染面在场
     expect(await screen.findByText("预览")).toBeInTheDocument();
     expect(document.querySelector(".katex-html")).not.toBeNull();
+    // 弹窗宽度加倍（w-96→w-[768px]，2026-11-18 用户裁「编辑表单宽度增大一倍」）
+    const panel = document.querySelector(".fixed.inset-0 > div");
+    expect(panel?.className).toContain("w-[768px]");
   });
 });

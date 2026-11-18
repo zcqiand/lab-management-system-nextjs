@@ -1,22 +1,24 @@
 {
-  "current_task": "计算方法备注内容批收官（shared 33 行 remark 换标准计算方法说明含公式，差异表人批 2026-11-18）——本仓消费面零代码改动，种子直灌",
+  "current_task": "计算方法列表摘备注列 + 编辑弹窗双宽批收官（2026-11-18 用户两裁，TDD 正路两轮红无 --force，全门绿）",
   "done": [
-    "「没有看到」修复批（3e55506）：弹窗实时预览 + 列表单元格去截断，全门绿",
-    "备注内容批（种子在 shared）：33 行 remark LaTeX 化+标准判读说明，seed:db 重浇 + seed:check clean + DB 探针 27/31 行带 $ 公式，双仓全门绿"
+    "列表摘备注列 + ConfirmModal widthClass prop（w-96→w-[768px] 双宽，默认值零波及）：全门绿，本批待提交",
+    "「没有看到」修复批（3e55506）：弹窗实时预览 + 列表单元格去截断",
+    "备注内容批（种子在 shared cdf1438）：33 行 remark LaTeX 化+标准判读说明，seed:db 重浇 + seed:check clean + DB 探针 27/31 行带 $ 公式"
   ],
-  "next": "无挂起任务。可选后续：①react/vue 镜像批（表格形消费能力 + MarkdownRemark/预览回放）②remark md 面推广到其他备注列（技术要求/报告名称等）",
+  "next": "无挂起任务。可选后续：①react/vue 镜像批（表格形消费能力 + MarkdownRemark/预览回放 + widthClass 传导）②remark md 面推广到其他备注列（技术要求/报告名称等）",
   "open_questions": [
-    "react/vue 镜像批（表格形消费能力 + MarkdownRemark 回放）",
+    "react/vue 镜像批（表格形消费能力 + MarkdownRemark 回放 + ConfirmModal widthClass）",
     "angular 生成快照陈名——归 angular 镜像批",
     "IP-0003/IP-0056 新旧重复裁定",
     "maintenance.dom tr-OBJ-* 复合键撞 key 警告归因（本批前已存在）",
     "codegen 生成物 30 条 unused eslint-disable warning（裸 eslint 不置 rc，不挡门；要清需动 shared 生成器模板，另批）"
   ],
   "dont": [
+    "摘列后旧测试锚点失效：等「备注」列头的 waitFor 在列表摘列后必须换锚（本批换「凝结时间」列表行 + findByLabelText）——摘列批先全量 grep 测试里对被摘列头文本的等待断言",
     "remark-math 6 块公式只认多行围栏形（$$ 独占行）——单行 $$...$$ 静默不识别；MarkdownRemark 已带 normalizeBlockMath 预归一，新调用面直接用组件勿绕过",
     "TwoLevelObjectStandardTree 单元格：render 回 React 节点已支持直渲且不走 truncate；字符串通路仍 —/String+truncate——别再 String(节点)",
-    "phase lock 红灯证据必须真断言红（收集期失败不落 red.json）——测试文件写完先跑一遍确认能收集，别让实现先绿",
-    "gate L4 输出 4000 字截断看不到败因——直跑 vitest（DATABASE_URL 用 lab_test 双键显式）落 _work/ 再 grep",
+    "phase lock 红灯证据必须真断言红（收集期失败不落 red.json）——测试文件写完先跑一遍确认能收集，写实现前先看红",
+    "gate L4 输出截断看不到败因——直跑 vitest（DATABASE_URL 用 lab_test 双键显式）落 _work/ 再 grep",
     "react/vue 门禁负载假红：双门连跑互踩超时——隔离复跑再定性",
     "长 CJK 表格 Write 采样级退化——停手删重写、读盘回验、确定性变换重拼",
     "noUncheckedIndexedAccess / prettier 新文件 / hub msw 回显序显式排序——沿用既有纪律"

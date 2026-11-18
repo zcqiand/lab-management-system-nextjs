@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **计算方法列表摘备注列 + 编辑弹窗双宽（2026-11-18 用户两裁：「计算方法列表中不需要备注」「计算方法编辑表单宽度增大一倍」）**——
+  ①列表 columns 摘除 remark 列项（备注只在编辑弹窗看，公式面=弹窗预览；
+  原位留用户裁注释）。②弹窗宽度 w-96→w-[768px]：ConfirmModal 通用组件新增
+  `widthClass` prop（默认 w-96 全局零波及，改共享组件走可选项扩展不动默认值）。
+  测试：columns dom 测 2 重写（列表无「备注」列头且无「上限/下限/试件数量」
+  残留、列表无 .katex-html）、测试 3 扩展（弹窗面板 class 含 w-[768px]；
+  备注等待锚点从列表列头改为弹窗内 findByLabelText——列表摘列后旧锚点失效，
+  真断言红）。TDD 正路两轮红（09:54:33/09:56:09 均落 red.json）→ --to green
+  出区，无 --force。全门绿。
+
 - feat(inspection-capability): **计算方法备注内容批——33 行备注换标准计算方法说明（含公式）（种子本体改动在 shared，见 shared CHANGELOG 同日段；2026-11-18 用户需求）**——
   本仓消费面零代码改动：MarkdownRemark 列表列/弹窗预览直接渲染新备注
   （公式 LaTeX→KaTeX）。seed:db 重浇 + seed:check clean + DB 探针 27/31 行
