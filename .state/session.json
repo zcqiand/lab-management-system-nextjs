@@ -1,27 +1,18 @@
 {
-  "current_task": "批S1 零散定性批收官（50204/55008/6566/50123/10294 五标全零导入面定性，挂账 38-42；无仓文件变更）",
+  "current_task": "批S2 土工域立域批收官（2026-11-18）：soil 域键+锚三件+50123 calc 两行（账 41 部分收口）；种子面归 shared",
   "done": [
-    "五标全块 dump（409/249/37/2005/182——50123 队列旧数 1077 偏小、分页全量实测 2005）+ block_type 分布 + 标记面扫描（_work/scattered1-corpus-dump.txt / scattered1-50123-full.txt / s1-6566.txt）",
-    "五标定性结论落 HISTORY 批S1 段 + 挂账 38（50204 调直钢筋重量偏差=IP-0153 同族）/39（55008 氯离子限值）/40（6566 放射性域）/41（50123 土工域）/42（10294 绝热域）；本批零落库零仓文件变更（双门无需重跑）",
-    "前置批CE2 收官在案（shared eb6ad38 / nextjs 0edd66f）：8074 calc 单行 35 行，双门绿"
+    "域面/锚面：semantic-dictionary.json 增 soil 域（terms 空数组起步禁倒挂）+ standard-extract-anchors.json 增 soil 三锚（13.4.1/13.4.2/13.4.4，clauseKind=clause 照 50123 block_type 实测）",
+    "锚/字典期望测试先红后绿（phase lock 正门 L4 真红取证 → phase --to green）；守卫计数 35→37 随批改",
+    "抽取端 import-soil-calc.py（照抄 ce2 形状一次干净，锚自审计 5 锚全命中）→ dry-run acceptedNew=2 零旗标 → --write；190/190 绿；seed:db+seed:check clean；DB 探针 2 行；双门绿"
   ],
-  "next": "等用户裁序：B/WP/AD/M 新域批（需人裁域键+锚）/ 立域候选四域（放射性/土工/绝热/混凝土，账 40-42/39）优先级 / react/vue 镜像批窗口",
+  "next": "B/WP/AD/M 四域推进（B 砖砌块建议先行——P4 链 11 参、11945/11968/11969/4111 语料在库）；队列：账 43 土工扩面（新 IP 码面）、react/vue 镜像批、账 11 兄弟仓 PK 收链（阻断级）",
   "open_questions": [
-    "覆盖推进下一批选哪个（B/WP/AD/M 新域批需先人裁域键+补锚批流程；立域候选四域优先级待人裁）",
-    "react/vue 镜像批（摘列+双宽、remark md 面、specimen 支渲染、junction 消费面——多批合并镜像窗口等用户裁）",
-    "账 11 兄弟仓 PK 收链（阻断级）",
-    "IP-0003/IP-0056 新旧重复裁定"
+    "账 44（228.1 双胞胎变体行）待人裁或随账 2 收口",
+    "账 43 土工扩面需新 IP 码设计面等裁序"
   ],
   "dont": [
-    "摘列后旧测试锚点失效：等「备注」列头的 waitFor 在列表摘列后必须换锚（本批换「凝结时间」列表行 + findByLabelText）——摘列批先全量 grep 测试里对被摘列头文本的等待断言",
-    "remark-math 6 块公式只认多行围栏形（$$ 独占行）——单行 $$...$$ 静默不识别；MarkdownRemark 已带 normalizeBlockMath 预归一，新调用面直接用组件勿绕过",
-    "TwoLevelObjectStandardTree 单元格：render 回 React 节点已支持直渲且不走 truncate；字符串通路仍 —/String+truncate——别再 String(节点)",
-    "phase lock 红灯证据必须真断言红（收集期失败不落 red.json）——测试文件写完先跑一遍确认能收集，写实现前先看红",
-    "gate L4 输出截断看不到败因——直跑 vitest（DATABASE_URL 用 lab_test 双键显式）落 _work/ 再 grep",
-    "react/vue 门禁负载假红：双门连跑互踩超时——隔离复跑再定性",
-    "长 CJK 表格 Write 采样级退化——停手删重写、读盘回验、确定性变换重拼",
-    "noUncheckedIndexedAccess / prettier 新文件 / hub msw 回显序显式排序——沿用既有纪律",
-    "bash heredoc 写含 \\t 等转义序列的 Python 串：工具层吞一层反斜杠\\u2192Python \\t 解析成 TAB 进种子/DB（批R3 转义事故实锤）——含转义的抽取端一律 Edit 工具写或 chr(92) 构造，写完 python -I repr 回验字节",
-    "gate 直跑禁与输出重定向/stash 拼同命令（pre_bash_guard 启发式误拒 scripts/ 写入）——gate 单独跑，产物落仓内 _work/ 不落 /tmp（Git Bash /tmp 与 Python '/tmp' 解析不同）"
+    "字典供词禁倒挂：soil terms 空数组起步，供词等 BUILDERS 落 soil 卡字段键",
+    "IP-0228 压实系数×50123 零硬凑（语料无算式面）",
+    "gate 直跑禁与重定向拼同命令；phase lock 出红走正门（L4 真红取证 → --to green，禁 --force）"
   ]
 }

@@ -287,6 +287,27 @@
       "clauseKind": "table",
       "titlePattern": "3d和7d的水化热指标",
       "note": "GB/T 200-2025 全参数导入批补锚：表3"
+    },
+    {
+      "id": "soil-compaction-water-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "含水率应按下式计算",
+      "note": "批S2 土工域立域锚：GB/T 50123-2019 13.4.1（击实后各试样含水率式）"
+    },
+    {
+      "id": "soil-compaction-dry-density-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "干密度应按下式计算",
+      "note": "批S2 土工域立域锚：GB/T 50123-2019 13.4.2（击实后干密度式，计算至 0.01 g/cm³）"
+    },
+    {
+      "id": "soil-compaction-curve-clause",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "关系曲线",
+      "note": "批S2 土工域立域锚：GB/T 50123-2019 13.4.4（干密度-含水率关系曲线峰值点=最大干密度/最优含水率）"
     }
   ]
 }

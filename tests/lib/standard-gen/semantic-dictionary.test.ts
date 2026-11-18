@@ -266,4 +266,17 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
       expect(refs.length, `${t.term} note 应引用 templateKey`).toBeGreaterThan(0);
     }
   });
+
+  // 批S2（土工域立域·账 41）：soil 域起步=零 terms——域零卡模板（BUILDERS 无
+  // soil 面），供词即倒挂（「字段键先落地再供词」两级供货纪律）；calc 导入面
+  // （IP-0226/0227 × GB/T 50123-2019）不消费字典词，零 terms 不阻断。
+  it("⑩ soil 域存在且零 terms（域零卡模板禁倒挂）", () => {
+    const soil = dict.domains.soil;
+    if (!soil) throw new Error("soil 域存在");
+    expect(soil.label).toBe("土工");
+    expect(soil.terms).toEqual([]);
+    expect(dictionaryFormulaKeys(dict, "soil")).toEqual([]);
+    expect(lookupTerm(dict, "soil", "最大干密度")).toBeUndefined();
+    expect(lookupTerm(dict, "rebar", "压实系数")).toBeUndefined();
+  });
 });

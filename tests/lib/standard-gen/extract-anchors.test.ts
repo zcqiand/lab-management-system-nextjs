@@ -143,4 +143,30 @@ describe("standard-extract-anchors", () => {
       "ce-gbt200-hydration-heat",
     ]);
   });
+
+  // 批S2（土工域立域·账 41）：soil 三件——GB/T 50123-2019 击实试验 §13.4 面。
+  // titlePattern 均经语料 dump 首行实测（_work/scattered1-50123-full.txt）。
+  // 50123 语料 block_type 实值：clause/text/table/figure——prose 是 rebar 词表，禁用。
+  it("soil 规则三件存在且覆盖 50123 击实公式面", () => {
+    const soilIds = data.rules.filter((r) => r.id.startsWith("soil-")).map((r) => r.id);
+    expect(soilIds).toEqual([
+      "soil-compaction-water-formula",
+      "soil-compaction-dry-density-formula",
+      "soil-compaction-curve-clause",
+    ]);
+    const soil = data.rules.filter((r) => r.id.startsWith("soil-"));
+    for (const rule of soil) {
+      expect(
+        rule.clauseKind === "prose",
+        `${rule.id} 禁用 prose（50123 语料无此 block_type）`,
+      ).toBe(false);
+      expect(
+        rule.clauseKind === "clause",
+        `${rule.id} 应为 clause（50123 条款正文=clause）`,
+      ).toBe(true);
+      expect(rule.target, `${rule.id} target 应为 calc_method.formula`).toBe(
+        "calc_method.formula",
+      );
+    }
+  });
 });

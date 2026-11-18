@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批S2 土工域立域批收官件（2026-11-18，shared 同批 seeds）**——
+  域面/锚面：semantic-dictionary.json 增 soil 域（label 土工，terms 空数组起步
+  ——域零卡模板禁倒挂，calc 导入不消费字典词零阻断）；standard-extract-anchors.json
+  增 soil 三锚（water-formula=13.4.1 / dry-density-formula=13.4.2 /
+  curve-clause=13.4.4，clauseKind=clause 照 50123 语料 block_type 实测）。
+  锚/字典期望测试先红后绿（extract-anchors + ⑩ soil 用例；phase lock 正门：
+  L4 真红取证 → phase --to green，替代 --force）。守卫随批改：calc-method-formula
+  绝对计数 35→37（P9 域计数无钉）。抽取端 `_work/import-soil-calc.py` 过程件
+  留档（照抄 import-ce2-calc.py 形状一次干净；锚自审计 5 锚全命中；转义纪律
+  BS=chr(92)+repr 回验字节零 TAB 污染）。tests/seeds + tests/lib/standard-gen
+  190/190 绿；seed:db 重浇 + seed:check clean；psycopg 探针 2 行干净；双门绿。
+  种子面归 shared CHANGELOG 批S2 条。
+
 - feat(standard-gen): **批CE2 水泥方法标批收官件（2026-11-18，shared 同批 seeds）**——
   守卫随批改：calc-method-formula 绝对计数 34→35（P1 域计数无钉；真红 1 条
   在案 `_work/ce2-seed-tests-red.txt` 后改）。抽取端 `_work/import-ce2-calc.py`
