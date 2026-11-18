@@ -748,7 +748,8 @@ describe("无 config / 无 fields → 通用采集卡回退", () => {
   it("渲染两格：技术要求 / 检测结果；单项评定已退役、检测依据已除（2026-11-11 用户裁定）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: undefined })} />);
     expect(screen.queryByText("检测依据")).not.toBeInTheDocument();
-    expect(screen.getByText("技术要求")).toBeInTheDocument();
+    // label 带单位冒号（2026-11-18 用户裁定③④；缺省 param unit=MPa）
+    expect(screen.getByText("技术要求 (MPa)：")).toBeInTheDocument();
     expect(screen.getByText("检测结果")).toBeInTheDocument();
     expect(screen.queryByText("单项评定")).toBeNull();
   });
@@ -761,5 +762,45 @@ describe("无 config / 无 fields → 通用采集卡回退", () => {
     });
     const calls = onChange.mock.calls.map((c) => c[0]);
     expect(calls.some((p) => (p as { result?: string }).result === "18.2")).toBe(true);
+  });
+});
+
+describe("技术要求标签带单位和冒号（2026-11-18 用户裁定③④）", () => {
+  it("通用卡：unit=MPa → 「技术要求 (MPa)：」；无 unit → 「技术要求：」", () => {
+    render(<DynamicFormRenderer {...makeProps({ config: undefined })} />);
+    expect(screen.getByText("技术要求 (MPa)：")).toBeInTheDocument();
+    cleanup();
+    const noUnit = { ...param("IP-U0", "无单位参数"), unit: "" };
+    render(
+      <DynamicFormRenderer
+        {...makeProps({ config: undefined, parameter: noUnit as InspectionParameter })}
+      />,
+    );
+    expect(screen.getByText("技术要求：")).toBeInTheDocument();
+    expect(screen.queryByText("技术要求 (MPa)：")).toBeNull();
+  });
+
+  it("schema 卡底部下拉：needsTechReq 且无 req_select 列 → 「技术要求 (MPa)：」", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: {
+            fields: [
+              { field: "loads", type: "number_series", label: "破坏荷载 (kN)", count: 3 },
+            ],
+            computed: [
+              {
+                field: "strengths",
+                algorithm: "gb17671_compress",
+                from: ["loads"],
+                label: "强度",
+              },
+            ],
+          },
+          techReqs: [REQ],
+        })}
+      />,
+    );
+    expect(screen.getByText("技术要求 (MPa)：")).toBeInTheDocument();
   });
 });

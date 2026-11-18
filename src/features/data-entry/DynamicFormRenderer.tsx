@@ -88,7 +88,11 @@ function GenericParamCard({
       </div>
       <div className="grid grid-cols-2 gap-x-3 gap-y-1 text-xs">
         <div>
-          <label className="block text-gray-500 mb-0.5">技术要求</label>
+          {/* 技术要求标签带单位和冒号（2026-11-18 用户裁定③④：「技术要求 (MPa)：」；
+              无单位参数退「技术要求：」。表格内既有「标准要求」列头不在此列） */}
+          <label className="block text-gray-500 mb-0.5">
+            技术要求{p.unit ? ` (${p.unit})` : ""}：
+          </label>
           <select
             aria-label="技术要求"
             value={reqVal}
@@ -952,7 +956,8 @@ function SchemaForm({
       {needsTechReq && !hasReqSelectColumn && (
         <div className="text-xs flex items-center gap-3 bg-gray-50 rounded p-2">
           <span className="text-gray-500">
-            技术要求
+            {/* 同通用卡：标签带单位和冒号（2026-11-18 用户裁定③④） */}
+            技术要求{p.unit ? ` (${p.unit})` : ""}：
             <select
               value={selReq?.id ?? ""}
               onChange={(e) => {

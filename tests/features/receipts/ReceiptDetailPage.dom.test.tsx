@@ -257,13 +257,14 @@ describe("接样单详情页", () => {
     "检测参数 card 只读：select/输入框 disabled（详情页只读模式）",
     async () => {
       renderDetail();
-      // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
+      // 等 default 卡渲染——用「技术要求 (%)：」label 作为锚点（2026-11-11 用户裁定：
       // 通用卡检测依据下拉已除，卡内不再有「检测依据」label；页面头部的
       // 「检测依据：」是 SPAN 不匹配 exact '检测依据'。锚点由 IP-0005 通用卡
       // 提供——IP-0001 已随 Phase 1 挂 schema 卡，见 beforeEach Phase 2 注）
       await waitFor(
         () => {
-          expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
+          // IP-0005 通用卡 label 已带单位冒号（2026-11-18 表格化批 T3）
+          expect(screen.getByText("技术要求 (%)：", { exact: true })).toBeTruthy();
         },
         { timeout: 5000 },
       );
@@ -288,23 +289,27 @@ describe("接样单详情页", () => {
     "检测数据按参数界面派发：IP-0005 走 default 卡 + IP-0001 走 schema 卡（检测依据/单项评定均已除）",
     async () => {
       renderDetail();
-      // 等 default 卡渲染——用「技术要求」label 作为锚点（2026-11-11 用户裁定：
+      // 等 default 卡渲染——用「技术要求 (%)：」label 作为锚点（2026-11-11 用户裁定：
       // 通用卡检测依据下拉已除，卡内不再有「检测依据」label；锚点由 IP-0005
       // 通用卡提供，IP-0001 已随 Phase 1 挂 cement-setting-time schema 卡）
       await waitFor(
         () => {
-          expect(screen.getByText("技术要求", { exact: true })).toBeTruthy();
+          // IP-0005 通用卡 label 已带单位冒号（2026-11-18 表格化批 T3）
+          expect(screen.getByText("技术要求 (%)：", { exact: true })).toBeTruthy();
         },
         { timeout: 5000 },
       );
-      // IP-0001 凝结时间 schema 卡在位（Phase 1 起不再是 default 卡）
-      expect(screen.getByText("初凝时间 (min)")).toBeTruthy();
-      expect(screen.getByText("终凝时间 (min)")).toBeTruthy();
+      // IP-0001 凝结时间 schema 卡在位（Phase 1 起不再是 default 卡；2026-11-18
+      // 表格化批 v2 表格形：列 初凝/标准要求/终凝/标准要求，旧平铺「初凝时间
+      // (min)」标签退役）
+      expect(screen.getByText("初凝 (min)")).toBeTruthy();
+      expect(screen.getAllByText("标准要求 (min)").length).toBe(2);
+      expect(screen.getByText("终凝 (min)")).toBeTruthy();
       // default 卡的 2 项 label：技术要求 / 检测结果（单项评定手选已全线退役
       // 2026-11-11 用户裁定；检测依据已除——页面头部「检测依据：」带冒号是 SPAN，
       // exact 不匹配）
       expect(screen.queryAllByText("检测依据", { exact: true }).length).toBe(0);
-      expect(screen.queryAllByText("技术要求", { exact: true }).length).toBe(1);
+      expect(screen.queryAllByText("技术要求 (%)：", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("检测结果", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("单项评定", { exact: true }).length).toBe(0);
       // 头部「检测依据：」仍在（检测依据留在接样单/详情面）

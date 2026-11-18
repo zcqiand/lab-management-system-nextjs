@@ -64,10 +64,10 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
       <EntryModal receipt={buildReceipt()} onClose={() => {}} />,
     );
 
-    // 等待参数卡渲染完成（IP-0005 通用采集卡的「技术要求」label 出现即代表数据已加载；
+    // 等待参数卡渲染完成（IP-0005 通用采集卡的「技术要求 (%)：」label 出现即代表数据已加载；
     // 「单项评定」手选已全线退役 2026-11-11 用户裁定，不能再当就绪探针）
     await waitFor(() => {
-      expect(screen.queryByText("技术要求")).toBeInTheDocument();
+      expect(screen.queryByText("技术要求 (%)：")).toBeInTheDocument();
     });
 
     // (1) IP-0055 → concrete-compress schema（compressive_strength 算法，2026-11-18 表格形）：
@@ -83,7 +83,7 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
     // (3) IP-0005（未绑定 schema）→ DynamicFormRenderer 通用采集卡回退：三格
     //     （检测依据下拉已除，2026-11-11 用户裁定——检测依据留在接样单/详情面）
     expect(screen.queryByText("检测依据")).toBeNull();
-    expect(screen.getByText("技术要求")).toBeTruthy();
+    expect(screen.getByText("技术要求 (%)：")).toBeTruthy();
     expect(screen.getByText("检测结果")).toBeTruthy();
 
     // (4) 数据录入不得删除/新增检测参数（只能改数据）——不出现「删除」按钮

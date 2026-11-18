@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(ui): **UI 表格化改造批——技术要求标签带单位冒号（T3）+ 表格化种子护栏 + 镜像前移（2026-11-18，shared 同批七卡 seeds v1→v2）**——
+  ① 种子护栏 tests/seeds/flat-card-table-form.test.ts 新建（凝结时间 4 列表格形状 +
+  六单值卡 技术要求/检验结果 两列形状；行为渲染归既有 dom 覆盖不重复，不挂 fnTest）；
+  ② T3：DynamicFormRenderer 技术要求标签统一「带单位和冒号」——GenericParamCard
+  通用卡 label 与 SchemaForm 底部下拉两 face，unit 运行时取 parameter.unit（无单位退
+  「技术要求：」）；表格内既有「标准要求」列头不在此列（用户图示表格内就用标准要求）。
+  镜像前移三文件：ReceiptDetailPage（IP-0001 卡断言改表格列标签 初凝/标准要求×2/终凝
+  (min) + 通用卡锚「技术要求 (%)：」）、DynamicFormRenderer、dataEntryModelDispatch。
+  红-first 一轮：镜像修 + T3 新测试同红区（真红 6 failed / 3 files，red.json
+  21:55:26 L4 取证）→ phase --to green → 实现 → 三文件 34/34 绿 + 双门全绿。
 - test(seeds): **参数去重批镜像（2026-11-18，随 shared 四行删）**——RN-101 关联
   16→14（删 IP-0001/IP-0002）、RN-105-3 删 IP-0004、RN-110-1 删 IP-0044；
   receiptFormParamFilter 注释「17 项」随批校正为 14（本就陈旧——删前实值 16）。
