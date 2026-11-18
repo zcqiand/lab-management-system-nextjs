@@ -220,7 +220,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     }
   });
 
-  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 195", () => {
+  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 199", () => {
+    // 2026-11-18 批M：linkAdd=4 机械补链（SP07-P13/SP05-P1/P4/P5 × 70-2009
+    // TESTING——junction+std 双证齐全，dry-run 报告在案）→ 195→199
     const links = objectStandards.filter(
       (r) =>
         r.inspection_object_code === "OBJ-SP01-P5" &&
@@ -228,7 +230,7 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(195);
+    expect(objectStandards.length, "total object-standards rows").toBe(199);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {

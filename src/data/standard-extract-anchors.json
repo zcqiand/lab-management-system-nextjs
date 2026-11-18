@@ -385,6 +385,41 @@
       "clauseKind": "clause",
       "titlePattern": "延伸率的平均值修约到1%",
       "note": "批WP 防水域锚：GB/T 328.8-2007 9.1（延伸率平均修约 1%——prose 计算面无公式体）"
+    },
+    {
+      "id": "m-cube-compressive-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "砂浆立方体抗压强度应按下式计算",
+      "note": "批M 砂浆域锚：JGJ/T 70-2009 9.0.4（f_cu=K×Nu/A，K=1.35——式体 OCR 塌缩按符号面转写）"
+    },
+    {
+      "id": "m-tensile-bond-formula",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "拉伸粘结强度应按下式计算",
+      "note": "批M 砂浆域锚：JGJ/T 70-2009 10.0.7（f_at=F/A——式体 OCR 塌缩按符号面转写）"
+    },
+    {
+      "id": "m-setting-time-avg",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "两个试验结果的算术平均值作为该砂浆的凝结时间值",
+      "note": "批M 砂浆域锚：JGJ/T 70-2009 8.0.6（凝结时间两试样平均、误差>30min 重测——prose 计算面无公式体）"
+    },
+    {
+      "id": "m-layering-degree-diff",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "前后测得的稠度之差即为该砂浆的分层度值",
+      "note": "批M 砂浆域锚：JGJ/T 70-2009 6.0.4（分层度=前后稠度之差——prose 计算面无公式体）"
+    },
+    {
+      "id": "m-consistency-avg",
+      "target": "calc_method.formula",
+      "clauseKind": "clause",
+      "titlePattern": "同盘砂浆应取两次试验结果的算术平均值作为测定值",
+      "note": "批M 砂浆域锚：JGJ/T 70-2009 4.0.4（稠度两次平均精确至 1mm、差>10mm 重测——prose 计算面无公式体）"
     }
   ]
 }

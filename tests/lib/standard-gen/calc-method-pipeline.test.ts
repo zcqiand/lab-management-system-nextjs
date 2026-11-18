@@ -109,4 +109,56 @@ describe("runCalcMethodPipeline · 端到端（批C Task 5）", () => {
     expect(appended.sort_order).toBe(32); // max 22 + 10
     expect(appended.created_at).toBe(NOW);
   });
+
+  // 批M（2026-11-18）：calcMethodKey 两键（param|std）实现漂移修正——DB PK=
+  // (obj,param,std) 三键（schema.ts V018 批H 注记），runbook 亦载三键；两键把
+  // 同参同标不同对象（批M P8+SP07-P13 首撞）误判 skip。判重对齐 DB PK 三键。
+  it("⑧ 三键判重：同 param|std 不同 object 两候选 → 双双 append", () => {
+    const candidates = [
+      cand(
+        row({
+          inspection_object_code: "OBJ-SP01-P8",
+          inspection_parameter_code: "IP-0055",
+          testing_standard_code: "JGJ/T 70-2009",
+          algorithm_type: "manual",
+          formula: null,
+        }),
+      ),
+      cand(
+        row({
+          inspection_object_code: "OBJ-SP07-P13",
+          inspection_parameter_code: "IP-0055",
+          testing_standard_code: "JGJ/T 70-2009",
+          algorithm_type: "manual",
+          formula: null,
+        }),
+      ),
+    ];
+    const result = runCalcMethodPipeline(candidates, [], NOW, {
+      allowedFormulaKeys: [],
+    });
+    expect(result.rows).toHaveLength(2);
+    expect(result.report.acceptedNew).toBe(2);
+    expect(result.report.skippedExisting).toBe(0);
+    expect(result.report.rejected).toHaveLength(0);
+  });
+
+  it("⑧b 同 object|param|std 批内重复 → 首行 append 次行 skip（append-only 不回退）", () => {
+    const dup = () =>
+      cand(
+        row({
+          inspection_object_code: "OBJ-SP01-P8",
+          inspection_parameter_code: "IP-0223",
+          testing_standard_code: "JGJ/T 70-2009",
+          algorithm_type: "manual",
+          formula: null,
+        }),
+      );
+    const result = runCalcMethodPipeline([dup(), dup()], [], NOW, {
+      allowedFormulaKeys: [],
+    });
+    expect(result.rows).toHaveLength(1);
+    expect(result.report.acceptedNew).toBe(1);
+    expect(result.report.skippedExisting).toBe(1);
+  });
 });

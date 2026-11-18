@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **批M 砂浆域立域批收官件（2026-11-18，shared 同批 seeds 52→63 + 挂链 195→199，五域大批次第五域收官）**——
+  域面/锚面：semantic-dictionary.json 增 mortar 域（label 砂浆，terms 空数组起步
+  ——域零卡模板禁倒挂）；standard-extract-anchors.json 增 mortar 五锚
+  （m-cube-compressive-formula=70-2009 9.0.4 / m-tensile-bond-formula=10.0.7 /
+  m-setting-time-avg=8.0.6 / m-layering-degree-diff=6.0.4 / m-consistency-avg=4.0.4，
+  titlePattern 全部单行 verbatim 命中语料 dump 实测，target 全 calc_method.formula）。
+  锚/字典期望测试先红后绿（phase lock 正门：L4 真红落 red.json 15:04:23 →
+  phase --to green）。**三键裁定**：calcMethodKey 原 param|std 两键为实现漂移，
+  对齐 DB PK (obj,param,std) 三键（schema.ts:694 V018 批H 注记）——两键把同参
+  同标不同对象（本批 P8+SP07-P13×70 同四参首撞）误判 skip；⑧/⑧b 红测试先行
+  （真红 15:12:41）后三键落地。挂链维护：judgment-link-snapshot 钉值 195→199
+  （linkAdd=4 机械补链），两次诚实例序重建取证（snapshot 钉值 + gate 旧键形状钉，
+  red.json 15:17:30/15:19:12，全程零 --force 零假红）。calc 导入：抽取端
+  _work/import-m-calc.py（新增 STDLINK_FAIL 挂链前置审计；L() token 构造 LaTeX）
+  → 11 行全 manual prose 计算面（公式 LaTeX 入 remark；修约枚举新增「修约到
+  0.1 MPa」「修约到 1mm」）。验证：种子+standard-gen 265/265 绿；seed:db 重浇
+  （calc 61=63−2 账 44 dropped、object_standards 199）+ seed:check clean；
+  psycopg 探针 lab_dev 70-2009 11/11 全实+补链 4 条全实；双门 exit 0。
+  零硬凑面→HISTORY 账 48；批AD 零导面定性→账 47。
 - feat(standard-gen): **批WP 防水域立域批收官件（2026-11-18，shared 同批 seeds 47→52）**——
   域面/锚面：semantic-dictionary.json 增 wp 域（label 防水材料，terms 空数组起步
   ——域零卡模板禁倒挂）；standard-extract-anchors.json 增 wp 五锚（solid-content-

@@ -136,6 +136,10 @@
     "wp": {
       "label": "防水材料",
       "terms": []
+    },
+    "mortar": {
+      "label": "砂浆",
+      "terms": []
     }
   }
 }

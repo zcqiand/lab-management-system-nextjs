@@ -243,8 +243,8 @@ describe("runCalcMethodGate · 门序（批C Task 5）", () => {
     }
   });
 
-  it("calcMethodKey = 参数|试验标准", () => {
-    expect(calcMethodKey(genRow())).toBe("IP-0559|GB/T 228.1-2021");
+  it("calcMethodKey = 对象|参数|试验标准（批M 裁定对齐 DB PK 三键）", () => {
+    expect(calcMethodKey(genRow())).toBe("OBJ-SP01-P2|IP-0559|GB/T 228.1-2021");
   });
 });
 

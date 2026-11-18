@@ -88,9 +88,13 @@ const ALGORITHM_TYPES: readonly string[] = [
 
 const CONFIDENCES: readonly string[] = ["HIGH", "MED", "LOW"];
 
-/** 行键 = 参数|试验标准 */
+/**
+ * 行键 = 对象|参数|试验标准（DB PK 三键，schema.ts V018 批H 注记——批M 裁定：
+ * 原两键 param|std 为实现漂移，同参同标不同对象（批M P8+SP07-P13 首撞）被误判
+ * skip，2026-11-18 对齐 PK 三键。
+ */
 export function calcMethodKey(row: CalcMethodSeedRow): string {
-  return `${row.inspection_parameter_code}|${row.testing_standard_code}`;
+  return `${row.inspection_object_code}|${row.inspection_parameter_code}|${row.testing_standard_code}`;
 }
 
 /** 契约 fail-fast：键集失配 / confidence 枚举外 / 非对象 → throw（批 B 同款） */

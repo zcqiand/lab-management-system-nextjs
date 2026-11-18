@@ -305,4 +305,17 @@ describe("semantic-dictionary · 查找与校验（批C Task 3）", () => {
     expect(lookupTerm(dict, "wp", "拉伸强度")).toBeUndefined();
     expect(lookupTerm(dict, "rebar", "固体含量")).toBeUndefined();
   });
+
+  // 批M（砂浆域）：mortar 域起步=零 terms——域零卡模板（BUILDERS 无 mortar 面），
+  // 供词即倒挂；calc 导入面（IP-0055/0001/0225/0223 × P8+SP07-P13 + IP-0296 ×
+  // SP05-P1/P4/P5 × 70-2009）不消费字典词，零 terms 不阻断。
+  it("⑬ mortar 域存在且零 terms（域零卡模板禁倒挂）", () => {
+    const mortar = dict.domains.mortar;
+    if (!mortar) throw new Error("mortar 域存在");
+    expect(mortar.label).toBe("砂浆");
+    expect(mortar.terms).toEqual([]);
+    expect(dictionaryFormulaKeys(dict, "mortar")).toEqual([]);
+    expect(lookupTerm(dict, "mortar", "抗压强度")).toBeUndefined();
+    expect(lookupTerm(dict, "rebar", "分层度")).toBeUndefined();
+  });
 });

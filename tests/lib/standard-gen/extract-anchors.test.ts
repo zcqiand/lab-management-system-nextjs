@@ -226,4 +226,34 @@ describe("standard-extract-anchors", () => {
       );
     }
   });
+
+  // 批M（砂浆域）：m 规则五件覆盖 JGJ/T 70-2009 计算面。
+  // 语料实测（_work/mdomain-corpus-dump.txt，196 块全 clause/text/chapter）：
+  // 公式面 2（9.0.4 立方体抗压 / 10.0.7 拉伸粘结——式体 OCR 塌缩符号面全）+
+  // prose 计算面 3（8.0.6 凝结时间平均面 / 6.0.4 分层度差值面 / 4.0.4 稠度平均面）。
+  // SL/T 352-2020 语料 0 块不在库（dump fail-fast 实锤）→ 无锚。
+  it("m 规则五件存在且覆盖砂浆方法标计算面", () => {
+    const mIds = data.rules.filter((r) => r.id.startsWith("m-")).map((r) => r.id);
+    expect(mIds).toEqual([
+      "m-cube-compressive-formula",
+      "m-tensile-bond-formula",
+      "m-setting-time-avg",
+      "m-layering-degree-diff",
+      "m-consistency-avg",
+    ]);
+    const m = data.rules.filter((r) => r.id.startsWith("m-"));
+    for (const rule of m) {
+      expect(
+        rule.clauseKind === "prose",
+        `${rule.id} 禁用 prose（语料无此 block_type）`,
+      ).toBe(false);
+      expect(
+        rule.clauseKind === "clause",
+        `${rule.id} 应为 clause（条款正文=clause）`,
+      ).toBe(true);
+      expect(rule.target, `${rule.id} target 应为 calc_method.formula`).toBe(
+        "calc_method.formula",
+      );
+    }
+  });
 });
