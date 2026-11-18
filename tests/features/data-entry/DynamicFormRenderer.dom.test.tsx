@@ -804,3 +804,76 @@ describe("技术要求标签带单位和冒号（2026-11-18 用户裁定③④�
     expect(screen.getByText("技术要求 (MPa)：")).toBeInTheDocument();
   });
 });
+
+describe("computed 显示并入技术要求同一行（2026-11-18 用户裁定）", () => {
+  it("底部下拉在位时，「强度：—」并入下拉同一行，不再单独成行", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: {
+            fields: [
+              { field: "loads", type: "number_series", label: "破坏荷载 (kN)", count: 3 },
+            ],
+            computed: [
+              {
+                field: "strengths",
+                algorithm: "gb17671_compress",
+                from: ["loads"],
+                label: "强度",
+              },
+            ],
+          },
+          techReqs: [REQ],
+        })}
+      />,
+    );
+    // 下拉所在行同时含 computed 单行显示（截图：技术要求/抗压强度 (MPa) 同排）
+    const row = screen.getByLabelText("技术要求").closest("div")!;
+    expect(row.textContent).toContain("强度：—");
+    // 「强度：」全文唯一——并入行后不再有独立 display 行
+    expect(screen.getAllByText("强度：").length).toBe(1);
+  });
+
+  it("无底部下拉（req_select 列在卡内）时 display 仍独立成行不丢失", () => {
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: {
+            fields: [
+              {
+                field: "strengthTable",
+                type: "table",
+                label: "强度测定",
+                showLabel: false,
+                rows: 1,
+                columns: [
+                  { field: "loads", label: "荷载 (kN)", mode: "input" },
+                  { field: "req", label: "标准要求", mode: "req_select" },
+                ],
+              },
+            ],
+            params: {},
+            computed: [
+              {
+                field: "strengths",
+                algorithm: "gb17671_compress",
+                from: ["loads"],
+                label: "强度",
+              },
+            ],
+          },
+          techReqs: [REQ],
+          sampleSpecification: "Φ25",
+        })}
+      />,
+    );
+    // 表格卡（req_select 列）→ 无底部下拉，computed 单行显示保持旧位独立成行
+    expect(screen.queryByLabelText("技术要求")).toBeNull();
+    expect(container.textContent).toContain("强度：—");
+    // 独立 display 行与技术要求行同款背景和边距（2026-11-18 用户裁定：
+    // 「这几个界面要跟技术要求一下，要有背景，要有边距」）
+    const box = screen.getByText("强度：").closest(".bg-gray-50")!;
+    expect(box.className).toContain("bg-gray-50");
+    expect(box.className).toContain("p-2");
+  });
+});

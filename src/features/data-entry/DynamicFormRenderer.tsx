@@ -11,6 +11,7 @@ import type {
 import {
   parseFormSchema,
   type FormSchema,
+  type SchemaComputed,
   type SchemaField,
   type SchemaTableHighlight,
 } from "./models/schema";
@@ -18,6 +19,7 @@ import {
   initValuesFromSchema,
   runAlgorithm,
   type AlgorithmContext,
+  type AlgorithmOutput,
   type TableRowState,
 } from "./models/algorithms";
 import { requirementLabel } from "./models/requirement";
@@ -938,6 +940,28 @@ function SchemaForm({
     }
   };
 
+  // computed 单行显示并入底部技术要求同一行（2026-11-18 用户裁定：「抗压强度
+  // (MPa)：—」与下拉同排）；displayLines 多行面、以及无下拉卡（req_select 列
+  // 在卡内）保持独立成行旧位。
+  const showReqRow = needsTechReq && !hasReqSelectColumn;
+  const inlineComputed: Array<{ key: string; label: string; display: string | number }> =
+    [];
+  const blockComputed: Array<[SchemaComputed, AlgorithmOutput]> = [];
+  schema.computed.forEach((c, i) => {
+    const o = outputs[i];
+    if (!o) return;
+    if (
+      showReqRow &&
+      o.display !== undefined &&
+      c.showDisplay !== false &&
+      !(o.displayLines ?? []).length
+    ) {
+      inlineComputed.push({ key: c.field, label: c.label, display: o.display });
+    } else {
+      blockComputed.push([c, o]);
+    }
+  });
+
   return (
     <div className="border rounded p-3 space-y-3">
       <div className="flex items-center justify-between">
@@ -976,6 +1000,12 @@ function SchemaForm({
               ))}
             </select>
           </span>
+          {/* computed 单行显示同排（2026-11-18 用户裁定） */}
+          {inlineComputed.map(({ key, label, display }) => (
+            <span key={key} className="text-gray-600">
+              {label}：<span className="font-medium text-gray-900">{display}</span>
+            </span>
+          ))}
           {warning && <span className="text-red-500">（{warning}）</span>}
         </div>
       )}
@@ -983,17 +1013,23 @@ function SchemaForm({
         <div className="text-xs text-red-500">（{warning}）</div>
       )}
 
-      {schema.computed.map((c, i) => {
-        const o = outputs[i];
-        if (!o) return null;
+      {blockComputed.map(([c, o]) => {
+        const showDisplay = o.display !== undefined && c.showDisplay !== false;
+        const lines = o.displayLines ?? [];
+        // 空内容不出灰底盒（有显示或有 displayLines 才渲染，否则是空 padding 块）
+        if (!showDisplay && !lines.length) return null;
         return (
-          <div key={c.field} className="text-xs text-gray-600 space-y-1">
-            {o.display !== undefined && c.showDisplay !== false && (
+          // 独立 display 行与技术要求行同款背景/边距（2026-11-18 用户裁定）
+          <div
+            key={c.field}
+            className="text-xs text-gray-600 space-y-1 bg-gray-50 rounded p-2"
+          >
+            {showDisplay && (
               <div>
                 {c.label}：<span className="font-medium text-gray-900">{o.display}</span>
               </div>
             )}
-            {(o.displayLines ?? []).map((line) => (
+            {lines.map((line) => (
               <div key={line}>{line}</div>
             ))}
           </div>

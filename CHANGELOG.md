@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- feat(ui): **computed 单行显示并入技术要求同一行 + 独立显示行同款灰底（2026-11-18 用户裁定两则）**——
+  ① 底部技术要求下拉在位时，computed 单行显示（如「抗压强度 (MPa)：—」）并入下拉
+  同一排（SchemaForm 内 computed 产物两路分流：inline 单行/ block 其余）；② 独立成行的
+  display（displayLines 多行面、req_select 列在卡内无下拉卡）与技术要求行同款
+  bg-gray-50 + rounded p-2，空内容不出灰底盒。红-first 两轮（第二轮含测试选择器
+  bug 与 cementStrength 旧选择器镜像漏网——均手动 --to red → gate 真红取证 →
+  红区修测试 → --to green 正门）→ 43/43 + 双门 EXIT=0。
 - feat(ui): **UI 表格化改造批——技术要求标签带单位冒号（T3）+ 表格化种子护栏 + 镜像前移（2026-11-18，shared 同批七卡 seeds v1→v2）**——
   ① 种子护栏 tests/seeds/flat-card-table-form.test.ts 新建（凝结时间 4 列表格形状 +
   六单值卡 技术要求/检验结果 两列形状；行为渲染归既有 dom 覆盖不重复，不挂 fnTest）；

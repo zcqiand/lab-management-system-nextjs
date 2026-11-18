@@ -252,8 +252,9 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } })); // → 50 MPa ≥ 17
     const last = onChange.mock.calls.at(-1)![0] as { verdict?: string };
     expect(last.verdict).toBe("合格");
-    // computed 显示行「{label}：{display}」（label 与值分跨两个节点，取容器文本断言）
-    const disp = container.querySelector("div.text-xs.text-gray-600");
+    // computed 单行显示并入技术要求同一行（2026-11-18 用户裁定；label 与值
+    // 分跨两个节点，取灰底行容器文本断言）
+    const disp = container.querySelector(".bg-gray-50");
     expect(disp?.textContent).toContain("抗压强度 (MPa)：50");
   });
 
@@ -296,7 +297,8 @@ describe("水泥抗折（gb17671_flexural）渲染", () => {
       />,
     );
     expect(screen.getAllByLabelText(/第 \d+ 行 破坏荷载/)).toHaveLength(3);
-    const disp = container.querySelector("div.text-xs.text-gray-600");
+    // computed 单行显示并入技术要求同一行（2026-11-18 用户裁定）
+    const disp = container.querySelector(".bg-gray-50");
     expect(disp?.textContent).toContain("抗折强度 (MPa)");
   });
 });
