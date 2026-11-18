@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- feat(seeds): **批CE4 同步（shared d8b3fe6，挂账 53①）**——种子护栏三处随批：
+  calc-method-formula.test.ts 全文件 61→64（+批CE4 注记）；cement-surface-import/
+  rebar-surface-import.test.ts 挂链总数 511→514（cement 档加钉 176-2025=7）。
+  流程注记：第二轮钉值追平时序倒挂（种子先落），--force 出红区已人批（ADR-0044
+  逃生通道首用）；教训归 HISTORY——多守卫钉同一面时，落库前先 grep 全部钉值。
+
 - feat(ui): **顶栏用户菜单下拉化（2026-11-18 用户裁定）**——用户名裸文本/chip 改
   saas UserMenu 同款下拉按钮（UserCircle2 图标 + 用户名 + ChevronsUpDown，outline
   chip 触发器），登出收进菜单项，独立登出按钮退役。新组件

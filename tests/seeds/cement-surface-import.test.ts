@@ -1460,13 +1460,16 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     }
   });
 
-  it("binding surface zero-touch: total pinned 511; per-std counts pinned", () => {
-    expect(bindings.length).toBe(511);
+  it("binding surface zero-touch: total pinned 514; per-std counts pinned", () => {
+    // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
+    // → 511→514（176 档 4→7）
+    expect(bindings.length).toBe(514);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
+    expect(countFor("GB/T 176-2025")).toBe(7);
   });
 
   it("row counts per standard pinned; tech-req total 441 (406 + 三部批 35: TB 10424 ×16 + TB∕T 3275 ×19)", () => {

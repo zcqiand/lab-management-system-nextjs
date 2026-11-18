@@ -3007,8 +3007,10 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(newKeys.size).toBe(techReqs.length);
   });
 
-  it("binding surface zero-touch: total 511; rebar stds pinned 6/7/0", () => {
-    expect(bindings.length).toBe(511);
+  it("binding surface zero-touch: total 514; rebar stds pinned 6/7/0", () => {
+    // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
+    // → 511→514（rebar 档 6/7/0 不变）
+    expect(bindings.length).toBe(514);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 1499.1-2024")).toBe(6);
