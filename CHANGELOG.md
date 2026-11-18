@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- test(seeds): **账 44 护栏镜像——calc 228.1 双胞胎删 null 孪生两行（shared 同批，2026-11-18）**——
+  calc-method-formula 2b 绝对计数 63→61 / P2 域 15→13；consistency 用例 1 锚
+  IP-0087 sort4（被删普通行）→ sort16（RN-102-2 幸存行，formula 原文逐字节相同）；
+  calc-method-gate steel_tensile 公式行下限 ≥4→≥3。真红 L4 取证 → phase --to green。
 - refactor(tech-req): **三键寻址改精确行级（2026-11-18 人裁账 51：统一六后端 spring
   '' 哨兵行语义，旧族级作废）**——getTechReqDb/updateTechReqDb/deleteTechReqDb
   三键 WHERE 追加变体五列全 `''` 条件（brand/model/spec/grade/sieve），变体行不入

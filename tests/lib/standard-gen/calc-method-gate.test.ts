@@ -353,7 +353,8 @@ describe("公式面 kN 语境（批D Task 2）", () => {
         typeof r.formula === "string" &&
         r.formula,
     );
-    expect(rows.length).toBeGreaterThanOrEqual(4);
+    // 账 44（2026-11-18 人裁）：228.1 双胞胎删 null 孪生两行 → steel_tensile 公式行 4→3
+    expect(rows.length).toBeGreaterThanOrEqual(3);
     for (const r of rows) {
       expect(
         r.formula.includes("Fm * 1000"),

@@ -72,7 +72,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "公式/修约文案与定稿不一致").toEqual([]);
   });
 
-  it("用例2b：绝对计数护栏——全文件 35 行、OBJ-SP01-P2 域 15 行（键漂移防假绿）", () => {
+  it("用例2b：绝对计数护栏——全文件 61 行、OBJ-SP01-P2 域 13 行（键漂移防假绿）", () => {
     for (const [name, rows] of MIRRORS) {
       // 2026-11-13 批F：IP-0002 安定性新行（人裁收批）+1 → 20→21；
       // 2026-11-14 批G：人裁放行 --write，calc +10（ce 补锚导入）→ 21→31；
@@ -97,8 +97,11 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 0225/0223 + SP07-P13×70 同四行 + SP05-P1/P4/P5×70 拉伸粘结 IP-0296 三行，
       // 公式面 2 锚 + prose 计算面 3 锚）
       // → 52→63（P2 域计数无钉）
-      expect(rows.length, `${name} 全文件行数`).toBe(63);
-      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(15);
+      // 2026-11-18 账 44 人裁收口：228.1 双胞胎变体行删 null 报告名孪生两行
+      // （IP-0086/0087 各留 RN-102-2 行，seeds↔DB 全等面恢复，dedupe 零丢）
+      // → 63→61 / 15→13
+      expect(rows.length, `${name} 全文件行数`).toBe(61);
+      expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
   });
 

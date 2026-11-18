@@ -14,7 +14,9 @@ type Row = Record<string, unknown>;
 
 const calcMethods = loadSharedSeedRaw("inspection_calculation_methods");
 
-// 从种子取 formula 原文（parameter + sortOrder 选普通行，非机械连接重复行）。
+// 从种子取 formula 原文（parameter + sortOrder 选行）。
+// 账 44（2026-11-18 人裁）：228.1 双胞胎孪生行已删 null 报告名行——IP-0087 唯一行
+// = RN-102-2（sort 16，remark 带 JGJ 机械连接尾注），formula 原文与旧 sort=4 行逐字节相同。
 function seedFormula(parameter: string, sortOrder: number): string {
   const row = (calcMethods as Row[]).find(
     (r) => r.inspection_parameter_code === parameter && r.sort_order === sortOrder,
@@ -55,7 +57,7 @@ describe("一致性：种子公式 × REGISTRY 代码", () => {
     const dias = [25, 25, 25];
     const code = REGISTRY["steel_tensile"]!(ctx({ values: { loads, diameters: dias } }));
     // 批D 裁定① 后 Fm 键语义=kN（与 REGISTRY loads 同语境，公式内 ×1000）
-    const engine = engineStrengths(seedFormula("IP-0087", 4), [
+    const engine = engineStrengths(seedFormula("IP-0087", 16), [
       { Fm: 82.4, d: 25 },
       { Fm: 96.15, d: 25 },
       { Fm: 63.8, d: 25 },
