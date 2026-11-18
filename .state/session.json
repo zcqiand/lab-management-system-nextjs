@@ -1,16 +1,16 @@
 {
-  "current_task": "顶栏用户菜单下拉化批收官 (047c62f): 用户名改 saas UserMenu 同款下拉按钮, 登出收进菜单项, 独立登出按钮退役; e2e AC-2 两步点击同批 (e2e 仓 54d39b4)",
+  "current_task": "预览序号改版+默认卡表格化批收官 (nextjs ac43323 + shared d476590): 序号只挂参数界面段; 默认四格卡→默认卡 v2 单行表格; 双门全绿",
   "done": [
-    "user-menu.tsx 新组件: outline chip 触发器 (UserCircle2 + 用户名 + ChevronsUpDown) + DropdownMenuItem 登出; data-fn 随功能迁移 M00.F01.I01 (user-display-name) / M01.F05.I05 (登出菜单项)",
-    "app-shell 提取 handleLogout 保 JSX 单行 (满足 header-session 严格正则 /<UserMenu / 且 prettier 不折)",
-    "空串回退回归锁 (|| 链) 从 header-session 迁 user-menu.tsx 消费面; auth.dom M01.F05.I05 描述注明下拉化迁移",
-    "红→绿正门完整循环: 测试回退严格正则真红 (evidence 23:54:28) → phase --to green → 实现 → 全门绿, 未用 --force",
-    "e2e session.spec AC-2 nextjs 分支两步点击 (先 user-menu-trigger 开菜单再 user-menu-logout), react/vue 直点不变; nextjs project 2 passed",
-    "复跑全绿: nextjs EXIT=0 + e2e EXIT=0 (逐仓单跑)"
+    "批CE4 (前项): 176 化学成分三件落库 shared d8b3fe6/nextjs 46bcbcf, 挂账 53① 收口",
+    "RN-101 预览 7/14 定性: 7 参数无参数界面卡 (IP-0006/0548-0553), 补卡待人裁; 预览端无卡参数脚注在案",
+    "序号批: ReportNamePreviewModal InterfaceCard seq 可选, 样品段无序号; dom 测试换 RN-102-1 试金石 (RN-101 零样品绑定鉴别不了)",
+    "默认卡批: seed default v2 单行表格+更名, flat-card-table-form 末位追钉, 三处测试旧名同步",
+    "seed:db 重浇+seed:check clean; 双门逐仓单跑 EXIT=0; 5201 已重启待用户验证"
   ],
-  "next": "回排队列: 账 7 产线优化 / 账 48→46→45→43 扩面逐域人批; 用户浏览器硬刷新验证下拉登出后即可收工",
+  "next": "用户浏览器验证: RN 预览序号形状 + 默认卡表格形; CE5 候选=挂账 53②③ (IP-0568 人核+未立码族); 水泥 7 参数补界面卡待人裁",
   "open_questions": [
-    "账 43/45/46/48 扩面逐域人批 (推荐序 48→46→45→43)",
+    "水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡批次待人裁",
+    "CE5 (挂账 53②③) 开批待人裁",
     "saas shared L5.inventory 红 (admin-users fn-ID) 仍待人批另批"
   ],
   "dont": [
