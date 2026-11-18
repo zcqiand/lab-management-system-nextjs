@@ -41,7 +41,8 @@ const CALC_ROWS = [
     inspectionParameterCode: "IP-0001",
     testingStandardCode: "GB/T 1346-2024",
     algorithmType: "manual",
-    remark: "凝结时间人工读数",
+    // 2026-11-18 备注 md 公式面：展示面经 MarkdownRemark 渲染（行内公式实锚）
+    remark: "凝结时间人工读数；$R_m = \\frac{4000 F}{\\pi d^2}$，修约至 1 MPa",
     id: "c1",
     sortOrder: 1,
   },
@@ -124,7 +125,10 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
       expect(screen.queryByText("上限")).not.toBeInTheDocument();
       expect(screen.queryByText("下限")).not.toBeInTheDocument();
       expect(screen.queryByText("试件数量")).not.toBeInTheDocument();
-      expect(screen.getByText("凝结时间人工读数")).toBeInTheDocument();
+      // 备注 md 公式面（2026-11-18）：备注列经 MarkdownRemark 渲染——
+      // KaTeX 可见渲染面在列表单元格内出现，文字与公式并存
+      expect(screen.getByText(/凝结时间人工读数/)).toBeInTheDocument();
+      expect(document.querySelector(".katex-html")).not.toBeNull();
     },
   );
 });

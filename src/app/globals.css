@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* KaTeX 公式渲染样式（MarkdownRemark——备注 md 公式面，2026-11-18） */
+@import "katex/dist/katex.min.css";
 
 /* lab-nextjs shadcn-ui tokens（与 saas 同源）。M98 demo login 页用。 */
 

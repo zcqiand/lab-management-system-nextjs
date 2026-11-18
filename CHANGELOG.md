@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **计算方法备注 Markdown+公式渲染（2026-11-18 用户需求：「备注里面写md计算方法说明（包括公式），最好可以渲染公式格式」）**——
+  新组件 MarkdownRemark（src/components/app/markdown-remark.tsx）：
+  react-markdown@9 + remark-math@6 + rehype-katex@7 + katex@0.16（npmmirror，
+  钉版）；KaTeX CSS 走 globals.css 全局引入。消费面：计算方法列表备注列
+  （渲染接管）+ 编辑弹窗备注改 textarea（写 md 原文，placeholder 提示
+  $...$ 行内 / $$...$$ 独立块形状）。坑：remark-math 6 块公式只认多行围
+  栏形（$$ 独占行），单行 $$f=1$$ 静默当普通文本（装机实测）——组件
+  normalizeBlockMath 预归一（整行 $$...$$ 单行形→围栏形，多行围栏与行内
+  公式不受影响）。连带：TwoLevelObjectStandardTree 内嵌列表单元格 render
+  契约扩展——render 显式回 React 节点直渲不走 String() 化（历史只回字符
+  串，回节点落「[object Object]」）。TDD 正路两轮红（组件锚 5 用例
+  08:01:14 / 列表接线 08:07:21，均 L4 落 red.json 出红证据，无 --force）。
+  全门 exit 0。
+
 - feat(data-entry): **表格化批子批 2+3 收官——15 张 series 卡换表格界面（对照表人批 2026-11-18，shared 种子同批）**——
   模板四函数换表格形（card-templates.ts：weldingTensile/weldingBend/
   cementCompress/cementFlexural，config.computed 原样保留——引擎/verdict/

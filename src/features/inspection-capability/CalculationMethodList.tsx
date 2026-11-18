@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数。
 // 计算方法主键是 (inspectionObjectCode, inspectionParameterCode) 复合键而非 id：
 // PUT/DELETE 走契约复合键端点（行内含原始字段，不反解 derived id）。
+import { MarkdownRemark } from "@/components/app/markdown-remark";
 import {
   calculationMethodsCreateCalculationMethod,
   calculationMethodsDeleteCalculationMethod,
@@ -252,7 +253,13 @@ export function CalculationMethodList() {
           { key: "brand", label: "牌号", width: "w-24" },
           { key: "grade", label: "等级", width: "w-16" },
           { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
-          { key: "remark", label: "备注", width: "w-24" },
+          {
+            key: "remark",
+            label: "备注",
+            width: "w-24",
+            render: (it) =>
+              it.remark ? <MarkdownRemark text={it.remark} className="text-xs" /> : "",
+          },
         ]}
         reloadSignal={listVersion}
         selectedStandard={selectedStandard}
@@ -357,10 +364,12 @@ export function CalculationMethodList() {
             </label>
             <label className="block">
               <span className="text-xs text-gray-600">备注</span>
-              <input
+              <textarea
                 aria-label="备注"
                 value={form.remark}
+                rows={4}
                 onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（展示面渲染公式）"
                 className="mt-1 w-full border rounded px-2 py-1.5"
               />
             </label>

@@ -609,14 +609,23 @@ function SortableRow<T extends TreeListItem>({
       {columns.map((c, i) => {
         const raw = c.render ? c.render(item) : (item as Record<string, unknown>)[c.key];
         const isEmpty = raw === "" || raw === undefined || raw === null;
+        // render 显式返回 React 节点（如备注列 MarkdownRemark 公式渲染，
+        // 2026-11-18）——直渲不走 String() 化通路（历史 render 契约只回
+        // 字符串/数字，String(节点) 会落 "[object Object]"）
+        const isNode =
+          !isEmpty &&
+          typeof raw !== "string" &&
+          typeof raw !== "number" &&
+          typeof raw !== "boolean" &&
+          !Array.isArray(raw);
         const display: string = isEmpty ? "—" : String(raw);
         return (
           <span
             key={i}
             className={`${c.width} ${c.align === "right" ? "text-right" : c.align === "center" ? "text-center" : ""} truncate px-1 text-gray-700 shrink-0`}
-            title={display}
+            title={isNode ? undefined : display}
           >
-            {display}
+            {isNode ? (raw as React.ReactNode) : display}
           </span>
         );
       })}
