@@ -12,11 +12,12 @@
 
 import React from "react";
 import Link from "next/link";
-import { LogOut, Loader2, AlertCircle } from "lucide-react";
+import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarNav, useSaasApp, useBackendMenus } from "@/components/app/sidebar-nav";
 import { BackendBadge } from "@/components/app/backend-badge";
 import { TenantSwitcher } from "@/components/app/tenant-switcher";
+import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
 
 const APP_CODE = process.env.NEXT_PUBLIC_LAB_APP_CODE ?? "lab-management";
@@ -68,6 +69,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { data: menus, loading: menusLoading } = useBackendMenus();
   // 应用名来自 saas 公共应用目录（/api/v1/clients/<clientId>），不写死在客户端
   const { app } = useSaasApp();
+  // 登出回调（M01.F05.I05 语义在 user-menu.tsx 菜单项上，行为面留在此处）：
+  // 清会话 → 跳登录页。提取成具名 handler 让 JSX 保持单行（prettier 不折）。
+  const handleLogout = () => {
+    clearToken();
+    window.location.href = "/login";
+  };
 
   return (
     <div className="min-h-screen flex bg-slate-50">
@@ -94,33 +101,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <div className="ml-auto flex items-center gap-3 text-xs text-slate-500">
             {token ? (
               <>
-                {/* 登录用户显示名（M00.F01.I01，/api/auth/me hydrate）；
-                    chip 化：背景+圆角+内边距，与租户 chip/登出按钮同观感
-                    （2026-11-18 用户裁定「要有背景，要有边距」） */}
-                <span
-                  className="rounded-md border bg-slate-50 px-2.5 py-1.5 font-medium text-slate-900"
-                  data-testid="user-display-name"
-                  data-fn="M00.F01.I01"
-                >
-                  {/* || 而非 ??：saas 无显示名 → aspnetcore 落地 displayName=""，
-                      ?? 对空串不回退 → 顶栏空白（2026-09-23 回归锁 header-session.dom） */}
-                  {user?.displayName || user?.username || "…"}
-                </span>
                 {/* 租户切换（M00.F02.I01） */}
                 <TenantSwitcher />
-                <Button
-                  variant="outline"
-                  size="sm"
-                  data-fn="M01.F05.I05"
-                  data-testid="logout-button"
-                  onClick={() => {
-                    clearToken();
-                    window.location.href = "/login";
-                  }}
-                >
-                  <LogOut className="h-4 w-4 mr-1" />
-                  登出
-                </Button>
+                {/* 用户下拉菜单（2026-11-18 用户裁定：用户名改下拉按钮，登出收进菜单；
+                    M00.F01.I01 / M01.F05.I05 锚随功能迁 user-menu.tsx） */}
+                <UserMenu user={user} onLogout={handleLogout} />
               </>
             ) : (
               <Button variant="outline" size="sm" asChild>

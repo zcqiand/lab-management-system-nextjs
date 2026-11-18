@@ -127,14 +127,14 @@ describe("M01.F04/F05 认证管理集成层", () => {
   // ─────── F05.I05 登出 ───────
   fnTest(
     ["M01.F05.I05"],
-    "POST /api/auth/logout 返回 204；登出按钮 data-fn=M01.F05.I05",
+    "POST /api/auth/logout 返回 204；登出菜单项 data-fn=M01.F05.I05（2026-11-18 下拉化迁移）",
     async () => {
       const res = await logoutPOST();
       expect(res.status).toBe(204);
       const fs = await import("node:fs");
       const path = await import("node:path");
       const src = fs.readFileSync(
-        path.resolve(process.cwd(), "src/components/app/app-shell.tsx"),
+        path.resolve(process.cwd(), "src/components/app/user-menu.tsx"),
         "utf8",
       );
       expect(src).toMatch(/data-fn="M01\.F05\.I05"/);

@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(ui): **顶栏用户菜单下拉化（2026-11-18 用户裁定）**——用户名裸文本/chip 改
+  saas UserMenu 同款下拉按钮（UserCircle2 图标 + 用户名 + ChevronsUpDown，outline
+  chip 触发器），登出收进菜单项，独立登出按钮退役。新组件
+  src/components/app/user-menu.tsx；data-fn 随功能迁移：M00.F01.I01（user-display-name，
+  原 app-shell span 锚随迁）、M01.F05.I05（登出菜单项，原独立按钮锚随迁）。
+  空串回退回归锁（|| 链）同步迁 user-menu.tsx。e2e session.spec AC-2 同批改：
+  nextjs 分支先点 user-menu-trigger 开菜单再点 user-menu-logout（react/vue 独立
+  按钮直点不变）。红-first：header-session 测试严格正则真红（evidence 23:54:28）
+  → --to green → 实现 handleLogout 提取保 JSX 单行。全门 EXIT=0 + e2e session
+  nextjs project 2 passed。
 - feat(ui): **computed 单行显示并入技术要求同一行 + 独立显示行同款灰底（2026-11-18 用户裁定两则）**——
   ① 底部技术要求下拉在位时，computed 单行显示（如「抗压强度 (MPa)：—」）并入下拉
   同一排（SchemaForm 内 computed 产物两路分流：inline 单行/ block 其余）；② 独立成行的
