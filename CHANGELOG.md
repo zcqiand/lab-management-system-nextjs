@@ -4,7 +4,19 @@
 
 ## [Unreleased]
 
-- feat(seeds): **批21372——GB/T 21372-2024 硅酸盐水泥熟料 tech-req 首入库（③语料 57 部产线首部）**——
+- feat(seeds): **批R4——GB/T 18046-2017 粒化高炉矿渣粉 tech-req 首入库（③语料产线第 4 部）**——
+  shared inspection_technical_requirements.json +5 行（473→478）：表1 全级别单值行——流动度比
+  IP-0222 ≥95 % / 含水量 IP-0565 ≤1.0 %（表值「\1.0」≤ OCR 破损归一）/
+  三氧化硫 IP-0008 ≤4.0 % / 烧失量 IP-0218 ≤1.0 %（前言双证 3.0→1.0 升版注记）/ 放射性
+  IP-0062 IRa·Iγ ≤1.0（string/expression 合一单行，照 GB 175-2023 族形，语料「I」按 GB 6566
+  归一 Iγ）；8 键哨兵全 ''。抽取端锚纪律：禁 clause_id 直取——表行全串文本双证，5 HIGH
+  0 MED 0 LOW。定性不导挂账 64（比表面积/活性指数 per-grade 错位、无码面、氯离子 OCR 反转、
+  calc 候选面）。sync 清单：消费仓零同步（shared 唯一源，tech-req 面消费仓零同步先例）。
+  验证链：dry-run acceptedNew=5 → --write → 守卫 slag-18046-techreq.test.ts 8 it（红证据
+  22:03:42 stash 取证）→ seed:db --reset + seed:check clean → DB 探针 → 旧钉改钉（473→478，
+  红证据 22:05:00）→ seeds 129/129 → 双门全绿。
+
+- feat(seeds): **批21372——GB/T 21372-2024 硅酸盐水泥熟料 tech-req 批护栏+旧钉改钉（③语料 57 部产线首部）**——
   shared 种子 +3 行（470→473）：5.2.1.1 凝结时间 IP-0550 ≥45 min / IP-0551 ≤390 min +
   5.2.1.2 沸煮安定性 IP-0002 eq/string「合格」。守卫 tests/seeds/clinker-21372-techreq.test.ts
   6 it 逐值钉死 3 行形状（红证据 20:51:06 levels=[L4]，shared 种子 stash 取证正门消费）；

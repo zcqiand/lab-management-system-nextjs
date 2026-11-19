@@ -1,22 +1,20 @@
 {
-  "current_task": "批21372（GB/T 21372-2024 tech-req 首入库）收官：守卫 clinker-21372-techreq.test.ts 6 it（红证据 20:51:06 stash 取证）→ 旧钉随批改钉 3 处（tech-req 总数 470→473，红证据 20:56:42）→ seeds 121/121 → seed:db --reset+seed:check clean → DB 探针 3 行实值全对 → 双门全绿——本提交",
+  "current_task": "批R4（GB/T 18046-2017 矿渣粉 tech-req 首入库）nextjs 侧收官",
   "done": [
-    "守卫 tests/seeds/clinker-21372-techreq.test.ts 6 it：恰 3 行钉死+三行逐值形状+8 键唯一+同源 source_hash",
-    "旧钉 3 处：rebar-surface-import total 钉 473/-60 + 零触碰跳过面 + 零漂移滤出面；cement-surface-import total 钉 + countFor 21372=3",
-    "抽取端 _work/import-21372-techreq.py（3 HIGH 0 MED 0 LOW）+ candidates + 人核报告（过程件在 _work，不入库）",
-    "CHANGELOG [Unreleased] 批21372 entry"
+    "守卫 tests/seeds/slag-18046-techreq.test.ts 8 it：恰 5 行钉死+逐值形状+8 键唯一+同源 source_hash（红证据 22:03:42）",
+    "旧钉改钉：cement-surface-import 473→478+countFor 18046=5；rebar-surface-import 478/-65+18046 跳过面+零漂移滤出面（红证据 22:05:00）",
+    "seed:db --reset + seed:check clean → DB 探针 5 行实值全对、total 478",
+    "双门全绿；CHANGELOG [Unreleased] 批R4 entry 落档"
   ],
-  "next": "suite 仓提交 gitlink+HISTORY（已改好待提交）；队列下一项：③语料 57 部产线下一部（余 56 部照逐部三分法定性推进）；挂账 61/60②/JC/T 600 迁移欠条须人批另批",
+  "next": "③语料产线队列下一部：随 shared 选部后在本仓走抽取端+机械门+守卫链（_work/import-<rN>-techreq.py 照 import-r4 同形）",
   "open_questions": [
-    "挂账 61（21372 阻塞面）须人批",
-    "挂账 60② REGISTRY 粉煤灰 variant 须人批另批",
-    "django/RN 线用户明确搁置"
+    "挂账 61/62/63/64、60②、JC/T 600 迁移欠条——均人批另批"
   ],
   "dont": [
-    "gate.py -p 单值: 多仓必须逐仓单跑",
-    "phase lock 证据门只认 L3/L4 红——L2 red 不落 red.json；改旧测试钉入红后 seed 数据先行落库场景走 shared stash 取证流程（批R3/批21372 两用先例）",
-    "复合 Bash 命令串含 scripts/ 字面量触发 pre_bash_guard 误报——拆单命令跑",
-    "session.json 用 Write 工具（免 cwd 误写）"
+    "守卫/护栏入仓前过 L1/L3 门（185492c 先例）",
+    "表值 OCR 反转不可靠值禁机补（18046 氯离子 90°0）",
+    "L4 假红指纹「Failed to start forks worker」=负载假红，隔离复跑定性",
+    "种子守卫红证据：shared stash seeds → gate --only L4 → pop → phase.py --to green"
   ],
-  "last_gate_passed_at": "2026-11-19T21:00:00"
+  "last_gate_passed_at": "2026-11-19T22:30:00+08:00"
 }

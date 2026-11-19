@@ -1482,8 +1482,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 473 (441 + CE7 29 + 批21372 3: 5.2.1.1×2 + 5.2.1.2×1)", () => {
-    expect(techReqs.length).toBe(473);
+  it("row counts per standard pinned; tech-req total 478 (441 + CE7 29 + 批21372 3 + 批R4 18046×5: 表1 全级别单值行)", () => {
+    expect(techReqs.length).toBe(478);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
@@ -1505,6 +1505,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("TB 10424-2018")).toBe(15);
     expect(countFor("TB∕T 3275-2018")).toBe(20); // 全角 U+2215 码形对齐字典与挂链
     expect(countFor("GB/T 21372-2024")).toBe(3); // 批21372: 5.2.1.1 凝结×2 + 5.2.1.2 安定性×1（新标首入库）
+    expect(countFor("GB/T 18046-2017")).toBe(5); // 批R4: 表1 全级别单值行×5（新标首入库）
   });
 
   it("zero-drift anchors: existing rows deep-equal pre-batch snapshots", () => {
