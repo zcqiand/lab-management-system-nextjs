@@ -98,3 +98,86 @@ describe("平铺卡表格化（2026-11-18 表格化批种子护栏）", () => {
     expect(cols[1]!.label).toBe("检验结果");
   });
 });
+
+// 批60① 补卡（2026-11-19）：粉煤灰 8 参数（IP-0549/0219/0221/0565/0568/0403/0074/0637，
+// 1596 判定核验收层2 缺口——零卡走 GenericParamCard 回退无判定路径）+ 水泥 7 参数
+// （IP-0006/0548/0550/0551/0552/0553/0638，含批54 新码标准稠度用水量）并批。
+// 形状=cement-so3 表格卡先例：rows=1 + 技术要求(req_select)/检验结果(unit)(input) 两列；
+// 公式转录统一挂账（manual 面，表达式转 formula 另批照挂账 58 办）。
+const BATCH60: Array<[string, string, string, string]> = [
+  // [interface code, 卡名, 表 label, 检验结果单位]
+  ["cement-mgo", "氧化镁含量", "氧化镁含量测定", "%"],
+  ["cement-fineness-surface", "细度（比表面积）", "比表面积测定", "m²/kg"],
+  ["cement-initial-set", "凝结时间（初凝）", "初凝时间测定", "min"],
+  ["cement-final-set", "凝结时间（终凝）", "终凝时间测定", "min"],
+  ["cement-soundness-boil", "安定性（沸煮法）", "安定性（沸煮法）测定", "mm"],
+  ["cement-soundness-autoclave", "安定性（压蒸法）", "安定性（压蒸法）测定", "%"],
+  ["cement-water-requirement", "标准稠度用水量", "标准稠度用水量测定", "%"],
+  ["flyash-fineness", "细度（45μm 筛孔筛余）", "细度（45μm 筛余）测定", "%"],
+  ["flyash-water-requirement-ratio", "需水量比", "需水量比测定", "%"],
+  ["flyash-activity-index", "活性指数", "活性指数测定", "%"],
+  ["flyash-moisture-content", "含水量", "含水量测定", "%"],
+  [
+    "flyash-total-silica-alumina-iron",
+    "二氧化硅、三氧化二铝和三氧化二铁总质量分数",
+    "总质量分数测定",
+    "%",
+  ],
+  ["flyash-free-calcium-oxide", "游离氧化钙含量", "游离氧化钙含量测定", "%"],
+  ["flyash-density", "密度", "密度测定", "kg/m³"],
+  ["flyash-calcium-sulfite-hemihydrate", "半水亚硫酸钙含量", "半水亚硫酸钙含量测定", "%"],
+];
+
+// param ↔ interface 对应（link 种子钉）
+const BATCH60_LINKS: Array<[string, string]> = [
+  ["IP-0006", "cement-mgo"],
+  ["IP-0548", "cement-fineness-surface"],
+  ["IP-0550", "cement-initial-set"],
+  ["IP-0551", "cement-final-set"],
+  ["IP-0552", "cement-soundness-boil"],
+  ["IP-0553", "cement-soundness-autoclave"],
+  ["IP-0638", "cement-water-requirement"],
+  ["IP-0549", "flyash-fineness"],
+  ["IP-0219", "flyash-water-requirement-ratio"],
+  ["IP-0221", "flyash-activity-index"],
+  ["IP-0565", "flyash-moisture-content"],
+  ["IP-0568", "flyash-total-silica-alumina-iron"],
+  ["IP-0403", "flyash-free-calcium-oxide"],
+  ["IP-0074", "flyash-density"],
+  ["IP-0637", "flyash-calcium-sulfite-hemihydrate"],
+];
+
+describe("批60① 补卡 15 参数（表格卡先例形状 + 挂链）", () => {
+  it("15 卡 v1：table rows=1 + 技术要求(req_select)/检验结果(unit)(input) 两列（单位逐卡钉）", () => {
+    for (const [code, name, tableLabel, unit] of BATCH60) {
+      const i = byCode(code);
+      expect(i, `${code} 卡缺失`).toBeDefined();
+      expect(i.name, code).toBe(name);
+      expect(i.version, code).toBe(1);
+      const table = i.config.fields[0] as Record<string, unknown>;
+      expect(table.type, code).toBe("table");
+      expect(table.rows, code).toBe(1);
+      expect(table.label, code).toBe(tableLabel);
+      expect(table.showLabel, code).toBe(false);
+      const cols = table.columns as Col[];
+      expect(
+        cols.map((c) => c.mode),
+        code,
+      ).toEqual(["req_select", "input"]);
+      expect(cols[0]!.label, code).toBe("技术要求");
+      expect(cols[1]!.label, code).toBe(`检验结果 (${unit})`);
+    }
+  });
+
+  it("15 link：param→interface 一一对应且双端存在（append 前必红）", () => {
+    const links = readSeed("inspection_param_interface_links.json") as Array<
+      Record<string, unknown>
+    >;
+    for (const [param, iface] of BATCH60_LINKS) {
+      const hits = links.filter(
+        (l) => l.inspection_parameter_code === param && l.param_interface_code === iface,
+      );
+      expect(hits.length, `${param}→${iface} link 缺失`).toBe(1);
+    }
+  });
+});

@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- feat(seeds): **批60①——粉煤灰 8 + 水泥 7 参数界面补卡守卫（账 60①，2026-11-19 人批队列）**——
+  flat-card-table-form.test.ts 批60① describe 2 it：15 卡 v1 形状钉（table rows=1 +
+  req_select/input 两列，单位逐卡钉——%/m²/kg/min/mm/kg/m³）+ 15 link 一一对应零悬挂钉。
+  shared 种子随批 39→54 卡 / 36→51 link（形状=cement-so3 表格卡先例，公式面统一
+  manual+挂账）。1596 判定核验收层2 缺口（粉煤灰 8 参数零卡 GenericParamCard 回退）
+  关闭。验证链：守卫红（红证据 19:29:16 levels=[L4]）→ 出红 → 生成器幂等落库 →
+  seeds 组 105/105 → seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
+
 - feat(data-entry): **批57——技术要求选择器维度注记 + spec 字典粉煤灰二值供货（账 57①②）**——
   ①UI：requirementOptionLabel helper（requirement.ts）=requirementLabel+model/grade/spec
   维度注记（「（Ⅱ·拌制砂浆和混凝土用）」形，· 连接）——DynamicFormRenderer 三处选择器
