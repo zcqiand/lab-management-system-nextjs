@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- test(seeds): **批CE5 守卫随批——176 化学分析 16 新码形状+挂链+junction 钉值（挂账 53③ 人批）**——
+  cement-surface-import.test.ts：字典总数 619→635（594+2+23+16）、挂链 514→530
+  （176 档 7→23）、新增 CE5 describe 六用例（16 码 name/unit/method_text 钉值、
+  唯一性、11 键形状锚 IP-0597、sort_order==code 数字 621..636 哨兵 637、
+  176×16 挂链各恰一次、P1×16 junction RESTRICTED）；rebar-surface-import.test.ts：
+  总数 619→635（sort_order 全字典零例外口径同步 635）、挂链 514→530（rebar 档
+  6/7/0 不变）。red-first：守卫先行 10 用例断言真红（evidence 11:02:39）→
+  shared 种子三面落库（shared 同批提交）→ 守卫 39/39 绿、全量 992 过、双门全绿。
+
 - feat(ui): **参数界面作用域两则（2026-11-19 用户裁定，各带截图）**——
   ①「增加检测标准，报告名称」：编辑参数界面弹窗「关联检测参数」页签添加行增
   检测标准/报告名称两个作用域选择器（AssociationManager ExtraField 扩展

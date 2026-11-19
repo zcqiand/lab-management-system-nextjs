@@ -1,5 +1,5 @@
 // 钢筋组导面批护栏（2026-11-16）——Task 1：字典 23 新码。
-// 封 IP-0598~IP-0620 的形状与唯一性，外加字典总数 619 钉死（596 + 23）。
+// 封 IP-0598~IP-0620 的形状与唯一性，外加字典总数 635 钉死（596 + 23 + 16 ce5）。
 // 先红后绿：shared 字典 append 之前本文件必红。
 // 行形状逐键对齐 IP-0596/0597 既有 11 键形状（无 domain 键，域过滤在 CLI --domain 层）；
 // sort_order 全字典零例外口径 = code 数字（IP-0598→598 … IP-0620→620，fix round 1 对齐）。
@@ -48,8 +48,8 @@ const NEW_CODES: Array<[string, string, string | null]> = [
 ];
 
 describe("rebar surface import T1: new dictionary codes", () => {
-  it("dictionary total pinned at 619 (596 + 23 rebar codes)", () => {
-    expect(params.length).toBe(619);
+  it("dictionary total pinned at 635 (596 + 23 rebar + 16 ce5 codes)", () => {
+    expect(params.length).toBe(635);
   });
 
   it("each of the 23 new codes present with pinned name/unit", () => {
@@ -106,7 +106,7 @@ describe("rebar surface import T1: new dictionary codes", () => {
     expect(expected).toBe(621); // 598 + 23 终值哨兵
   });
 
-  it("dictionary-wide invariant: sort_order == code number for all 619 rows", () => {
+  it("dictionary-wide invariant: sort_order == code number for all 635 rows", () => {
     for (const r of params) {
       const n = Number.parseInt((r.code as string).split("-")[1]!, 10);
       expect(r.sort_order, `${r.code} sort_order == code number`).toBe(n);
@@ -3007,10 +3007,12 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(newKeys.size).toBe(techReqs.length);
   });
 
-  it("binding surface zero-touch: total 514; rebar stds pinned 6/7/0", () => {
+  it("binding surface zero-touch: total 530; rebar stds pinned 6/7/0", () => {
     // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
     // → 511→514（rebar 档 6/7/0 不变）
-    expect(bindings.length).toBe(514);
+    // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
+    // → 514→530（rebar 档 6/7/0 不变）
+    expect(bindings.length).toBe(530);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 1499.1-2024")).toBe(6);

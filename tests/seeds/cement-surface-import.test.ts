@@ -1,6 +1,6 @@
 // 水泥组三部标准导面批护栏（2026-11-16）。
 // T1：封两新字典码的形状与唯一性——IP-0596 水溶性铬（Ⅵ）/ IP-0597 白度，
-//     外加字典总数 619 钉死（594 + 2 cement + 23 rebar）。先红后绿：shared 字典 append 之前必红。
+//     外加字典总数 635 钉死（594 + 2 cement + 23 rebar + 16 ce5）。先红后绿：shared 字典 append 之前必红。
 // T3：终态护栏——①76 新行逐值关键面（真源 _work/surface/cement-terminal-values.md
 //     基准 + Task 2 candidates，fixture 钉死）②175 在库搭车面终态（人看闸裁决
 //     2026-11-16：氯离子 model 改空+品种注记；5 行 clause/page 补挂；D5 裁值
@@ -30,6 +30,9 @@ const techReqs = sharedSeeds("inspection_technical_requirements.json") as Array<
 const bindings = sharedSeeds("inspection_standard_parameters.json") as Array<
   Record<string, unknown>
 >;
+const objParams = sharedSeeds("inspection_object_parameters.json") as Array<
+  Record<string, unknown>
+>;
 
 describe("cement surface import T1: new dictionary codes", () => {
   it("IP-0596 水溶性铬（Ⅵ） present with unit mg/kg", () => {
@@ -46,8 +49,8 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 619 (594 + 2 cement + 23 rebar surface-import codes)", () => {
-    expect(params.length).toBe(619);
+  it("dictionary total pinned at 635 (594 + 2 cement + 23 rebar + 16 ce5 surface-import codes)", () => {
+    expect(params.length).toBe(635);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1460,16 +1463,18 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     }
   });
 
-  it("binding surface zero-touch: total pinned 514; per-std counts pinned", () => {
+  it("binding surface zero-touch: total pinned 530; per-std counts pinned", () => {
     // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
     // → 511→514（176 档 4→7）
-    expect(bindings.length).toBe(514);
+    // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
+    // → 514→530（176 档 7→23）
+    expect(bindings.length).toBe(530);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
-    expect(countFor("GB/T 176-2025")).toBe(7);
+    expect(countFor("GB/T 176-2025")).toBe(23);
   });
 
   it("row counts per standard pinned; tech-req total 441 (406 + 三部批 35: TB 10424 ×16 + TB∕T 3275 ×19)", () => {
@@ -1672,5 +1677,101 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
       created_at: "2026-11-15T07:52:40.205Z",
       updated_at: "2026-11-15T07:52:40.205Z",
     });
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 批CE5（2026-11-19，挂账 53②③ 人批）：176 化学分析未立码 16 参数族立码。
+// ② IP-0568 定性不导 176（语义错配，真源=GB/T 1596 粉煤灰）——零种子改动，
+//   转账 1596 链批（HISTORY 挂账新条）。
+// ③ 16 码 = GB/T 176-2025 式(33)-(53) 结果参数族（基准法+代用法合成面），
+//   IP-0621~0636 连号，sort_order == code 数字（全字典零例外口径）。
+//   calc 公式转录不在本批（挂账 1 长CJK坏写防线，另批）。
+//   XRF 熔片族 式(81)-(92) 定性工具面不导（同批CE3 试剂标定逻辑）。
+// ---------------------------------------------------------------------------
+const CE5_CODES: Array<[string, string, string]> = [
+  ["IP-0621", "二氧化硅含量", "%"],
+  ["IP-0622", "三氧化二铁含量", "%"],
+  ["IP-0623", "三氧化二铝含量", "%"],
+  ["IP-0624", "氧化钙含量", "%"],
+  ["IP-0625", "二氧化钛含量", "%"],
+  ["IP-0626", "氧化钾含量", "%"],
+  ["IP-0627", "氧化钠含量", "%"],
+  ["IP-0628", "硫化物硫含量", "%"],
+  ["IP-0629", "一氧化锰含量", "%"],
+  ["IP-0630", "五氧化二磷含量", "%"],
+  ["IP-0631", "二氧化碳含量", "%"],
+  ["IP-0632", "氧化锌含量", "%"],
+  ["IP-0633", "氟离子含量", "%"],
+  ["IP-0634", "水溶性氧化钾含量", "%"],
+  ["IP-0635", "水溶性氧化钠含量", "%"],
+  ["IP-0636", "水溶性碱含量", "%"],
+];
+
+describe("cement surface import CE5: 176 chemical analysis 16 new codes", () => {
+  it("each of the 16 new codes present with pinned name/unit/method_text", () => {
+    expect(CE5_CODES.length).toBe(16);
+    for (const [code, name, unit] of CE5_CODES) {
+      const row = params.find((r) => r.code === code);
+      expect(row, `${code} missing from dictionary`).toBeDefined();
+      expect(row!.name, `${code} name`).toBe(name);
+      expect(row!.unit, `${code} unit`).toBe(unit);
+      expect(row!.method_text, `${code} method_text`).toBe("见对应标准条款");
+      expect(row!.source_type, `${code} source_type`).toBe("official");
+    }
+  });
+
+  it("new codes appear exactly once; all codes unique across dictionary", () => {
+    for (const [code] of CE5_CODES) {
+      const hits = params.filter((r) => r.code === code);
+      expect(hits.length, `${code} must appear exactly once`).toBe(1);
+    }
+    const allCodes = params.map((r) => r.code as string);
+    expect(new Set(allCodes).size).toBe(allCodes.length);
+  });
+
+  it("new rows key-aligned to existing 11-key row shape (IP-0597 anchor)", () => {
+    const anchorKeys = Object.keys(params.find((r) => r.code === "IP-0597")!).sort();
+    for (const [code] of CE5_CODES) {
+      const row = params.find((r) => r.code === code);
+      expect(row, `${code} row missing`).toBeDefined();
+      expect(Object.keys(row!).sort(), `${code} key shape`).toEqual(anchorKeys);
+    }
+  });
+
+  it("new rows sort_order == code number (621..636), numeric, contiguous", () => {
+    let expected = 621;
+    for (const [code] of CE5_CODES) {
+      const row = params.find((r) => r.code === code)!;
+      expect(row.sort_order, `${code} sort_order`).toBe(expected);
+      expect(typeof row.sort_order, `${code} sort_order numeric`).toBe("number");
+      expected += 1;
+    }
+    expect(expected).toBe(637); // 621 + 16 终值哨兵
+  });
+
+  it("std-param junction: GB/T 176-2025 × each of the 16 codes exactly once", () => {
+    for (const [code] of CE5_CODES) {
+      const hits = bindings.filter(
+        (b) =>
+          b.inspection_standard_code === "GB/T 176-2025" &&
+          b.inspection_parameter_code === code,
+      );
+      expect(hits.length, `${code} 176 link`).toBe(1);
+    }
+  });
+
+  it("obj-param junction: OBJ-SP01-P1 × each of the 16 codes RESTRICTED", () => {
+    // GB 175-2023 限值面不涉化学成分族（除已码 MgO/SO3/氯/碱/烧失量）——
+    // 全 16 码同 IP-0006/0007/0008/0385 档 RESTRICTED。
+    for (const [code] of CE5_CODES) {
+      const hits = objParams.filter(
+        (r) =>
+          r.inspection_object_code === "OBJ-SP01-P1" &&
+          r.inspection_parameter_code === code,
+      );
+      expect(hits.length, `${code} P1 junction`).toBe(1);
+      expect(hits[0]!.qualification_level, `${code} level`).toBe("RESTRICTED");
+    }
   });
 });
