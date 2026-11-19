@@ -1,25 +1,24 @@
 {
-  "current_task": "预览序号改版+默认卡表格化批收官 (nextjs ac43323 + shared d476590): 序号只挂参数界面段; 默认四格卡→默认卡 v2 单行表格; 双门全绿",
+  "current_task": "批CE5 收官 (shared 1c83db1 / nextjs 478d153): 176 化学分析未立码 16 参数族立码（挂账 53②③ 人批三裁定全推荐项）——字典 IP-0621~0636 + 176 挂链档 7→23 + P1 junction RESTRICTED×16；守卫先行真红 evidence 11:02:39 正门无 force；全量 992 过 seed:check clean DB 探针全中双门全绿",
   "done": [
-    "批CE4 (前项): 176 化学成分三件落库 shared d8b3fe6/nextjs 46bcbcf, 挂账 53① 收口",
-    "RN-101 预览 7/14 定性: 7 参数无参数界面卡 (IP-0006/0548-0553), 补卡待人裁; 预览端无卡参数脚注在案",
-    "序号批: ReportNamePreviewModal InterfaceCard seq 可选, 样品段无序号; dom 测试换 RN-102-1 试金石 (RN-101 零样品绑定鉴别不了)",
-    "默认卡批: seed default v2 单行表格+更名, flat-card-table-form 末位追钉, 三处测试旧名同步",
-    "seed:db 重浇+seed:check clean; 双门逐仓单跑 EXIT=0; 5201 已重启待用户验证"
+    "人批三裁定（AskUserQuestion）：② IP-0568 不导 176 转账 1596 链批（新挂账 55）；③ 16 码全立（字典+挂链+junction，calc 另批归账 1）；XRF 熔片族式(81)-(92) 工具面不导",
+    "守卫钉值先行取真红（cement/rebar 10 用例断言红，red.json 11:02:39）→ phase --to green → shared 种子三面落库（Edit 正门直插+python repr 回验 635/530/897）→ 守卫 39/39 绿+全量 992 过",
+    "seed:db --reset 重浇 + seed:check clean + DB 探针 16/16/16 全中；双门逐仓单跑全绿；CHANGELOG×2；HISTORY 账 53 收口+挂账 55 新条+批CE5 执行史"
   ],
-  "next": "用户浏览器验证: RN 预览序号形状 + 默认卡表格形; CE5 候选=挂账 53②③ (IP-0568 人核+未立码族); 水泥 7 参数补界面卡待人裁",
+  "next": "CE 后续候选：账 54（1346 标准稠度用水量立码+初终凝分列口径）待人裁；水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡待人裁；16 新码 calc 公式转录（账 1，30+ 式长CJK坏写防线专门批次）；挂账 55（GB/T 1596 粉煤灰链批，开批前置=语料在库性查）待人裁立项；CE 后续未导面（24/25/26/27/28/33 等）",
   "open_questions": [
-    "水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡批次待人裁",
-    "CE5 (挂账 53②③) 开批待人裁",
+    "账 54：1346 标准稠度用水量立码 + 初凝/终凝分列码口径",
+    "水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡批次",
+    "挂账 55：1596 粉煤灰链批立项（IP-0568 转账归宿）",
+    "16 新码 calc 公式转录批（账 1 防线）",
     "saas shared L5.inventory 红 (admin-users fn-ID) 仍待人批另批"
   ],
   "dont": [
-    "gate.py -p 单值: 多仓必须逐仓单跑, 重复 -p 只跑最后一仓",
-    "green 期修旧测试会死锁 (无法自产红证据): 测试回退到对当前实现真失败的严格断言取新红 → --to green → 实现侧真实调整转绿",
-    "JSX 多属性会被 prettier 强制折行——测试正则耦合格式时提取 handler 变量保单行, 别放宽测试正则 (放宽即绿无红证据卡红区)",
+    "gate.py -p 单值: 多仓必须逐仓单跑",
+    "python -c 一行式校验里 code 格式串连错三次（IP-{n}→IP-621 缺前导零）——IP 码恒 4 位 %04d，写校验先 repr 单行试",
+    "Edit 大 JSON append 时把别的守卫片段误粘进 new_string（本批 cement 文件 rebar it 头误粘+修复）——new_string 结尾只放目标插入内容，写完即 grep 断言结构",
     "陈旧 dev server 伪影: 改完组件验 UI 前先重启 5201 (taskkill /T) 再 npm run dev",
-    "saas 原始菜单 payload 字段=title (lab 快照=label), 跨面探针两字段都认",
-    "L4 假红先隔离复跑定性, 禁顺手修"
+    "L4 假红先隔离复跑定性, 禁顺手修; vitest 全量 40s 正常 (jsdom setup 32s)"
   ],
-  "last_gate_passed_at": "2026-11-19T00:05:00"
+  "last_gate_passed_at": "2026-11-19T11:20:00"
 }
