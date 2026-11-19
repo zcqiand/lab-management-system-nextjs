@@ -2073,3 +2073,32 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
     expect(remark, "接线挂账注记").toContain("manual");
   });
 });
+
+describe("cement surface import 账 59: IP-0006 式(39) n2 注记修正（2026-11-19）", () => {
+  // 语料 6.11.3 式(39) 符号释义原文：「n2 全部试样溶液与所分取试样溶液的体积比，
+  // 如分取溶液体积无改变按照 n2=50 计算」（250 mL 定容/分取 5 mL 语境）。
+  // 批CE4 转录误作「无分取时 n2=1」——「无改变」误读成「无分取」且数值 50→1，
+  // 账 59 人批修正（改现行行 remark 小段，非 append-only 面）。
+  const calcRows = sharedSeeds("inspection_calculation_methods.json") as Array<
+    Record<string, unknown>
+  >;
+  const mgo = calcRows.filter(
+    (r) =>
+      r.inspection_parameter_code === "IP-0006" &&
+      r.testing_standard_code === "GB/T 176-2025",
+  );
+
+  it("IP-0006 176 行存在且式(39) 锚在（修正面不丢行）", () => {
+    expect(mgo.length).toBeGreaterThanOrEqual(1);
+    expect(String(mgo[0]!.remark)).toContain("式(39)");
+  });
+
+  it("n2 注记按语料原文：体积比 n2=50（分取体积无改变），旧误值 n2=1 归零", () => {
+    for (const r of mgo) {
+      const remark = String(r.remark);
+      expect(remark, "n2=50 语料值").toContain("n2=50");
+      expect(remark, "旧误值 n2=1 已清").not.toContain("n2=1");
+      expect(remark, "语料条件语").toContain("分取溶液体积无改变");
+    }
+  });
+});

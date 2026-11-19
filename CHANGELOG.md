@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- test(seeds): **账 59 守卫随批——IP-0006 式(39) n2 注记修正钉（2026-11-19）**——
+  cement-surface-import.test.ts 账 59 describe 2 用例：IP-0006 176 行存在+式(39) 锚在
+  （修正面不丢行）、n2 注记按语料原文（n2=50 在/旧误值 n2=1 归零/「分取溶液体积无
+  改变」条件语在）。守卫先红（红证据 18:35:55）→ 同步 shared：IP-0006 remark
+  「（无分取时 n2=1）」→「（分取溶液体积无改变时按 n2=50 计算，如 250 mL 定容
+  分取 5 mL）」→ 330/330 → seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
+
 - test(data-entry): **1596 判定核验收——tech-req 29 行 × autoVerdict 边界判定（CE6/CE7 Step 8 层1 消费，2026-11-19）**——
   fly-ash-1596-verdict.test.ts 4 用例：29 行导出面钉（全 verified+automatic、
   comparison∈{≥,≤} 判定值非空=autoVerdict 可判 100%）、逐行边界判定（≤ 行 max
