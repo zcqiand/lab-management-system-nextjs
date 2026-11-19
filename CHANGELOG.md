@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- test(seeds): **批CE6 守卫随批——1596 链面批钉值（挂账 55 人批四裁定全推荐项）**——
+  cement-surface-import.test.ts：字典 635→636、挂链 530→537（1596 档 8→15）
+  + CE6 describe 三用例（IP-0637 半水亚硫酸钙形状钉值 method_text「按 GB/T 5484」/
+  1596×7 码挂链各恰一次+档 15 哨兵/P7×5 新码 QUALIFIED + IP-0008/IP-0221
+  先行存在 append-only 断言）；rebar-surface-import.test.ts：635→636（sort_order
+  全字典零例外口径）、530→537（rebar 档不变）。red-first：守卫先行 7 用例断言
+  真红（evidence 13:15:33）→ shared 种子三面落库（shared 同批提交）→ 全量
+  995 过、双门全绿（L1 prettier 折行追平一轮）。
+
 - test(seeds): **批CE5 守卫随批——176 化学分析 16 新码形状+挂链+junction 钉值（挂账 53③ 人批）**——
   cement-surface-import.test.ts：字典总数 619→635（594+2+23+16）、挂链 514→530
   （176 档 7→23）、新增 CE5 describe 六用例（16 码 name/unit/method_text 钉值、

@@ -1,6 +1,6 @@
 // 水泥组三部标准导面批护栏（2026-11-16）。
 // T1：封两新字典码的形状与唯一性——IP-0596 水溶性铬（Ⅵ）/ IP-0597 白度，
-//     外加字典总数 635 钉死（594 + 2 cement + 23 rebar + 16 ce5）。先红后绿：shared 字典 append 之前必红。
+//     外加字典总数 636 钉死（594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6）。先红后绿：shared 字典 append 之前必红。
 // T3：终态护栏——①76 新行逐值关键面（真源 _work/surface/cement-terminal-values.md
 //     基准 + Task 2 candidates，fixture 钉死）②175 在库搭车面终态（人看闸裁决
 //     2026-11-16：氯离子 model 改空+品种注记；5 行 clause/page 补挂；D5 裁值
@@ -49,8 +49,8 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 635 (594 + 2 cement + 23 rebar + 16 ce5 surface-import codes)", () => {
-    expect(params.length).toBe(635);
+  it("dictionary total pinned at 636 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 surface-import codes)", () => {
+    expect(params.length).toBe(636);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1463,12 +1463,14 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     }
   });
 
-  it("binding surface zero-touch: total pinned 530; per-std counts pinned", () => {
+  it("binding surface zero-touch: total pinned 537; per-std counts pinned", () => {
     // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
     // → 511→514（176 档 4→7）
     // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
     // → 514→530（176 档 7→23）
-    expect(bindings.length).toBe(530);
+    // 2026-11-19 批CE6：挂链 +7（GB/T 1596-2017 × IP-0568/0008/0403/0565/0549/0221/0637，挂账 55 人批）
+    // → 530→537（1596 档 8→15）
+    expect(bindings.length).toBe(537);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
@@ -1772,6 +1774,69 @@ describe("cement surface import CE5: 176 chemical analysis 16 new codes", () => 
       );
       expect(hits.length, `${code} P1 junction`).toBe(1);
       expect(hits[0]!.qualification_level, `${code} level`).toBe("RESTRICTED");
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------
+// 批CE6（2026-11-19，挂账 55 人批四裁定全推荐项）：GB/T 1596-2017 粉煤灰链面批。
+// IP-0568「总量」真源=表1（续）/表2 限值行（F≥70.0/C≥50.0），试验方法 7.3 指回
+// GB/T 176（三组分各自测定后相加——CE5 新码 IP-0621/0622/0623 即三输入，calc 合成
+// 行归账 1 另批）。范围：字典 +1（IP-0637 半水亚硫酸钙，方法=GB/T 5484 库外标）；
+// 1596 std-param 挂链 +7（档 8→15）；OBJ-SP01-P7 junction +5（全 QUALIFIED——
+// 1596 表1/表2/6.4 均有真限值行；IP-0008/IP-0221 已有 junction 不动，append-only）。
+// tech-req 表1/表2 限值导面（F/C×I/II/III 矩阵）另批。均匀性（6.5）定性不立码
+// （以细度最大偏差表征，非独立试验参数）。
+// ---------------------------------------------------------------------------
+const CE6_LINK_CODES = [
+  "IP-0568",
+  "IP-0008",
+  "IP-0403",
+  "IP-0565",
+  "IP-0549",
+  "IP-0221",
+  "IP-0637",
+];
+
+describe("cement surface import CE6: 1596 fly-ash link surface", () => {
+  it("IP-0637 半水亚硫酸钙含量 present with pinned shape (method_text 按 GB/T 5484)", () => {
+    const row = params.find((r) => r.code === "IP-0637");
+    expect(row, "IP-0637 missing from dictionary").toBeDefined();
+    expect(row!.name).toBe("半水亚硫酸钙含量");
+    expect(row!.unit).toBe("%");
+    expect(row!.method_text).toBe("按 GB/T 5484");
+    expect(row!.sort_order).toBe(637);
+    const anchorKeys = Object.keys(params.find((r) => r.code === "IP-0597")!).sort();
+    expect(Object.keys(row!).sort()).toEqual(anchorKeys);
+  });
+
+  it("std-param junction: GB/T 1596-2017 × each of the 7 codes exactly once (档 15)", () => {
+    const links = bindings.filter((b) => b.inspection_standard_code === "GB/T 1596-2017");
+    expect(links.length).toBe(15); // 8 现行 + 7 本批
+    for (const code of CE6_LINK_CODES) {
+      const hits = links.filter((b) => b.inspection_parameter_code === code);
+      expect(hits.length, `${code} 1596 link`).toBe(1);
+    }
+  });
+
+  it("obj-param junction: OBJ-SP01-P7 × 5 new codes QUALIFIED (append-only)", () => {
+    for (const code of ["IP-0568", "IP-0403", "IP-0565", "IP-0549", "IP-0637"]) {
+      const hits = objParams.filter(
+        (r) =>
+          r.inspection_object_code === "OBJ-SP01-P7" &&
+          r.inspection_parameter_code === code,
+      );
+      expect(hits.length, `${code} P7 junction`).toBe(1);
+      expect(hits[0]!.qualification_level, `${code} level`).toBe("QUALIFIED");
+    }
+    // IP-0008/IP-0221 junction 先行存在（append-only 不动）
+    for (const code of ["IP-0008", "IP-0221"]) {
+      const hits = objParams.filter(
+        (r) =>
+          r.inspection_object_code === "OBJ-SP01-P7" &&
+          r.inspection_parameter_code === code,
+      );
+      expect(hits.length, `${code} P7 pre-existing`).toBe(1);
     }
   });
 });
