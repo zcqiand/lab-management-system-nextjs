@@ -107,7 +107,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 2026-11-19 批CE8：GB/T 176-2025 calc 16 码 31 式转录（P1，IP-0621~0636，
       // manual 公式进 remark；基准法+代用法双面）+ GB/T 1596-2017 IP-0568 总量
       // 三输入合成行（P7，1596 7.3 锚）→ 64→81（P1 域计数无钉）
-      expect(rows.length, `${name} 全文件行数`).toBe(81);
+      // 2026-11-19 批54：GB/T 1346-2024 标准稠度用水量立码 IP-0638 calc 三行
+      // （P1，manual 公式进 remark：8.3 试杆/9.3.3 调整水量/9.3.4 式(1)）→ 81→84
+      expect(rows.length, `${name} 全文件行数`).toBe(84);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
   });

@@ -49,8 +49,9 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 636 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 surface-import codes)", () => {
-    expect(params.length).toBe(636);
+  it("dictionary total pinned at 637 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes)", () => {
+    // 2026-11-19 批54：IP-0638 标准稠度用水量（GB/T 1346-2024，账 54①）→ 636→637
+    expect(params.length).toBe(637);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1468,15 +1469,17 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // → 511→514（176 档 4→7）
     // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
     // → 514→530（176 档 7→23）
-    // 2026-11-19 批CE6：挂链 +7（GB/T 1596-2017 × IP-0568/0008/0403/0565/0549/0221/0637，挂账 55 人批）
+    // 2026-11-19 批CE6：挂链 +7（GB/T 1596-2017 × IP-0568/0008/0403/0549/0221/0637，挂账 55 人批）
     // → 530→537（1596 档 8→15）
-    expect(bindings.length).toBe(537);
+    // 2026-11-19 批54：挂链 +1（GB/T 1346-2024 × IP-0638，账 54①）→ 537→538
+    expect(bindings.length).toBe(538);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
     expect(countFor("GB/T 176-2025")).toBe(23);
+    expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
   it("row counts per standard pinned; tech-req total 470 (441 + CE7 29: 1596 表1×18 + 表2×10 + 6.4×1)", () => {
@@ -2100,5 +2103,68 @@ describe("cement surface import 账 59: IP-0006 式(39) n2 注记修正（2026-1
       expect(remark, "旧误值 n2=1 已清").not.toContain("n2=1");
       expect(remark, "语料条件语").toContain("分取溶液体积无改变");
     }
+  });
+});
+
+describe("cement surface import 批54: GB/T 1346-2024 标准稠度用水量立码 IP-0638 (账 54①)", () => {
+  // 语料面：3.1 定义（净浆拌和用水量占水泥质量百分数）+ 8.3 试杆法（基准法，
+  // 距底板 6 mm±1 mm 判稠）+ 9.3.3 调整水量法（试锥下沉 30 mm±1 mm）+
+  // 9.3.4 不变水量法式(1) P = 33.4 - 0.185S（S<13 mm 改调整水量法）。
+  // P1 链原 18 参无此参——记录值参数，无独立判定限值。
+  const paramRows = sharedSeeds("inspection_parameters.json") as Array<
+    Record<string, unknown>
+  >;
+  const stdParams = sharedSeeds("inspection_standard_parameters.json") as Array<
+    Record<string, unknown>
+  >;
+  const objParams = sharedSeeds("inspection_object_parameters.json") as Array<
+    Record<string, unknown>
+  >;
+  const calcRows54 = sharedSeeds("inspection_calculation_methods.json") as Array<
+    Record<string, unknown>
+  >;
+  const p638 = paramRows.filter((r) => r.code === "IP-0638");
+  const chain54 = stdParams.filter(
+    (r) =>
+      r.inspection_standard_code === "GB/T 1346-2024" &&
+      r.inspection_parameter_code === "IP-0638",
+  );
+  const junction54 = objParams.filter(
+    (r) =>
+      r.inspection_object_code === "OBJ-SP01-P1" &&
+      r.inspection_parameter_code === "IP-0638",
+  );
+  const calc54 = calcRows54.filter(
+    (r) =>
+      r.inspection_parameter_code === "IP-0638" &&
+      r.testing_standard_code === "GB/T 1346-2024",
+  );
+
+  it("字典 IP-0638 标准稠度用水量存在（unit %，方法按 GB/T 1346）", () => {
+    expect(p638.length).toBe(1);
+    expect(p638[0]!.name).toBe("标准稠度用水量");
+    expect(p638[0]!.unit).toBe("%");
+    expect(String(p638[0]!.method_text)).toContain("GB/T 1346");
+  });
+
+  it("1346 挂链 + P1 junction 各一行（junction QUALIFIED）", () => {
+    expect(chain54.length).toBe(1);
+    expect(junction54.length).toBe(1);
+    expect(junction54[0]!.qualification_level).toBe("QUALIFIED");
+    expect(String(junction54[0]!.remark)).toContain("账 54");
+  });
+
+  it("calc 三行 manual：8.3 试杆 / 9.3.3 调整水量 / 9.3.4 不变水量式(1)，公式面在 remark", () => {
+    expect(calc54.length).toBe(3);
+    const remarks = calc54.map((r) => String(r.remark));
+    expect(calc54.every((r) => r.algorithm_type === "manual")).toBe(true);
+    expect(calc54.every((r) => r.formula === null)).toBe(true);
+    expect(remarks.some((t) => t.includes("8.3") && t.includes("6"))).toBe(true);
+    expect(remarks.some((t) => t.includes("9.3.3") && t.includes("30"))).toBe(true);
+    const fixed = remarks.find((t) => t.includes("9.3.4"));
+    expect(fixed, "不变水量法行在").toBeTruthy();
+    expect(fixed!, "式(1) 系数 33.4").toContain("33.4");
+    expect(fixed!, "式(1) 系数 0.185").toContain("0.185");
+    expect(fixed!, "改用法阈值 13 mm").toContain("13");
   });
 });

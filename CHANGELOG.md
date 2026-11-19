@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- test(seeds): **批54 守卫随批——GB/T 1346-2024 标准稠度用水量立码 IP-0638（账 54①）+ 护栏改钉**——
+  cement-surface-import.test.ts 批54 describe 3 it（字典/挂链+junction/calc 三行 manual
+  公式面在 remark）；护栏绝对计数随批改钉：calc 81→84、字典 636→637、挂链 537→538
+  （cement+rebar 双仓守卫同步）；calc 变体面同 IP-0006×176 先例（种子 3 行、DB 存活 1 行）。
+  守卫天然红 3（红证据 19:00:31）→ 出红 → 生成器落库 → 护栏改钉再红一轮正门
+  （种子 stash 回 HEAD 取真红，证据 19:04:24）→ 102/102 → seed:db --reset +
+  seed:check clean → DB 探针 → 双门全绿。账 54② 口径定谳：凝结时间判定分列/方法合并
+  （人裁 2026-11-19，1346 零凝结码种子改动）。
+
 - test(seeds): **账 59 守卫随批——IP-0006 式(39) n2 注记修正钉（2026-11-19）**——
   cement-surface-import.test.ts 账 59 describe 2 用例：IP-0006 176 行存在+式(39) 锚在
   （修正面不丢行）、n2 注记按语料原文（n2=50 在/旧误值 n2=1 归零/「分取溶液体积无

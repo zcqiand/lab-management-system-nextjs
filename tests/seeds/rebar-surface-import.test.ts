@@ -47,9 +47,10 @@ const NEW_CODES: Array<[string, string, string | null]> = [
   ["IP-0620", "横肋侧面角", "°"],
 ];
 
-describe("rebar surface import T1: new dictionary codes", () => {
-  it("dictionary total pinned at 636 (596 + 23 rebar + 16 ce5 + 1 ce6 codes)", () => {
-    expect(params.length).toBe(636);
+describe("rebar surface import T1: new dictionary totals", () => {
+  it("dictionary total pinned at 637 (596 + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 codes)", () => {
+    // 2026-11-19 批54：IP-0638 标准稠度用水量（GB/T 1346-2024 水泥域）→ 636→637
+    expect(params.length).toBe(637);
   });
 
   it("each of the 23 new codes present with pinned name/unit", () => {
@@ -3008,13 +3009,14 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(newKeys.size).toBe(techReqs.length);
   });
 
-  it("binding surface zero-touch: total 537; rebar stds pinned 6/7/0", () => {
+  it("binding surface zero-touch: total 538; rebar stds pinned 6/7/0", () => {
     // 2026-11-19 批CE4：挂链 +3（GB/T 176-2025 × IP-0006/0385/0403，挂账 53① 人批）
     // → 511→514（rebar 档 6/7/0 不变）
     // 2026-11-19 批CE5：挂链 +16（GB/T 176-2025 × IP-0621~0636，挂账 53③ 人批）
     // → 514→530（rebar 档 6/7/0 不变）
     // 2026-11-19 批CE6：挂链 +7（GB/T 1596-2017 × 7 码，挂账 55 人批）→ 530→537
-    expect(bindings.length).toBe(537);
+    // 2026-11-19 批54：挂链 +1（GB/T 1346-2024 × IP-0638，账 54①）→ 537→538
+    expect(bindings.length).toBe(538);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 1499.1-2024")).toBe(6);
