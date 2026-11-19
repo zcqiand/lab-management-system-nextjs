@@ -1,24 +1,24 @@
 {
-  "current_task": "批CE5 收官 (shared 1c83db1 / nextjs 478d153): 176 化学分析未立码 16 参数族立码（挂账 53②③ 人批三裁定全推荐项）——字典 IP-0621~0636 + 176 挂链档 7→23 + P1 junction RESTRICTED×16；守卫先行真红 evidence 11:02:39 正门无 force；全量 992 过 seed:check clean DB 探针全中双门全绿",
+  "current_task": "批CE6 收官 (shared d8d8754 / nextjs 92157cc): GB/T 1596-2017 粉煤灰链面批（挂账 55 人批四裁定全推荐项）——字典 IP-0637 半水亚硫酸钙 + 1596 挂链档 8→15 + P7 junction QUALIFIED×5；IP-0568 总量真源实锚=表1（续）/表2（F≥70/C≥50，方法 7.3 按 176 三组分相加，CE5 IP-0621/0622/0623 即三输入，转账闭环）；守卫先行真红 evidence 13:15:33；全量 995 过 seed:check clean DB 探针全中双门全绿",
   "done": [
-    "人批三裁定（AskUserQuestion）：② IP-0568 不导 176 转账 1596 链批（新挂账 55）；③ 16 码全立（字典+挂链+junction，calc 另批归账 1）；XRF 熔片族式(81)-(92) 工具面不导",
-    "守卫钉值先行取真红（cement/rebar 10 用例断言红，red.json 11:02:39）→ phase --to green → shared 种子三面落库（Edit 正门直插+python repr 回验 635/530/897）→ 守卫 39/39 绿+全量 992 过",
-    "seed:db --reset 重浇 + seed:check clean + DB 探针 16/16/16 全中；双门逐仓单跑全绿；CHANGELOG×2；HISTORY 账 53 收口+挂账 55 新条+批CE5 执行史"
+    "挂账 55 开批前置侦察：dump-ce6-corpus-1596.py + ce6-corpus-1596.txt（107 块在库实锚）；1596 面×字典对照（ce6-approval-pack.md）：12 参数全已码唯半水亚硫酸钙 NONE",
+    "人批四裁定（AskUserQuestion）：链面批（tech-req 导面另批）/细度挂 IP-0549/IP-0221 直接挂/半水亚硫酸钙立码",
+    "正门全链：守卫先行真红 → --to green → 种子三面（Edit 直插+python repr 回验 636/537/902）→ 全量 995 过 → seed:db --reset + seed:check clean → DB 探针全中 → 双门全绿（L1 prettier 折行追平一轮）"
   ],
-  "next": "CE 后续候选：账 54（1346 标准稠度用水量立码+初终凝分列口径）待人裁；水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡待人裁；16 新码 calc 公式转录（账 1，30+ 式长CJK坏写防线专门批次）；挂账 55（GB/T 1596 粉煤灰链批，开批前置=语料在库性查）待人裁立项；CE 后续未导面（24/25/26/27/28/33 等）",
+  "next": "CE 后续候选：账 56（1596 tech-req 表1/表2 限值导面，OCR 矩阵人工重建）待人裁立项；账 54（1346 稠度/初终凝口径）待人裁；水泥 7 参数补界面卡待人裁；16 新码+IP-0568 calc 公式转录（账 1，另批，IP-0568=三输入合成行）",
   "open_questions": [
+    "账 56：1596 tech-req 表1/表2 限值导面立项",
     "账 54：1346 标准稠度用水量立码 + 初凝/终凝分列码口径",
     "水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡批次",
-    "挂账 55：1596 粉煤灰链批立项（IP-0568 转账归宿）",
-    "16 新码 calc 公式转录批（账 1 防线）",
+    "calc 转录批（账 1：176 16 码 30+ 式 + IP-0568 三输入合成）",
     "saas shared L5.inventory 红 (admin-users fn-ID) 仍待人批另批"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "python -c 一行式校验里 code 格式串连错三次（IP-{n}→IP-621 缺前导零）——IP 码恒 4 位 %04d，写校验先 repr 单行试",
-    "Edit 大 JSON append 时把别的守卫片段误粘进 new_string（本批 cement 文件 rebar it 头误粘+修复）——new_string 结尾只放目标插入内容，写完即 grep 断言结构",
-    "陈旧 dev server 伪影: 改完组件验 UI 前先重启 5201 (taskkill /T) 再 npm run dev",
-    "L4 假红先隔离复跑定性, 禁顺手修; vitest 全量 40s 正常 (jsdom setup 32s)"
+    "python 校验串 IP 码格式连错三次（IP-%d/IP-%03d 都不对）——IP 码恒 4 位数字 IP-%04d，校验前先 repr 单行试",
+    "Edit 守卫 new_string 误粘其他文件片段（CE5 批 rebar it 头误粘 cement 文件）——写完即 grep 断言结构",
+    "长 CJK describe/注释行会被 prettier --write 折行——守卫写完先 prettier --write 再跑测试（L1 一次追平）",
+    "陈旧 dev server 伪影: 改完组件验 UI 前先重启 5201 (taskkill /T) 再 npm run dev"
   ],
-  "last_gate_passed_at": "2026-11-19T11:20:00"
+  "last_gate_passed_at": "2026-11-19T13:30:00"
 }
