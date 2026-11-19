@@ -1479,8 +1479,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 176-2025")).toBe(23);
   });
 
-  it("row counts per standard pinned; tech-req total 441 (406 + 三部批 35: TB 10424 ×16 + TB∕T 3275 ×19)", () => {
-    expect(techReqs.length).toBe(441);
+  it("row counts per standard pinned; tech-req total 470 (441 + CE7 29: 1596 表1×18 + 表2×10 + 6.4×1)", () => {
+    expect(techReqs.length).toBe(470);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
@@ -1489,6 +1489,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB 1499.2-2024")).toBe(180); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）
     expect(countFor("JC/T 600-2010")).toBe(23);
     expect(countFor("GB/T 200-2025")).toBe(35);
+    expect(countFor("GB/T 1596-2017")).toBe(29); // CE7: 18 表1 + 10 表2 + 1 条款 6.4
     expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）
     expect(countFor("GB/T 14684-2022")).toBe(11);
@@ -1838,5 +1839,67 @@ describe("cement surface import CE6: 1596 fly-ash link surface", () => {
       );
       expect(hits.length, `${code} P7 pre-existing`).toBe(1);
     }
+  });
+});
+
+describe("cement surface import CE7: 1596 tech-req limits (账 56)", () => {
+  const t1596 = techReqs.filter((r) => r.judgment_standard_code === "GB/T 1596-2017");
+  const find1596 = (ip: string, model = "", grade = "", spec = ""): Row | undefined =>
+    t1596.find(
+      (r) =>
+        r.inspection_parameter_code === ip &&
+        r.model === model &&
+        r.grade === grade &&
+        r.spec === spec,
+    );
+
+  it("29 rows total, 18 表1 / 10 表2 / 1 clause 6.4, PK 8-key unique, provenance complete", () => {
+    expect(t1596.length).toBe(29);
+    expect(t1596.filter((r) => r.spec === "拌制砂浆和混凝土用").length).toBe(18);
+    expect(t1596.filter((r) => r.spec === "水泥活性混合材料用").length).toBe(10);
+    expect(t1596.filter((r) => r.clause === "6.4").length).toBe(1);
+    const keys = t1596.map((r) =>
+      [
+        r.inspection_object_code,
+        r.inspection_parameter_code,
+        r.judgment_standard_code,
+        r.brand,
+        r.model,
+        r.spec,
+        r.grade,
+        r.sieve,
+      ].join("|"),
+    );
+    expect(new Set(keys).size).toBe(29);
+    for (const r of t1596) {
+      expect(String(r.source_hash).length, `hash ${r.inspection_parameter_code}`).toBe(
+        16,
+      );
+      expect(String(r.remark), `remark ${r.inspection_parameter_code}`).toContain(
+        "批CE7",
+      );
+    }
+  });
+
+  it("表1 grade-dimensioned limits pinned (细度/需水量比/烧失量 per-grade, MED 四值)", () => {
+    expect(find1596("IP-0549", "", "Ⅰ级", "拌制砂浆和混凝土用")!["max_value"]).toBe(12.0);
+    expect(find1596("IP-0549", "", "Ⅱ级", "拌制砂浆和混凝土用")!["max_value"]).toBe(30.0);
+    expect(find1596("IP-0549", "", "Ⅲ级", "拌制砂浆和混凝土用")!["max_value"]).toBe(45.0);
+    // MED 值钉死：人看闸翻案时随裁定改钉
+    expect(find1596("IP-0219", "", "Ⅰ级", "拌制砂浆和混凝土用")!["max_value"]).toBe(95.0);
+    expect(find1596("IP-0218", "", "Ⅰ级", "拌制砂浆和混凝土用")!["max_value"]).toBe(5.0);
+    expect(find1596("IP-0002", "C类", "", "拌制砂浆和混凝土用")!["max_value"]).toBe(5.0);
+    expect(find1596("IP-0074", "C类", "", "拌制砂浆和混凝土用")!["unit"]).toBe("g/cm³");
+    expect(find1596("IP-0074", "C类", "", "拌制砂浆和混凝土用")!["max_value"]).toBe(2.6);
+  });
+
+  it("表1/表2 collision split by spec dimension (SO3 3.0 vs 3.5 same-key-proof)", () => {
+    expect(find1596("IP-0008", "", "", "拌制砂浆和混凝土用")!["max_value"]).toBe(3.0);
+    expect(find1596("IP-0008", "", "", "水泥活性混合材料用")!["max_value"]).toBe(3.5);
+    expect(find1596("IP-0218", "", "", "水泥活性混合材料用")!["max_value"]).toBe(8.0);
+    expect(find1596("IP-0403", "F类", "", "水泥活性混合材料用")!["max_value"]).toBe(1.0);
+    expect(find1596("IP-0568", "F类", "", "水泥活性混合材料用")!["min_value"]).toBe(70.0);
+    expect(find1596("IP-0637", "", "", "")!["conditions"]).toContain("脱硫");
+    expect(find1596("IP-0637", "", "", "")!["max_value"]).toBe(3.0);
   });
 });

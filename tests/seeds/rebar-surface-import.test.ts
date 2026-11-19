@@ -2251,10 +2251,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 441; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35（负差=快照后净增 28）", () => {
+  it("total pinned 470; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29（负差=快照后净增 57）", () => {
     expect(snapshot.length).toBe(413);
-    expect(techReqs.length).toBe(441);
-    expect(snapshot.length - techReqs.length).toBe(-28);
+    expect(techReqs.length).toBe(470);
+    expect(snapshot.length - techReqs.length).toBe(-57);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2268,6 +2268,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB/T 14685-2022",
       "TB 10424-2018",
       "TB∕T 3275-2018",
+      "GB/T 1596-2017", // CE7: 29 行单独钉死见 cement-surface-import
     ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
@@ -3031,13 +3032,14 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
 
   it("zero-drift: all non-hitchfix rows deep-equal the pre-hitchfix snapshot", () => {
     const snapUntouched = snapshot.filter((r) => !isTouched(r));
-    // 批AG 14685 单行 + 账 6 三部批 35 行（TB 10424 / TB∕T 3275 全码）滤出
+    // 批AG 14685 单行 + 账 6 三部批 35 行（TB 10424 / TB∕T 3275 全码）+ CE7 1596 全码滤出
     const isAgRow = (r: Row) =>
       (r.inspection_object_code === "OBJ-SP01-P3-粗骨料" &&
         r.inspection_parameter_code === "IP-0177" &&
         r.judgment_standard_code === "GB/T 14685-2022") ||
       r.judgment_standard_code === "TB 10424-2018" ||
-      r.judgment_standard_code === "TB∕T 3275-2018";
+      r.judgment_standard_code === "TB∕T 3275-2018" ||
+      r.judgment_standard_code === "GB/T 1596-2017";
     const nowUntouched = techReqs.filter((r) => !isTouched(r) && !isAgRow(r));
     expect(snapUntouched.length).toBe(384);
     expect(nowUntouched.length).toBe(384); // 三部批 35 行同批AG 单行一并滤出

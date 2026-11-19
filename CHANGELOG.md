@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- test(seeds): **批CE7 守卫随批——1596 tech-req 限值导面钉值（账 56，人看闸四处照判读+spec 维度照收口）**——
+  cement-surface-import.test.ts 新 CE7 describe（3 用例）：1596 tech-req 29 行钉死
+  （18 表1/10 表2/1 条款 6.4，PK 8 键唯一+provenance 完整）、表1 grade 维度限值
+  （细度 12/30/45、MED 四值 95/5.0/安定性 5.0/密度 g/cm³ 逐值钉）、表1/表2 spec
+  防撞键（SO3 3.0 vs 3.5）；T3 总钉 441→470（+CE7 29）；rebar-surface-import.test.ts
+  随批改钉（总数 441→470、zero-drift 滤出 GB/T 1596-2017、非 rebar 标准 std 对平
+  豁免集 +1596）。挂账两件：技术要求选择器 label 不含维度（F类/C类同值行渲染成
+  相同选项，溯源可辨性损失另批）、spec 字典二值待粉煤灰样品界面批按需供货。
+  验证链：守卫真红（14:48:31）→ 管线 WRITE 29 行 rejected=0 → 护栏 92/92 →
+  seed:db --reset + seed:check clean → DB 探针全中 → 双门全绿。同步 shared：
+  inspection_technical_requirements.json +29（441→470）。
 - test(seeds): **批CE6 守卫随批——1596 链面批钉值（挂账 55 人批四裁定全推荐项）**——
   cement-surface-import.test.ts：字典 635→636、挂链 530→537（1596 档 8→15）
   + CE6 describe 三用例（IP-0637 半水亚硫酸钙形状钉值 method_text「按 GB/T 5484」/
