@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- feat(seeds): **批R5——GB/T 13544-2011 烧结多孔砖和多孔砌块 tech-req 首入库（③语料产线第 5 部，brick 域产品标首部）**——
+  shared 种子 +5 行（478→483）：表4 强度等级平均值行×5——IP-0055，grade 键=MU30/25/20/15/10
+  （175 强度等级键先例），min=30.0/25.0/20.0/15.0/10.0 MPa。fk 标准值行不属本批（单码双维
+  撞 8 键 PK——立码「抗压强度标准值」人批候选，挂账 65①）。抽取端锚纪律：表4 块标题锚+行全串
+  剥空白唯一命中+表头双列方向锚，5 HIGH 0 MED 0 LOW（_work/import-r5-techreq.py，首带
+  junction 种子核证）。定性不导挂账 65 八项。sync 清单：消费仓零同步。验证链：dry-run
+  acceptedNew=5 零拒收（linkSkip=22）→ --write → 守卫 brick-13544-techreq.test.ts 6 it
+  （红证据 22:30:18 stash 取证）→ 旧钉改钉 478→483 三文件四处+age-param-migration
+  IP-0055 他标计数 1→6（第五处）→ seeds 135/135 → seed:db --reset + seed:check clean
+  → DB 探针 total 483 → 双门全绿。
+
 - feat(seeds): **批R4——GB/T 18046-2017 粒化高炉矿渣粉 tech-req 首入库（③语料产线第 4 部）**——
   shared inspection_technical_requirements.json +5 行（473→478）：表1 全级别单值行——流动度比
   IP-0222 ≥95 % / 含水量 IP-0565 ≤1.0 %（表值「\1.0」≤ OCR 破损归一）/
