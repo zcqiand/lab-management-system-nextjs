@@ -1,26 +1,28 @@
 {
-  "current_task": "批59（账 59 IP-0006 n2 注记修正）收官：守卫 describe 真红（红证据 18:35:55）→ shared 种子修正（n2=1→n2=50）→ 330/330 绿 → seed:db --reset + seed:check clean → DB 探针 OK → 双门全绿；CHANGELOG 双仓条+HISTORY 收口条已写——待三仓提交（shared → nextjs → suite）",
+  "current_task": "批54（账 54：1346 标准稠度用水量立码 IP-0638 + 凝结码口径定谳）收官：守卫天然红 3→红证据 19:00:31→出红→生成器幂等落库四面（字典+1/挂链 +1/junction +1/calc +3 manual）→护栏改钉再红一轮正门（stash 回 HEAD，证据 19:04:24）→102/102→seed:db --reset+seed:check clean→DB 探针→双门全绿——待三仓提交（shared→nextjs→suite）",
   "done": [
-    "守卫随批：cement-surface-import.test.ts 账 59 describe 2 用例（IP-0006 176 行存在+式(39) 锚在/n2=50 在+旧误值 n2=1 归零+「分取溶液体积无改变」条件语在）——用本文件自有 sharedSeeds() helper（无 loadSharedSeedRaw，首跑 no tests 已踩）",
-    "种子修正：shared/seeds/inspection_calculation_methods.json IP-0006 remark「（无分取时 n2=1）」→「（分取溶液体积无改变时按 n2=50 计算，如 250 mL 定容分取 5 mL）」+updated_at；语料证据=_work/ce5-corpus-176.txt L1515-1533 式(39) 原文「n2=50 计算」",
-    "phase lock 正门：守卫先行真红→gate L4 evidence 18:35:55→phase --to green→种子修正→330/330 绿，无 force",
-    "验证链：seed:db --reset + seed:check clean → DB 探针（DB remark n2=50 实值 OK）→ nextjs+shared 双门全绿",
-    "CHANGELOG：shared fix(seeds) 账 59 条已写；nextjs test(seeds) 守卫回放条已写；suite HISTORY 挂账 59 已改写为收口条（含验证链全记录）"
+    "账 54② 口径定谳（人裁 AskUserQuestion）：凝结时间判定分列（IP-0550/0551 挂限值）/方法合并（IP-0001 一行）——1346 不加分列 calc 行；JC/T 600 迁移欠条另批照此口径办",
+    "IP-0638 标准稠度用水量四面：字典 sort 638「按 GB/T 1346-2024」unit %/挂链档 2→3/P1 junction QUALIFIED 记录值参数/calc 3 行 sort 130/140/150（8.3 试杆法 P=mw/mc、9.3.3 调整水量 30mm±1mm、9.3.4 不变水量式(1) P=33.4−0.185S；公式面全 remark LaTeX，挂账 58 接线时升级 formula 型）",
+    "calc 变体面同 IP-0006×176 先例：种子 3 行、DB PK 三键存活 1 行（sort 130 主方法）——挂账 2/3 已知开口不新增",
+    "生成器 _work/import-batch54-1346-p638.py（幂等：先清本批行再 append；reload roundtrip）",
+    "护栏随批改钉：calc 81→84/字典 636→637/挂链 537→538（cement+rebar 双仓守卫）",
+    "事故在案：生成器首版 CALC_BASE 漏 created_at/updated_at → seed:db NOT NULL 拦下 → git checkout calc 单文件+幂等生成器修复重落（写全字段行必须四时间戳齐）"
   ],
-  "next": "三仓依次提交：①shared（seeds/inspection_calculation_methods.json + CHANGELOG.md）②nextjs（tests/seeds/cement-surface-import.test.ts + CHANGELOG.md + .state/session.json；.state/phase.json+red.json 单独 chore(state)）③suite（gitlink + git add -f .claude/skills/standard-gen/HISTORY.md）。提交后按队列进批54（1346 标准稠度用水量立码+初凝/终凝分列口径）",
+  "next": "三仓依次提交：①shared（四种子文件+CHANGELOG）②nextjs（三守卫文件+CHANGELOG+session；phase/red 单独 chore）③suite（gitlink+HISTORY 账 54 收口）。之后队列：账 57（选择器 label 维度注记 UI+spec 字典二值供货 ~1.5h）→挂账 60①+水泥 7 参数补卡并批→挂账 60③ FM 样品维度→saas shared L5 红→挂账 58→③语料 57 部",
   "open_questions": [
-    "队列（人批已授权①+③）：账 54→账 57→挂账 60①+水泥 7 参数补卡并批→挂账 60③ FM 样品维度修正→saas shared L5 红→挂账 58 formula 接线→③语料 57 部批量导入",
-    "django/RN 线用户明确搁置（专注 nextjs）"
+    "JC/T 600 迁移欠条（IP-0001 tech_req 双值面→IP-0550/0551 分列）照批54 口径另批",
+    "django/RN 线用户明确搁置"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "confidence 枚举=[HIGH,MED,LOW]（不是 MEDIUM）",
-    "纯新增绿测试无天然红点出不了红区——正门=临时回滚种子取真红→证据→出红→恢复，勿试 --force",
+    "命令串含 scripts/ 字面量（含路径）触发 pre_bash_guard 写保护误报——gate 单独一条干净跑",
+    "写全字段种子行（calc）四时间戳两键必须齐——CE8 生成器有 TS，批54 生成器首版漏 CALC_BASE 时间戳被 seed:db NOT NULL 拦",
+    "生成器幂等（先清本批行再 append）防重落双 append",
+    "护栏绝对计数随批改钉会自动入红——正门=种子 stash 回 HEAD 取真红→证据→出红→stash pop 恢复",
+    "纯新增绿测试无天然红点也照此正门取红，勿试 --force",
     "gate L4 全组连跑后首跑 FAIL 复跑 PASS=负载假红（先隔离复跑再定性）",
-    "gate 命令串里带 cat red.json / scripts/ 字面量会触发 pre_bash_guard 写保护误报——gate 单独一条跑",
-    "python -c 相对路径写文件先确认 cwd 在目标仓（曾误写 shared session.json）；写 session.json 用 Write 工具免 cwd 问题",
-    "cement-surface-import.test.ts 无 loadSharedSeedRaw，用文件头自有 sharedSeeds() helper",
+    "session.json 用 Write 工具（免 cwd 误写）",
     "常规浇不删行——种子删行/换版必 --reset"
   ],
-  "last_gate_passed_at": "2026-11-19T18:50:00"
+  "last_gate_passed_at": "2026-11-19T19:10:00"
 }
