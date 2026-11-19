@@ -1,20 +1,22 @@
 {
-  "current_task": "批58（账 58 formula 型运行时求值接线）收官：人批三决定（ident=IP 码直做/REGISTRY formula 项/合成格只读自动算）→ parser formulaIdents+tokenizer 词法扩展 → algorithms formulaEval（缺失指名警告禁兜 0）→ 渲染器三处 ctx+prefill+auto-emit → DataEntryPage formulaInputFor 跨参数取数 → 组件级 stale closure 实红修复（emitWith 补 formulaInput 依赖，L4 红证据 20:29:31）→ 全量 1033 绿 → seed:db --reset+seed:check clean → DB 探针 → 双门全绿——本提交",
+  "current_task": "批21372（GB/T 21372-2024 tech-req 首入库）收官：守卫 clinker-21372-techreq.test.ts 6 it（红证据 20:51:06 stash 取证）→ 旧钉随批改钉 3 处（tech-req 总数 470→473，红证据 20:56:42）→ seeds 121/121 → seed:db --reset+seed:check clean → DB 探针 3 行实值全对 → 双门全绿——本提交",
   "done": [
-    "formula 接线全链：parser.ts formulaIdents + tokenizer ident 内嵌 -<数字> 词法；algorithms.ts FormulaInput 必填进 AlgorithmContext + formulaEval；DynamicFormRenderer outputs/emitWith/表格列三处 ctx + formula prefill/auto-emit effect；DataEntryPage fetch calcMethods + formulaInputFor",
-    "守卫 formula-calc-wiring.test.ts 8 it + 组件级 formulaCardAutoEmit.dom.test.tsx 2 it（stale closure 回归锚）；旧钉随批改钉 4 处（calc-method-formula 定稿五参数/cement-surface-import 16 manual+1 formula/flat-card-table-form 14 卡 v1）"
+    "守卫 tests/seeds/clinker-21372-techreq.test.ts 6 it：恰 3 行钉死+三行逐值形状+8 键唯一+同源 source_hash",
+    "旧钉 3 处：rebar-surface-import total 钉 473/-60 + 零触碰跳过面 + 零漂移滤出面；cement-surface-import total 钉 + countFor 21372=3",
+    "抽取端 _work/import-21372-techreq.py（3 HIGH 0 MED 0 LOW）+ candidates + 人核报告（过程件在 _work，不入库）",
+    "CHANGELOG [Unreleased] 批21372 entry"
   ],
-  "next": "suite 仓提交 gitlink+HISTORY（已改好待提交）；队列下一项：③语料 57 部批量导入产线（每部 1-2h）；挂账 60② REGISTRY 粉煤灰 variant 须人批另批",
+  "next": "suite 仓提交 gitlink+HISTORY（已改好待提交）；队列下一项：③语料 57 部产线下一部（余 56 部照逐部三分法定性推进）；挂账 61/60②/JC/T 600 迁移欠条须人批另批",
   "open_questions": [
-    "django/RN 线用户明确搁置",
-    "挂账 60② REGISTRY 粉煤灰 variant 须人批另批"
+    "挂账 61（21372 阻塞面）须人批",
+    "挂账 60② REGISTRY 粉煤灰 variant 须人批另批",
+    "django/RN 线用户明确搁置"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "phase lock 证据门只认 L3/L4 红——L2 red 不落 red.json；改旧测试钉入红后要出新红证据（写组件级行为测试真红）才能正门出红区",
-    "AlgorithmContext 加必填键（formulaInput）连锁：所有测试 baseCtx 要同步补 undefined",
-    "跨参数新 ctx 键必跑组件级 rerender 测——单测 baseCtx undefined 造不出闭包过期（本批 exhaustive-deps 实红指纹）",
+    "phase lock 证据门只认 L3/L4 红——L2 red 不落 red.json；改旧测试钉入红后 seed 数据先行落库场景走 shared stash 取证流程（批R3/批21372 两用先例）",
+    "复合 Bash 命令串含 scripts/ 字面量触发 pre_bash_guard 误报——拆单命令跑",
     "session.json 用 Write 工具（免 cwd 误写）"
   ],
-  "last_gate_passed_at": "2026-11-19T20:32:00"
+  "last_gate_passed_at": "2026-11-19T21:00:00"
 }

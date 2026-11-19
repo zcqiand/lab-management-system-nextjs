@@ -4,6 +4,17 @@
 
 ## [Unreleased]
 
+- feat(seeds): **批21372——GB/T 21372-2024 硅酸盐水泥熟料 tech-req 首入库（③语料 57 部产线首部）**——
+  shared 种子 +3 行（470→473）：5.2.1.1 凝结时间 IP-0550 ≥45 min / IP-0551 ≤390 min +
+  5.2.1.2 沸煮安定性 IP-0002 eq/string「合格」。守卫 tests/seeds/clinker-21372-techreq.test.ts
+  6 it 逐值钉死 3 行形状（红证据 20:51:06 levels=[L4]，shared 种子 stash 取证正门消费）；
+  旧钉随批改钉 3 处（tech-req 总数 470→473：rebar-surface-import total/零触碰跳过面+零漂移
+  滤出面、cement-surface-import total/countFor 21372=3，红证据 20:56:42 同款 stash 流程）。
+  21372 全参数面盘点定性不导挂账：表1/2/3 OCR 错位（RA-21372-1）、矿物组成四码、水化热、
+  7d 抗压、线膨胀率、放射性、方法标 749/750/12959/31893 立册。验证链：dry-run acceptedNew=3
+  零拒收 → --write → 守卫红→绿 → seed:db --reset + seed:check clean → DB 探针 → seeds 组
+  121/121 → 双门全绿。
+
 - feat(data-entry): **挂账 58——formula 型运行时求值接线收口（2026-11-19 人批三决定）**——
   IP-0568 粉煤灰总量 = IP-0621+IP-0622+IP-0623（GB/T 1596-2017 7.3 三输入合成）从
   「manual+remark 公式，录入员手算」转运行时自动求值。人裁三决定（AskUserQuestion）：

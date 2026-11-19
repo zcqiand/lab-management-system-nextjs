@@ -1482,8 +1482,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 470 (441 + CE7 29: 1596 表1×18 + 表2×10 + 6.4×1)", () => {
-    expect(techReqs.length).toBe(470);
+  it("row counts per standard pinned; tech-req total 473 (441 + CE7 29 + 批21372 3: 5.2.1.1×2 + 5.2.1.2×1)", () => {
+    expect(techReqs.length).toBe(473);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
@@ -1504,6 +1504,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 账 6 三部批（2026-11-17）：10424 细 10 + 粗 5（冻融吸水率被 limitKey 吞）；3275 细 12 + 粗 8（冻融吸水率/预应力坚固性同吞）
     expect(countFor("TB 10424-2018")).toBe(15);
     expect(countFor("TB∕T 3275-2018")).toBe(20); // 全角 U+2215 码形对齐字典与挂链
+    expect(countFor("GB/T 21372-2024")).toBe(3); // 批21372: 5.2.1.1 凝结×2 + 5.2.1.2 安定性×1（新标首入库）
   });
 
   it("zero-drift anchors: existing rows deep-equal pre-batch snapshots", () => {
