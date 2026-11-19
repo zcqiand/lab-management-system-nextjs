@@ -104,6 +104,8 @@ describe("平铺卡表格化（2026-11-18 表格化批种子护栏）", () => {
 // （IP-0006/0548/0550/0551/0552/0553/0638，含批54 新码标准稠度用水量）并批。
 // 形状=cement-so3 表格卡先例：rows=1 + 技术要求(req_select)/检验结果(unit)(input) 两列；
 // 公式转录统一挂账（manual 面，表达式转 formula 另批照挂账 58 办）。
+// 2026-11-19 挂账 58 收口：flyash-total-silica-alumina-iron 随即转 v2（total 列
+// computed formula），形状钉移交 formula-calc-wiring.test.ts——本文件只钉其余 14 卡 v1。
 const BATCH60: Array<[string, string, string, string]> = [
   // [interface code, 卡名, 表 label, 检验结果单位]
   ["cement-mgo", "氧化镁含量", "氧化镁含量测定", "%"],
@@ -148,8 +150,9 @@ const BATCH60_LINKS: Array<[string, string]> = [
 ];
 
 describe("批60① 补卡 15 参数（表格卡先例形状 + 挂链）", () => {
-  it("15 卡 v1：table rows=1 + 技术要求(req_select)/检验结果(unit)(input) 两列（单位逐卡钉）", () => {
+  it("14 卡 v1（flyash-total-silica-alumina-iron 已随挂账 58 转 v2）：table rows=1 + 技术要求(req_select)/检验结果(unit)(input) 两列（单位逐卡钉）", () => {
     for (const [code, name, tableLabel, unit] of BATCH60) {
+      if (code === "flyash-total-silica-alumina-iron") continue;
       const i = byCode(code);
       expect(i, `${code} 卡缺失`).toBeDefined();
       expect(i.name, code).toBe(name);

@@ -38,6 +38,13 @@ function tokenize(src: string): Token[] {
     } else if (/[A-Za-z_]/.test(c)) {
       let j = i;
       while (j < src.length && /[A-Za-z0-9_]/.test(src[j]!)) j += 1;
+      // 挂账 58（人裁 ① ident 键=IP 码）：ident 内嵌「-<数字>」并入同一 ident
+      // （IP-0621 是参数码不是减法）。只吸无空格紧邻且连字符后紧跟数字的形状——
+      // 带空格减法 `A - B` 与负号不受扰；现行种子 formula 零裸减号形状（已盘）。
+      while (src[j] === "-" && /[0-9]/.test(src[j + 1] ?? "")) {
+        j += 1;
+        while (j < src.length && /[0-9]/.test(src[j]!)) j += 1;
+      }
       tokens.push({ type: "ident", value: src.slice(i, j), position: i });
       i = j;
     } else if (c === "(") {
@@ -178,6 +185,37 @@ function srcLenOf(tokens: Token[]): number {
 
 export function parseFormula(formula: string): AstNode {
   return new Parser(formula).parse();
+}
+
+/** formula 串引用的全部 ident（按出现序，去重）——formula 合成卡跨参数取数键集
+ * （挂账 58：ident 键=IP 码，DataEntryPage 以此从同报告他参数记录取实测值）。 */
+export function formulaIdents(formula: string): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  const walk = (node: AstNode): void => {
+    switch (node.kind) {
+      case "ident":
+        if (!seen.has(node.name)) {
+          seen.add(node.name);
+          out.push(node.name);
+        }
+        break;
+      case "call":
+        node.args.forEach(walk);
+        break;
+      case "unary":
+        walk(node.operand);
+        break;
+      case "binary":
+        walk(node.left);
+        walk(node.right);
+        break;
+      default:
+        break;
+    }
+  };
+  walk(parseFormula(formula));
+  return out;
 }
 
 export function validateCall(name: string, argCount: number, position: number): void {

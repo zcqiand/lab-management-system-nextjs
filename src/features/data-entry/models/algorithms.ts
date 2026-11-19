@@ -29,7 +29,8 @@ import {
   sieveColumns,
 } from "./gradation";
 import { computeCompactionDegree, computeCompactionPeak } from "./soil";
-import type { CrossRecordInput } from "./types";
+import type { CrossRecordInput, FormulaInput } from "./types";
+import { evaluateFormula } from "../../../lib/calc-engine/evaluate";
 import { type FormSchema, type SchemaComputed, type SchemaField } from "./schema";
 
 /** 手动评定可选项（2026-11-11 用户裁定：单项评定手选已全线退役，仅存留类型注释）。 */
@@ -50,6 +51,8 @@ export interface AlgorithmContext {
   techReqId: string;
   techReqLabel: string;
   crossRecord: CrossRecordInput | undefined;
+  /** formula 合成卡（挂账 58）的跨参数求值入参；未接线卡 undefined → REGISTRY 透传回退。 */
+  formulaInput: FormulaInput | undefined;
 }
 
 export interface AlgorithmOutput {
@@ -524,8 +527,41 @@ const simpleAvg: AlgorithmFn = (ctx) => {
   };
 };
 
-/** manual / formula / 未注册键：纯透传（无计算产物）。 */
+/** manual / 未注册键：纯透传（无计算产物）。 */
 const passthrough: AlgorithmFn = () => ({ data: {} });
+
+/**
+ * formula 合成（挂账 58，2026-11-19 人裁三决定：ident=IP 码 / REGISTRY 接线 /
+ * 合成格只读自动算）。formulaInput 未接线 → 透传回退（manual 面旧卡零影响）；
+ * 依赖缺失 → 无值 + 指名警告（禁兜 0，suite 硬规则 §3）；到位 → 求值 +
+ * autoVerdict 对照技术要求行（IP-0568 F 类 ≥70.0 / C 类 ≥50.0）。
+ */
+const formulaEval: AlgorithmFn = (ctx) => {
+  const fi = ctx.formulaInput;
+  if (!fi) return { data: {} };
+  // crossValues 缺失键=undefined 正是求值引擎的 CONTEXT_KEY_MISSING 面——
+  // 引擎侧类型 Record<string, number> 与「缺=undefined」语义同构（缺键/undef 同路）
+  const out = evaluateFormula({
+    formula: fi.formula,
+    contexts: [fi.crossValues as Record<string, number>],
+  });
+  const v = out.strengths[0];
+  if (typeof v !== "number" || !Number.isFinite(v)) {
+    const missing = Object.entries(fi.crossValues)
+      .filter(([, x]) => typeof x !== "number" || !Number.isFinite(x))
+      .map(([k]) => k);
+    return {
+      data: {},
+      display: "—",
+      warning: `待依赖参数录入：${missing.length > 0 ? missing.join("、") : (out.errors[0]?.message ?? "求值失败")}`,
+    };
+  }
+  return {
+    data: { total: round2(v) },
+    display: String(round2(v)),
+    verdict: autoVerdict(round2(v), ctx.techReq) || undefined,
+  };
+};
 
 /** 算法注册表（导出供链路测试校验 schema 派发键可解析）。 */
 export const REGISTRY: Record<string, AlgorithmFn> = {
@@ -549,7 +585,7 @@ export const REGISTRY: Record<string, AlgorithmFn> = {
   compaction_degree: compactionDegree,
   simple_avg: simpleAvg,
   manual: passthrough,
-  formula: passthrough,
+  formula: formulaEval,
 };
 
 /** 按 variant ?? algorithm 派发；未注册 → 纯透传。 */

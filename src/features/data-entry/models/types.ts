@@ -30,6 +30,16 @@ export interface CrossRecordInput {
   specStandardYield?: number;
 }
 
+/**
+ * formula 合成卡（挂账 58，2026-11-19 人裁三决定）的跨参数求值入参：
+ * formula 串 SSOT=calc 行（algorithm_type=formula），ident 键=IP 码（人裁 ①）；
+ * crossValues=同报告内被引用参数的当前实测值（缺=undefined，禁兜 0）。
+ */
+export interface FormulaInput {
+  formula: string;
+  crossValues: Record<string, number | undefined>;
+}
+
 /** 动态表单渲染器（ADR-0056）的统一契约。组件只渲染 + 上报改动，不直接 fetch / 不落库。 */
 export interface ParamModelProps {
   parameter: InspectionParameter;
@@ -49,6 +59,8 @@ export interface ParamModelProps {
   config: Record<string, unknown> | undefined;
   /** 比值卡（强屈比/超强比）的跨记录联立入参；非比值卡忽略。 */
   crossRecord?: CrossRecordInput;
+  /** formula 合成卡（挂账 58）的跨参数求值入参；未接线卡忽略（REGISTRY 透传回退）。 */
+  formulaInput?: FormulaInput;
   /** 把改动上报给父组件（EntryModal）合并入 dirty 缓冲，由保存按钮统一落库。 */
   onChange: (patch: Partial<TestRecord>) => void;
   /**

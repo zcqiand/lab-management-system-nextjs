@@ -2034,11 +2034,17 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
     }
   });
 
-  it("全 17 行 manual+formula=null+conditions/rounding/report_name 全 null（现行 8 行 manual 先例同形）", () => {
+  it("16 个 176 码 manual+formula=null + IP-0568 formula 型（挂账 58 接线），conditions/rounding/report_name 全 null（现行 8 行 manual 先例同形）", () => {
     for (const r of ce8Rows) {
       const code = r.inspection_parameter_code as string;
-      expect(r["algorithm_type"], `${code} algorithm_type`).toBe("manual");
-      expect(r["formula"], `${code} formula`).toBeNull();
+      if (code === "IP-0568") {
+        // 2026-11-19 挂账 58：总量行 manual→formula（ident 键=IP 码）
+        expect(r["algorithm_type"], `${code} algorithm_type`).toBe("formula");
+        expect(r["formula"], `${code} formula 串`).toBe("IP-0621 + IP-0622 + IP-0623");
+      } else {
+        expect(r["algorithm_type"], `${code} algorithm_type`).toBe("manual");
+        expect(r["formula"], `${code} formula`).toBeNull();
+      }
       expect(r["conditions"], `${code} conditions`).toBeNull();
       expect(r["rounding_rule"], `${code} rounding_rule`).toBeNull();
       expect(r["report_name_code"], `${code} report_name_code`).toBeNull();
@@ -2065,7 +2071,7 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
     expect(String(na!["remark"]), "IP-0627 复原注记").toContain("复原");
   });
 
-  it("IP-0568 合成行：三输入 + 硫酸铜返滴定指定 + manual 形状裁定注记", () => {
+  it("IP-0568 合成行：三输入 + 硫酸铜返滴定指定 + formula 接线收口注记", () => {
     const row = ce8Rows.find((r) => r.inspection_parameter_code === "IP-0568")!;
     const remark = String(row.remark);
     expect(remark, "7.3 锚").toContain("7.3");
@@ -2073,7 +2079,9 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
     expect(remark, "三输入").toContain("IP-0622");
     expect(remark, "三输入").toContain("IP-0623");
     expect(remark, "1596 铝测法指定").toContain("硫酸铜返滴定");
-    expect(remark, "接线挂账注记").toContain("manual");
+    expect(remark, "接线收口注记（2026-11-19 挂账 58）").toContain(
+      "formula 型运行时求值接线已收口",
+    );
   });
 });
 

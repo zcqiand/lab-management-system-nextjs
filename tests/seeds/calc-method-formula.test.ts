@@ -1,6 +1,8 @@
 // 种子不变式（批1 公式填充，2026-11-11 人审定稿；批D 裁定① 2026-11-12 Fm 键翻 kN
 // 语境——formula 串补 * 1000，四镜像同 commit）：钢筋域 OBJ-SP01-P2 四参数
 // （IP-0086/0087/0559/0560）的 calc 行 formula=定稿表达式、rounding_rule=新文案。
+// 挂账 58（2026-11-19 人批三决定）：IP-0568 粉煤灰总量行 manual→formula（第五参数，
+// ident 键=IP 码，OBJ-SP01-P7，GB/T 1596-2017 7.3 三输入合成）。
 // B1 Phase4 Task 13：vendor/generated 旧镜像面已退役，不变式收敛 shared/seeds
 // 单面（同 retest-mode-seeds 先例，头注释预授权）。
 import { describe, expect, it } from "vitest";
@@ -14,7 +16,7 @@ import {
 
 const snapshotCalcMethods = loadSharedSeedRaw("inspection_calculation_methods");
 
-const EXPECTED: Record<string, { formula: string; roundingRule: string }> = {
+const EXPECTED: Record<string, { formula: string; roundingRule: string | null }> = {
   "IP-0086": {
     formula: "ROUND_HALF_EVEN(Fm * 1000 / (PI() * d^2 / 4), 0)",
     roundingRule: "GB/T 8170 修约到 1（五成双）",
@@ -30,6 +32,12 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string }> = {
   "IP-0560": {
     formula: "ROUND_HALF_EVEN(ReH / ReH_spec, 2)",
     roundingRule: "GB/T 8170 修约到 0.01（五成双）",
+  },
+  // 挂账 58：粉煤灰总量=三输入合成（ident 键=IP 码直做，运行时 evaluateFormula
+  // 求值；无独立修约面 → roundingRule=null）。verdict 由 autoVerdict 对照 techReq。
+  "IP-0568": {
+    formula: "IP-0621 + IP-0622 + IP-0623",
+    roundingRule: null,
   },
 };
 
@@ -109,6 +117,8 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 三输入合成行（P7，1596 7.3 锚）→ 64→81（P1 域计数无钉）
       // 2026-11-19 批54：GB/T 1346-2024 标准稠度用水量立码 IP-0638 calc 三行
       // （P1，manual 公式进 remark：8.3 试杆/9.3.3 调整水量/9.3.4 式(1)）→ 81→84
+      // 2026-11-19 挂账 58：IP-0568 总量行 manual→formula（行数不变，formula 面
+      // 由 manual+remark 转 formula 串，见 calc-method-formula 定稿五参数）
       expect(rows.length, `${name} 全文件行数`).toBe(84);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
@@ -134,7 +144,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "calc 行锚定 verdict 标准（∉ method ∪ 白名单）").toEqual([]);
   });
 
-  it("用例3：全域扫描——formula 非空的行必属定稿四参数（其余行不得被扰动）", () => {
+  it("用例3：全域扫描——formula 非空的行必属定稿五参数（其余行不得被扰动）", () => {
     const touched: string[] = [];
     for (const [name, rows] of MIRRORS) {
       for (const r of rows) {
@@ -145,6 +155,6 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
           );
       }
     }
-    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿四参数").toEqual([]);
+    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿五参数").toEqual([]);
   });
 });

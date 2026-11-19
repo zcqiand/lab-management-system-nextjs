@@ -144,6 +144,7 @@ function SchemaForm({
   techReqs,
   schema,
   crossRecord,
+  formulaInput,
   onChange,
   readOnly = false,
 }: SchemaFormProps) {
@@ -239,6 +240,7 @@ function SchemaForm({
                 techReqId: "",
                 techReqLabel: "",
                 crossRecord,
+                formulaInput,
               },
             );
             const rv = out.data[c.field];
@@ -254,7 +256,70 @@ function SchemaForm({
       }
       return changed ? next : prev;
     });
-  }, [crossRecord, schema]);
+  }, [crossRecord, formulaInput, schema]);
+
+  // formula 合成卡（挂账 58）：跨参数 formulaInput 到位且求值成功即预填合成列——
+  // 合成格只读（人裁 ③），只回填 0 值格不覆盖存档值；依赖缺失时求值产物空，
+  // 合成格保持 0/空（原因经 outputs.warning 显示，禁兜 0）。
+  useEffect(() => {
+    if (!formulaInput) return;
+    setValues((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const f of schema.fields) {
+        if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+        const fCols = f.columns.filter(
+          (c) =>
+            typeof c === "object" && c.mode === "computed" && c.algorithm === "formula",
+        );
+        if (fCols.length === 0) continue;
+        const rows = f.rows ?? 1;
+        const cur =
+          typeof prev[f.field] === "object" && prev[f.field] !== null
+            ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
+                string,
+                number[]
+              >)
+            : ({} as Record<string, number[]>);
+        for (const c of fCols) {
+          const arr = Array.isArray(cur[c.field])
+            ? [...cur[c.field]!]
+            : Array<number>(rows).fill(0);
+          const out = runAlgorithm(
+            {
+              field: c.field,
+              algorithm: "formula",
+              variant: undefined,
+              from: [],
+              label: c.label,
+            },
+            {
+              values: {},
+              params: {},
+              techReq: undefined,
+              techReqId: "",
+              techReqLabel: "",
+              crossRecord: undefined,
+              formulaInput,
+            },
+          );
+          const v = out.data[c.field];
+          if (
+            typeof v === "number" &&
+            Number.isFinite(v) &&
+            arr[0] === 0 &&
+            arr[0] !== v
+          ) {
+            arr[0] = v;
+            changed = true;
+          }
+          cur[c.field] = arr;
+        }
+        next[f.field] = cur;
+      }
+      return changed ? next : prev;
+    });
+  }, [formulaInput, schema]);
 
   // 算法派发（渲染层唯一计算入口）
   const outputs = useMemo(
@@ -267,9 +332,10 @@ function SchemaForm({
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
           crossRecord,
+          formulaInput,
         } satisfies AlgorithmContext),
       ),
-    [schema, values, selReq, crossRecord],
+    [schema, values, selReq, crossRecord, formulaInput],
   );
 
   const autoVerdict = outputs.find(
@@ -299,6 +365,7 @@ function SchemaForm({
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
           crossRecord,
+          formulaInput,
         } satisfies AlgorithmContext),
       );
       const nextData: Record<string, unknown> = { ...nextValues };
@@ -315,7 +382,7 @@ function SchemaForm({
         ...extra,
       });
     },
-    [schema, selReq, crossRecord, readOnly, onChange],
+    [schema, selReq, crossRecord, formulaInput, readOnly, onChange],
   );
 
   const updateValue = (field: string, v: unknown) => {
@@ -369,6 +436,23 @@ function SchemaForm({
     emitWith(values);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅联立结果变化时同步一次
   }, [autoKey, isRatio, readOnly]);
+
+  // formula 合成卡（挂账 58）：求值产物/技术要求变化时同步一次落 dirty——
+  // verdict/result 随依赖参数录入联动（合成格只读，人裁 ③）。
+  const isFormulaCard = schema.computed[0]?.algorithm === "formula";
+  const formulaAutoKey = isFormulaCard
+    ? JSON.stringify([outputs[0]?.data["total"], selReqKeyId])
+    : "";
+  const lastFormulaAuto = useRef("");
+  useEffect(() => {
+    if (readOnly || !isFormulaCard) return;
+    const v = outputs[0]?.data["total"];
+    if (typeof v !== "number" || !Number.isFinite(v)) return;
+    if (lastFormulaAuto.current === formulaAutoKey) return;
+    lastFormulaAuto.current = formulaAutoKey;
+    emitWith(values);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
+  }, [formulaAutoKey, isFormulaCard, readOnly]);
 
   const verdictShown = autoVerdict ?? record?.verdict ?? "";
   const verdictClass =
@@ -637,6 +721,7 @@ function SchemaForm({
                   techReqId: selReq?.id ?? "",
                   techReqLabel: selReq ? requirementLabel(selReq) : "",
                   crossRecord,
+                  formulaInput,
                 },
               );
               const rv = out.data[cc.field];

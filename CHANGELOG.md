@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **挂账 58——formula 型运行时求值接线收口（2026-11-19 人批三决定）**——
+  IP-0568 粉煤灰总量 = IP-0621+IP-0622+IP-0623（GB/T 1596-2017 7.3 三输入合成）从
+  「manual+remark 公式，录入员手算」转运行时自动求值。人裁三决定（AskUserQuestion）：
+  ①ident 键=IP 码直做（`IP-0621` tokenizer 词法扩展：ident 内嵌无空格 `-<数字>` 并入
+  同一 ident，带空格减法不受扰）②REGISTRY 加 formula 项走 computed 派发链（未接线卡
+  纯透传零产物）③合成格只读自动算（prefill 回填 0 值格 + auto-emit 序列化 key 防重复，
+  ratio 卡先例同款）。实现面：parser.ts formulaIdents（AST walk 收集 ident）/algorithms.ts
+  FormulaInput 进 AlgorithmContext（必填）+formulaEval（缺失→指名警告禁兜 0，硬规则 §3）/
+  DynamicFormRenderer 三处 ctx 接线 + formula auto-emit effect/DataEntryPage fetch
+  calcMethods + formulaInputFor 跨参数取数（dirty inputs > record result）。守卫
+  formula-calc-wiring.test.ts 8 it + 组件级 formulaCardAutoEmit.dom.test.tsx 2 it
+  （stale closure 回归锚：emitWith 漏 formulaInput 依赖 → 联动上报滞后，exhaustive-deps
+  实红修复）。种子：calc 行 IP-0568 manual→formula + 卡 flyash-total-silica-alumina-iron
+  v1→v2（total 列 computed formula，values 手输列退役）。旧钉随批改钉 4 处
+  （calc-method-formula 定稿五参数/cement-surface-import 16 manual+1 formula/
+  flat-card-table-form 14 卡 v1）。验证链：守卫红（红证据 20:29:31 levels=[L4]）→ 出红 →
+  全量 1033 绿 → seed:db --reset + seed:check clean → DB 探针（calc 行 formula + 卡 v2
+  computed）→ 双门全绿。
+
 - test(seeds): **批60③——FM 样品三维守卫（账 60③，2026-11-19 人批队列）**——
   fm-sample-dimensions.test.ts 新建 2 it：7 样品三维逐样品钉值（表1 拌制用 F/C×
   Ⅰ/Ⅱ/Ⅲ 矩阵 6 样品 + 表2 混合材用 F类/grade 空通配 1 样品；禁「标准试样」回归）

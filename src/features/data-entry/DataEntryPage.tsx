@@ -33,12 +33,16 @@ import type {
   InspectionStandardParameter,
   TechnicalRequirementRow as InspectionTechnicalRequirement,
 } from "./models/types";
+import type { CalculationMethod } from "@/api/endpoints/model/calculationMethod";
 import { DynamicFormRenderer } from "./DynamicFormRenderer";
 import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
 import { strengthsFromRecordResult } from "./models/rebar-mechanics";
 import { paramLabel, standardLabels } from "../receipts/detailLabels";
 import { useReportNameInterfaces } from "./models/reportNameInterface";
 import { parseFormSchema } from "./models/schema";
+import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
+import { formulaIdents } from "@/lib/calc-engine/parser";
+import type { FormulaInput } from "./models/types";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
  * 列表用 FlowStagePage；点「录入结果」打开双栏弹窗：左样品 / 右该样品全部检测参数平铺。
@@ -84,6 +88,7 @@ export function EntryModal({
   // ADR-0056：requirementCode 已随契约退役——渲染器直接上报 requirement 文本与 data 原值
   const [reqTexts, setReqTexts] = useState<Record<string, string>>({}); // key=`${sid}#${code}` -> 技术要求文本
   const [dataBufs, setDataBufs] = useState<Record<string, Record<string, unknown>>>({}); // key=`${sid}#${code}` -> 动态表单采集原值
+  const [calcMethods, setCalcMethods] = useState<CalculationMethod[]>([]);
   const [standards, setStandards] = useState<InspectionStandard[]>([]);
   const [stdParams, setStdParams] = useState<InspectionStandardParameter[]>([]);
   const [techReqs, setTechReqs] = useState<InspectionTechnicalRequirement[]>([]);
@@ -116,18 +121,28 @@ export function EntryModal({
           page: 1,
           pageSize: 200,
         };
-      const [sampRes, recRes, paramRes, stdRes, stdParamRes, reqList, piRes, piLinkRes] =
-        await Promise.all([
-          samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }),
-          testRecordsListTestRecords(testRecordParams),
-          // 全部参数一次拉齐（>500 条），否则接样单选中的高位编码参数(IP-0548..)被分页截断，录入卡缺失。
-          inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
-          inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
-          inspectionDictionaryListStandardParameterLinks(),
-          technicalRequirementsListTechnicalRequirements(),
-          paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
-          paramInterfacesListParamInterfaceLinks(),
-        ]);
+      const [
+        sampRes,
+        recRes,
+        paramRes,
+        stdRes,
+        stdParamRes,
+        reqList,
+        piRes,
+        piLinkRes,
+        calcRes,
+      ] = await Promise.all([
+        samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }),
+        testRecordsListTestRecords(testRecordParams),
+        // 全部参数一次拉齐（>500 条），否则接样单选中的高位编码参数(IP-0548..)被分页截断，录入卡缺失。
+        inspectionDictionaryListParameters({ page: 1, pageSize: 1000 }),
+        inspectionDictionaryListStandards({ page: 1, pageSize: 500 }),
+        inspectionDictionaryListStandardParameterLinks(),
+        technicalRequirementsListTechnicalRequirements(),
+        paramInterfacesListParamInterfaces({ page: 1, pageSize: 500 }),
+        paramInterfacesListParamInterfaceLinks(),
+        calculationMethodsListCalculationMethods(),
+      ]);
       const sampList = sampRes.items ?? [];
       const recList = recRes.items ?? [];
       let paramList = paramRes.items ?? [];
@@ -165,6 +180,7 @@ export function EntryModal({
       setTechReqs((reqList ?? []) as InspectionTechnicalRequirement[]);
       setInterfaces(piRes.items ?? []);
       setLinks(piLinkRes.items ?? []);
+      setCalcMethods(calcRes);
       setSelectedId((prev) => prev || (sampList[0]?.id ?? ""));
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : "加载失败");
@@ -218,6 +234,32 @@ export function EntryModal({
     )?.minValue,
   };
   const RATIO_PARAMS = new Set(["IP-0559", "IP-0560"]);
+
+  // formula 合成卡（挂账 58，2026-11-19 人裁三决定）：calc 行 formula 型参数的
+  // 跨参数求值入参。ident 键=IP 码（①），formula 串 SSOT=calc 行；被引用参数
+  // 的实测值取「当前 dirty 输入 > 已存记录 result」（通用采集卡 result=裸数字串，
+  // 1596 三化学参数 IP-0621/0622/0623 无卡即此形状）；缺失=undefined 禁兜 0。
+  const calcByParam = new Map(
+    calcMethods
+      .filter((m) => m.algorithmType === "formula" && m.formula)
+      .map((m) => [m.inspectionParameterCode, m]),
+  );
+  const paramResultValue = (code: string): number | undefined => {
+    const k = `${selectedId}#${code}`;
+    const raw = (inputs[k] ?? recordByParam.get(code)?.result ?? "").toString().trim();
+    if (raw === "") return undefined;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : undefined;
+  };
+  const formulaInputFor = (code: string): FormulaInput | undefined => {
+    const row = calcByParam.get(code);
+    if (!row?.formula) return undefined;
+    const crossValues: Record<string, number | undefined> = {};
+    for (const ident of formulaIdents(row.formula)) {
+      crossValues[ident] = paramResultValue(ident);
+    }
+    return { formula: row.formula, crossValues };
+  };
 
   // 参数 → 界面 schema 派发表（ADR-0056）：未绑定的参数由 DynamicFormRenderer 走通用采集卡回退。
   // retest_mode=double 时解析器优先命中 -retest 变体（rows 翻倍，2026-11-10 人裁）。
@@ -577,6 +619,7 @@ export function EntryModal({
                               crossRecord={
                                 RATIO_PARAMS.has(p.code) ? crossRecord : undefined
                               }
+                              formulaInput={formulaInputFor(p.code)}
                               onChange={(patch) =>
                                 applyPatch(selectedSample.id, p.code, patch)
                               }

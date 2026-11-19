@@ -35,6 +35,7 @@ function ctx(overrides: Partial<AlgorithmContext>): AlgorithmContext {
     techReqId: "",
     techReqLabel: "",
     crossRecord: undefined,
+    formulaInput: undefined,
     ...overrides,
   };
 }

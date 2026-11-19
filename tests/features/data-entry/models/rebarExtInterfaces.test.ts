@@ -17,6 +17,7 @@ const baseCtx = {
   techReqId: "",
   techReqLabel: "",
   crossRecord: undefined,
+  formulaInput: undefined,
 };
 
 describe("elongation 标距口径", () => {
