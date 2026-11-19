@@ -108,9 +108,18 @@
     }
   ],
   "links": [
-    { "report_name_code": "RN-102-1", "report_name_interface_code": "sri-rebar-mech" },
-    { "report_name_code": "RN-102-2", "report_name_interface_code": "sri-mech-joint" },
-    { "report_name_code": "RN-102-3", "report_name_interface_code": "sri-welding" },
+    {
+      "report_name_code": "RN-102-1",
+      "report_name_interface_code": "sri-rebar-mech"
+    },
+    {
+      "report_name_code": "RN-102-2",
+      "report_name_interface_code": "sri-mech-joint"
+    },
+    {
+      "report_name_code": "RN-102-3",
+      "report_name_interface_code": "sri-welding"
+    },
     {
       "report_name_code": "RN-105-1",
       "report_name_interface_code": "sri-concrete-strength"
@@ -211,6 +220,18 @@
         "name": "Φ>40~50",
         "sort_order": 6,
         "source": "GB 1499.2-2024 公称直径分段（技术要求维度值）"
+      },
+      {
+        "inspection_object_code": "OBJ-SP01-P7",
+        "name": "拌制砂浆和混凝土用",
+        "sort_order": 1,
+        "source": "GB/T 1596-2017 表1 用途（技术要求维度值，批57/账 57② 供货）"
+      },
+      {
+        "inspection_object_code": "OBJ-SP01-P7",
+        "name": "水泥活性混合材料用",
+        "sort_order": 2,
+        "source": "GB/T 1596-2017 表2 用途（技术要求维度值，批57/账 57② 供货）"
       }
     ]
   }

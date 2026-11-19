@@ -22,7 +22,7 @@ import {
   type AlgorithmOutput,
   type TableRowState,
 } from "./models/algorithms";
-import { requirementLabel } from "./models/requirement";
+import { requirementLabel, requirementOptionLabel } from "./models/requirement";
 import { sieveColumns } from "./models/gradation";
 
 /** 只读灰化样式（与退役卡一致：read-only/disabled 双形态）。 */
@@ -105,7 +105,8 @@ function GenericParamCard({
             <option value="">{reqVal || "—"}</option>
             {reqOptions.map((r) => (
               <option key={r.id} value={requirementLabel(r)}>
-                {requirementLabel(r)}
+                {/* 显示拼维度注记（批57/账 57①）；value 仍存纯限值文本 */}
+                {requirementOptionLabel(r)}
               </option>
             ))}
           </select>
@@ -797,7 +798,7 @@ function SchemaForm({
                                 <option value="">——</option>
                                 {reqOptions.map((r) => (
                                   <option key={r.id} value={r.id}>
-                                    {requirementLabel(r)}
+                                    {requirementOptionLabel(r)}
                                   </option>
                                 ))}
                               </select>
@@ -995,7 +996,7 @@ function SchemaForm({
               <option value="">——</option>
               {reqOptions.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {requirementLabel(r)}
+                  {requirementOptionLabel(r)}
                 </option>
               ))}
             </select>

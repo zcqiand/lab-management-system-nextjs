@@ -110,4 +110,15 @@ describe("specimen 种子护栏：字典首批（按需供货）", () => {
       expect(r.remark).toBe("");
     }
   });
+
+  it("specs P7=2 行（1596 用途二值，批57/账 57② 供货）", () => {
+    // 2026-11-19 批57：粉煤灰样品界面配置 spec 字典按需供货——GB/T 1596-2017
+    // tech-req spec 维度实值（表1/表2 用途面），1596 tech-req 29 行消费
+    const rows = loadSharedSeedRaw("inspection_specs") as DictSeedRow[];
+    const p7 = rows
+      .filter((r) => r.inspection_object_code === "OBJ-SP01-P7")
+      .map((r) => r.name);
+    expect(p7).toContain("拌制砂浆和混凝土用");
+    expect(p7).toContain("水泥活性混合材料用");
+  });
 });

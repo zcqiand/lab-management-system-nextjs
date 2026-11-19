@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **批57——技术要求选择器维度注记 + spec 字典粉煤灰二值供货（账 57①②）**——
+  ①UI：requirementOptionLabel helper（requirement.ts）=requirementLabel+model/grade/spec
+  维度注记（「（Ⅱ·拌制砂浆和混凝土用）」形，· 连接）——DynamicFormRenderer 三处选择器
+  display 接线，value 面不变（通用卡存纯限值文本），判定正确性零影响；F类/C类 同限值
+  从此可辨。②spec 字典 P7 二值供货（shared 66→68，manifest 管线 append 零旗标不停人）。
+  守卫：单测 4 it + dom 测 2 it + specimen P7=2 钉；红证据 19:16:24 levels=[L3] → 出红 →
+  实现 → 39/39 → seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
+
 - test(seeds): **批54 守卫随批——GB/T 1346-2024 标准稠度用水量立码 IP-0638（账 54①）+ 护栏改钉**——
   cement-surface-import.test.ts 批54 describe 3 it（字典/挂链+junction/calc 三行 manual
   公式面在 remark）；护栏绝对计数随批改钉：calc 81→84、字典 636→637、挂链 537→538

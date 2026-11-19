@@ -877,3 +877,32 @@ describe("computed 显示并入技术要求同一行（2026-11-18 用户裁定�
     expect(box.className).toContain("p-2");
   });
 });
+
+describe("技术要求选择器维度注记（批57/账 57①）", () => {
+  it("model 维度行 option 显示拼注记（F类/C类 同限值可辨）；value 仍存纯限值文本", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          techReqs: [
+            { ...REQ, id: "req-c", model: "C类" },
+            { ...REQ, id: "req-f", model: "F类" },
+          ],
+        })}
+      />,
+    );
+    const sel = screen.getAllByLabelText("技术要求")[0] as HTMLSelectElement;
+    const texts = Array.from(sel.options).map((o) => o.textContent);
+    expect(texts.some((t) => t!.includes("（C类）"))).toBe(true);
+    expect(texts.some((t) => t!.includes("（F类）"))).toBe(true);
+    // value 面不注记（存限值文本——判定正确性面不变）
+    const optC = Array.from(sel.options).find((o) => o.textContent!.includes("（C类）"))!;
+    expect(optC.value).not.toContain("（C类）");
+  });
+
+  it("无维度行保持纯限值文本（零视觉变化面）", () => {
+    render(<DynamicFormRenderer {...makeProps({ techReqs: [REQ] })} />);
+    const sel = screen.getAllByLabelText("技术要求")[0] as HTMLSelectElement;
+    const texts = Array.from(sel.options).map((o) => o.textContent);
+    expect(texts.every((t) => !t!.includes("（"))).toBe(true);
+  });
+});

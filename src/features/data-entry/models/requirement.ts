@@ -20,3 +20,15 @@ export function requirementLabel(r: InspectionTechnicalRequirement): string {
     .join(" ");
   return parts ? `${parts}${unit}` : r.remark || "—";
 }
+
+/**
+ * 技术要求选择器 option 显示文本 = requirementLabel + model/grade/spec 维度注记
+ * （批57/账 57①：F类/C类 同限值行渲染成相同选项，溯源可辨性损失——存限值文本
+ * 不变，value 面仍走 requirementLabel，只改显示）。
+ */
+export function requirementOptionLabel(r: InspectionTechnicalRequirement): string {
+  const base = requirementLabel(r);
+  const dims = [r.model, r.grade, r.spec].filter(Boolean).map((s) => String(s).trim());
+  if (dims.length === 0) return base;
+  return `${base}（${dims.join("·")}）`;
+}
