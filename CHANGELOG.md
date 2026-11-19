@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- test(data-entry): **1596 判定核验收——tech-req 29 行 × autoVerdict 边界判定（CE6/CE7 Step 8 层1 消费，2026-11-19）**——
+  fly-ash-1596-verdict.test.ts 4 用例：29 行导出面钉（全 verified+automatic、
+  comparison∈{≥,≤} 判定值非空=autoVerdict 可判 100%）、逐行边界判定（≤ 行 max
+  合格/max+ε 不合格、≥ 行对称）、维度抽核钉值（细度 12/30/45、总量 F≥70/C≥50
+  四行、SO3 spec 分流 3.0 vs 3.5、spec 18/10/1）、不可判形状返回 '' 不误判合格。
+  行数据直读 shared/seeds 唯一源（限值被改即红）；phase lock 正门取红=临时回滚
+  种子至 CE7 前取真红（evidence 17:41:12）→ 出红 → 恢复 → 4/4 绿；data-entry+
+  seeds 全组 328/328 → 双门全绿。层2/3 前置缺口（8 参数零卡/算法 REGISTRY/FM
+  样品维度）转 suite HISTORY 挂账 60。
 - test(seeds): **批CE8 守卫随批——176 calc 17 行转录钉值（账 1 收口，2026-11-19）**——
   calc-method-formula.test.ts 用例2b 绝对计数 64→81（批CE8 +17，历史注释链）；CE8
   describe 5 用例落 cement-surface-import.test.ts（17 行三键唯一+obj 分流 P1×16+P7×1、
