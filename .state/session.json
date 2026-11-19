@@ -1,28 +1,26 @@
 {
-  "current_task": "1596 判定核验收收官（CE6/CE7 遗留 Step 8 层1 消费）：fly-ash-1596-verdict.test.ts 4 用例红→绿闭环+双门全绿——待提交（nextjs 一仓，suite HISTORY/挂账 60 随批）",
+  "current_task": "批59（账 59 IP-0006 n2 注记修正）收官：守卫 describe 真红（红证据 18:35:55）→ shared 种子修正（n2=1→n2=50）→ 330/330 绿 → seed:db --reset + seed:check clean → DB 探针 OK → 双门全绿；CHANGELOG 双仓条+HISTORY 收口条已写——待三仓提交（shared → nextjs → suite）",
   "done": [
-    "侦察定性（Explore agent）：录入即验收三层——层1 判定核/层2 dom 录入/层3 端到端；层2/3 缺口=粉煤灰 8 参数零卡（GenericParamCard 无判定路径）+REGISTRY 无算法 variant+FM 样品维度不匹配→转挂账 60",
-    "验收测试 4 用例：29 行面钉 verified+automatic 可判 100%/逐行边界 ±ε/维度抽核（细度 12-30-45·总量 F70-C50 四行·SO3 spec 分流 3.0vs3.5·18/10/1）/不可判形状返回空",
-    "phase lock 正门取红：临时回滚 shared 种子至 CE7 前（b979194）→ 3 红真红 → gate L4 evidence 17:41:12 → phase --to green → 恢复 HEAD → 4/4 绿（批G 绕行手法正门复用，无 force）",
-    "验证链：data-entry+seeds 全组 328/328 → 双门逐仓全绿；负载假红再证（L4 首跑 FAIL 复跑 PASS，隔离复跑定性）"
+    "守卫随批：cement-surface-import.test.ts 账 59 describe 2 用例（IP-0006 176 行存在+式(39) 锚在/n2=50 在+旧误值 n2=1 归零+「分取溶液体积无改变」条件语在）——用本文件自有 sharedSeeds() helper（无 loadSharedSeedRaw，首跑 no tests 已踩）",
+    "种子修正：shared/seeds/inspection_calculation_methods.json IP-0006 remark「（无分取时 n2=1）」→「（分取溶液体积无改变时按 n2=50 计算，如 250 mL 定容分取 5 mL）」+updated_at；语料证据=_work/ce5-corpus-176.txt L1515-1533 式(39) 原文「n2=50 计算」",
+    "phase lock 正门：守卫先行真红→gate L4 evidence 18:35:55→phase --to green→种子修正→330/330 绿，无 force",
+    "验证链：seed:db --reset + seed:check clean → DB 探针（DB remark n2=50 实值 OK）→ nextjs+shared 双门全绿",
+    "CHANGELOG：shared fix(seeds) 账 59 条已写；nextjs test(seeds) 守卫回放条已写；suite HISTORY 挂账 59 已改写为收口条（含验证链全记录）"
   ],
-  "next": "提交链：①nextjs（fly-ash-1596-verdict.test.ts + CHANGELOG + session.json）②suite（HISTORY 1596 判定核验收段+挂账 60 新条+gitlink）。之后待人裁立项：挂账 60（粉煤灰补卡可并水泥 7 参数补卡批）/58/59/54/57",
+  "next": "三仓依次提交：①shared（seeds/inspection_calculation_methods.json + CHANGELOG.md）②nextjs（tests/seeds/cement-surface-import.test.ts + CHANGELOG.md + .state/session.json；.state/phase.json+red.json 单独 chore(state)）③suite（gitlink + git add -f .claude/skills/standard-gen/HISTORY.md）。提交后按队列进批54（1346 标准稠度用水量立码+初凝/终凝分列口径）",
   "open_questions": [
-    "挂账 60：1596 录入验收层2/3 三缺口（粉煤灰 8 参数补卡可并水泥 7 参数补卡批/算法 REGISTRY 接线/FM 样品维度修正须人批）",
-    "挂账 58：formula 型运行时求值接线（IP-0568 三输入自动算术）",
-    "挂账 59：IP-0006 remark n2=1 与语料式(39) n2=50 出入核对",
-    "账 57/54：1596 消费面两件 / 1346 立码口径",
-    "saas shared L5 红 (admin-users) 待人批另批"
+    "队列（人批已授权①+③）：账 54→账 57→挂账 60①+水泥 7 参数补卡并批→挂账 60③ FM 样品维度修正→saas shared L5 红→挂账 58 formula 接线→③语料 57 部批量导入",
+    "django/RN 线用户明确搁置（专注 nextjs）"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
     "confidence 枚举=[HIGH,MED,LOW]（不是 MEDIUM）",
-    "纯新增绿测试无天然红点出不了红区——正门=临时回滚种子取真红→证据→出红→恢复（批G 绕行手法，勿试 --force）",
+    "纯新增绿测试无天然红点出不了红区——正门=临时回滚种子取真红→证据→出红→恢复，勿试 --force",
     "gate L4 全组连跑后首跑 FAIL 复跑 PASS=负载假红（先隔离复跑再定性）",
-    "gate 命令串里带 cat red.json 会触发 pre_bash_guard 写保护误报——gate 单独一条跑",
-    "python -c 相对路径写文件先确认 cwd 在目标仓（验收批曾误写 shared session.json）",
-    "Edit 守卫 new_string 误粘其他文件片段——写完即 grep 断言结构",
+    "gate 命令串里带 cat red.json / scripts/ 字面量会触发 pre_bash_guard 写保护误报——gate 单独一条跑",
+    "python -c 相对路径写文件先确认 cwd 在目标仓（曾误写 shared session.json）；写 session.json 用 Write 工具免 cwd 问题",
+    "cement-surface-import.test.ts 无 loadSharedSeedRaw，用文件头自有 sharedSeeds() helper",
     "常规浇不删行——种子删行/换版必 --reset"
   ],
-  "last_gate_passed_at": "2026-11-19T17:47:00"
+  "last_gate_passed_at": "2026-11-19T18:50:00"
 }
