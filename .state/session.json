@@ -1,28 +1,21 @@
 {
-  "current_task": "批54（账 54：1346 标准稠度用水量立码 IP-0638 + 凝结码口径定谳）收官：守卫天然红 3→红证据 19:00:31→出红→生成器幂等落库四面（字典+1/挂链 +1/junction +1/calc +3 manual）→护栏改钉再红一轮正门（stash 回 HEAD，证据 19:04:24）→102/102→seed:db --reset+seed:check clean→DB 探针→双门全绿——待三仓提交（shared→nextjs→suite）",
+  "current_task": "批57（账 57①选择器维度注记 UI + ②spec 字典 P7 二值供货）收官：红（unit 4+dom 2+specimen P7 钉，证据 19:16:24 levels=[L3]）→出红→helper+三处接线+manifest 供货→39/39→seed:db --reset+seed:check clean→DB 探针→双门全绿——待三仓提交（shared→nextjs→suite）",
   "done": [
-    "账 54② 口径定谳（人裁 AskUserQuestion）：凝结时间判定分列（IP-0550/0551 挂限值）/方法合并（IP-0001 一行）——1346 不加分列 calc 行；JC/T 600 迁移欠条另批照此口径办",
-    "IP-0638 标准稠度用水量四面：字典 sort 638「按 GB/T 1346-2024」unit %/挂链档 2→3/P1 junction QUALIFIED 记录值参数/calc 3 行 sort 130/140/150（8.3 试杆法 P=mw/mc、9.3.3 调整水量 30mm±1mm、9.3.4 不变水量式(1) P=33.4−0.185S；公式面全 remark LaTeX，挂账 58 接线时升级 formula 型）",
-    "calc 变体面同 IP-0006×176 先例：种子 3 行、DB PK 三键存活 1 行（sort 130 主方法）——挂账 2/3 已知开口不新增",
-    "生成器 _work/import-batch54-1346-p638.py（幂等：先清本批行再 append；reload roundtrip）",
-    "护栏随批改钉：calc 81→84/字典 636→637/挂链 537→538（cement+rebar 双仓守卫）",
-    "事故在案：生成器首版 CALC_BASE 漏 created_at/updated_at → seed:db NOT NULL 拦下 → git checkout calc 单文件+幂等生成器修复重落（写全字段行必须四时间戳齐）"
+    "①UI：requirementOptionLabel helper（requirement.ts）=requirementLabel+model/grade/spec 维度注记（· 连接，空串过滤）——DynamicFormRenderer 三处选择器 display 接线（通用卡/表格 req_select/单行），value 面不变（通用卡存纯限值文本）——F类/C类 同限值可辨，判定正确性零影响",
+    "②spec 字典 P7 二值：manifest specs +2（source 记 1596 表1/表2 用途）→ specimen-config:import dry-run append=2 零旗标（append 不停人）→ --write → shared specs 66→68；1596 tech-req spec 维度消费闭环",
+    "守卫：requirement-option-label.test.ts 4 it + DynamicFormRenderer.dom 追加 2 it + specimen-config P7=2 钉",
+    "验证链：seed:db --reset→seed:check clean→DB 探针 P7 二值入库→双门全绿（nextjs L1 格式红过一次——heredoc 追加未过 prettier，prettier --write 后过）"
   ],
-  "next": "三仓依次提交：①shared（四种子文件+CHANGELOG）②nextjs（三守卫文件+CHANGELOG+session；phase/red 单独 chore）③suite（gitlink+HISTORY 账 54 收口）。之后队列：账 57（选择器 label 维度注记 UI+spec 字典二值供货 ~1.5h）→挂账 60①+水泥 7 参数补卡并批→挂账 60③ FM 样品维度→saas shared L5 红→挂账 58→③语料 57 部",
+  "next": "三仓依次提交：①shared（inspection_specs.json+CHANGELOG）②nextjs（requirement.ts+DynamicFormRenderer.tsx+manifest+三守卫+CHANGELOG+session；phase/red chore 单独）③suite（gitlink+HISTORY 账 57 收口）。之后队列：挂账 60①+水泥 7 参数补卡并批（~2.5h）→挂账 60③ FM 样品维度修正→saas shared L5 红→挂账 58→③语料 57 部",
   "open_questions": [
-    "JC/T 600 迁移欠条（IP-0001 tech_req 双值面→IP-0550/0551 分列）照批54 口径另批",
     "django/RN 线用户明确搁置"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "命令串含 scripts/ 字面量（含路径）触发 pre_bash_guard 写保护误报——gate 单独一条干净跑",
-    "写全字段种子行（calc）四时间戳两键必须齐——CE8 生成器有 TS，批54 生成器首版漏 CALC_BASE 时间戳被 seed:db NOT NULL 拦",
-    "生成器幂等（先清本批行再 append）防重落双 append",
-    "护栏绝对计数随批改钉会自动入红——正门=种子 stash 回 HEAD 取真红→证据→出红→stash pop 恢复",
-    "纯新增绿测试无天然红点也照此正门取红，勿试 --force",
-    "gate L4 全组连跑后首跑 FAIL 复跑 PASS=负载假红（先隔离复跑再定性）",
+    "bash 追加测试文件后必须 prettier --write 再过门（heredoc 缩进不合 prettier，L1 会红）",
+    "命令串含 scripts/ 字面量触发 pre_bash_guard 写保护误报",
     "session.json 用 Write 工具（免 cwd 误写）",
-    "常规浇不删行——种子删行/换版必 --reset"
+    "技术要求选择器 value 面不许动（存限值文本/r.id）——只改 display，判定正确性面不变"
   ],
-  "last_gate_passed_at": "2026-11-19T19:10:00"
+  "last_gate_passed_at": "2026-11-19T19:22:00"
 }
