@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- test(seeds): **批60③——FM 样品三维守卫（账 60③，2026-11-19 人批队列）**——
+  fm-sample-dimensions.test.ts 新建 2 it：7 样品三维逐样品钉值（表1 拌制用 F/C×
+  Ⅰ/Ⅱ/Ⅲ 矩阵 6 样品 + 表2 混合材用 F类/grade 空通配 1 样品；禁「标准试样」回归）
+  + EntryModal 过滤口径复算（行维度非空即须与样品一致，逐样品 ≥1 条 1596 可挂）。
+  守卫红（红证据 19:40:25 levels=[L4]）→出红→shared 种子改 7 行→seeds 组 107/107 →
+  seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
+
 - feat(seeds): **批60①——粉煤灰 8 + 水泥 7 参数界面补卡守卫（账 60①，2026-11-19 人批队列）**——
   flat-card-table-form.test.ts 批60① describe 2 it：15 卡 v1 形状钉（table rows=1 +
   req_select/input 两列，单位逐卡钉——%/m²/kg/min/mm/kg/m³）+ 15 link 一一对应零悬挂钉。

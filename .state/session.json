@@ -1,18 +1,18 @@
 {
-  "current_task": "批60①（账 60① 15 参数界面补卡守卫随批）收官：守卫红（flat-card-table-form 批60① describe 2 it，证据 19:29:16 levels=[L4]）→出红→shared 生成器落库→seeds 组 105/105→seed:db --reset+seed:check clean→DB 探针→双门全绿——已提交 b3b34d1",
+  "current_task": "批60③（账 60③ FM 样品三维守卫随批）收官：守卫红（fm-sample-dimensions 2 it，证据 19:40:25 levels=[L4]）→出红→shared samples 7 行三维修正→seeds 组 107/107→seed:db --reset+seed:check clean→DB 探针→双门全绿——已提交",
   "done": [
-    "flat-card-table-form.test.ts 批60① describe 2 it：15 卡 v1 形状钉（rows=1 + req_select/input 两列，单位逐卡钉 %/m²/kg/min/mm/kg/m³）+ 15 link 一一对应零悬挂钉",
-    "绝对计数钉盘点：interfaces/links 无绝对计数钉（两处 links.length 钉均过滤面），零改钉"
+    "fm-sample-dimensions.test.ts 新建 2 it：7 样品三维逐样品钉值+禁「标准试样」回归+EntryModal 过滤口径复算（行维度非空即须与样品一致，逐样品 ≥1 条 1596 可挂）",
+    "测试键名教训：守卫首版读 camelCase 键恒 0——shared 种子面 snake_case（judgment_standard_code），键名先查种子真源再写断言"
   ],
-  "next": "队列下一项：挂账 60③ FM 样品维度修正（种改已人批 ~0.5h）→ saas shared L5 红 → 挂账 58 formula 接线 → ③语料 57 部；suite 仓提交 gitlink+HISTORY 收尾",
+  "next": "队列下一项：saas shared L5 红（admin-users fn-ID，~1h）→ 挂账 58 formula 接线 → ③语料 57 部；suite 仓提交 gitlink+HISTORY 收尾",
   "open_questions": [
     "django/RN 线用户明确搁置"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "命令串含 scripts/ 字面量触发 pre_bash_guard 写保护误报——gate 单独干净一条跑",
-    "session.json 用 Write 工具（免 cwd 误写）",
-    "技术要求选择器 value 面不许动（只改 display）"
+    "命令串含 scripts/ 字面量触发 pre_bash_guard 误报——gate 单独干净一条跑",
+    "shared 种子面键名 snake_case——守卫断言先查种子真源键名",
+    "session.json 用 Write 工具"
   ],
-  "last_gate_passed_at": "2026-11-19T19:35:00"
+  "last_gate_passed_at": "2026-11-19T19:45:00"
 }
