@@ -230,7 +230,9 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
     expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
     expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    expect(objectStandards.length, "total object-standards rows").toBe(199);
+    // 2026-11-19 批CE8：calc 管线 T3 补链（P7×GB/T 1596-2017 role=TESTING，
+    // JUDGMENT 行不动双 role 并存）→ 199→200
+    expect(objectStandards.length, "total object-standards rows").toBe(200);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
@@ -326,4 +328,7 @@ export const WHITELIST_DUAL_CHAIN_STANDARDS: ReadonlySet<string> = new Set([
   "JGJ 52-2006",
   "JGJ 107-2016",
   "GB 13788-2024",
+  // 2026-11-19 批CE8：判定（CE7 tech-req）+试验（IP-0568 总量合成 calc 行，
+  // 7.3 锚「按 GB/T 176 进行」）真双链
+  "GB/T 1596-2017",
 ]);

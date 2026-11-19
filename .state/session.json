@@ -1,31 +1,29 @@
 {
-  "current_task": "批CE7 收官：GB/T 1596-2017 tech-req 限值导面（账 56）已落库+双门全绿+人看闸两问全推荐项通过；文档三件套已齐（shared/nextjs CHANGELOG + HISTORY 账56收口/账57新条/批CE7 段）+ session.json 已重写——待三仓提交（shared → nextjs → suite）",
+  "current_task": "批CE8 收官：176 化学分析 16 码 31 式 calc 转录 + IP-0568 合成行（账 1 收口）已落库+双门全绿+MED 两旗标过目；文档三件套已齐——待三仓提交（shared → nextjs → suite）",
   "done": [
-    "判读真源 _work/ce6-techreq-matrix.md（29 行逐格：表1 18/表2 10/6.4 1）+ 生成器 _work/import-ce7-1596-techreq.py v2（PK 8 键唯一+T1/T2 形状断言）",
-    "维度设计（人看闸裁定）：品种→model（F类/C类）/等级→grade（Ⅰ/Ⅱ/Ⅲ级）/用途→spec（拌制砂浆和混凝土用/水泥活性混合材料用）——spec 解表1 SO3 3.0 vs 表2 3.5 撞键；6.4 行全空维度+conditions=脱硫粉煤灰",
-    "落库：tech-req +29（441→470），WRITE acceptedNew=29 rejected=0 medCount=6；linkSkip=19 三键全在无新挂链",
-    "守卫真红三证（14:48:31 初证+两轮诚实复演 14:55:30/15:00:29，全程无 --force）；表1 spec 漏传事故 v1→v2 重写修复（守卫红暴露 expected 18 got 0）",
-    "验证链收官：种子护栏 92/92 → seed:db --reset + seed:check clean → DB 探针全中（18/10/1 分流、SO3 按 spec 3.0/3.5、细度 Ⅰ12/Ⅱ30/Ⅲ45）→ 双门全绿 → 人看闸两问全推荐项（MED 四值照判读+spec 维度照收口）",
-    "文档三件套：shared CHANGELOG 批CE7 条+nextjs CHANGELOG 守卫随批条+HISTORY 账 56 收口改写+账 57 新条+批CE7 执行史段"
+    "守卫三文件随批：calc-method-formula 用例2b 64→81 + judgment-link-snapshot 白名单+=1596/T3 199→200 + cement-surface-import CE8 describe 5 it（三键唯一/obj 分流/.manual+null 面式/式号+dfrac 计数总 30/MED 注记/IP-0568 合成形状）",
+    "phase lock 正序：守卫先行 vitest 6 红/41 绿 → gate L4 exit 1 evidence 16:51:40 → phase --to green → 种子后落无 force",
+    "落库：WRITE acceptedNew=17 rejected=0 medCount=2 linkAdd=1（calc 64→81 + P7·1596 TESTING 挂链 199→200）",
+    "验证链：护栏 13 files 97/97 → seed:db --reset + seed:check clean → DB 探针全中（176 IP-06xx 16 行/IP-0568 1 行/manual+formula null/dfrac 面/P7 挂链 1 条）→ 双门逐仓全绿",
+    "文档三件套：shared CHANGELOG 批CE8 条 + nextjs CHANGELOG 守卫随批条 + suite HISTORY 账 1 收口/挂账 58/59 新条/批CE8 执行史段"
   ],
-  "next": "三仓依次提交：①shared（seeds/inspection_technical_requirements.json + CHANGELOG.md）②nextjs（tests/seeds/cement-surface-import.test.ts + rebar-surface-import.test.ts + CHANGELOG.md + .state/session.json；gate 门态三件 .state/ 单独 chore(state) 提交）③suite（gitlink 升级 + git add -f .claude/skills/standard-gen/HISTORY.md）。提交后批CE7 完全收官，账 57 挂账待人裁立项",
+  "next": "三仓依次提交：①shared（calc+挂链两种子+CHANGELOG）②nextjs（守卫三文件+CHANGELOG+session.json；.state/phase.json+red.json 单独 chore(state)）③suite（gitlink 升级+git add -f HISTORY.md）。提交后批CE8 完全收官",
   "open_questions": [
-    "账 57：1596 消费面两件——①技术要求选择器 label 不含维度（F类/C类 同值行选项不可辨）②spec 字典二值（拌制砂浆和混凝土用/水泥活性混合材料用）供货面",
-    "账 54：1346 标准稠度用水量立码 + 初凝/终凝分列码口径（IP-0550/0551 vs IP-0001 合并行）",
-    "水泥 7 参数 (IP-0006/0548-0553) 补参数界面卡批次",
-    "calc 转录批（账 1：176 16 码 30+ 式 + IP-0568 三输入合成行，长 CJK 坏写防线专门批次）",
-    "1596 tech-req 导面后单项评定链路验收（Step 8 上屏录入即验收）",
-    "saas shared L5.inventory 红 (admin-users fn-ID) 仍待人批另批"
+    "挂账 58：formula 型运行时求值接线（IP-0568 三输入自动算术）——功能开发另批",
+    "挂账 59：IP-0006 remark n2=1 与语料式(39) n2=50 出入——动前核语料原文，属错走种子修正批",
+    "账 57：1596 消费面两件（选择器 label 不含维度/spec 字典二值）",
+    "账 54：1346 标准稠度用水量立码+初凝/终凝分列口径",
+    "水泥 7 参数补参数界面卡批次",
+    "saas shared L5 红 (admin-users) 待人批另批"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "python 校验串 IP 码格式连错三次（IP-%d/IP-%03d 都不对）——IP 码恒 4 位数字 IP-%04d，校验前先 repr 单行试",
-    "Edit 守卫 new_string 误粘其他文件片段（CE5 批 rebar it 头误粘 cement 文件）——写完即 grep 断言结构",
-    "长 CJK describe/注释行会被 prettier --write 折行——守卫写完先 prettier --write 再跑测试（L1 一次追平）",
-    "陈旧 dev server 伪影: 改完组件验 UI 前先重启 5201 (taskkill /T) 再 npm run dev",
-    "守卫随批改钉（T3 总钉/std 对平豁免）是 green-on-arrival 的测试编辑会自动入红，旧证据过期（evidence_at 必须>入红 since）→ phase --to green 会拒：须诚实复演——删批次行回旧形状 → gate L4 取新红 → 出红 → 管线确定性重写，勿试 --force（人批才可）",
-    "生成器脚本逐维度参数（如 spec）漏传部分行=语义错，守卫红才能暴露——生成器尾部必须带形状断言（分维度计数+PK 唯一）",
-    "OCR 表块矩阵挤乱禁 clause_id/格子机械直取——逐格人工判读落矩阵文件再生成 candidates（CE7 表1/表2 先例）"
+    "confidence 枚举=[HIGH,MED,LOW]（不是 MEDIUM）——候选面写 MEDIUM 被 gate 契约红拒（CE8 实证）",
+    "Edit 守卫 new_string 误粘其他文件片段——写完即 grep 断言结构",
+    "守卫随批改钉自动入红须 phase lock 正序（先红取证→phase --to green→种子后落），勿试 --force",
+    "长 CJK describe/注释行先 prettier --write 再跑测试（L1 折行一次追平）",
+    "陈旧 dev server 伪影: 验 UI 前先重启 5201 再 npm run dev",
+    "常规浇不删行——种子删行/换版必 --reset"
   ],
-  "last_gate_passed_at": "2026-11-19T15:10:00"
+  "last_gate_passed_at": "2026-11-19T16:58:00"
 }

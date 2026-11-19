@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- test(seeds): **批CE8 守卫随批——176 calc 17 行转录钉值（账 1 收口，2026-11-19）**——
+  calc-method-formula.test.ts 用例2b 绝对计数 64→81（批CE8 +17，历史注释链）；CE8
+  describe 5 用例落 cement-surface-import.test.ts（17 行三键唯一+obj 分流 P1×16+P7×1、
+  全行 manual+formula/conditions/rounding/report_name null+sort 125、逐行式号锚+dfrac
+  计数总 30、MED 两旗标注记面、IP-0568 合成行形状）；judgment-link-snapshot.test.ts
+  白名单 += GB/T 1596-2017（CE7 tech-req+CE8 试验 calc 行=真双链）+T3 总钉 199→200
+  （P7·1596 TESTING 补链）。验证链：守卫先行真红（evidence 16:51:40，无 force 正门）→
+  管线 WRITE 17 行 rejected=0 medCount=2 → 护栏 97/97 → seed:db --reset +
+  seed:check clean → DB 探针全中 → 双门全绿。同步 shared：calc +17（64→81）+挂链 +1
+  （199→200）。挂账 58 formula 求值接线 / 59 IP-0006 n2 注记出入。
 - test(seeds): **批CE7 守卫随批——1596 tech-req 限值导面钉值（账 56，人看闸四处照判读+spec 维度照收口）**——
   cement-surface-import.test.ts 新 CE7 describe（3 用例）：1596 tech-req 29 行钉死
   （18 表1/10 表2/1 条款 6.4，PK 8 键唯一+provenance 完整）、表1 grade 维度限值

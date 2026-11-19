@@ -1903,3 +1903,173 @@ describe("cement surface import CE7: 1596 tech-req limits (账 56)", () => {
     expect(find1596("IP-0637", "", "", "")!["max_value"]).toBe(3.0);
   });
 });
+
+describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (账 1)", () => {
+  const calcSeed = sharedSeeds("inspection_calculation_methods.json");
+  // 批CE8 17 行锚：param -> [obj, std, 式号锚, \dfrac 数]
+  const CE8_ANCHORS: Record<
+    string,
+    { obj: string; std: string; fens: string[]; dfrac: number }
+  > = {
+    "IP-0621": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(33)", "式(34)", "式(35)", "式(54)"],
+      dfrac: 3,
+    },
+    "IP-0622": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(36)", "式(55)", "式(56)"],
+      dfrac: 3,
+    },
+    "IP-0623": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(37)", "式(57)", "式(58)"],
+      dfrac: 3,
+    },
+    "IP-0624": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(38)", "式(59)", "式(60)"],
+      dfrac: 3,
+    },
+    "IP-0625": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(40)"],
+      dfrac: 1,
+    },
+    "IP-0626": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(42)", "式(68)"],
+      dfrac: 2,
+    },
+    "IP-0627": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(43)", "式(69)"],
+      dfrac: 2,
+    },
+    "IP-0628": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(45)"],
+      dfrac: 1,
+    },
+    "IP-0629": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(46)", "式(70)", "式(71)"],
+      dfrac: 3,
+    },
+    "IP-0630": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(47)", "式(72)"],
+      dfrac: 2,
+    },
+    "IP-0631": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(48)", "式(73)"],
+      dfrac: 2,
+    },
+    "IP-0632": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(49)"],
+      dfrac: 1,
+    },
+    "IP-0633": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(50)", "式(74)"],
+      dfrac: 2,
+    },
+    "IP-0634": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(51)"],
+      dfrac: 1,
+    },
+    "IP-0635": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(52)"],
+      dfrac: 1,
+    },
+    "IP-0636": {
+      obj: "OBJ-SP01-P1",
+      std: "GB/T 176-2025",
+      fens: ["式(53)"],
+      dfrac: 0,
+    },
+    "IP-0568": {
+      obj: "OBJ-SP01-P7",
+      std: "GB/T 1596-2017",
+      fens: ["IP-0621", "IP-0622", "IP-0623"],
+      dfrac: 0,
+    },
+  };
+  const ce8Rows = calcSeed.filter((r) =>
+    Object.prototype.hasOwnProperty.call(
+      CE8_ANCHORS,
+      String(r.inspection_parameter_code),
+    ),
+  );
+
+  it("17 rows: 16 个 176 码 + IP-0568 合成行，三键唯一，obj 分流 P1×16 + P7×1", () => {
+    expect(ce8Rows.length, "批CE8 行数").toBe(17);
+    for (const [param, anchor] of Object.entries(CE8_ANCHORS)) {
+      const hits = ce8Rows.filter((r) => r.inspection_parameter_code === param);
+      expect(hits.length, `${param} 恰一行`).toBe(1);
+      expect(hits[0]!["inspection_object_code"], `${param} obj`).toBe(anchor.obj);
+      expect(hits[0]!["testing_standard_code"], `${param} std`).toBe(anchor.std);
+    }
+  });
+
+  it("全 17 行 manual+formula=null+conditions/rounding/report_name 全 null（现行 8 行 manual 先例同形）", () => {
+    for (const r of ce8Rows) {
+      const code = r.inspection_parameter_code as string;
+      expect(r["algorithm_type"], `${code} algorithm_type`).toBe("manual");
+      expect(r["formula"], `${code} formula`).toBeNull();
+      expect(r["conditions"], `${code} conditions`).toBeNull();
+      expect(r["rounding_rule"], `${code} rounding_rule`).toBeNull();
+      expect(r["report_name_code"], `${code} report_name_code`).toBeNull();
+      expect(r["sort_order"], `${code} sort_order (管线 stamp max+10)`).toBe(125);
+    }
+  });
+
+  it("逐行式号锚 + \\dfrac 计数钉（remark 忠实转录面）", () => {
+    for (const r of ce8Rows) {
+      const code = r.inspection_parameter_code as string;
+      const anchor = CE8_ANCHORS[code]!;
+      const remark = String(r.remark);
+      for (const fen of anchor.fens) {
+        expect(remark, `${code} 缺 ${fen}`).toContain(fen);
+      }
+      expect(remark.split("\\dfrac").length - 1, `${code} dfrac 数`).toBe(anchor.dfrac);
+    }
+  });
+
+  it("MED 两旗标注记在案：式(37) 减号归一 + 式(69) 平行同构复原", () => {
+    const al = ce8Rows.find((r) => r.inspection_parameter_code === "IP-0623");
+    expect(String(al!["remark"]), "IP-0623 归一注记").toContain("归一为减号");
+    const na = ce8Rows.find((r) => r.inspection_parameter_code === "IP-0627");
+    expect(String(na!["remark"]), "IP-0627 复原注记").toContain("复原");
+  });
+
+  it("IP-0568 合成行：三输入 + 硫酸铜返滴定指定 + manual 形状裁定注记", () => {
+    const row = ce8Rows.find((r) => r.inspection_parameter_code === "IP-0568")!;
+    const remark = String(row.remark);
+    expect(remark, "7.3 锚").toContain("7.3");
+    expect(remark, "三输入").toContain("IP-0621");
+    expect(remark, "三输入").toContain("IP-0622");
+    expect(remark, "三输入").toContain("IP-0623");
+    expect(remark, "1596 铝测法指定").toContain("硫酸铜返滴定");
+    expect(remark, "接线挂账注记").toContain("manual");
+  });
+});
