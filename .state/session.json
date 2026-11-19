@@ -1,21 +1,18 @@
 {
-  "current_task": "批57（账 57①选择器维度注记 UI + ②spec 字典 P7 二值供货）收官：红（unit 4+dom 2+specimen P7 钉，证据 19:16:24 levels=[L3]）→出红→helper+三处接线+manifest 供货→39/39→seed:db --reset+seed:check clean→DB 探针→双门全绿——待三仓提交（shared→nextjs→suite）",
+  "current_task": "批60①（账 60① 15 参数界面补卡守卫随批）收官：守卫红（flat-card-table-form 批60① describe 2 it，证据 19:29:16 levels=[L4]）→出红→shared 生成器落库→seeds 组 105/105→seed:db --reset+seed:check clean→DB 探针→双门全绿——已提交 b3b34d1",
   "done": [
-    "①UI：requirementOptionLabel helper（requirement.ts）=requirementLabel+model/grade/spec 维度注记（· 连接，空串过滤）——DynamicFormRenderer 三处选择器 display 接线（通用卡/表格 req_select/单行），value 面不变（通用卡存纯限值文本）——F类/C类 同限值可辨，判定正确性零影响",
-    "②spec 字典 P7 二值：manifest specs +2（source 记 1596 表1/表2 用途）→ specimen-config:import dry-run append=2 零旗标（append 不停人）→ --write → shared specs 66→68；1596 tech-req spec 维度消费闭环",
-    "守卫：requirement-option-label.test.ts 4 it + DynamicFormRenderer.dom 追加 2 it + specimen-config P7=2 钉",
-    "验证链：seed:db --reset→seed:check clean→DB 探针 P7 二值入库→双门全绿（nextjs L1 格式红过一次——heredoc 追加未过 prettier，prettier --write 后过）"
+    "flat-card-table-form.test.ts 批60① describe 2 it：15 卡 v1 形状钉（rows=1 + req_select/input 两列，单位逐卡钉 %/m²/kg/min/mm/kg/m³）+ 15 link 一一对应零悬挂钉",
+    "绝对计数钉盘点：interfaces/links 无绝对计数钉（两处 links.length 钉均过滤面），零改钉"
   ],
-  "next": "三仓依次提交：①shared（inspection_specs.json+CHANGELOG）②nextjs（requirement.ts+DynamicFormRenderer.tsx+manifest+三守卫+CHANGELOG+session；phase/red chore 单独）③suite（gitlink+HISTORY 账 57 收口）。之后队列：挂账 60①+水泥 7 参数补卡并批（~2.5h）→挂账 60③ FM 样品维度修正→saas shared L5 红→挂账 58→③语料 57 部",
+  "next": "队列下一项：挂账 60③ FM 样品维度修正（种改已人批 ~0.5h）→ saas shared L5 红 → 挂账 58 formula 接线 → ③语料 57 部；suite 仓提交 gitlink+HISTORY 收尾",
   "open_questions": [
     "django/RN 线用户明确搁置"
   ],
   "dont": [
     "gate.py -p 单值: 多仓必须逐仓单跑",
-    "bash 追加测试文件后必须 prettier --write 再过门（heredoc 缩进不合 prettier，L1 会红）",
-    "命令串含 scripts/ 字面量触发 pre_bash_guard 写保护误报",
+    "命令串含 scripts/ 字面量触发 pre_bash_guard 写保护误报——gate 单独干净一条跑",
     "session.json 用 Write 工具（免 cwd 误写）",
-    "技术要求选择器 value 面不许动（存限值文本/r.id）——只改 display，判定正确性面不变"
+    "技术要求选择器 value 面不许动（只改 display）"
   ],
-  "last_gate_passed_at": "2026-11-19T19:22:00"
+  "last_gate_passed_at": "2026-11-19T19:35:00"
 }
