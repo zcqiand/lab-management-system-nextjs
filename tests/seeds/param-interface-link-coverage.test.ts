@@ -105,4 +105,14 @@ describe("param interface link coverage（specimen_count 迁移 Phase 1）", () 
       for (const c of counts) expect(c, `${i.code} 裁值`).toBe(count);
     }
   });
+
+  // 2026-11-20 收敛批：复验双倍改解析器 config 深拷贝翻倍约定（double 时 rows/count
+  // ×2），-retest 变体行退役（4 张卡删除；conn-tensile-retest 停在 11-18 前旧形状的
+  // 漂移随之消失）。本 it 防复辟：-retest 后缀码零残留。
+  it("T5: -retest 变体码零残留（复验收敛批防复辟——解析器翻倍约定是唯一复验面）", () => {
+    const leftovers = interfaces
+      .map((i) => i.code as string)
+      .filter((c) => c.endsWith("-retest"));
+    expect(leftovers).toEqual([]);
+  });
 });

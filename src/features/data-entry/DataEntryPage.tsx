@@ -262,7 +262,7 @@ export function EntryModal({
   };
 
   // 参数 → 界面 schema 派发表（ADR-0056）：未绑定的参数由 DynamicFormRenderer 走通用采集卡回退。
-  // retest_mode=double 时解析器优先命中 -retest 变体（rows 翻倍，2026-11-10 人裁）。
+  // retest_mode=double 时解析器对命中界面 config 深拷贝翻倍（rows/count ×2，2026-11-20 收敛批）。
   const interfaceByParam = useMemo(
     () =>
       resolveInterfaceByParam(
@@ -525,8 +525,7 @@ export function EntryModal({
                     <>
                       {/* 接样单依据信息（2026-11-11 用户裁定）：判定依据按 code+标准名称
                           显示；检测依据不出现在录入面（留在接样单详情页）；复验方式
-                          也不显示（2026-11-11 追加裁定——详情页已可查，-retest 变体
-                          命中逻辑不受影响） */}
+                          也不显示（2026-11-11 追加裁定——详情页已可查） */}
                       <div className="text-xs text-gray-500 leading-relaxed">
                         判定依据：
                         {standardLabels(receipt.judgmentBasis, standards)}

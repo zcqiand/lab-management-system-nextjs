@@ -491,7 +491,7 @@ export function ReceiptFormModal({
                   </div>
                   <div>
                     {/* 复验方式（2026-11-11 用户裁定「增加复验」）：值域=RetestMode 契约枚举，
-                    double 时录入/详情侧 -retest 界面变体优先（rows 翻倍） */}
+                    double 时录入/详情侧界面 config 翻倍（rows/count ×2，2026-11-20 收敛批） */}
                     <label className="block text-xs font-medium text-gray-600 mb-1">
                       复验方式
                     </label>

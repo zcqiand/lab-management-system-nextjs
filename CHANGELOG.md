@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- refactor(data-entry): **复验界面收敛批——`-retest` 变体卡退役，复验双倍改解析器
+  config 深拷贝翻倍约定（2026-11-20 人裁「界面列表冗余，收掉」）**——
+  `resolveInterfaceByParam` double 语义重写：不再查 `<code>-retest` 变体行，改为
+  对命中界面 config `structuredClone` 深拷贝翻倍——table `rows`/series `count`
+  ×2（缺省基线=渲染器缺省 2），其余字段原样，原 seed config 不被污染；
+  `interfaceCode` 保持基础 code。种子侧 inspection_param_interfaces.json 删 4 张
+  `-retest` 卡（34→30 行，单值卡收敛批删废先例）；conn-tensile-retest 停在
+  11-18 前旧形状（断裂位置表外 select_series）的漂移随之消失——复验自动获得
+  基础版 v4 断裂位置并表形状。历史复验记录回显不受影响（已存 4 行值+翻倍后
+  rows=4 恰好对齐）。守卫先行：resolveInterfaceByParam.test.ts 复验块重写 4 it
+  （基础 code 命中+翻倍面/深拷贝不污染/缺省基线/none-original 原样）+
+  param-interface-link-coverage.test.ts 增 T5「-retest 后缀码零残留」防复辟
+  （种子删除前天然真红 3 failed）。注释面同步：ReceiptDetail/ReceiptFormModal/
+  DataEntryPage/DataEntryActions.dom 注释去 `-retest` 旧措辞。验证链：全量
+  1095|1sk → seed:db --reset+seed:check clean → DB 探针（-retest ×0/total 30）
+  → 双门全绿。sync：shared（schema.ts+tsp 注释+CHANGELOG）。
 - test(seeds): **批R11——JC/T 864-2023 聚合物乳液建筑防水涂料 tech-req 守卫入库+旧钉改钉（共随 shared 批R11，wp 域续作）**——
   新守卫 tests/seeds/membrane-864-techreq.test.ts 5 it：恰 6 行钉死（IP-0017/0034/0045
   三码）+model T/G×min_value 面（65/60、1.2/2.0、300/500）+逐行形状（expression/unit

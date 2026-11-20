@@ -13,6 +13,10 @@ import type {
  * 3. 无作用域（通用）兜底。
  * 同层多条 → 取先登记者（稳定序）；link 指向不存在的界面 → 忽略；
  * 外报告作用域不作兜底，避免串卡。
+ *
+ * 复验双倍（2026-11-20 收敛批）：retestMode=double 时不再查 `-retest` 变体行
+ * （4 张变体卡已退役），改为对命中界面 config 深拷贝翻倍——table rows / series
+ * count ×2（缺省基线=渲染器缺省 2），其余字段原样；原 seed config 不被污染。
  */
 export interface ResolvedParamInterface {
   /** 界面 code（调试/预览用；渲染本身只认 config） */
@@ -23,12 +27,36 @@ export interface ResolvedParamInterface {
   version?: number;
 }
 
+/** series 族字段类型（与 seeds 守卫 T3 的 SERIES 集同源；count 是试件数唯一源） */
+const SERIES_TYPES = new Set(["number_series", "input_series", "select_series"]);
+
+/**
+ * 复验双倍：table rows 与 series count ×2，缺省按渲染器缺省 2 起翻；其余字段原样。
+ * 深拷贝返回——原 seed config 不被原地污染（守卫：resolveInterfaceByParam.test.ts）。
+ */
+function doubleConfig(
+  config?: Record<string, unknown>,
+): Record<string, unknown> | undefined {
+  if (!config) return config;
+  const cloned = structuredClone(config);
+  const fields = (cloned.fields ?? []) as Array<Record<string, unknown>>;
+  for (const f of fields) {
+    const type = typeof f.type === "string" ? f.type : "";
+    if (SERIES_TYPES.has(type)) {
+      f.count = (typeof f.count === "number" ? f.count : 2) * 2;
+    } else if (type === "table") {
+      f.rows = (typeof f.rows === "number" ? f.rows : 2) * 2;
+    }
+  }
+  return cloned;
+}
+
 export function resolveInterfaceByParam(
   interfaces: ParamInterfaceRow[],
   links: ParamInterfaceLink[],
   categoryCode?: string,
   standardCode?: string,
-  /** 复验方式（2026-11-10 人裁）：double 时优先命中 `<基础code>-retest` 变体（rows 翻倍）；original/none 用基础版 */
+  /** 复验方式：double 时命中界面 config 深拷贝翻倍（rows/count ×2）；original/none 原样 */
   retestMode?: string,
 ): Record<string, ResolvedParamInterface> {
   const byCode = new Map(interfaces.map((i) => [i.code, i]));
@@ -56,16 +84,11 @@ export function resolveInterfaceByParam(
     if (pool.length === 0) continue;
     const link = pool[0];
     if (!link) continue;
-    let best = byCode.get(link.paramInterfaceCode);
-    // 复验双倍：-retest 后缀变体存在且可解析则优先（变体缺失/解析失败回退基础版）
-    if (retestMode === "double" && best) {
-      const variant = byCode.get(`${best.code}-retest`);
-      if (variant) best = variant;
-    }
+    const best = byCode.get(link.paramInterfaceCode);
     if (!best) continue;
     out[paramCode] = {
       interfaceCode: best.code,
-      config: best.config,
+      config: retestMode === "double" ? doubleConfig(best.config) : best.config,
       version: best.version,
     };
   }

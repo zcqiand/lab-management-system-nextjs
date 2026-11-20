@@ -50,10 +50,19 @@ describe("resolveInterfaceByParam", () => {
   });
 });
 
-describe("resolveInterfaceByParam 复验双倍（retest_mode，2026-11-10 人裁）", () => {
+describe("resolveInterfaceByParam 复验双倍（retest_mode；2026-11-20 收敛批——config 深拷贝翻倍约定，-retest 变体行退役）", () => {
   const ifaces = [
-    { code: "mech", version: 1, config: { rows: 2 } },
-    { code: "mech-retest", version: 2, config: { rows: 4 } },
+    {
+      code: "mech",
+      version: 3,
+      config: {
+        fields: [
+          { type: "table", rows: 2 },
+          { type: "select_series", count: 6 },
+          { type: "number", label: "单值不动" },
+        ],
+      },
+    },
   ] as never[];
   const links = [
     {
@@ -62,25 +71,52 @@ describe("resolveInterfaceByParam 复验双倍（retest_mode，2026-11-10 人裁
       reportNameCode: "RN-102-1",
     },
   ];
-  it("retestMode=double → 优先命中 <code>-retest 变体", () => {
+  it("retestMode=double → 基础 code 命中 + config 深拷贝翻倍（table rows ×2、select_series count ×2、其余字段原样）", () => {
     const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, "double");
-    expect(r["IP-0087"]!.interfaceCode).toBe("mech-retest");
-    expect((r["IP-0087"]!.config as { rows: number }).rows).toBe(4);
-    expect(r["IP-0087"]!.version).toBe(2);
+    expect(r["IP-0087"]!.interfaceCode).toBe("mech");
+    expect(r["IP-0087"]!.version).toBe(3);
+    const cfg = r["IP-0087"]!.config as {
+      fields: { type: string; rows?: number; count?: number; label?: string }[];
+    };
+    expect(cfg.fields[0]).toMatchObject({ type: "table", rows: 4 });
+    expect(cfg.fields[1]).toMatchObject({ type: "select_series", count: 12 });
+    expect(cfg.fields[2]).toMatchObject({ type: "number", label: "单值不动" });
   });
-  it("retestMode=double 但变体缺失 → 回退基础版", () => {
-    const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, "double");
-    const noVariant = ifaces.filter(
-      (i) => (i as { code: string }).code !== "mech-retest",
+  it("翻倍写深拷贝——原 seed config 不被原地污染", () => {
+    resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, "double");
+    const cfg = (
+      ifaces[0] as unknown as {
+        config: { fields: { rows?: number; count?: number }[] };
+      }
+    ).config;
+    expect(cfg.fields[0]?.rows).toBe(2);
+    expect(cfg.fields[1]?.count).toBe(6);
+  });
+  it("rows/count 缺省翻倍基线=渲染器缺省（rows 2/count 2）", () => {
+    const bare = [
+      {
+        code: "bare",
+        version: 1,
+        config: { fields: [{ type: "table" }, { type: "select_series" }] },
+      },
+    ] as never[];
+    const r = resolveInterfaceByParam(
+      bare,
+      [{ inspectionParameterCode: "IP-1", paramInterfaceCode: "bare" }],
+      undefined,
+      undefined,
+      "double",
     );
-    const r2 = resolveInterfaceByParam(noVariant, links, "RN-102-1", undefined, "double");
-    expect(r2["IP-0087"]!.interfaceCode).toBe("mech");
-    expect(r["IP-0087"]).toBeDefined(); // 原断言自检：有变体时走变体
+    const cfg = r["IP-1"]!.config as { fields: { rows?: number; count?: number }[] };
+    expect(cfg.fields[0]?.rows).toBe(4);
+    expect(cfg.fields[1]?.count).toBe(4);
   });
-  it("retestMode=none/original → 基础版", () => {
+  it("retestMode=none/original/undefined → config 原样（不翻倍）", () => {
     for (const m of ["none", "original", undefined]) {
       const r = resolveInterfaceByParam(ifaces, links, "RN-102-1", undefined, m);
-      expect(r["IP-0087"]!.interfaceCode).toBe("mech");
+      const cfg = r["IP-0087"]!.config as { fields: { rows?: number; count?: number }[] };
+      expect(cfg.fields[0]?.rows).toBe(2);
+      expect(cfg.fields[1]?.count).toBe(6);
     }
   });
 });

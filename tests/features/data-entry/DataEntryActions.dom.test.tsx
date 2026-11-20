@@ -102,7 +102,7 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
     async () => {
       // 2026-11-11 用户裁定：数据录入弹窗当前样品行之前补接样单依据信息；
       // 检测依据不出现在录入面（留在接样单详情页）；复验方式同样不显示
-      // （追加裁定——详情页已可查；-retest 变体命中逻辑不受影响）。
+      // （追加裁定——详情页已可查）。
       server.use(
         http.get("*/api/inspection/parameters*", () =>
           HttpResponse.json({

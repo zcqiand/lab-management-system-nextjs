@@ -68,7 +68,7 @@ interface Sample {
 interface ReceiptDetailProps {
   receiptId: string;
   categoryCode: string;
-  /** 复验方式：double 时 -retest 界面变体优先（rows 翻倍） */
+  /** 复验方式：double 时界面 config 翻倍（rows/count ×2，2026-11-20 收敛批） */
   retestMode?: string;
 }
 
@@ -164,7 +164,7 @@ export function ReceiptDetail({
     );
 
   // 参数 → 界面组件派发表（按报告作用域；白名单之外的参数走 default 4 格卡）
-  // retest_mode=double 时解析器优先命中 -retest 变体（rows 翻倍，2026-11-10 人裁）。
+  // retest_mode=double 时解析器对命中界面 config 深拷贝翻倍（rows/count ×2，2026-11-20 收敛批）。
   const interfaceByParam = resolveInterfaceByParam(
     interfaces,
     links,
