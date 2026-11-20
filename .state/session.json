@@ -22,5 +22,5 @@
     "python -I 隐含 -E（忽略 PYTHONIOENCODING）——GBK 控制台打印 CJK/特殊字符须脚本内 sys.stdout.reconfigure",
     "pre_bash_guard 误报拆单命令；L4 假红隔离复跑定性"
   ],
-  "last_gate_passed_at": "2026-11-20T12:45:00+08:00"
+  "last_gate_passed_at": "2026-11-20T14:31:30+08:00"
 }
