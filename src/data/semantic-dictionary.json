@@ -140,6 +140,10 @@
     "mortar": {
       "label": "砂浆",
       "terms": []
+    },
+    "concrete": {
+      "label": "混凝土",
+      "terms": []
     }
   }
 }

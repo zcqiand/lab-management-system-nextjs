@@ -4,7 +4,18 @@
 
 ## [Unreleased]
 
-- test(seeds): **批R6——GB/T 21144-2023 混凝土实心砖 tech-req 守卫入库+旧钉三处改钉（共随 shared 批R6）**——
+- test(seeds): **批R7——GB 50119-2013 混凝土外加剂应用技术规范 tech-req 守卫入库+立域+旧钉改钉（共随 shared 批R7）**——
+  立域面（人裁 2026-11-20）：semantic-dictionary.json 增 concrete 域键（label 混凝土，
+  terms 空数组照 soil/brick 先例零倒挂）——挂账 39（55008 氯离子面）随之解锁。
+  新守卫 tests/seeds/admixture-app-50119-techreq.test.ts 6 it：恰 4 行钉死+grade/max_value 面
+  （10mm-25mm）+10mm 逐值形状（expression ≤7/挂账 67① remark）+15/20/25mm 逐档形状
+  +8 键唯一+四行同源 source_hash（种子 append 前天然真红——红证据 09:25:25 levels=[L4]
+  落 .state/red.json，phase.py 正门出红区；R6 遗留 red 区同批清偿）。旧钉随批改钉：
+  cement-surface-import 491→495+countFor 50119=4；rebar-surface-import 495/-82+50119
+  跳过面+零漂移滤出面+rebarStds 面；age-param-migration 不触零改。入仓前过 L1 prettier；
+  seeds 组 147/147；.state 门态件随批。
+
+- test(seeds): **批R6——GB/T 21144-2023 混凝土实心砖 tech-req 守卫+旧钉三处改钉（共随 shared 批R6）**——
   新守卫 tests/seeds/concrete-brick-21144-techreq.test.ts 6 it：恰 8 行钉死+grade/min_value 面
   （MU7.5-MU40）+MU40 逐值形状（expression ≥40/单块最小值挂账 66① remark）+MU35-MU7.5 逐级
   形状+8 键唯一+八行同源 source_hash（红证据 08:37:06 levels=[L4] stash 取证正门消费）。
