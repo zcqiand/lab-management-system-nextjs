@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R10——GB 18243-2008 塑性体改性沥青防水卷材 tech-req 守卫入库+旧钉改钉（共随 shared 批R10，wp 域首部）**——
+  新守卫 tests/seeds/membrane-18243-techreq.test.ts 6 it：恰 3 行钉死（全 IP-0009）+
+  spec 面 [3mm/4mm/5mm]×model PY+min_value 面（2100/2900/3500）+3mm 逐值形状
+  （expression ≥2100/unit g/m²/clause 表2/pg5）+4mm/5mm 逐行形状（5mm MED 旗标过门
+  不改 verified）+8 键唯一+三行同源 source_hash（种子 append 前天然真红 5 failed|
+  1 passed——红证据 14:21:31 落 .state/red.json，phase 正门出红区）。旧钉随批改钉：
+  cement-surface-import 503→506；rebar-surface-import 506/-93+rebarStds Set+零漂移
+  滤出面（grep 全钉面一次命中；age-param-migration 22 钉核实不动——GENERIC_CODES
+  过滤 IP-0055/0056 不含 IP-0009）。**历史编号映射 R9 反形**：语料码 GB 18243-2008
+  （空格形）映射在册码 GB18243-2008（无空格，消费面绑定/object_standards 同形），
+  名称全等+active 双证。**列身份矛盾指纹（挂账 72①）**：18243 表2 pipe 层与 text 层
+  同表互斥（不透水 2 值 vs 3 值/耐热性三列身份不可证），18242-2008 跨标复现——
+  I/II×PYG 基本性能分档面整面阻塞（解锁=原版 PDF，13788 账 33 同族）；唯一净面=
+  可溶物厚度行族。18242-2025 现行版同行「≥2 900」≥ 前缀佐证归一。验证链：dry-run
+  acceptedNew=3 linkSkip=27 → --write 503→506 → seeds 165/165 → 全量 → seed:db
+  --reset+seed:check → DB 探针 → 双门全绿。挂账另批：18243 阻塞/惜失面七项（账 72）。
+  sync 清单：shared（tech-req +3 行+CHANGELOG）。
+
 - test(seeds): **批R9——GB 25779-2010 承重混凝土多孔砖 tech-req 守卫入库+旧钉四处改钉（共随 shared 批R9）**——
   新守卫 tests/seeds/loadbearing-brick-25779-techreq.test.ts 6 it：恰 3 行钉死+grade/min_value
   面（MU15-MU25）+MU25 逐值形状（expression ≥25/挂账 71① remark）+MU20/MU15 逐级形状
