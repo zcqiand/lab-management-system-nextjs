@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R8——GB/T 11945-2019 蒸压灰砂实心砖和实心砌块 tech-req 守卫入库+旧钉四处改钉（共随 shared 批R8）**——
+  新守卫 tests/seeds/sand-lime-brick-11945-techreq.test.ts 6 it：恰 5 行钉死+grade/min_value
+  面（MU10-MU30）+MU30 逐值形状（expression ≥30/挂账 69① remark）+MU25-MU10 逐级形状
+  +8 键唯一+五行同源 source_hash（种子 append 前天然真红——红证据 11:15:17 levels=[L4]
+  落 .state/red.json，phase 正门出红区，R7 红区同批清偿）。旧钉随批改钉四处：cement-surface-import
+  495→500+countFor 11945=5；rebar-surface-import 500/-87+11945 跳过面+零漂移滤出面+rebarStds
+  Set（第五处复跑浮出）；age-param-migration 他标 IP-0055/0056 14→19。选部三分法三候选
+  并盘（corpus-r8-scope.txt 440 块：11945=169/25779=140/24492=131）：24492 语料损毁最重
+  （表5 值面乱/6.5.1「6.065%」/6.8「0.75折」/表7 值面空）→ 转挂账 70 语料重扫候选；
+  25779 次批候选在册。**守卫重写防线实战**：全新形状中长文件禁 Write 直拼（本批三连坏写
+  实证：PLACEHOLDER 注入/builder 噪音/路径笔误）——一律同构盘面拷贝（cp R6 守卫）+小步
+  Edit+残留 grep 复扫（PLACEHOLDER/21144/MU35/表4/toBe(6) 等坏形残留 3 处漏改全浮出）+
+  prettier/tsc 收口。验证链：dry-run acceptedNew=5 rejected=0 linkSkip=25 → --write 495→500
+  → seeds 153/153 → 全量 1076 passed|1 skipped → seed:db --reset+seed:check clean → DB 探针
+  （11945×5 五级 ≥ 面/表3/pg5/total 500）→ 双门全绿。挂账另批：11945 阻塞面八项（账 69）
+  +24492 语料重扫候选（账 70）。sync 清单：shared（tech-req +5 行+CHANGELOG）。
+
 - feat(data-entry): **单值卡收敛批——20 张同构卡删废、收敛 default 卡 + 列头单位渲染端注入（2026-11-20 人裁：「立这个批，技术要求也是同一个单位，跟检测结果一样」）**——
   收敛面：shared 种子 54→34 interfaces（20 张 rows=1 纯单值卡删除，link 51 条中 20 条
   param_interface_code 重指 default；resolveInterfaceByParam 天然支持多参数→一界面，

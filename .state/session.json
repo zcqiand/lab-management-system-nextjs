@@ -1,23 +1,25 @@
 {
-  "current_task": "单值卡收敛批（20 卡删废→default+列头单位注入）收官提交",
+  "current_task": "批R8（GB/T 11945-2019 tech-req 首入库 495→500）收官提交",
   "done": [
-    "收敛批全链：守卫 flat-card-table-form.test.ts 整面重写（MERGED 20 对+4 it，红证据 10:30:09）→ 实现 DynamicFormRenderer 列头单位注入（reqOptions 行 unit 优先→p.unit 兜底，仅 exact-match 两列）→ card-templates weightDeviationCard 纯标签化 → GenericParamCard label 带单位",
-    "旧钉改钉：ReceiptDetailPage 313 / dataEntryModelDispatch 87 / GenericParamCard 断言 2 处（grep 全钉面纪律三度命中——复跑浮出 7 处）",
-    "第二波红证据 10:35:56（card-templates Edit 被拦→gate --only L4 落 red.json→phase 正门出红）",
-    "全测试 1070/1070 → seed:db --reset + seed:check clean（dedupe dropped 2 已知账 44）→ DB 探针四面全过（interfaces 34/links→default 20/单位后缀残留 0/IP-0202 MPa/IP-0004→default）",
-    "双门全绿（L1 一次 prettier 修复 flat-card-table-form.test.ts 后绿）；CHANGELOG/HISTORY 挂账 68（IP-0548 错位）落档"
+    "选部三分法三候选并盘（corpus-r8-scope.txt 440 块：11945=169/25779=140/24492=131）→ 11945 净面最大胜出（brick 域产品标第三部）",
+    "抽取端 import-r8-techreq.py：表3 文本框行串锚（det 框管道行无数据行——锚纪律新形状）+prose 四条核证+表4 空值核证 → candidates 5 HIGH 0 MED 0 LOW",
+    "守卫 sand-lime-brick-11945-techreq.test.ts 6 it（同构盘面拷贝+17 小步 Edit 产出——Write 直拼三连坏写后防线升级「全新形状中长文件禁直拼」入 HISTORY）",
+    "红→绿全链：守卫天然真红 5 failed → red.json 11:15:17 levels=[L4] → phase 正门出红 → --write 495→500 → 旧钉四处改钉（cement 495→500/rebar 500/-87+rebarStds 第五处复跑浮出/age 14→19）",
+    "验证链全绿：seeds 153/153 → 全量 1076 passed|1 skipped → seed:db --reset+seed:check clean → DB 探针（11945×5 五级 ≥ 面/表3/pg5/total 500）→ 双门全绿",
+    "HISTORY 批R8 时间线段+挂账 69（11945 阻塞面八项）/70（24492 语料重扫候选）落档；CHANGELOG ×2 落档"
   ],
-  "next": "批次报告收官后：③语料产线队列下一部（随 shared 选部）；或用户另有指令",
+  "next": "③语料产线队列下一部：25779（次批候选，brick 域产品标第四部候选）；或用户另有指令",
   "open_questions": [
-    "挂账 68 IP-0548 比表面积限值行错位在 IP-0217/0220 名下（standard-gen 数据面，人批另批）",
-    "挂账 67 50119 六项、66/65/64/63/62/61、60②、JC/T 600 迁移欠条——均人批另批"
+    "挂账 69 11945 阻塞面八项（单个最小值立码/碳化系数·干燥收缩率字典无码/IP-0578·IP-0059·IP-0062 绑定变更/表4 抗冻性 OCR 空）",
+    "挂账 70 24492 语料重扫候选；挂账 68 IP-0548 错位、67 六项、66/65/64/63/62/61、60②、JC/T 600 迁移欠条——均人批另批"
   ],
   "dont": [
-    "收敛批改形状后 grep 全钉面必须含 4 测试文件+card-templates builder——我方测试参数码配对笔误（'IP-X' 与 REQ IP-0556 不匹配走兜底）曾致用例空转",
-    "L3 绿不落 red.json——取证门是测试门非类型门；出红须测试门 FAIL 落 red.json",
-    "inspection_param_interfaces.json/links.json json 往返（load/filter/dump indent=2 字节级一致）安全；inspection_parameters.json 禁全文件重写（单点 Edit）",
-    "phase lock 出红须真红；--force 须人批（ADR-0044）",
+    "全新形状中长文件禁 Write 直拼（本批三连坏写实证）——一律同构盘面拷贝+小步 Edit+残留 grep 复扫+prettier/tsc 收口",
+    "11945 表3 行锚=OCR 文本框行全串剥空白，det 框管道行仅表头无数据行——锚形状逐块实测定，禁沿用上批词表",
+    "11945 用词「单个最小值」≠21144「单块最小值」——异形须核证入审计，禁假设同形",
+    "旧钉改钉后必须复跑全组——rebarStds Set 第五处浮出即全钉面纪律四度命中",
+    "pre_bash_guard 误报：含 scripts/gate.py 字面量+管道→拆单命令从 suite 根跑；phase.py 须 -p 指定项目",
     "L4 假红「Failed to start forks worker」=负载假红，隔离复跑定性"
   ],
-  "last_gate_passed_at": "2026-11-20T10:55:00+08:00"
+  "last_gate_passed_at": "2026-11-20T11:30:00+08:00"
 }

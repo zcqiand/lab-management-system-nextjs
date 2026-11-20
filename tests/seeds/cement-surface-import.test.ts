@@ -1482,8 +1482,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 495 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4: 表7.3.1 含气量限值行)", () => {
-    expect(techReqs.length).toBe(495);
+  it("row counts per standard pinned; tech-req total 500 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5: 表3 强度等级行)", () => {
+    expect(techReqs.length).toBe(500);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
@@ -1509,6 +1509,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 13544-2011")).toBe(5); // 批R5: 表4 强度等级平均值行×5（新标首入库）
     expect(countFor("GB/T 21144-2023")).toBe(8); // 批R6: 表4 强度等级平均值行×8（新标首入库）
     expect(countFor("GB 50119-2013")).toBe(4); // 批R7: 表7.3.1 含气量限值行×4（新标首入库）
+    expect(countFor("GB/T 11945-2019")).toBe(5); // 批R8: 表3 强度等级平均值行×5（新标首入库）
   });
 
   it("zero-drift anchors: existing rows deep-equal pre-batch snapshots", () => {

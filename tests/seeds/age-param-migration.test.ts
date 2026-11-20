@@ -88,13 +88,13 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
     }
   });
 
-  it("6. generic codes elsewhere pinned: other-standard IP-0055/0056 = 50081×1 + 批R5 13544×5 + 批R6 21144×8", () => {
+  it("6. generic codes elsewhere pinned: other-standard IP-0055/0056 = 50081×1 + 批R5 13544×5 + 批R6 21144×8 + 批R8 11945×5", () => {
     const otherTechReq = techReq.filter(
       (r) =>
         GENERIC_CODES.includes(r.inspection_parameter_code as string) &&
         r.judgment_standard_code !== JCT,
     );
-    expect(otherTechReq.length).toBe(14); // baseline 1（GB/T 50081-2019）+ 批R5 13544×5 + 批R6 21144×8（表4 八级平均值行，grade=MU 键）
+    expect(otherTechReq.length).toBe(19); // baseline 1（GB/T 50081-2019）+ 批R5 13544×5 + 批R6 21144×8 + 批R8 11945×5（表3 五级平均值行，grade=MU 键）
     const gb50081 = otherTechReq.filter(
       (r) => r.judgment_standard_code === "GB/T 50081-2019",
     );
