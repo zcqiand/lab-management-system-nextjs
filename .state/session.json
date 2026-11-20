@@ -1,26 +1,29 @@
 {
-  "current_task": "批R10（GB 18243-2008 塑性体改性沥青防水卷材 tech-req 首入库 503→506，wp 防水域首部）收官提交",
+  "current_task": "批R11（JC/T 864-2023 聚合物乳液建筑防水涂料 tech-req 首入库 506→512，wp 域续作）收官提交",
   "done": [
-    "选部：brick 域余面挂账后另域三分法开 wp 域，首攻 18243-2008（corpus-r10-scope.txt：表2 块 pg5+18242-2008/2025 对照块）",
-    "抽取端 import-r10-techreq.py：表2 pipe 行串锚+text 层双证（5mm text 缺→18242-2008 跨标同值=MED 旗标过门）→ 3 HIGH 1 MED 0 LOW",
-    "列身份矛盾指纹定性：pipe 层 vs text 层同表互斥+18242-2008 跨标复现→I/II×PYG 分档面整面阻塞（账 72①，挂账 72 七项立）",
-    "历史编号映射 R9 反形：语料「GB 18243-2008」空格形→在册码「GB18243-2008」无空格（名称全等+active 双证）",
-    "守卫 membrane-18243-techreq.test.ts 6 it；红→绿全链：天然真红 → --to red 顺序错位清证据 → 还原种子复现真红 14:29:57 → --to green 正门出红 → --write 503→506",
-    "旧钉改钉：cement 503→506/rebar 506|-93+Set+零漂移滤出面；age 22 钉核实不动（GENERIC_CODES 不含 IP-0009）",
-    "验证链全绿：seeds 165/165 → 全量 1088|1sk → seed:db --reset+seed:check clean → DB 探针（18243×3/表2/pg5/total 506）→ 双门全绿",
-    "CHANGELOG ×2 + HISTORY 批R10 段+挂账 72 落档"
+    "选部：wp 域四净面候选 dump 并盘（corpus-r11-scope.txt 288 块）→ 三标损形定性不导（408/326/18173.4 值交错漂移，账 72① 同族）→ 864-2023 定案（2023 现行版+表1 text 层行串可读+P10 绑定+在册码=语料形）",
+    "抽取端 import-r11-techreq.py：表1 三参数×T/G 6 行全 MED（列身份证据链：4.1.1 行文序+注2 语义双佐证、零矛盾；列头行语料缺失解锁=原版 PDF 表头重摄）",
+    "历史编号映射 R9/R10 反形再证：本批无映射——语料码=在册码原形「JC/T 864-2023」",
+    "守卫 membrane-864-techreq.test.ts 5 it；红→绿全链：天然真红 3 failed → --to red → gate L4 取证 15:16:02 → --write 506→512 → --to green 正门出红",
+    "旧钉改钉：rebar 512/-99+Set+滤出面+isAgRow；cement total 512；age 22 钉核实不动（GENERIC_CODES 不含本批三码）",
+    "验证链全绿：dry-run acceptedNew=6 linkSkip=28 → seeds 170/170 → 全量 1093|1sk → seed:db --reset+seed:check clean → DB 探针（864×6/表1/pg5/total 512）→ 双门全绿",
+    "CHANGELOG ×2 + HISTORY 批R11 段+挂账 73 落档"
   ],
-  "next": "③语料产线下一部：wp 域 18243 余面（账 72，多待人批）/另域三分法再选部；或用户另有指令",
+  "next": "③语料产线下一部：另域三分法再选部（864 余面挂账 73 人批面）；语料线队列 build_tables 竖向合并格归属（11945 表4/55008 表3.1.8/24492 表7 值面共同根因，语料线动作）；或用户另有指令",
   "open_questions": [
-    "挂账 72：①I/II 分档面阻塞（解锁=原版 PDF）⑤IP-0020 零绑定惜失面（绑定变更人批）③/另记 IP-0009/IP-0019 单位分叉（改字典人批）——均人批另批",
-    "挂账存量：71 25779 十项、70 24492 重扫、69/68/67/66/65/64/63/62/61、60②、JC/T 600 迁移欠条、46②——均人批另批"
+    "挂账 73 七项：①IP-0057 粘结强度绑定缺+行串位矛盾 ②IP-0018 撕裂强度 junction 缺 ③IP-0025 表干时间值面双缺 ④IP-0041/0059 junction 缺 ⑤实干/伸缩立码候选 ⑥T/G 列头行语料缺失（原版 PDF 重摄解锁）——均人批另批",
+    "挂账存量：72 七项、71 25779 十项、70 24492（语料侧已闭环待导入人批）、69/68/67/66/65/64/63/62/61、60②、JC/T 600 迁移欠条、46②——均人批另批",
+    "语料线 mid-turn 报告：8076 表1 重摄完成但导入锁账 47（立码人批）、24492 校正完成导入前须账 70 人批——语料修复不改变导入侧账面"
   ],
   "dont": [
-    "phase lock 正解顺序：先 --to red 再 gate 取证——--to red 入红即清旧证据（一枚证据只授权一次出红），取证在前=证据被清，出红被拒只能还原种子复现真红补救",
-    "age-param-migration 的他标计数钉非每批必动——按 GENERIC_CODES 过滤面判定，禁盲改",
+    "phase lock 正解顺序：先 --to red 再 gate 取证（R10 教训）——入红即清旧证据",
+    "抽取端 drafts 四元组解包后 r 已是 dict——守卫采样段禁 r[0]，一律 r[\"field\"]（KeyError:0 实锤）",
+    "Edit new_string 混入叙述性垃圾=采样级坏写同族；Edit 失败后以 Read 实盘为准，禁凭记忆拼 old_string",
+    "std-param 绑定面逐码实测禁臆断（IP-0057 审计初写「绑定在」实测 9 码不含——改定性为绑定缺）",
+    "age-param-migration 他标计数钉按 GENERIC_CODES 过滤面判定，禁盲改",
     "tech-req 种子写面只走管线 --write（append-only）；禁手改种文件",
-    "python -I 隐含 -E（忽略 PYTHONIOENCODING）——GBK 控制台打印 CJK/特殊字符须脚本内 sys.stdout.reconfigure",
+    "python -I 隐含 -E——GBK 控制台 CJK 打印须脚本内 sys.stdout.reconfigure",
     "pre_bash_guard 误报拆单命令；L4 假红隔离复跑定性"
   ],
-  "last_gate_passed_at": "2026-11-20T14:31:30+08:00"
+  "last_gate_passed_at": "2026-11-20T15:16:02+08:00"
 }

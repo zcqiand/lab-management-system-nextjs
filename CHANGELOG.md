@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R11——JC/T 864-2023 聚合物乳液建筑防水涂料 tech-req 守卫入库+旧钉改钉（共随 shared 批R11，wp 域续作）**——
+  新守卫 tests/seeds/membrane-864-techreq.test.ts 5 it：恰 6 行钉死（IP-0017/0034/0045
+  三码）+model T/G×min_value 面（65/60、1.2/2.0、300/500）+逐行形状（expression/unit
+  逐 IP 字典%/MPa/comparison ≥/clause 表1/pg5/automatic/verified；MED 旗标过门不改
+  verified）+8 键唯一+六行同源 source_hash（种子 append 前天然真红 3 failed|2 passed
+  ——先 `--to red` 再 gate 取证（R10 顺序教训正用），红证据 15:16:02 落 .state/red.json，
+  phase 正门出红区）。旧钉随批改钉：cement-surface-import 506→512；rebar-surface-import
+  512/-99+rebarStds Set+零漂移滤出面（grep 全钉面一次命中；age-param-migration 22 钉
+  核实不动——GENERIC_CODES 过滤 IP-0055/0056 不含本批三码）。**列身份证据链（整面
+  MED 旗标）**：表1 列头行（T/G）语料缺失——列身份=4.1.1 行文序（通用型（T)在先）+
+  注2 语义（高弹型→水性聚氨酯→高伸长 G 列自洽）双佐证、零矛盾（pipe 层无三参数值
+  行，无 R10 式互斥指纹）；解锁=原版 PDF 表头重摄。**历史编号映射无映射**（R9/R10
+  反形再证）：语料 standard_no=「JC/T 864-2023」=在册码原形（名称全等+active 双证）。
+  选部（四候选并盘 corpus-r11-scope.txt 288 块）：864-2023 胜出（现行版+行串可读+
+  P10 绑定）；408-2005/326-2007/18173.4-2010 均值/标签交错损形不可导。验证链：dry-run
+  acceptedNew=6 linkSkip=28 → --write 506→512 → seeds 170/170 → 全量 1093|1sk →
+  seed:db --reset+seed:check clean → DB 探针（864×6/表1/pg5/T-G/total 512）→ 双门全绿。
+  挂账另批：864 余面七项（账 73）。sync 清单：shared（tech-req +6 行+CHANGELOG）。
+
 - test(seeds): **批R10——GB 18243-2008 塑性体改性沥青防水卷材 tech-req 守卫入库+旧钉改钉（共随 shared 批R10，wp 域首部）**——
   新守卫 tests/seeds/membrane-18243-techreq.test.ts 6 it：恰 3 行钉死（全 IP-0009）+
   spec 面 [3mm/4mm/5mm]×model PY+min_value 面（2100/2900/3500）+3mm 逐值形状
