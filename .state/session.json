@@ -1,7 +1,8 @@
 {
-  "current_task": "批R7（GB 50119-2013 tech-req 首入库）nextjs 侧收官",
+  "current_task": "文案批（参数界面「检验结果」→「检测结果」）收官；批R7 已提交（nextjs 305fc67）",
   "done": [
-    "守卫 tests/seeds/admixture-app-50119-techreq.test.ts 6 it：恰 4 行钉死+grade/max_value 面（10mm-25mm）+10mm 逐值形状（≤7/挂账 67① remark）+15/20/25mm 逐档形状+8 键唯一+四行同源 source_hash（红证据 09:25:25）",
+    "文案批：守卫 10 处改钉（红证据 10:05:27 levels=[L4]→phase 正门出红）→ shared 种子 26 处换面（version 不动）→ seeds 147/147 → seed:db --reset+seed:check → DB 探针 23 interfaces 零残留 → 双门全绿",
+    "批R7：守卫 admixture-app-50119-techreq.test.ts 6 it：恰 4 行钉死+grade/max_value 面（10mm-25mm）+10mm 逐值形状（≤7/挂账 67① remark）+15/20/25mm 逐档形状+8 键唯一+四行同源 source_hash（红证据 09:25:25）",
     "字典立域：semantic-dictionary.json 增 concrete 域键（label 混凝土，terms 空数组零倒挂）——挂账 39 解锁",
     "旧钉四处改钉：cement-surface-import 491→495+countFor 50119=4；rebar-surface-import 495/-82+50119 跳过面+零漂移滤出面+rebarStds 集合；age-param-migration 不触零改",
     "seed:db --reset + seed:check clean → DB 探针 total 495+sort_order 4334/4344/4354/4364（hex 回验 ≤ 字节 e289a4）",

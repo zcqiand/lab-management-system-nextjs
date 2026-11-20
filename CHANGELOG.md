@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- test(seeds): **参数界面文案统一「检验结果」→「检测结果」（2026-11-20 用户指令）**——
+  守卫 flat-card-table-form.test.ts 钉值改「检测结果」（10 处含注释，红证据
+  10:05:27 levels=[L4]，phase 正门出红区）；共随 shared 种子 26 处换面
+  （23 label + 3 description；version 不动——全局文案统一非形状换版）；
+  seeds 147/147 → seed:db --reset + seed:check clean → DB 探针 23 interfaces
+  全换面零残留 → 双门全绿。消费仓 react/vue 零落点（本仓独有面）。
+
 - test(seeds): **批R7——GB 50119-2013 混凝土外加剂应用技术规范 tech-req 守卫入库+立域+旧钉改钉（共随 shared 批R7）**——
   立域面（人裁 2026-11-20）：semantic-dictionary.json 增 concrete 域键（label 混凝土，
   terms 空数组照 soil/brick 先例零倒挂）——挂账 39（55008 氯离子面）随之解锁。
