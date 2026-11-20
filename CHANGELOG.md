@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R13——GB/T 5101-2017 烧结普通砖 + GB/T 11968-2020 蒸压加气混凝土砌块 双标同批 tech-req 守卫入库+旧钉改钉（共随 shared 批R13，brick 域回归）**——
+  新守卫 tests/seeds/brick-r13-5101-11968-techreq.test.ts 9 it：恰 21 行钉死
+  （5101×5 + 11968×16）+5101 表3 面（MU30~MU10 min 30..10，expression 管线
+  归一 ≥30 形，remark 含 fk 挂账）+11968 四面（A 级×5 最小值列挂账 remark/
+  B 级干密度×5/表6 导热×5/6.4 IP-0639 立码行 grade='' max 0.5）+**立码核证**
+  （IP-0639 字典行+junction P4×IP-0327 人批补+P4×IP-0639 立码补+std-bind
+  11968×IP-0639 四行在）+8 键唯一（批内+全库）+source_hash 恰五组（5101 表3/
+  11968 表4 pg6/表4(续) pg7/表6/6.4）。旧钉改钉 ×8 处：cement-surface-import
+  总钉 522→543+绑定 539→540+字典 637→638；rebar-surface-import 总钉
+  522→543+负差 -109→-130+绑定 539→540+字典 637→638+zero-drift isAgRow 滤出
+  清单增 5101/11968+逐 std 零触碰跳过清单增两标；age-param-migration it6
+  通用码他标钉 29→39（IP-0055 ×5101×5+11968×5）。红流程 R12 修正序首用
+  天然红正门（守卫先写→tech-req 未落天然红 8 失败取证→--write 转绿→stash
+  seeds→gate L4 真红落 red.json→pop→--to green 出红区）。验证链：种子护栏
+  186/186 → seed:db --reset+seed:check clean → DB 探针（21 行值面/页码/判定符
+  逐一吻合）→ 双门全绿。sync：shared（seeds tech-req +21 行+字典 +1+junction
+  ×2+std-bind +1+CHANGELOG）。
 - test(seeds): **批R12——GB/T 25181-2019 预拌砂浆 tech-req 守卫入库+旧钉改钉（共随 shared 批R12，mortar 域续作）**——
   新守卫 tests/seeds/mortar-25181-techreq.test.ts 6 it：恰 10 行钉死
   （IP-0055/IP-0569 两码，表6×7+表7×3）+grade/min_value 面（M5~M30 七档

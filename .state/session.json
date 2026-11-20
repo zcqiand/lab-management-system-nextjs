@@ -1,18 +1,20 @@
 {
-  "current_task": "批R12（GB/T 25181-2019 预拌砂浆）守卫+旧钉改钉收官提交",
+  "current_task": "批R13（GB/T 5101-2017 + GB/T 11968-2020 双标同批）守卫+旧钉改钉收官提交",
   "done": [
-    "新守卫 tests/seeds/mortar-25181-techreq.test.ts 6 it（10 行钉死/grade+min_value 面/逐行形状/人批补绑定核证/8 键唯一/source_hash 恰两组）",
-    "旧钉改钉 6 处：cement-surface total 512→522+绑定 538→539；rebar-surface total 522/负差 -109+绑定 539+isAgRow 滤出+逐 std 跳过清单；age-param it6 22→29",
-    "验证链全绿：种子护栏 177/177 → 全量 1101|1sk → seed:db --reset+seed:check clean → DB 探针 → 双门全绿"
+    "新守卫 tests/seeds/brick-r13-5101-11968-techreq.test.ts 9 it（21 行钉死/5101 MU 面/11968 A/B/表6/6.4 四面/IP-0639 立码核证/8 键唯一/source_hash 恰五组）",
+    "旧钉改钉 8 处：cement-surface total 522→543+绑定 539→540+字典 637→638；rebar-surface total/负差 -130+绑定 540+字典 638+isAgRow 滤出+逐 std 跳过清单增 5101/11968；age-param it6 29→39",
+    "红流程 R12 修正序首用：守卫先写天然红（8 failed）→ --write → 旧钉 5 处一轮显形修毕 → 186/186 → stash gate L4 真红落 red.json → pop → --to green",
+    "验证链全绿：种子护栏 186/186 → seed:db --reset+seed:check clean → DB 探针（21 行实值吻合）→ 双门全绿"
   ],
-  "next": "③语料产线下一部（另域三分法再选部）；或用户另有指令",
+  "next": "③语料产线下一部（另域三分法再选部）；或挂账 75 公式批盘点（须人批立项）",
   "open_questions": [
-    "挂账存量（语料线）：74（25181 五项）、73 七项、72 七项、71、70、69-61、60②、JC/T 600 迁移欠条、46②——均人批另批"
+    "挂账 75（2026-11-21 立，用户异议氯离子卡）：GB/T 176 化学面公式升 formula 型——立项第一步=全公式面盘点清单再人裁",
+    "挂账存量（语料线）：75、74（25181 五项）、73 七项、72 七项、71、70、69-61、60②、JC/T 600 迁移欠条、46②——均人批另批"
   ],
   "dont": [
-    "种子已先落库的批次无天然红——守卫先写+R10 stash 先例（stash seeds→gate --only L4 真红→pop→--to green）；旧钉面会逐轮显形，多轮取证是常态非异常",
-    "写 tests 路径（含注释级）自动入红清证据；gate exit 判定禁经管道；pre_bash_guard 重定向误报拆单命令",
-    "tech-req 种子写面只走管线 --write；python 尾逗号元组陷阱（本批 remark 数组化事故）"
+    "红流程 R12 修正序已实证：守卫先写取天然红 → --write → 旧钉一轮显形修毕；phase lock 取证=stash seeds→gate L4 真红落 red.json→pop→--to green（gate.py 命令含 scripts/ 路径触发 pre_bash_guard 误报，拆绝对路径单命令）",
+    "管线对 expression 做数值归一（≥30.0→≥30）——守卫 expression 断言按归一形写",
+    "写 tests 路径自动入红；tech-req 种子写面只走管线 --write（append-only）"
   ],
-  "last_gate_passed_at": "2026-11-20T20:05:00+08:00"
+  "last_gate_passed_at": "2026-11-21T07:05:00+08:00"
 }
