@@ -492,7 +492,8 @@ describe("单项评定手选全线退役（2026-11-11 用户裁定「都不要�
     render(<DynamicFormRenderer {...makeProps({})} />);
     expect(screen.queryByLabelText("单项评定")).toBeNull();
     expect(screen.getByLabelText("技术要求")).toBeInTheDocument();
-    expect(screen.getByText("检测结果")).toBeInTheDocument();
+    // 检测结果与技术要求同单位口径（2026-11-20 收敛批人裁；缺省 param unit=MPa）
+    expect(screen.getByText("检测结果 (MPa)")).toBeInTheDocument();
   });
 });
 
@@ -748,9 +749,10 @@ describe("无 config / 无 fields → 通用采集卡回退", () => {
   it("渲染两格：技术要求 / 检测结果；单项评定已退役、检测依据已除（2026-11-11 用户裁定）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: undefined })} />);
     expect(screen.queryByText("检测依据")).not.toBeInTheDocument();
-    // label 带单位冒号（2026-11-18 用户裁定③④；缺省 param unit=MPa）
+    // label 带单位冒号（2026-11-18 用户裁定③④；缺省 param unit=MPa）；
+    // 检测结果同单位口径（2026-11-20 收敛批人裁）
     expect(screen.getByText("技术要求 (MPa)：")).toBeInTheDocument();
-    expect(screen.getByText("检测结果")).toBeInTheDocument();
+    expect(screen.getByText("检测结果 (MPa)")).toBeInTheDocument();
     expect(screen.queryByText("单项评定")).toBeNull();
   });
 
@@ -904,5 +906,115 @@ describe("技术要求选择器维度注记（批57/账 57①）", () => {
     const sel = screen.getAllByLabelText("技术要求")[0] as HTMLSelectElement;
     const texts = Array.from(sel.options).map((o) => o.textContent);
     expect(texts.every((t) => !t!.includes("（"))).toBe(true);
+  });
+});
+
+// —— 列头单位注入（2026-11-20 人裁「单位由参数传入」收敛批） ——
+// 表格卡「技术要求/检测结果」两列列头按单位动态加后缀：tech-req 行 unit 优先
+// （标准真源），参数字典 unit 兜底（覆盖零限值行参数如比表面积）；两侧都无单位
+// 退纯标签。config 不写死单位后缀（标准升版改单位零种子改动）。
+const UNIT_TABLE_CONFIG = {
+  fields: [
+    {
+      field: "resultTable",
+      type: "table",
+      label: "检测结果",
+      rows: 1,
+      showLabel: false,
+      columns: [
+        { field: "req", label: "技术要求", mode: "req_select" },
+        { field: "values", label: "检测结果", mode: "input" },
+      ],
+    },
+  ],
+};
+const thTexts = (container: HTMLElement): string[] =>
+  Array.from(container.querySelectorAll("thead th")).map((th) => th.textContent);
+
+describe("列头单位注入（收敛批：默认卡+单位动态注入）", () => {
+  it("tech-req 行带 unit → 技术要求/检测结果 列头加后缀", () => {
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ config: UNIT_TABLE_CONFIG, techReqs: [{ ...REQ, unit: "%" }] })}
+      />,
+    );
+    const ths = thTexts(container);
+    expect(ths).toContain("技术要求 (%)");
+    expect(ths).toContain("检测结果 (%)");
+  });
+
+  it("tech-req 行无 unit、参数字典有 → 参数 unit 兜底（比表面积 m²/kg 形）", () => {
+    const p = { ...param("IP-0548", "细度（比表面积）"), unit: "m²/kg" };
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          parameter: p as InspectionParameter,
+          config: UNIT_TABLE_CONFIG,
+          techReqs: [{ ...REQ, unit: "" }],
+        })}
+      />,
+    );
+    const ths = thTexts(container);
+    expect(ths).toContain("技术要求 (m²/kg)");
+    expect(ths).toContain("检测结果 (m²/kg)");
+  });
+
+  it("tech-req unit 优先于参数 unit（标准真源优先）", () => {
+    const p = { ...param("IP-0556"), unit: "MPa" };
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          parameter: p as InspectionParameter,
+          config: UNIT_TABLE_CONFIG,
+          techReqs: [{ ...REQ, unit: "%" }],
+        })}
+      />,
+    );
+    const ths = thTexts(container);
+    expect(ths).toContain("技术要求 (%)");
+    expect(ths).not.toContain("技术要求 (MPa)");
+  });
+
+  it("两侧都无单位 → 纯「技术要求/检测结果」", () => {
+    const p = { ...param("IP-Y"), unit: "" };
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          parameter: p as InspectionParameter,
+          config: UNIT_TABLE_CONFIG,
+          techReqs: [],
+        })}
+      />,
+    );
+    const ths = thTexts(container);
+    expect(ths).toContain("技术要求");
+    expect(ths).toContain("检测结果");
+    expect(ths.every((t) => !t!.includes("("))).toBe(true);
+  });
+
+  it("非技术要求/检测结果列头不注入（专用卡既有单位后缀零变化）", () => {
+    const cfg = {
+      fields: [
+        {
+          field: "t",
+          type: "table",
+          label: "凝结时间",
+          rows: 1,
+          showLabel: false,
+          columns: [
+            { field: "a", label: "初凝 (min)", mode: "input" },
+            { field: "b", label: "标准要求 (min)", mode: "req_select" },
+          ],
+        },
+      ],
+    };
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ config: cfg, techReqs: [{ ...REQ, unit: "h" }] })}
+      />,
+    );
+    const ths = thTexts(container);
+    expect(ths).toContain("初凝 (min)");
+    expect(ths).toContain("标准要求 (min)");
   });
 });

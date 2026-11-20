@@ -1,27 +1,23 @@
 {
-  "current_task": "文案批（参数界面「检验结果」→「检测结果」）收官；批R7 已提交（nextjs 305fc67）",
+  "current_task": "单值卡收敛批（20 卡删废→default+列头单位注入）收官提交",
   "done": [
-    "文案批：守卫 10 处改钉（红证据 10:05:27 levels=[L4]→phase 正门出红）→ shared 种子 26 处换面（version 不动）→ seeds 147/147 → seed:db --reset+seed:check → DB 探针 23 interfaces 零残留 → 双门全绿",
-    "批R7：守卫 admixture-app-50119-techreq.test.ts 6 it：恰 4 行钉死+grade/max_value 面（10mm-25mm）+10mm 逐值形状（≤7/挂账 67① remark）+15/20/25mm 逐档形状+8 键唯一+四行同源 source_hash（红证据 09:25:25）",
-    "字典立域：semantic-dictionary.json 增 concrete 域键（label 混凝土，terms 空数组零倒挂）——挂账 39 解锁",
-    "旧钉四处改钉：cement-surface-import 491→495+countFor 50119=4；rebar-surface-import 495/-82+50119 跳过面+零漂移滤出面+rebarStds 集合；age-param-migration 不触零改",
-    "seed:db --reset + seed:check clean → DB 探针 total 495+sort_order 4334/4344/4354/4364（hex 回验 ≤ 字节 e289a4）",
-    "双门全绿；CHANGELOG [Unreleased] 批R7 entry 落档；守卫入仓前过 L1 prettier"
+    "收敛批全链：守卫 flat-card-table-form.test.ts 整面重写（MERGED 20 对+4 it，红证据 10:30:09）→ 实现 DynamicFormRenderer 列头单位注入（reqOptions 行 unit 优先→p.unit 兜底，仅 exact-match 两列）→ card-templates weightDeviationCard 纯标签化 → GenericParamCard label 带单位",
+    "旧钉改钉：ReceiptDetailPage 313 / dataEntryModelDispatch 87 / GenericParamCard 断言 2 处（grep 全钉面纪律三度命中——复跑浮出 7 处）",
+    "第二波红证据 10:35:56（card-templates Edit 被拦→gate --only L4 落 red.json→phase 正门出红）",
+    "全测试 1070/1070 → seed:db --reset + seed:check clean（dedupe dropped 2 已知账 44）→ DB 探针四面全过（interfaces 34/links→default 20/单位后缀残留 0/IP-0202 MPa/IP-0004→default）",
+    "双门全绿（L1 一次 prettier 修复 flat-card-table-form.test.ts 后绿）；CHANGELOG/HISTORY 挂账 68（IP-0548 错位）落档"
   ],
-  "next": "③语料产线队列下一部：随 shared 选部后在本仓走抽取端+机械门+守卫链（_work/import-<rN>-techreq.py 照 import-r7 同形）",
+  "next": "批次报告收官后：③语料产线队列下一部（随 shared 选部）；或用户另有指令",
   "open_questions": [
-    "挂账 67 50119 六项、66 21144 八项、65 13544 八项、61/62/63/64、60②、JC/T 600 迁移欠条——均人批另批",
-    "挂账 39 55008 域键归属选型（concrete or rebar）动前人裁"
+    "挂账 68 IP-0548 比表面积限值行错位在 IP-0217/0220 名下（standard-gen 数据面，人批另批）",
+    "挂账 67 50119 六项、66/65/64/63/62/61、60②、JC/T 600 迁移欠条——均人批另批"
   ],
   "dont": [
-    "锚三形状并存：det 管道行（无数据行）/文本框行/det 管道行带数据行（|10|7.0| 剥空白）——行锚形状逐块实测定，禁沿用",
-    "新域键纪律上须人裁立域（domain 门只 fail-fast 非空）；terms 空数组起步零倒挂",
-    "JS 字典序陷阱（'MU7.5'>'MU40'）守卫排序断言以 JS sort 实序为准",
-    "守卫/护栏入仓前过 L1/L3 门（185492c 先例）",
-    "种子改动先 grep 全部消费面钉值（四面）再 --write——集合类钉复跑才浮出",
-    "L4 假红指纹「Failed to start forks worker」=负载假红，隔离复跑定性",
-    "phase lock 出红须真红（L4 FAIL 落 red.json），绿证据不够；守卫先行天然红=正门",
-    "HISTORY/测试写入后 grep 坏形扫描+git diff 回验"
+    "收敛批改形状后 grep 全钉面必须含 4 测试文件+card-templates builder——我方测试参数码配对笔误（'IP-X' 与 REQ IP-0556 不匹配走兜底）曾致用例空转",
+    "L3 绿不落 red.json——取证门是测试门非类型门；出红须测试门 FAIL 落 red.json",
+    "inspection_param_interfaces.json/links.json json 往返（load/filter/dump indent=2 字节级一致）安全；inspection_parameters.json 禁全文件重写（单点 Edit）",
+    "phase lock 出红须真红；--force 须人批（ADR-0044）",
+    "L4 假红「Failed to start forks worker」=负载假红，隔离复跑定性"
   ],
-  "last_gate_passed_at": "2026-11-20T09:55:00+08:00"
+  "last_gate_passed_at": "2026-11-20T10:55:00+08:00"
 }

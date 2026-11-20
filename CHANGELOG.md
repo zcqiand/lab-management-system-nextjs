@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **单值卡收敛批——20 张同构卡删废、收敛 default 卡 + 列头单位渲染端注入（2026-11-20 人裁：「立这个批，技术要求也是同一个单位，跟检测结果一样」）**——
+  收敛面：shared 种子 54→34 interfaces（20 张 rows=1 纯单值卡删除，link 51 条中 20 条
+  param_interface_code 重指 default；resolveInterfaceByParam 天然支持多参数→一界面，
+  cement-flexural 2 参数先例）。
+  单位注入（DynamicFormRenderer SchemaForm）：req_select 行 unit 优先（标准真源，
+  reqOptions 首个非空）→ 参数字典 p.unit 兜底（覆盖零限值行参数）；仅 exact-match
+  「技术要求/检测结果」两列注入，专用卡既有单位后缀（初凝 (min) 等）零变化；
+  GenericParamCard 检测结果 label 带单位（检测结果 (MPa) 形）。
+  card-templates.ts weightDeviationCard 列 label「检测结果 (%)」→ 纯标签「检测结果」
+  （深等价模板与种子对齐）；IP-0202 弹性模量 unit 数据 bug 随批修（%→MPa，shared 侧）。
+  守卫 flat-card-table-form.test.ts 整面重写（MERGED 20 对 [code,paramCode]+4 it+
+  cement-setting-time 形状 it 保留）；DynamicFormRenderer.dom.test.ts 追加「列头单位注入」
+  describe 5 it（行 unit 注入/参数兜底/tech-req 优先/无单位纯标签/非匹配列零变化）；
+  旧钉随批改钉：ReceiptDetailPage 313 / dataEntryModelDispatch 87（检测结果 (%)）+
+  GenericParamCard 断言 2 处。红证据 ×2（10:30:09/10:35:56 levels=[L4] 落 red.json，
+  phase 正门出红区）；全测试 1070/1070 → seed:db --reset + seed:check clean（dedupe
+  dropped 2 已知账 44）→ DB 探针四面全过（interfaces 34/links→default 20/单位后缀残留
+  0/IP-0202 MPa）→ 双门全绿。挂账不顺手做：IP-0548 比表面积限值行错位在 IP-0217/0220
+  名下（HISTORY 挂账）；IP-0202/0638 零限值行参数由 p.unit 兜底面覆盖已闭环。
+  sync 清单：shared（两种子删改+parameters unit 修+CHANGELOG）。
+
 - test(seeds): **参数界面文案统一「检验结果」→「检测结果」（2026-11-20 用户指令）**——
   守卫 flat-card-table-form.test.ts 钉值改「检测结果」（10 处含注释，红证据
   10:05:27 levels=[L4]，phase 正门出红区）；共随 shared 种子 26 处换面

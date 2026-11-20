@@ -258,7 +258,8 @@ export function weightDeviationCard(slots: WeightDeviationSlots): unknown {
           { field: "req", label: "技术要求", mode: "req_select" },
           {
             field: "weightDeviation",
-            label: "检测结果 (%)",
+            // 纯标签——单位由渲染端按参数/技术要求行注入（2026-11-20 收敛批）
+            label: "检测结果",
             mode: "computed",
             algorithm: "manual",
             variant: "weight_deviation",

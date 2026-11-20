@@ -84,7 +84,8 @@ describe("DataEntryPage 按参数界面 schema 派发渲染（ADR-0056）", () =
     //     （检测依据下拉已除，2026-11-11 用户裁定——检测依据留在接样单/详情面）
     expect(screen.queryByText("检测依据")).toBeNull();
     expect(screen.getByText("技术要求 (%)：")).toBeTruthy();
-    expect(screen.getByText("检测结果")).toBeTruthy();
+    // 检测结果与技术要求同单位口径（2026-11-20 收敛批人裁；IP-0005 unit=%）
+    expect(screen.getByText("检测结果 (%)")).toBeTruthy();
 
     // (4) 数据录入不得删除/新增检测参数（只能改数据）——不出现「删除」按钮
     expect(screen.queryByText("删除")).not.toBeInTheDocument();

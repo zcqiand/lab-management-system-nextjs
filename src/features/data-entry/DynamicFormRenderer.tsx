@@ -112,7 +112,10 @@ function GenericParamCard({
           </select>
         </div>
         <div>
-          <label className="block text-gray-500 mb-0.5">检测结果</label>
+          {/* 检测结果与技术要求同单位口径（2026-11-20 收敛批人裁） */}
+          <label className="block text-gray-500 mb-0.5">
+            检测结果{p.unit ? ` (${p.unit})` : ""}
+          </label>
           <input
             value={inputVal}
             onChange={(e) => onChange({ result: e.target.value })}
@@ -178,6 +181,20 @@ function SchemaForm({
       ),
     [techReqs, p.code],
   );
+  // 列头单位注入（2026-11-20 人裁收敛批「单位由参数传入」）：tech-req 行 unit
+  // 优先（标准真源），参数字典 unit 兜底（覆盖零限值行参数如比表面积）。
+  // 仅「技术要求/检测结果」两列注入——专用卡既有单位后缀（初凝 (min) 等）零变化。
+  const reqUnit = useMemo(
+    () =>
+      reqOptions.map((r) => r.unit).find((u) => typeof u === "string" && u) ??
+      p.unit ??
+      "",
+    [reqOptions, p.unit],
+  );
+  const colHeaderLabel = (label: string) =>
+    (label === "技术要求" || label === "检测结果") && reqUnit
+      ? `${label} (${reqUnit})`
+      : label;
   const dataTechReqId =
     typeof record?.ext?.["techReqId"] === "string"
       ? (record.ext["techReqId"] as string)
@@ -772,7 +789,7 @@ function SchemaForm({
                         key={c.field}
                         className="border border-gray-300 px-2 py-1 text-center whitespace-nowrap"
                       >
-                        {c.label}
+                        {colHeaderLabel(c.label)}
                       </th>
                     ))}
                   </tr>

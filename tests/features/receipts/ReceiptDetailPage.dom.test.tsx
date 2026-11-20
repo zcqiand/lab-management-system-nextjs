@@ -310,7 +310,8 @@ describe("接样单详情页", () => {
       // exact 不匹配）
       expect(screen.queryAllByText("检测依据", { exact: true }).length).toBe(0);
       expect(screen.queryAllByText("技术要求 (%)：", { exact: true }).length).toBe(1);
-      expect(screen.queryAllByText("检测结果", { exact: true }).length).toBe(1);
+      // 检测结果与技术要求同单位口径（2026-11-20 收敛批人裁；IP-0005 unit=%）
+      expect(screen.queryAllByText("检测结果 (%)", { exact: true }).length).toBe(1);
       expect(screen.queryAllByText("单项评定", { exact: true }).length).toBe(0);
       // 头部「检测依据：」仍在（检测依据留在接样单/详情面）
       expect(screen.getByText(/检测依据：/)).toBeTruthy();
