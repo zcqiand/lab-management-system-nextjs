@@ -4,6 +4,14 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R6——GB/T 21144-2023 混凝土实心砖 tech-req 守卫入库+旧钉三处改钉（共随 shared 批R6）**——
+  新守卫 tests/seeds/concrete-brick-21144-techreq.test.ts 6 it：恰 8 行钉死+grade/min_value 面
+  （MU7.5-MU40）+MU40 逐值形状（expression ≥40/单块最小值挂账 66① remark）+MU35-MU7.5 逐级
+  形状+8 键唯一+八行同源 source_hash（红证据 08:37:06 levels=[L4] stash 取证正门消费）。
+  旧钉随批改钉：cement-surface-import 483→491+countFor 21144=8；rebar-surface-import
+  491/-78+21144 跳过面+零漂移滤出面；age-param-migration 他标 IP-0055/0056 6→14
+  （旧钉第六处浮出）。入仓前过 L1 prettier；seeds 组 141/141；.state 门态件随批。
+
 - feat(seeds): **批R5——GB/T 13544-2011 烧结多孔砖和多孔砌块 tech-req 首入库（③语料产线第 5 部，brick 域产品标首部）**——
   shared 种子 +5 行（478→483）：表4 强度等级平均值行×5——IP-0055，grade 键=MU30/25/20/15/10
   （175 强度等级键先例），min=30.0/25.0/20.0/15.0/10.0 MPa。fk 标准值行不属本批（单码双维

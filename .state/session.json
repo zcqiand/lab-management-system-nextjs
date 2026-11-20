@@ -1,23 +1,24 @@
 {
-  "current_task": "批R5（GB/T 13544-2011 烧结多孔砖 tech-req 首入库）nextjs 侧收官",
+  "current_task": "批R6（GB/T 21144-2023 混凝土实心砖 tech-req 首入库）nextjs 侧收官",
   "done": [
-    "守卫 tests/seeds/brick-13544-techreq.test.ts 6 it：恰 5 行钉死+grade/min_value 面+MU30 逐值形状+MU25-10 逐级形状+8 键唯一+同源 source_hash（红证据 22:30:18）",
-    "旧钉改钉：cement-surface-import 478→483+countFor 13544=5；rebar-surface-import 483/-70+13544 跳过面+零漂移滤出面；age-param-migration 他标 IP-0055/0056 toBe(1)→toBe(6)（旧钉第五处）",
-    "seed:db --reset + seed:check clean → DB 探针 total 483",
-    "双门全绿；CHANGELOG [Unreleased] 批R5 entry 落档；守卫入仓前过 L1 prettier"
+    "守卫 tests/seeds/concrete-brick-21144-techreq.test.ts 6 it：恰 8 行钉死+grade/min_value 面+MU40 逐值形状+MU35-MU7.5 逐级形状+8 键唯一+八行同源 source_hash（红证据 08:37:06）",
+    "旧钉改钉：cement-surface-import 483→491+countFor 21144=8；rebar-surface-import 491/-78+21144 跳过面+零漂移滤出面；age-param-migration 他标 IP-0055/0056 6→14（旧钉第六处）",
+    "seed:db --reset + seed:check clean → DB 探针 total 491（hex 回验 ≥ 字节 e289a5）",
+    "双门全绿；CHANGELOG [Unreleased] 批R6 entry 落档；守卫入仓前过 L1 prettier"
   ],
-  "next": "③语料产线队列下一部：随 shared 选部后在本仓走抽取端+机械门+守卫链（_work/import-<rN>-techreq.py 照 import-r5 同形；砖系同族可续）",
+  "next": "③语料产线队列下一部：随 shared 选部后在本仓走抽取端+机械门+守卫链（_work/import-<rN>-techreq.py 照 import-r6 同形）",
   "open_questions": [
-    "挂账 65 13544 八项、61/62/63/64、60②、JC/T 600 迁移欠条——均人批另批"
+    "挂账 66 21144 八项、65 13544 八项、61/62/63/64、60②、JC/T 600 迁移欠条——均人批另批"
   ],
   "dont": [
-    "corpus-gap-list：missing=缺语料不可导，have=才是可导池（别反向读）",
+    "JS 字典序：'MU7.5' 排 'MU40' 后——字典序断言面以 JS sort 实序为准",
+    "锚两形状并存：det 框管道行 vs OCR 文本框行——行锚形状逐块实测定，禁沿用上标形状",
     "统计维不入 spec 键；单码双维撞 8 键 PK 走立码人批",
     "守卫/护栏入仓前过 L1/L3 门（185492c 先例）",
     "表值 OCR 反转不可靠值禁机补",
     "L4 假红指纹「Failed to start forks worker」=负载假红，隔离复跑定性",
     "种子守卫红证据：shared stash seeds → gate --only L4 → pop → phase.py --to green",
-    "HISTORY/测试文件写入后 grep 坏形扫描+git diff 回验（本批守卫两连坏写在案）"
+    "HISTORY/测试文件写入后 grep 坏形扫描+git diff 回验（本批守卫两处毒化+路径笔误在案）"
   ],
-  "last_gate_passed_at": "2026-11-19T22:45:00+08:00"
+  "last_gate_passed_at": "2026-11-20T08:50:00+08:00"
 }
