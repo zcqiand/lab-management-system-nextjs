@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R12——GB/T 25181-2019 预拌砂浆 tech-req 守卫入库+旧钉改钉（共随 shared 批R12，mortar 域续作）**——
+  新守卫 tests/seeds/mortar-25181-techreq.test.ts 6 it：恰 10 行钉死
+  （IP-0055/IP-0569 两码，表6×7+表7×3）+grade/min_value 面（M5~M30 七档
+  5.0..30.0 + P6/P8/P10 三档 0.6~1.0）+逐行形状（clause=表6/表7 pg10，
+  grade 哨兵面，remark 含 HIGH 直锚记）+**人批补绑定核证**（IP-0569 junction
+  P8+std-bind 25181 两行在——绑定变更人批过闸）+8 键唯一+source_hash 恰
+  两组。旧钉改钉 ×6 处：cement-surface-import 总钉 512→522+绑定总钉
+  538→539；rebar-surface-import 总钉 512→522+负差 99→109+绑定总钉 538→539
+  +zero-drift isAgRow 滤出清单增 25181+逐 std 零触碰跳过清单增 25181；
+  age-param-migration it6 通用码他标钉 22→29（IP-0055 ×25181×7）。红流程
+  R10 stash 先例四轮（种子已先落库无天然红——stash seeds→gate --only L4
+  真红取证→pop→--to green；轮次增量=旧钉面逐轮显形）。验证链：种子护栏
+  177/177 → 全量 1101|1sk → seed:db --reset+seed:check clean → DB 探针
+  （10 行值面+双绑定）→ 双门全绿。sync：shared（seeds +10 行+绑定两行
+  +CHANGELOG）。
 - refactor(data-entry): **复验界面收敛批——`-retest` 变体卡退役，复验双倍改解析器
   config 深拷贝翻倍约定（2026-11-20 人裁「界面列表冗余，收掉」）**——
   `resolveInterfaceByParam` double 语义重写：不再查 `<code>-retest` 变体行，改为

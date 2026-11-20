@@ -1472,7 +1472,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-19 批CE6：挂链 +7（GB/T 1596-2017 × IP-0568/0008/0403/0549/0221/0637，挂账 55 人批）
     // → 530→537（1596 档 8→15）
     // 2026-11-19 批54：挂链 +1（GB/T 1346-2024 × IP-0638，账 54①）→ 537→538
-    expect(bindings.length).toBe(538);
+    // 2026-11-20 批R12：挂链 +1（GB/T 25181-2019 × IP-0569，人批补绑定）→ 538→539
+    expect(bindings.length).toBe(539);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
@@ -1482,8 +1483,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 512 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6: 表1 三参数×T/G 行族)", () => {
-    expect(techReqs.length).toBe(512);
+  it("row counts per standard pinned; tech-req total 522 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10: 表6×7+表7×3 行族)", () => {
+    expect(techReqs.length).toBe(522);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
