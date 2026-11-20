@@ -2252,10 +2252,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 500; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5（负差=快照后净增 87）", () => {
+  it("total pinned 503; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3（负差=快照后净增 90）", () => {
     expect(snapshot.length).toBe(413);
-    expect(techReqs.length).toBe(500);
-    expect(snapshot.length - techReqs.length).toBe(-87);
+    expect(techReqs.length).toBe(503);
+    expect(snapshot.length - techReqs.length).toBe(-90);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2276,6 +2276,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB/T 21144-2023", // 批R6: 8 行新标单独钉死见 concrete-brick-21144-techreq.test.ts
       "GB 50119-2013", // 批R7: 4 行新标单独钉死见 admixture-app-50119-techreq.test.ts
       "GB/T 11945-2019", // 批R8: 5 行新标单独钉死见 sand-lime-brick-11945-techreq.test.ts
+      "GB/T 25779 - 2010", // 批R9: 3 行新标单独钉死见 loadbearing-brick-25779-techreq.test.ts（在册码带空格）
     ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
@@ -3042,7 +3043,7 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     const snapUntouched = snapshot.filter((r) => !isTouched(r));
     // 批AG 14685 单行 + 账 6 三部批 35 行（TB 10424 / TB∕T 3275 全码）+ CE7 1596 全码
     // + 批21372 3 行滤出 + 批R4 18046 5 行滤出 + 批R5 13544 5 行滤出 + 批R6 21144 8 行滤出
-    // + 批R7 50119 4 行滤出 + 批R8 11945 5 行滤出
+    // + 批R7 50119 4 行滤出 + 批R8 11945 5 行滤出 + 批R9 25779 3 行滤出
     const isAgRow = (r: Row) =>
       (r.inspection_object_code === "OBJ-SP01-P3-粗骨料" &&
         r.inspection_parameter_code === "IP-0177" &&
@@ -3055,7 +3056,8 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
       r.judgment_standard_code === "GB/T 13544-2011" ||
       r.judgment_standard_code === "GB/T 21144-2023" ||
       r.judgment_standard_code === "GB 50119-2013" ||
-      r.judgment_standard_code === "GB/T 11945-2019";
+      r.judgment_standard_code === "GB/T 11945-2019" ||
+      r.judgment_standard_code === "GB/T 25779 - 2010";
     const nowUntouched = techReqs.filter((r) => !isTouched(r) && !isAgRow(r));
     expect(snapUntouched.length).toBe(384);
     expect(nowUntouched.length).toBe(384); // 三部批 35 行同批AG 单行一并滤出

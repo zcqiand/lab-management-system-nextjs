@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R9——GB 25779-2010 承重混凝土多孔砖 tech-req 守卫入库+旧钉四处改钉（共随 shared 批R9）**——
+  新守卫 tests/seeds/loadbearing-brick-25779-techreq.test.ts 6 it：恰 3 行钉死+grade/min_value
+  面（MU15-MU25）+MU25 逐值形状（expression ≥25/挂账 71① remark）+MU20/MU15 逐级形状
+  +8 键唯一+三行同源 source_hash（种子 append 前天然真红 5 failed|1 passed——红证据
+  12:37:03 levels=[L4] 落 .state/red.json，phase 正门出红区）。旧钉随批改钉四处：
+  cement-surface-import 500→503+countFor 25779=3；rebar-surface-import 503/-90+25779
+  跳过面+零漂移滤出面+rebarStds Set；age-param-migration 他标 IP-0055/0056 19→22
+  （grep 全钉面一次命中零复跑浮出——R8 五处教训收敛生效）。**历史编号映射新形状**：
+  语料码 GB 25779-2010 映射在册码 GB/T 25779 - 2010（带空格，消费面对齐，异形治理
+  挂账 71⑥）。验证链：dry-run acceptedNew=3 rejected=0 linkSkip=26 → seeds 159/159
+  → 全量 1082 passed|1 skipped → seed:db --reset+seed:check clean → DB 探针
+  （25779×3/表4/pg6/total 503）→ 双门全绿。挂账另批：25779 阻塞面十项（账 71）。
+  sync 清单：shared（tech-req +3 行+CHANGELOG）。
+
 - test(seeds): **批R8——GB/T 11945-2019 蒸压灰砂实心砖和实心砌块 tech-req 守卫入库+旧钉四处改钉（共随 shared 批R8）**——
   新守卫 tests/seeds/sand-lime-brick-11945-techreq.test.ts 6 it：恰 5 行钉死+grade/min_value
   面（MU10-MU30）+MU30 逐值形状（expression ≥30/挂账 69① remark）+MU25-MU10 逐级形状

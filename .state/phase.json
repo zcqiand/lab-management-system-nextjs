@@ -1,1 +1,1 @@
-{"schema": 1, "phase": "red", "since": "2026-11-20T11:16:28+0800", "auto": "guard: 写入 tests 路径自动入红（ADR-0044）"}
+{"schema": 1, "phase": "red", "since": "2026-11-20T12:37:58+0800", "auto": "guard: 写入 tests 路径自动入红（ADR-0044）"}

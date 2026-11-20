@@ -1,25 +1,25 @@
 {
-  "current_task": "批R8（GB/T 11945-2019 tech-req 首入库 495→500）收官提交",
+  "current_task": "批R9（GB 25779-2010 tech-req 首入库 500→503）收官提交",
   "done": [
-    "选部三分法三候选并盘（corpus-r8-scope.txt 440 块：11945=169/25779=140/24492=131）→ 11945 净面最大胜出（brick 域产品标第三部）",
-    "抽取端 import-r8-techreq.py：表3 文本框行串锚（det 框管道行无数据行——锚纪律新形状）+prose 四条核证+表4 空值核证 → candidates 5 HIGH 0 MED 0 LOW",
-    "守卫 sand-lime-brick-11945-techreq.test.ts 6 it（同构盘面拷贝+17 小步 Edit 产出——Write 直拼三连坏写后防线升级「全新形状中长文件禁直拼」入 HISTORY）",
-    "红→绿全链：守卫天然真红 5 failed → red.json 11:15:17 levels=[L4] → phase 正门出红 → --write 495→500 → 旧钉四处改钉（cement 495→500/rebar 500/-87+rebarStds 第五处复跑浮出/age 14→19）",
-    "验证链全绿：seeds 153/153 → 全量 1076 passed|1 skipped → seed:db --reset+seed:check clean → DB 探针（11945×5 五级 ≥ 面/表3/pg5/total 500）→ 双门全绿",
-    "HISTORY 批R8 时间线段+挂账 69（11945 阻塞面八项）/70（24492 语料重扫候选）落档；CHANGELOG ×2 落档"
+    "选部接棒批R8 次批候选 25779（corpus-r8-scope.txt 复用重截 140 块——dump 截取坑：awk 终界「GB 24492」匹配不到 GB/T 形 header 曾混入后两标全段）",
+    "抽取端 import-r9-techreq.py：表4 文本框行串锚+管道行双证（与 11945 反形）+历史编号映射核证（语料 GB 形→在册码 GB/T 25779 - 2010 带空格）→ 3 HIGH 0 MED 0 LOW（首跑 AUDIT_FAIL×3 修锚后全绿）",
+    "守卫 loadbearing-brick-25779-techreq.test.ts 6 it（盘面拷贝+小步 Edit 防线二次实战一次通过）",
+    "红→绿全链：天然真红 5 failed|1 passed → red.json 12:37:03 → phase 正门出红 → --write 500→503 → 旧钉四处改钉（cement 503+countFor/rebar 503|-90+Set/age 22）grep 一次命中零复跑",
+    "验证链全绿：seeds 159/159 → 全量 1082 passed|1 skipped → seed:db --reset+seed:check clean → DB 探针（25779×3/表4/pg6/total 503）→ 双门全绿",
+    "HISTORY 批R9 时间线段+挂账 71（25779 阻塞面十项）落档；CHANGELOG ×2 落档"
   ],
-  "next": "③语料产线队列下一部：25779（次批候选，brick 域产品标第四部候选）；或用户另有指令",
+  "next": "③语料产线队列下一部选部：brick 域 25779 余面（账 71）/24492 语料重扫（账 70）之外另域三分法选部；或用户另有指令",
   "open_questions": [
-    "挂账 69 11945 阻塞面八项（单个最小值立码/碳化系数·干燥收缩率字典无码/IP-0578·IP-0059·IP-0062 绑定变更/表4 抗冻性 OCR 空）",
-    "挂账 70 24492 语料重扫候选；挂账 68 IP-0548 错位、67 六项、66/65/64/63/62/61、60②、JC/T 600 迁移欠条——均人批另批"
+    "挂账 71 25779 阻塞面十项（含在册码 GB/T 异形数据治理候选 71⑥）",
+    "挂账 70 24492 语料重扫、69 11945 八项、68 IP-0548 错位、67 六项、66/65/64/63/62/61、60②、JC/T 600 迁移欠条——均人批另批"
   ],
   "dont": [
-    "全新形状中长文件禁 Write 直拼（本批三连坏写实证）——一律同构盘面拷贝+小步 Edit+残留 grep 复扫+prettier/tsc 收口",
-    "11945 表3 行锚=OCR 文本框行全串剥空白，det 框管道行仅表头无数据行——锚形状逐块实测定，禁沿用上批词表",
-    "11945 用词「单个最小值」≠21144「单块最小值」——异形须核证入审计，禁假设同形",
-    "旧钉改钉后必须复跑全组——rebarStds Set 第五处浮出即全钉面纪律四度命中",
-    "pre_bash_guard 误报：含 scripts/gate.py 字面量+管道→拆单命令从 suite 根跑；phase.py 须 -p 指定项目",
-    "L4 假红「Failed to start forks worker」=负载假红，隔离复跑定性"
+    "dump 截取 glob 终界模式必须覆盖「GB/T」中缀形（本批实证「GB 24492」匹配不到 GB/T 形 header）",
+    "语料 standard_no ≠ 在册 standards.code 时 tech-req 行用**在册码**（消费面绑定/挂链同形对齐）——异形映射双证（名称全等+active）入审计，改在册码人批另批",
+    "标题锚裸词会撞抽样数表行（「抗冻性」「相对含水率」撞表7）——锚面升级带表号前缀（「表6#抗冻性」形）",
+    "管道行带数据与文本框行双证时可互为核证（25779 反形 vs 11945 表3 反例）——锚形状逐块实测定，禁沿用上批定性",
+    "全新形状中长文件禁 Write 直拼——盘面拷贝+小步 Edit+残留 grep 复扫+prettier/tsc 收口（R8 防线延续，本批零坏写验证有效）",
+    "pre_bash_guard 误报拆单命令；phase.py 须 -p；L4 假红隔离复跑定性"
   ],
-  "last_gate_passed_at": "2026-11-20T11:30:00+08:00"
+  "last_gate_passed_at": "2026-11-20T12:45:00+08:00"
 }
