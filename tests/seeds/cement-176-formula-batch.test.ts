@@ -1,12 +1,11 @@
-// 批F2（挂账 75 公式翻型修正批，2026-11-21 人裁三答）种子护栏。
-// 范围（人裁为界，禁扩）：①新立 IP 29 码（IP-0648~0676：25 采集 + 4 配置）
-// ②junction(OBJ-SP01-P1)/std-bind(GB/T 176-2025) 随批全配对 ③calc 十行
-// manual→formula（DSL 串钉值 + 引擎门 + evaluateFormula 数值回归锚）
-// ④卡模板十张（0568 v2 形：computed formula 列 field="total"）+ links 十条
-// ⑤全域 formula idents ⊆ 字典码面（防悬挂 ident）。
-// 人裁边界钉：曲线族 12 行 + IP-0631 维持 manual（0631 为 F1 三分清单遗漏的
-// 第 23 行，DSL-able 但不在人批十行内——挂账另批，禁顺手翻）；烧失量校正面
-// 式(30) 挂账另批。公式真源=calc 行 remark（R13 期转录）。
+// 批F3（formula 卡采集字段化 + 中间量撤码，2026-11-21 人裁两答）种子护栏。
+// 范围（人裁为界，禁扩）：①29 中间量 IP（IP-0648~0676）撤出字典/junction/std-bind
+// ——检测参数面只留标准规定的报告/评定量（破坏荷载 kN 类比裁定）②8 calc 串
+// 中间量引用 IP 码→卡字段键（IP-0007/0636 引真实参数不动）③10 张 formula 卡
+// v1→v2：8 卡加采集输入列（field=字段键，列序=映射表序，computed 列之前）
+// ④回归锚数值逐位不变（只改键形不改数学）。
+// 人裁边界钉：曲线族 12 行 + IP-0631 维持 manual（挂账另批，禁顺手翻）；
+// 烧失量校正面式(30) 挂账另批。公式真源=calc 行 remark。
 import { describe, expect, it } from "vitest";
 import { loadSharedSeedRaw } from "../helpers/shared-seeds";
 import { formulaIdents } from "@/lib/calc-engine/parser";
@@ -25,110 +24,105 @@ const interfaceLinks = loadSharedSeedRaw("inspection_param_interface_links") as 
 const OBJECT = "OBJ-SP01-P1";
 const STD = "GB/T 176-2025";
 
-// —— 29 新 IP（code: [名称, 单位]；配置码名称带【配置】语义写在名称面）——
-const NEW_IPS: Array<[string, string, string | null]> = [
-  ["IP-0648", "氯离子测定空白滴定消耗体积（V44）", "mL"],
-  ["IP-0649", "氯离子测定试样滴定消耗体积（V43）", "mL"],
-  ["IP-0650", "氯离子试料质量（m50）", "g"],
-  ["IP-0651", "三氧化硫测定灼烧后沉淀质量（m14）", "g"],
-  ["IP-0652", "三氧化硫空白灼烧后沉淀质量（m014）", "g"],
-  ["IP-0653", "三氧化硫试料质量（m13）", "g"],
-  ["IP-0654", "烧失量试料质量（m）", "g"],
-  ["IP-0655", "烧失量灼烧后试料质量（m1）", "g"],
-  ["IP-0656", "不溶物灼烧后质量（m16）", "g"],
-  ["IP-0657", "不溶物空白灼烧后质量（m016）", "g"],
-  ["IP-0658", "不溶物试料质量（m15）", "g"],
-  ["IP-0659", "苯甲酸-无水乙醇标准滴定溶液对氧化钙滴定度（T'）", "mg/mL"],
-  ["IP-0660", "游离钙乙二醇法滴定消耗体积（V47）", "mL"],
-  ["IP-0661", "游离钙乙二醇法试料质量（m58）", "g"],
-  ["IP-0662", "EDTA标准滴定溶液对三氧化二铝滴定度", "mg/mL"],
-  ["IP-0663", "铁铝合量滴铁消耗体积（V24）", "mL"],
-  ["IP-0664", "滴铝消耗体积（V25）", "mL"],
-  ["IP-0665", "滴铁空白消耗体积（V024）", "mL"],
-  ["IP-0666", "滴铝空白消耗体积（V025）", "mL"],
-  ["IP-0667", "EDTA标准滴定溶液对氧化钙滴定度", "mg/mL"],
-  ["IP-0668", "钙滴定消耗体积（V26）", "mL"],
-  ["IP-0669", "钙空白消耗体积（V026）", "mL"],
-  ["IP-0670", "基准法试样溶液试料质量（m17/m23）", "g"],
-  ["IP-0671", "硫化物加入碘酸钾标准滴定溶液体积（V28）", "mL"],
-  ["IP-0672", "硫化物硫代硫酸钠滴定消耗体积（V29）", "mL"],
-  ["IP-0673", "硫化物空白加入碘酸钾体积（V028）", "mL"],
-  ["IP-0674", "硫化物空白硫代硫酸钠消耗体积（V029）", "mL"],
-  ["IP-0675", "硫化物试料质量（m31）", "g"],
-  ["IP-0676", "碘酸钾与硫代硫酸钠标准滴定溶液体积比（K2）", null],
-];
+// —— 29 中间量 IP→卡字段键映射（SSOT=批F3 计划映射表；键须标识符安全，
+// `T'` 不合法故 T_FCaO 形；label=计划语义列原文，采集列 label 用）——
+export const F3_FIELD_KEYS: Record<
+  string,
+  { key: string; label: string; unit: string | null }
+> = {
+  "IP-0648": { key: "V44", label: "空白滴定消耗体积", unit: "mL" },
+  "IP-0649": { key: "V43", label: "试样滴定消耗体积", unit: "mL" },
+  "IP-0650": { key: "m50", label: "试料质量", unit: "g" },
+  "IP-0651": { key: "m14", label: "灼烧后沉淀质量", unit: "g" },
+  "IP-0652": { key: "m014", label: "空白灼烧后沉淀质量", unit: "g" },
+  "IP-0653": { key: "m13", label: "试料质量（SO₃）", unit: "g" },
+  "IP-0654": { key: "m", label: "试料质量（烧失量）", unit: "g" },
+  "IP-0655": { key: "m1", label: "灼烧后试料质量", unit: "g" },
+  "IP-0656": { key: "m16", label: "不溶物灼烧后质量", unit: "g" },
+  "IP-0657": { key: "m016", label: "不溶物空白灼烧后质量", unit: "g" },
+  "IP-0658": { key: "m15", label: "不溶物试料质量", unit: "g" },
+  "IP-0659": {
+    key: "T_FCaO",
+    label: "苯甲酸-无水乙醇滴定度（游离钙）",
+    unit: "mg/mL",
+  },
+  "IP-0660": { key: "V47", label: "游离钙滴定消耗体积", unit: "mL" },
+  "IP-0661": { key: "m58", label: "游离钙试料质量", unit: "g" },
+  "IP-0662": { key: "T_Al2O3", label: "EDTA对三氧化二铝滴定度", unit: "mg/mL" },
+  "IP-0663": { key: "V24", label: "滴铁消耗体积", unit: "mL" },
+  "IP-0664": { key: "V25", label: "滴铝消耗体积", unit: "mL" },
+  "IP-0665": { key: "V024", label: "滴铁空白消耗体积", unit: "mL" },
+  "IP-0666": { key: "V025", label: "滴铝空白消耗体积", unit: "mL" },
+  "IP-0667": { key: "T_CaO", label: "EDTA对氧化钙滴定度", unit: "mg/mL" },
+  "IP-0668": { key: "V26", label: "钙滴定消耗体积", unit: "mL" },
+  "IP-0669": { key: "V026", label: "钙空白消耗体积", unit: "mL" },
+  "IP-0670": { key: "m17", label: "基准法试样溶液试料质量", unit: "g" },
+  "IP-0671": { key: "V28", label: "加入碘酸钾标准滴定溶液体积", unit: "mL" },
+  "IP-0672": { key: "V29", label: "硫代硫酸钠滴定消耗体积", unit: "mL" },
+  "IP-0673": { key: "V028", label: "空白加入碘酸钾体积", unit: "mL" },
+  "IP-0674": { key: "V029", label: "空白硫代硫酸钠消耗体积", unit: "mL" },
+  "IP-0675": { key: "m31", label: "硫化物试料质量", unit: "g" },
+  "IP-0676": { key: "K2", label: "碘酸钾与硫代硫酸钠体积比", unit: null },
+};
 
-// —— calc 十行翻型定稿（DSL 串；所有二元符两侧带空格）——
-const FORMULAS: Record<string, string> = {
-  "IP-0004": "1.773 * 5.00 * (IP-0648 - IP-0649) / (IP-0650 * 1000) * 100",
-  "IP-0008": "(IP-0651 - IP-0652) * 0.343 / IP-0653 * 100",
-  "IP-0218": "(IP-0654 - IP-0655) / IP-0654 * 100",
-  "IP-0385": "(IP-0656 - IP-0657) / IP-0658 * 100",
-  "IP-0403": "IP-0659 * IP-0660 / (IP-0661 * 1000) * 100",
+// —— calc 八串改写定稿（中间量引用=卡字段键；所有二元符两侧带空格；
+// IP-0007/0636 引真实参数 IP-0626/0627/0634/0635 不动）——
+export const F3_FORMULAS: Record<string, string> = {
+  "IP-0004": "1.773 * 5.00 * (V44 - V43) / (m50 * 1000) * 100",
+  "IP-0008": "(m14 - m014) * 0.343 / m13 * 100",
+  "IP-0218": "(m - m1) / m * 100",
+  "IP-0385": "(m16 - m016) / m15 * 100",
+  "IP-0403": "T_FCaO * V47 / (m58 * 1000) * 100",
   "IP-0623":
-    "IP-0662 * ((IP-0663 + IP-0664) - (IP-0665 + IP-0666)) * 10 / (IP-0670 * 1000) * 100 - 0.639 * IP-0622",
-  "IP-0624": "IP-0667 * (IP-0668 - IP-0669) * 10 / (IP-0670 * 1000) * 100",
+    "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
+  "IP-0624": "T_CaO * (V26 - V026) * 10 / (m17 * 1000) * 100",
   "IP-0628":
-    "0.4810 * ((IP-0671 - IP-0676 * IP-0672) - (IP-0673 - IP-0676 * IP-0674)) / (IP-0675 * 1000) * 100",
+    "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
   "IP-0007": "IP-0627 + 0.658 * IP-0626",
   "IP-0636": "IP-0635 + 0.658 * IP-0634",
 };
 
-// —— 数值回归锚（十 case，evaluateFormula 逐位；式(44)/(53) 方向以 remark 为准）——
+// —— 数值回归锚（十 case，evaluateFormula 逐位；键形=字段键，混键串 IP-0623
+// 同串含真实参数 IP-0622；数值与批F2 逐位一致）——
 const REGRESSION: Array<{
   param: string;
   cross: Record<string, number>;
   expected: number;
 }> = [
-  {
-    param: "IP-0004",
-    cross: { "IP-0648": 11, "IP-0649": 10, "IP-0650": 0.5 },
-    expected: 1.773,
-  },
+  { param: "IP-0004", cross: { V44: 11, V43: 10, m50: 0.5 }, expected: 1.773 },
   {
     param: "IP-0008",
-    cross: { "IP-0651": 0.105, "IP-0652": 0.0002, "IP-0653": 0.5 },
+    cross: { m14: 0.105, m014: 0.0002, m13: 0.5 },
     expected: 7.18928,
   },
-  { param: "IP-0218", cross: { "IP-0654": 1, "IP-0655": 0.965 }, expected: 3.5 },
+  { param: "IP-0218", cross: { m: 1, m1: 0.965 }, expected: 3.5 },
   {
     param: "IP-0385",
-    cross: { "IP-0656": 0.25, "IP-0657": 0.005, "IP-0658": 1 },
+    cross: { m16: 0.25, m016: 0.005, m15: 1 },
     expected: 24.5,
   },
-  {
-    param: "IP-0403",
-    cross: { "IP-0659": 1.5, "IP-0660": 8, "IP-0661": 0.5 },
-    expected: 2.4,
-  },
+  { param: "IP-0403", cross: { T_FCaO: 1.5, V47: 8, m58: 0.5 }, expected: 2.4 },
   {
     param: "IP-0623",
     cross: {
-      "IP-0662": 1.2,
-      "IP-0663": 5,
-      "IP-0664": 10,
-      "IP-0665": 0.5,
-      "IP-0666": 1,
-      "IP-0670": 0.5,
+      T_Al2O3: 1.2,
+      V24: 5,
+      V25: 10,
+      V024: 0.5,
+      V025: 1,
+      m17: 0.5,
       "IP-0622": 2,
     },
     expected: 31.122,
   },
   {
     param: "IP-0624",
-    cross: { "IP-0667": 2, "IP-0668": 12, "IP-0669": 0.5, "IP-0670": 0.5 },
+    cross: { T_CaO: 2, V26: 12, V026: 0.5, m17: 0.5 },
     expected: 46,
   },
   {
     param: "IP-0628",
-    cross: {
-      "IP-0671": 15,
-      "IP-0672": 10,
-      "IP-0673": 14,
-      "IP-0674": 10,
-      "IP-0676": 1.05,
-      "IP-0675": 0.5,
-    },
+    cross: { V28: 15, V29: 10, V028: 14, V029: 10, K2: 1.05, m31: 0.5 },
     expected: 0.0962,
   },
   { param: "IP-0007", cross: { "IP-0627": 0.52, "IP-0626": 1.3 }, expected: 1.3754 },
@@ -152,7 +146,7 @@ const MUST_STAY_MANUAL = [
   "IP-0635",
 ];
 
-// —— 卡模板十张（0568 v2 形；computed.from 与 formulaIdents 全等）——
+// —— 卡模板十张（v2 形；computed.from 与 formulaIdents 全等）——
 const CARDS: Record<string, string> = {
   "IP-0004": "cement-chem-chloride",
   "IP-0008": "cement-chem-sulfate",
@@ -166,53 +160,52 @@ const CARDS: Record<string, string> = {
   "IP-0636": "cement-chem-water-alkali",
 };
 
+// 每卡采集输入列（field 键列序=映射表序；混键串的 IP-0622 是真实参数，
+// 走跨参数记录，不出采集列）。
+const CARD_INPUT_FIELDS: Record<string, string[]> = Object.fromEntries(
+  Object.entries(CARDS).map(([param]) => {
+    const fields = formulaIdents(F3_FORMULAS[param]!)
+      .filter((i) => !/^IP-\d+$/.test(i))
+      .map((i) => {
+        const entry = Object.values(F3_FIELD_KEYS).find((e) => e.key === i);
+        if (!entry) throw new Error(`字段键 ${i} 不在 F3_FIELD_KEYS 映射表`);
+        return entry.key;
+      });
+    // 去重保序（映射表序=插入序）
+    return [param, [...new Set(fields)]];
+  }),
+);
+
 const codeSet = new Set(params.map((r) => String(r.code)));
+const fieldKeySet = new Set(Object.values(F3_FIELD_KEYS).map((e) => e.key));
+const WITH_COLLECTION = Object.entries(CARD_INPUT_FIELDS).filter(
+  ([, fields]) => fields.length > 0,
+);
 
-describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
-  it("①29 新 IP 行在册（code/名称/单位/sort_order=码号/字典总数 675）", () => {
-    expect(params.length, "字典总数 646→675").toBe(675);
-    const bad: string[] = [];
-    for (const [code, name, unit] of NEW_IPS) {
-      const row = params.find((r) => r.code === code);
-      if (!row) {
-        bad.push(`${code} 缺行`);
-        continue;
-      }
-      if (row.name !== name) bad.push(`${code} 名称=${String(row.name)}`);
-      if (row.unit !== unit) bad.push(`${code} 单位=${String(row.unit)}`);
-      if (row.sort_order !== Number(code.slice(3)))
-        bad.push(`${code} sort_order=${String(row.sort_order)}`);
-    }
-    expect(bad, "新 IP 行钉值").toEqual([]);
+describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () => {
+  it("①29 中间量 IP 不在字典（675→650）——检测参数面只留标准规定的报告/评定量", () => {
+    expect(params.length, "字典总数 675→650").toBe(650);
+    const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
+    expect(leaked, "中间量残留字典").toEqual([]);
   });
 
-  it("②junction 29 配对（OBJ-SP01-P1 RESTRICTED）+ std-bind 29 配对（GB/T 176-2025）", () => {
+  it("②junction/std-bind 无 29 码（950→921 / 581→552）", () => {
     const bad: string[] = [];
-    for (const [code] of NEW_IPS) {
+    for (const code of Object.keys(F3_FIELD_KEYS)) {
       const js = junctions.filter((r) => r.inspection_parameter_code === code);
-      if (js.length !== 1) {
-        bad.push(`${code} junction 行数=${js.length}`);
-        continue;
-      }
-      if (
-        js[0]!.inspection_object_code !== OBJECT ||
-        js[0]!.qualification_level !== "RESTRICTED"
-      )
-        bad.push(`${code} junction 形状`);
+      if (js.length !== 0) bad.push(`${code} junction 残留=${js.length}`);
       const bs = stdBinds.filter((r) => r.inspection_parameter_code === code);
-      if (bs.length !== 1) {
-        bad.push(`${code} std-bind 行数=${bs.length}`);
-        continue;
-      }
-      if (bs[0]!.inspection_standard_code !== STD) bad.push(`${code} std-bind 标准`);
+      if (bs.length !== 0) bad.push(`${code} std-bind 残留=${bs.length}`);
     }
-    expect(bad, "junction/std-bind 配对面").toEqual([]);
+    expect(junctions.length, "junction 总数 950→921").toBe(921);
+    expect(stdBinds.length, "std-bind 总数 581→552").toBe(552);
+    expect(bad, "junction/std-bind 残留面").toEqual([]);
   });
 
-  it("③calc 十行 formula 串钉值 + 引擎门过（allowedKeys=全字典码面）", () => {
+  it("③calc 八串字段键形钉值 + 引擎门过（allowedKeys=字典码面∪字段键集）", () => {
     const bad: string[] = [];
-    const allCodes = [...codeSet];
-    for (const [param, formula] of Object.entries(FORMULAS)) {
+    const allowedKeys = [...codeSet, ...fieldKeySet];
+    for (const [param, formula] of Object.entries(F3_FORMULAS)) {
       const row = calcRows.find(
         (r) => r.inspection_parameter_code === param && r.testing_standard_code === STD,
       );
@@ -223,16 +216,16 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
       if (row.algorithm_type !== "formula")
         bad.push(`${param} algorithm_type=${String(row.algorithm_type)}`);
       if (row.formula !== formula) bad.push(`${param} formula=${String(row.formula)}`);
-      const failure = checkFormulaEngine(formula, allCodes);
+      const failure = checkFormulaEngine(formula, allowedKeys);
       if (failure) bad.push(`${param} 引擎门 ${failure.code}: ${failure.detail}`);
     }
-    expect(bad, "calc 十行翻型面").toEqual([]);
+    expect(bad, "calc 八串翻型面").toEqual([]);
   });
 
-  it("③b 数值回归锚（evaluateFormula 逐位）", () => {
+  it("③b 数值回归锚（evaluateFormula 逐位；字段键形 cross，数值与批F2 逐位一致）", () => {
     const bad: string[] = [];
     for (const c of REGRESSION) {
-      const formula = FORMULAS[c.param]!;
+      const formula = F3_FORMULAS[c.param]!;
       const out = evaluateFormula({ formula, contexts: [c.cross] });
       const got = out.strengths[0];
       if (typeof got !== "number" || !Number.isFinite(got)) {
@@ -247,7 +240,7 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
     expect(bad, "数值回归锚").toEqual([]);
   });
 
-  it("④卡模板十张 v1（computed formula 列 field=total + from=formulaIdents 全等）+ links 十条", () => {
+  it("④卡模板十张 v2（computed 列 field=total + from=formulaIdents 全等；八卡采集输入列=字段键集，列序=映射表序，位次在 computed 之前）", () => {
     const bad: string[] = [];
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const card = interfaces.find((r) => r.code === cardCode);
@@ -255,33 +248,55 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
         bad.push(`${cardCode} 卡缺`);
         continue;
       }
-      if (card.version !== 1) bad.push(`${cardCode} version=${String(card.version)}`);
+      if (card.version !== 2) bad.push(`${cardCode} version=${String(card.version)}`);
       const config = card.config as {
         fields: Array<{ type: string; columns?: Array<Row> }>;
         computed: Array<Row>;
       };
-      const col = config.fields?.[0]?.columns?.find(
+      const columns = config.fields?.[0]?.columns ?? [];
+      const computedIdx = columns.findIndex(
         (c) => c.mode === "computed" && c.algorithm === "formula",
-      ) as Row | undefined;
-      if (!col || col.field !== "total") bad.push(`${cardCode} computed 列形状`);
+      );
+      const computedCol = columns[computedIdx];
+      if (!computedCol || computedCol.field !== "total")
+        bad.push(`${cardCode} computed 列形状`);
       const comp = config.computed?.[0];
       if (!comp || comp.algorithm !== "formula") bad.push(`${cardCode} computed 项形状`);
-      const formula = FORMULAS[param]!;
+      const formula = F3_FORMULAS[param]!;
       const idents = formulaIdents(formula);
       if (JSON.stringify(comp?.from) !== JSON.stringify(idents))
         bad.push(
           `${cardCode} from=${JSON.stringify(comp?.from)} want=${JSON.stringify(idents)}`,
         );
+      // 采集输入列：field 键集与列序全等；label=语义+单位后缀；位次在 computed 之前
+      const wantFields = CARD_INPUT_FIELDS[param]!;
+      const inputCols = columns.filter((c) => c.mode === "input");
+      const gotFields = inputCols.map((c) => String(c.field));
+      if (JSON.stringify(gotFields) !== JSON.stringify(wantFields))
+        bad.push(
+          `${cardCode} 采集列=${JSON.stringify(gotFields)} want=${JSON.stringify(wantFields)}`,
+        );
+      for (const col of inputCols) {
+        const key = String(col.field);
+        const entry = Object.values(F3_FIELD_KEYS).find((e) => e.key === key);
+        if (!entry) continue;
+        const wantLabel = entry.unit ? `${entry.label} (${entry.unit})` : entry.label;
+        if (col.label !== wantLabel)
+          bad.push(`${cardCode}.${key} label=${String(col.label)} want=${wantLabel}`);
+      }
+      if (computedIdx >= 0 && inputCols.some((c) => columns.indexOf(c) > computedIdx))
+        bad.push(`${cardCode} 采集列须在 computed 列之前`);
       const link = interfaceLinks.find(
         (r) =>
           r.inspection_parameter_code === param && r.param_interface_code === cardCode,
       );
       if (!link) bad.push(`${param} link 缺`);
     }
+    expect(WITH_COLLECTION.length, "带采集列卡数").toBe(8);
     expect(bad, "卡模板面").toEqual([]);
   });
 
-  it("⑤全域防悬挂——IP 形 idents 全部 ∈ 字典码面（语义键=Fm/d 钢筋卡旧形不在本不变式内）", () => {
+  it("⑤全域键二分——IP 形 idents ⊆ 字典码面；F3 十卡字段形 idents ⊆ 本卡采集列 field 集（混键串 IP-0623 同串两类键）", () => {
     const bad: string[] = [];
     for (const r of calcRows) {
       const f = r.formula;
@@ -291,7 +306,23 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
           bad.push(`${String(r.inspection_parameter_code)} → ${ident}`);
       }
     }
-    expect(bad, "IP 形 formula idents 悬挂").toEqual([]);
+    for (const [param, cardCode] of Object.entries(CARDS)) {
+      const card = interfaces.find((r) => r.code === cardCode);
+      const config = card?.config as {
+        fields: Array<{ type: string; columns?: Array<Row> }>;
+      } | undefined;
+      const inputFields = new Set(
+        (config?.fields?.[0]?.columns ?? [])
+          .filter((c) => c.mode === "input")
+          .map((c) => String(c.field)),
+      );
+      for (const ident of formulaIdents(F3_FORMULAS[param]!)) {
+        if (/^IP-\d+$/.test(ident)) continue;
+        if (!inputFields.has(ident))
+          bad.push(`${param} 字段键 ${ident} 不在 ${cardCode} 采集列`);
+      }
+    }
+    expect(bad, "formula idents 键二分").toEqual([]);
   });
 
   it("⑥人裁边界钉——曲线族 12 行 + IP-0631 维持 manual（禁顺手翻）", () => {
@@ -318,9 +349,6 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
   });
 
   it("⑧翻型十参数 link 归并唯一——default 旧卡 link 不得残留（resolveInterfaceByParam pool[0] 先落库先赢，残留=真卡被旧卡遮蔽）", () => {
-    // 批F2 收官修正（用户上屏验收发现）：IP-0004/0007/0008/0218/0403 五参数
-    // 旧 default 通用卡 link 未随批摘除，预览/数据录入归并 pool[0] 取先落库的
-    // default → 新卡被遮蔽。IP-0568 挂 flyash 卡摘 default 先例同形。
     const bad: string[] = [];
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const ls = interfaceLinks.filter((r) => r.inspection_parameter_code === param);
