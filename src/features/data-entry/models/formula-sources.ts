@@ -20,6 +20,25 @@ const asNumber = (v: unknown): number | undefined => {
   return undefined;
 };
 
+// 取格统一口径：直接键，或 table 袋层级 bag[tableField][ident]，值取行首元素。
+// 真形状：values/ext.totalTable = {V44: [11], ...}（table 字段名 totalTable，
+// rows=1 行数组）。
+function readCell(
+  bag: Record<string, unknown> | null | undefined,
+  ident: string,
+): unknown {
+  if (!bag) return undefined;
+  const direct = bag[ident];
+  if (direct !== undefined) return Array.isArray(direct) ? direct[0] : direct;
+  for (const v of Object.values(bag)) {
+    if (v && typeof v === "object" && !Array.isArray(v)) {
+      const inner = (v as Record<string, unknown>)[ident];
+      if (inner !== undefined) return Array.isArray(inner) ? inner[0] : inner;
+    }
+  }
+  return undefined;
+}
+
 // ident 提取与 calc-engine parser 同则：IP 码连字吸并（IP-0622 一枚 token）。
 export function formulaIdentsOf(formula: string): string[] {
   const out: string[] = [];
@@ -48,7 +67,7 @@ export function buildFormulaCrossValues(args: {
   const inputFields = inputFieldSet(args.cardConfig);
   for (const ident of idents) {
     if (inputFields.has(ident)) {
-      const v = asNumber(args.extBag?.[ident]);
+      const v = asNumber(readCell(args.extBag, ident));
       if (v !== undefined) {
         out[ident] = v;
         continue;
@@ -73,7 +92,7 @@ export function mergeFormulaCrossValues(args: {
   const inputFields = inputFieldSet(args.cardConfig);
   for (const ident of idents) {
     if (inputFields.has(ident)) {
-      const v = asNumber(args.liveValues[ident]);
+      const v = asNumber(readCell(args.liveValues, ident));
       if (v !== undefined) {
         out[ident] = v;
         continue;

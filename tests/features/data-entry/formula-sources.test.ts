@@ -24,11 +24,22 @@ const cardConfig = (fields: string[]) => ({
 const CHLORIDE = "1.773 * 5.00 * (V44 - V43) / (m50 * 1000) * 100";
 
 describe("buildFormulaCrossValues 双源合并（ext 平袋）", () => {
-  it("字段键 ∈ 卡输入列 → 取 extBag 平袋值（Number 化，空串→undefined）", () => {
+  it("字段键 ∈ 卡输入列 → 取 extBag totalTable 袋行首值（Number 化，空串→undefined）", () => {
     const out = buildFormulaCrossValues({
       formula: CHLORIDE,
       cardConfig: cardConfig(["V44", "V43", "m50"]),
-      extBag: { V44: 11, V43: "10", m50: "0.5", total: 1.773 },
+      extBag: {
+        totalTable: { V44: [11], V43: ["10"], m50: ["0.5"], total: [1.773] },
+      },
+      paramResultValue: () => undefined,
+    });
+    expect(out).toEqual({ V44: 11, V43: 10, m50: 0.5 });
+  });
+  it("extBag 直接键（无 table 袋）也可取（形状兼容面）", () => {
+    const out = buildFormulaCrossValues({
+      formula: CHLORIDE,
+      cardConfig: cardConfig(["V44", "V43", "m50"]),
+      extBag: { V44: 11, V43: "10", m50: "0.5" },
       paramResultValue: () => undefined,
     });
     expect(out).toEqual({ V44: 11, V43: 10, m50: 0.5 });
@@ -38,7 +49,9 @@ describe("buildFormulaCrossValues 双源合并（ext 平袋）", () => {
       formula:
         "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
       cardConfig: cardConfig(["T_Al2O3", "V24", "V25", "V024", "V025", "m17"]),
-      extBag: { T_Al2O3: "1.2", V24: 5 },
+      extBag: {
+        totalTable: { T_Al2O3: ["1.2"], V24: [5] },
+      },
       paramResultValue: (code: string) => (code === "IP-0622" ? 2 : undefined),
     });
     expect(out).toEqual({
@@ -51,20 +64,20 @@ describe("buildFormulaCrossValues 双源合并（ext 平袋）", () => {
       "IP-0622": 2,
     });
   });
-  it("单字母键 m：extBag.m 正常取值", () => {
+  it("单字母键 m：extBag totalTable 袋内取值", () => {
     const out = buildFormulaCrossValues({
       formula: "(m - m1) / m * 100",
       cardConfig: cardConfig(["m", "m1"]),
-      extBag: { m: 1, m1: "0.965" },
+      extBag: { totalTable: { m: [1], m1: ["0.965"] } },
       paramResultValue: () => undefined,
     });
     expect(out).toEqual({ m: 1, m1: 0.965 });
   });
-  it("extBag 空值 + 跨参数记录有值 → 记录兜底；两者都缺 → undefined（禁兜 0）", () => {
+  it("extBag totalTable 空值 + 跨参数记录有值 → 记录兜底；两者都缺 → undefined（禁兜 0）", () => {
     const out = buildFormulaCrossValues({
       formula: CHLORIDE,
       cardConfig: cardConfig(["V44", "V43", "m50"]),
-      extBag: { V44: "" },
+      extBag: { totalTable: { V44: [""] } },
       paramResultValue: (code: string) => (code === "V43" ? 10 : undefined),
     });
     expect(out).toEqual({ V44: undefined, V43: 10, m50: undefined });
@@ -81,11 +94,11 @@ describe("buildFormulaCrossValues 双源合并（ext 平袋）", () => {
 });
 
 describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）", () => {
-  it("卡输入列命中 liveValues → 击键值优先（字符串 Number 化）", () => {
+  it("卡输入列命中 liveValues totalTable 袋 → 击键值优先（字符串 Number 化）", () => {
     const out = mergeFormulaCrossValues({
       formula: CHLORIDE,
       cardConfig: cardConfig(["V44", "V43", "m50"]),
-      liveValues: { V44: "11", V43: "10", m50: "0.5" },
+      liveValues: { totalTable: { V44: ["11"], V43: ["10"], m50: ["0.5"] } },
       fallback: { V44: undefined, V43: undefined, m50: undefined },
     });
     expect(out).toEqual({ V44: 11, V43: 10, m50: 0.5 });
@@ -95,7 +108,7 @@ describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）"
       formula:
         "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
       cardConfig: cardConfig(["T_Al2O3", "V24", "V25", "V024", "V025", "m17"]),
-      liveValues: { V25: "7" },
+      liveValues: { totalTable: { V25: ["7"] } },
       fallback: {
         T_Al2O3: undefined,
         V24: 5,
@@ -120,7 +133,7 @@ describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）"
     const out = mergeFormulaCrossValues({
       formula: CHLORIDE,
       cardConfig: cardConfig(["V44", "V43", "m50"]),
-      liveValues: { V44: "11", V43: "10", m50: "0.5" },
+      liveValues: { totalTable: { V44: ["11"], V43: ["10"], m50: ["0.5"] } },
       fallback: {},
     });
     expect(out).toEqual({ V44: 11, V43: 10, m50: 0.5 });
@@ -129,7 +142,7 @@ describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）"
     const out = mergeFormulaCrossValues({
       formula: "(m - m1) / m * 100",
       cardConfig: cardConfig(["m", "m1"]),
-      liveValues: { m: 1, m1: "0.965" },
+      liveValues: { totalTable: { m: [1], m1: ["0.965"] } },
       fallback: {},
     });
     expect(out).toEqual({ m: 1, m1: 0.965 });
