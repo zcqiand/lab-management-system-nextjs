@@ -90,18 +90,33 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
   });
 
   it("20 参数 link 重指 default 且恰好一条（append 前必红）", () => {
+    // 2026-11-21 批F2 收官修正：IP-0004/0007/0008/0218/0403 五参数获专用
+    // formula 卡（cement-chem-*），default 旧 link 随批摘除（IP-0568 挂真卡
+    // 摘 default 先例）——resolveInterfaceByParam pool[0] 先落库先赢，残留
+    // default=新卡被遮蔽（用户上屏验收发现）。其余 15 参数维持 default。
+    const F2_REALLOCATED: Record<string, string> = {
+      "IP-0004": "cement-chem-chloride",
+      "IP-0007": "cement-chem-alkali",
+      "IP-0008": "cement-chem-sulfate",
+      "IP-0218": "cement-chem-loi",
+      "IP-0403": "cement-chem-fcao",
+    };
     const links = readSeed("inspection_param_interface_links.json") as Array<
       Record<string, unknown>
     >;
     for (const [code, paramCode] of MERGED) {
       const old = links.filter((l) => l.param_interface_code === code);
       expect(old.length, `${code} 残留 link`).toBe(0);
-      const hits = links.filter(
-        (l) =>
-          l.inspection_parameter_code === paramCode &&
-          l.param_interface_code === "default",
-      );
-      expect(hits.length, `${paramCode}→default link 缺失`).toBe(1);
+      const all = links.filter((l) => l.inspection_parameter_code === paramCode);
+      const realloc = F2_REALLOCATED[paramCode];
+      if (realloc) {
+        expect(all.length, `${paramCode} link 行数`).toBe(1);
+        expect(all[0]!["param_interface_code"], `${paramCode} 挂卡`).toBe(realloc);
+      } else {
+        const hits = all.filter((l) => l.param_interface_code === "default");
+        expect(hits.length, `${paramCode}→default link 缺失`).toBe(1);
+        expect(all.length, `${paramCode} link 行数`).toBe(1);
+      }
     }
   });
 

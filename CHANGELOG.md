@@ -24,6 +24,13 @@
   seed:db upsert 翻型面 in-place 落库+seed:check clean（dedupe 2 variant 常态）
   →DB 探针（29/10 formula+13 manual/10 卡/10 links/52 std-bind/IP-0004 式(66)
   串逐字）→双门全绿。
+  **收官修正（用户上屏验收发现，同批补）**：RN-101 预览仍渲染旧默认卡——真因=
+  IP-0004/0007/0008/0218/0403 五参数旧 default 通用卡 link 未随批摘除，
+  resolveInterfaceByParam/预览归并 pool[0] 先落库先赢 → 新卡被遮蔽。修=摘 5 行
+  default 旧 link（61→56，IP-0568 挂真卡摘 default 先例同形）+守卫⑧（翻型十参数
+  link 归并唯一，红证据=恰五参数行数 2）+flat-card-table-form 收敛批钉拆段
+  （五参数再迁移断言+其余 15 参数 default 恰一条）→seed:db --reset+seed:check
+  clean→DB 探针（五参数各恰一条→cement-chem-*，links=56）→双门全绿。
 
 - test(seeds): **批R14——GB/T 18242-2025 弹性体/塑性体改性沥青防水卷材 tech-req 全面导守卫入库+旧钉改钉（共随 shared 批R14，wp 域产品标首例）**——
   新守卫 tests/seeds/wp-r14-18242-techreq.test.ts 10 it：恰 38 行钉死（数值

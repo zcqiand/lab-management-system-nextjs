@@ -316,4 +316,23 @@ describe("批F2：GB/T 176-2025 化学面 formula 翻型种子护栏", () => {
     const keys = rows.map((r) => String(r.inspection_parameter_code));
     expect(new Set(keys).size, "参数码无重复").toBe(keys.length);
   });
+
+  it("⑧翻型十参数 link 归并唯一——default 旧卡 link 不得残留（resolveInterfaceByParam pool[0] 先落库先赢，残留=真卡被旧卡遮蔽）", () => {
+    // 批F2 收官修正（用户上屏验收发现）：IP-0004/0007/0008/0218/0403 五参数
+    // 旧 default 通用卡 link 未随批摘除，预览/数据录入归并 pool[0] 取先落库的
+    // default → 新卡被遮蔽。IP-0568 挂 flyash 卡摘 default 先例同形。
+    const bad: string[] = [];
+    for (const [param, cardCode] of Object.entries(CARDS)) {
+      const ls = interfaceLinks.filter((r) => r.inspection_parameter_code === param);
+      if (ls.length !== 1) {
+        bad.push(`${param} link 行数=${ls.length}（应恰 1）`);
+        continue;
+      }
+      if (ls[0]!.param_interface_code !== cardCode)
+        bad.push(
+          `${param} 挂卡=${String(ls[0]!.param_interface_code)}（应 ${cardCode}）`,
+        );
+    }
+    expect(bad, "翻型参数 link 遮蔽").toEqual([]);
+  });
 });
