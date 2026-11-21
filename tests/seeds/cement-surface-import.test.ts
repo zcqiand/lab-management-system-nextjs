@@ -49,10 +49,10 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 638 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13)", () => {
-    // 2026-11-19 批54：IP-0638 标准稠度用水量（GB/T 1346-2024，账 54①）→ 636→637
-    // 2026-11-21 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
-    expect(params.length).toBe(638);
+  it("dictionary total pinned at 646 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码)", () => {
+    // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
+    // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
+    expect(params.length).toBe(646);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1475,7 +1475,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-19 批54：挂链 +1（GB/T 1346-2024 × IP-0638，账 54①）→ 537→538
     // 2026-11-20 批R12：挂链 +1（GB/T 25181-2019 × IP-0569，人批补绑定）→ 538→539
     // 2026-11-21 批R13：挂链 +1（GB/T 11968-2020 × IP-0639，本批人批立码绑定）→ 539→540
-    expect(bindings.length).toBe(540);
+    // 2026-11-21 批R14：挂链 +12（GB/T 18242-2025 × IP-0013/0059/0421/0297 + IP-0640~0647）→ 540→552
+    expect(bindings.length).toBe(552);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
@@ -1485,8 +1486,8 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 543 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16: 双标同批 表3×5+表4A×5+表4B×5+表6×5+6.4×1)", () => {
-    expect(techReqs.length).toBe(543);
+  it("row counts per standard pinned; tech-req total 581 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38: 数值 22+文字 16 全面导)", () => {
+    expect(techReqs.length).toBe(581);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(58); // 5 + 53

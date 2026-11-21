@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R14——GB/T 18242-2025 弹性体/塑性体改性沥青防水卷材 tech-req 全面导守卫入库+旧钉改钉（共随 shared 批R14，wp 域产品标首例）**——
+  新守卫 tests/seeds/wp-r14-18242-techreq.test.ts 10 it：恰 38 行钉死（数值
+  22+文字 16）/表1 厚度·可溶物面/表2·表3 拉力·延伸率面（APP 低柔 -7℃ OCR
+  负温号损形归一 remark 断言）/表2续·表3续 热老化六面/表4 五面（剥离变体挂
+  账+搭接缝三条件并 1 行断言）/6.4 总铅面/eq 文字面 16 行 string+manual 形钉
+  死/立码核证（IP-0640~0647 字典 8 行 sort_order 640~647+P10 junction 27+std-bind
+  2025=20）/GB18242-2008 退役核证（status=superseded+名下 tech-req 0 行）/
+  8 键唯一+source_hash 恰七组。
+  旧钉改钉 7 处：cement dictionary 638→646+bindings 540→552+tech-req total
+  543→581；rebar dictionary 638→646+total 543→581（负差 −130→−168）+rebarStds
+  跳过清单增 GB/T 18242-2025+isAgRow 滤出+bindings 540→552；age-param it6
+  IP-0055/0056 过滤面 wp 零涉及不动。
+  先红后绿：守卫先于 --write 落盘天然红 10/10（_work/r14-guard-red.txt）→
+  --write 38 行+手写面 35 行→守卫绿→旧钉一轮显形修毕→seeds 196/196→
+  seed:db --reset+seed:check clean→DB 探针（38/0/superseded/8/27/20/9/581）→
+  双门全绿。红流程取证：stash seeds→gate L4 真红落 red.json→pop→phase
+  --to green。
 - test(seeds): **批R13——GB/T 5101-2017 烧结普通砖 + GB/T 11968-2020 蒸压加气混凝土砌块 双标同批 tech-req 守卫入库+旧钉改钉（共随 shared 批R13，brick 域回归）**——
   新守卫 tests/seeds/brick-r13-5101-11968-techreq.test.ts 9 it：恰 21 行钉死
   （5101×5 + 11968×16）+5101 表3 面（MU30~MU10 min 30..10，expression 管线

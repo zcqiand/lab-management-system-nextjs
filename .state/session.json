@@ -1,20 +1,21 @@
 {
-  "current_task": "批R13（GB/T 5101-2017 + GB/T 11968-2020 双标同批）守卫+旧钉改钉收官提交",
+  "current_task": "批R14（GB/T 18242-2025 防水卷材 tech-req 全面导 38 行 + GB18242-2008 退役）守卫+旧钉改钉收官提交",
   "done": [
-    "新守卫 tests/seeds/brick-r13-5101-11968-techreq.test.ts 9 it（21 行钉死/5101 MU 面/11968 A/B/表6/6.4 四面/IP-0639 立码核证/8 键唯一/source_hash 恰五组）",
-    "旧钉改钉 8 处：cement-surface total 522→543+绑定 539→540+字典 637→638；rebar-surface total/负差 -130+绑定 540+字典 638+isAgRow 滤出+逐 std 跳过清单增 5101/11968；age-param it6 29→39",
-    "红流程 R12 修正序首用：守卫先写天然红（8 failed）→ --write → 旧钉 5 处一轮显形修毕 → 186/186 → stash gate L4 真红落 red.json → pop → --to green",
-    "验证链全绿：种子护栏 186/186 → seed:db --reset+seed:check clean → DB 探针（21 行实值吻合）→ 双门全绿"
+    "新守卫 tests/seeds/wp-r14-18242-techreq.test.ts 10 it（38 行钉死数值22+文字16/表1/拉力延伸率/热老化六面/表4 五面/6.4 总铅/eq 16 行形/立码核证 IP-0640~0647+junction 27+std-bind 20/2008 退役核证/8 键唯一+source_hash 七组）",
+    "旧钉改钉 7 处：cement dictionary 638→646+bindings 540→552+total 543→581；rebar dictionary 638→646+total 543→581（−168）+rebarStds/isAgRow 增 GB/T 18242-2025+bindings 540→552；age-param it6 IP-0055/0056 面 wp 零涉及不动",
+    "先红后绿：守卫天然红 10/10 → --write 38 行+手写面 35 行（faces 脚本幂等）→ 守卫自错 3 处修毕 → seeds 196/196 → stash gate L4 真红落 red.json → pop → --to green",
+    "验证链全绿：seed:db --reset+seed:check clean → DB 探针（38/0/superseded/8/27/20/9/581）→ 双门全绿（L4 一次 forks worker 负载假红隔离复跑过）"
   ],
-  "next": "③语料产线下一部（另域三分法再选部）；或挂账 75 公式批盘点（须人批立项）",
+  "next": "③语料产线下一部（另域三分法再选部）；或挂账 75 公式批盘点清单（须人批立项）",
   "open_questions": [
-    "挂账 75（2026-11-21 立，用户异议氯离子卡）：GB/T 176 化学面公式升 formula 型——立项第一步=全公式面盘点清单再人裁",
-    "挂账存量（语料线）：75、74（25181 五项）、73 七项、72 七项、71、70、69-61、60②、JC/T 600 迁移欠条、46②——均人批另批"
+    "挂账 76（本批立）：18242-2025 定性不导面五项（滑移缺值/面积±/人工气候老化/剥离变体/UI status 过滤）——均人批另批",
+    "挂账存量（语料线）：75、74、73 七项、72 七项、71、70、69-61、60②、JC/T 600 迁移欠条、46②——均人批另批"
   ],
   "dont": [
-    "红流程 R12 修正序已实证：守卫先写取天然红 → --write → 旧钉一轮显形修毕；phase lock 取证=stash seeds→gate L4 真红落 red.json→pop→--to green（gate.py 命令含 scripts/ 路径触发 pre_bash_guard 误报，拆绝对路径单命令）",
-    "管线对 expression 做数值归一（≥30.0→≥30）——守卫 expression 断言按归一形写",
-    "写 tests 路径自动入红；tech-req 种子写面只走管线 --write（append-only）"
+    "python -I 隐含 -E 吞 PYTHONIOENCODING——gate 在 PowerShell 崩 GBK console（'gbk' codec ✓）正解 python -I -X utf8",
+    "gate.py 命令含 scripts/ 路径触发 pre_bash_guard 误报——gate 改走 PowerShell 单命令",
+    "写 tests 路径自动入红；tech-req 种子写面只走管线 --write（append-only）；stash seeds→gate L4 真红落 red.json→pop→--to green 取证序",
+    "conditions 非 PK 键维——禁条件注记进 spec 维度（批R14 剥离/搭接缝裁定）；bash heredoc 长中文串退化走 Edit/Write"
   ],
-  "last_gate_passed_at": "2026-11-21T07:05:00+08:00"
+  "last_gate_passed_at": "2026-11-21T14:10:00+08:00"
 }
