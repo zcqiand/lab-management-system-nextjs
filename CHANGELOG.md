@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+- fix(data-entry): **批F3——formula 求值源双源合并 + 灰底盒去重（共随 shared 批F3，2026-11-21 用户裁定，F2 分叉 2-A 当日翻案）**——
+  ①求值源双源合并（src/features/data-entry/models/formula-sources.ts）：ident ∈ 卡
+  输入列 field → 卡内值优先（readCell 统一取格：直接键→table 袋层级→行首元素）→
+  跨参数记录兜底；都缺 undefined 禁兜 0。接线两处：页面 formulaInputFor 用
+  buildFormulaCrossValues（ext 平袋 dataBufs[k] ?? record.ext）；renderer 击键面
+  liveFormulaInput 用 mergeFormulaCrossValues（消 onChange 回传一拍滞后，outputs 与
+  emitWith 同源；挂账 58 预填 effect 留原 formulaInput 防回环）。中间量撤码回
+  F2 前值（calc 8 串字段键化），cement-chem-* 8 卡插采集输入列后上屏出值
+  （氯离子 11/10/0.5 → 检测结果 1.773，2026-11-22 屏验）。
+  ②灰底盒去重（e28cf11，验收追加人裁）：顶层 computed 与表内 computed 列同 field
+  且 algorithm==="formula" 时不再重复显示「label：值」灰底行；机械卡
+  （compressive/flexural/tensile）盒显多试件均值格显逐试件值，语义不同不去重
+  （首版只判 field 被 cementStrength/rebarWelding 三测拦下收窄）。只压显示面，
+  outputs 派发不动（缺依赖警告/自动判定/auto-emit 依赖）。
+  测试：tests/features/data-entry/formula-sources.test.ts 10/10 +
+  formulaCardAutoEmit.dom.test.tsx 灰底盒去重 describe（同 field 消失+派发同屏
+  断言 / 异 field 回归锚）。红测先行（gate --only L4 取红证据出红区）。
+  已知显示口径差（挂账候选）：表格 computed 列 toFixed(decimals??1) 缺省 1 位
+  vs 盒 round2——氯离子 1.8 vs 1.77，decimals 配置另批。
+  ⇒ shared 同批段（413cb67）。
+
 - test(seeds): **批F2——GB/T 176-2025 化学面 formula 翻型守卫入库+旧钉改钉（共随 shared 批F2，账 75 收口，2026-11-21 人裁三答）**——
   新守卫 tests/seeds/cement-176-formula-batch.test.ts 8 it：①29 新 IP 钉值
   （IP-0648~0676 name/unit/sort_order=码号+字典总数 675）②junction 29 配对

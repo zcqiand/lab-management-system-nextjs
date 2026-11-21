@@ -1,21 +1,20 @@
 {
-  "current_task": "批R14（GB/T 18242-2025 防水卷材 tech-req 全面导 38 行 + GB18242-2008 退役）守卫+旧钉改钉收官提交",
+  "current_task": "批F2（GB/T 176-2025 化学面 formula 翻型修正批）收官——守卫 8 it 转绿+旧钉 5 处+双门全绿",
   "done": [
-    "新守卫 tests/seeds/wp-r14-18242-techreq.test.ts 10 it（38 行钉死数值22+文字16/表1/拉力延伸率/热老化六面/表4 五面/6.4 总铅/eq 16 行形/立码核证 IP-0640~0647+junction 27+std-bind 20/2008 退役核证/8 键唯一+source_hash 七组）",
-    "旧钉改钉 7 处：cement dictionary 638→646+bindings 540→552+total 543→581；rebar dictionary 638→646+total 543→581（−168）+rebarStds/isAgRow 增 GB/T 18242-2025+bindings 540→552；age-param it6 IP-0055/0056 面 wp 零涉及不动",
-    "先红后绿：守卫天然红 10/10 → --write 38 行+手写面 35 行（faces 脚本幂等）→ 守卫自错 3 处修毕 → seeds 196/196 → stash gate L4 真红落 red.json → pop → --to green",
-    "验证链全绿：seed:db --reset+seed:check clean → DB 探针（38/0/superseded/8/27/20/9/581）→ 双门全绿（L4 一次 forks worker 负载假红隔离复跑过）"
+    "新守卫 tests/seeds/cement-176-formula-batch.test.ts 8 it：29 IP 钉值/配对面/calc 串钉+引擎门/evaluateFormula 数值回归锚十 case/卡模板 v1+links/全域 IP 形 idents 防悬挂/manual 边界钉/176 行面守恒 23——先红 7 红/66 绿（_work/r75-f2-red.txt）后绿",
+    "旧钉改钉 5 处：cement/rebar dictionary 646→675+bindings 552→581（176 档 23→52）+CE8 翻走 4 行型面（F2_FLIPPED）+calc-method-formula EXPECTED 扩十五参数",
+    "L2 修一处 unused calcByParam；L1 prettier 一轮；L4 forks worker 假红指纹一次（隔离复跑全绿定性 flaky 后重跑过门）",
+    "seed:db + seed:check clean + DB 探针全对；双门全绿；CHANGELOG 批F2 段落档"
   ],
-  "next": "③语料产线下一部（另域三分法再选部）；或挂账 75 公式批盘点清单（须人批立项）",
+  "next": "无本仓待办。批R15（GB 13788-2024）回位续作时本仓角色=守卫+旧钉改钉随 shared 批",
   "open_questions": [
-    "挂账 76（本批立）：18242-2025 定性不导面五项（滑移缺值/面积±/人工气候老化/剥离变体/UI status 过滤）——均人批另批",
-    "挂账存量（语料线）：75、74、73 七项、72 七项、71、70、69-61、60②、JC/T 600 迁移欠条、46②——均人批另批"
+    "挂账 77（IP-0631 CO₂ 翻型）/78（烧失量式(30) 校正面）F2 期新挂——禁顺手做",
+    "L4 forks worker 负载假红再次命中（本批第二次全家族性指纹）——复跑定性规程有效"
   ],
   "dont": [
-    "python -I 隐含 -E 吞 PYTHONIOENCODING——gate 在 PowerShell 崩 GBK console（'gbk' codec ✓）正解 python -I -X utf8",
-    "gate.py 命令含 scripts/ 路径触发 pre_bash_guard 误报——gate 改走 PowerShell 单命令",
-    "写 tests 路径自动入红；tech-req 种子写面只走管线 --write（append-only）；stash seeds→gate L4 真红落 red.json→pop→--to green 取证序",
-    "conditions 非 PK 键维——禁条件注记进 spec 维度（批R14 剥离/搭接缝裁定）；bash heredoc 长中文串退化走 Edit/Write"
+    "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）",
+    "通用采集卡不消费 formulaInput——formula 参数必须配卡模板（SchemaForm computed formula 列），采集值 IP 走通用卡零模板",
+    "gate L4 「Failed to start forks worker」=负载假红——隔离 npx --no -- vitest run 复跑定性，别当断言红修"
   ],
-  "last_gate_passed_at": "2026-11-21T14:10:00+08:00"
+  "last_gate_passed_at": "2026-11-21T21:20:00+08:00"
 }
