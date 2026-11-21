@@ -39,6 +39,52 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string | null }>
     formula: "IP-0621 + IP-0622 + IP-0623",
     roundingRule: null,
   },
+  // 批F2（挂账 75，2026-11-21 人裁三答）：GB/T 176-2025 化学面十行 manual→formula
+  // （OBJ-SP01-P1；ident=新采集/配置 IP 码 0648~0676 + 现行 IP-0622/0626/0627/
+  // 0634/0635；采集值立码码面路）。钉值/回归锚/边界钉在 cement-176-formula-batch
+  // 护栏（本文件只守全域不变式）。
+  "IP-0004": {
+    formula: "1.773 * 5.00 * (IP-0648 - IP-0649) / (IP-0650 * 1000) * 100",
+    roundingRule: null,
+  },
+  "IP-0008": {
+    formula: "(IP-0651 - IP-0652) * 0.343 / IP-0653 * 100",
+    roundingRule: null,
+  },
+  "IP-0218": {
+    formula: "(IP-0654 - IP-0655) / IP-0654 * 100",
+    roundingRule: null,
+  },
+  "IP-0385": {
+    formula: "(IP-0656 - IP-0657) / IP-0658 * 100",
+    roundingRule: null,
+  },
+  "IP-0403": {
+    formula: "IP-0659 * IP-0660 / (IP-0661 * 1000) * 100",
+    roundingRule: null,
+  },
+  "IP-0623": {
+    formula:
+      "IP-0662 * ((IP-0663 + IP-0664) - (IP-0665 + IP-0666)) * 10 / (IP-0670 * 1000) * 100 - 0.639 * IP-0622",
+    roundingRule: null,
+  },
+  "IP-0624": {
+    formula: "IP-0667 * (IP-0668 - IP-0669) * 10 / (IP-0670 * 1000) * 100",
+    roundingRule: null,
+  },
+  "IP-0628": {
+    formula:
+      "0.4810 * ((IP-0671 - IP-0676 * IP-0672) - (IP-0673 - IP-0676 * IP-0674)) / (IP-0675 * 1000) * 100",
+    roundingRule: null,
+  },
+  "IP-0007": {
+    formula: "IP-0627 + 0.658 * IP-0626",
+    roundingRule: null,
+  },
+  "IP-0636": {
+    formula: "IP-0635 + 0.658 * IP-0634",
+    roundingRule: null,
+  },
 };
 
 type Row = Record<string, unknown>;
@@ -119,6 +165,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // （P1，manual 公式进 remark：8.3 试杆/9.3.3 调整水量/9.3.4 式(1)）→ 81→84
       // 2026-11-19 挂账 58：IP-0568 总量行 manual→formula（行数不变，formula 面
       // 由 manual+remark 转 formula 串，见 calc-method-formula 定稿五参数）
+      // 2026-11-21 批F2：GB/T 176-2025 化学面十行 manual→formula（行数不变，
+      // 翻型 in-place 只动 algorithm_type/formula/remark/updated_at，见
+      // cement-176-formula-batch 护栏；曲线族 12 行+IP-0631 维持 manual 人裁边界）
       expect(rows.length, `${name} 全文件行数`).toBe(84);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
@@ -144,7 +193,7 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
     expect(bad, "calc 行锚定 verdict 标准（∉ method ∪ 白名单）").toEqual([]);
   });
 
-  it("用例3：全域扫描——formula 非空的行必属定稿五参数（其余行不得被扰动）", () => {
+  it("用例3：全域扫描——formula 非空的行必属定稿十五参数（其余行不得被扰动）", () => {
     const touched: string[] = [];
     for (const [name, rows] of MIRRORS) {
       for (const r of rows) {
@@ -155,6 +204,6 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
           );
       }
     }
-    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿五参数").toEqual([]);
+    expect(touched, "formula 非空 ⇒ parameter ∈ 定稿十五参数").toEqual([]);
   });
 });

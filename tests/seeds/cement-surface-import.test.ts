@@ -49,10 +49,11 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 646 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码)", () => {
+  it("dictionary total pinned at 675 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 + 29 批F2 化学采集/配置码)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
-    expect(params.length).toBe(646);
+    // 2026-11-21 批F2：IP-0648~0676 化学面 29 码（GB/T 176-2025 采集 25+配置 4，人批立码）→ 646→675
+    expect(params.length).toBe(675);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1476,13 +1477,14 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-20 批R12：挂链 +1（GB/T 25181-2019 × IP-0569，人批补绑定）→ 538→539
     // 2026-11-21 批R13：挂链 +1（GB/T 11968-2020 × IP-0639，本批人批立码绑定）→ 539→540
     // 2026-11-21 批R14：挂链 +12（GB/T 18242-2025 × IP-0013/0059/0421/0297 + IP-0640~0647）→ 540→552
-    expect(bindings.length).toBe(552);
+    // 2026-11-21 批F2：挂链 +29（GB/T 176-2025 × IP-0648~0676，formula 翻型采集/配置码面路）→ 552→581（176 档 23→52）
+    expect(bindings.length).toBe(581);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
-    expect(countFor("GB/T 176-2025")).toBe(23);
+    expect(countFor("GB/T 176-2025")).toBe(52);
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
@@ -2045,13 +2047,20 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
     }
   });
 
-  it("16 个 176 码 manual+formula=null + IP-0568 formula 型（挂账 58 接线），conditions/rounding/report_name 全 null（现行 8 行 manual 先例同形）", () => {
+  it("16 个 176 码中 12 manual+formula=null（批F2 翻走 4）+ IP-0568 formula 型（挂账 58 接线），conditions/rounding/report_name 全 null（现行 8 行 manual 先例同形）", () => {
+    // 2026-11-21 批F2：IP-0623/0624/0628/0636 四行 manual→formula（钉值在
+    // cement-176-formula-batch 护栏，此处只断型面翻走不回退）；其余 12 行维持
+    // manual（曲线族 + 0631 遗漏挂账，禁顺手翻）。
+    const F2_FLIPPED = new Set(["IP-0623", "IP-0624", "IP-0628", "IP-0636"]);
     for (const r of ce8Rows) {
       const code = r.inspection_parameter_code as string;
       if (code === "IP-0568") {
         // 2026-11-19 挂账 58：总量行 manual→formula（ident 键=IP 码）
         expect(r["algorithm_type"], `${code} algorithm_type`).toBe("formula");
         expect(r["formula"], `${code} formula 串`).toBe("IP-0621 + IP-0622 + IP-0623");
+      } else if (F2_FLIPPED.has(code)) {
+        expect(r["algorithm_type"], `${code} algorithm_type`).toBe("formula");
+        expect(r["formula"], `${code} formula 非空`).not.toBeNull();
       } else {
         expect(r["algorithm_type"], `${code} algorithm_type`).toBe("manual");
         expect(r["formula"], `${code} formula`).toBeNull();

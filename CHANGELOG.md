@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+- test(seeds): **批F2——GB/T 176-2025 化学面 formula 翻型守卫入库+旧钉改钉（共随 shared 批F2，账 75 收口，2026-11-21 人裁三答）**——
+  新守卫 tests/seeds/cement-176-formula-batch.test.ts 8 it：①29 新 IP 钉值
+  （IP-0648~0676 name/unit/sort_order=码号+字典总数 675）②junction 29 配对
+  （OBJ-SP01-P1 RESTRICTED）+std-bind 29 配对 ③calc 十行 formula 串钉值+
+  引擎门（checkFormulaEngine allowedKeys=全字典码面，零 CONTEXT_KEY_UNKNOWN）
+  ③b evaluateFormula 数值回归锚十 case 逐位（容差 1e-9 相对）④卡模板十张 v1
+  （computed formula 列 field=total+from=formulaIdents 全等）+links 十条
+  ⑤全域防悬挂——IP 形 idents ⊆ 字典码面（语义键=Fm/d 钢筋卡旧形不在本不变式
+  内，正则收窄后红批暴露修复）⑥人裁边界钉——曲线族 12 行+IP-0631 维持 manual
+  （0631=F1 三分遗漏第 23 行 DSL-able 但禁顺手翻，挂账另批）⑦176 calc 行面
+  守恒 23 行。先红后绿：守卫先于 faces 落盘天然红 7 红/66 绿
+  （_work/r75-f2-red.txt）→faces 幂等脚本（manifest JSON CJK 独立+纯 ASCII
+  python 逻辑，Write 退化防御先例）六文件写面+写后自验→守卫绿。
+  旧钉改钉 5 处：cement dictionary 646→675+bindings 552→581（176 档 23→52）+
+  CE8 测试翻走 4 行型面（IP-0623/0624/0628/0636 formula 非空断言，其余 12 行
+  manual 钉不动）+rebar dictionary 646→675+bindings 552→581+calc-method-formula
+  EXPECTED 扩十参数（定稿五→十五参数文案+用例2b 84 行数不变注记）。
+  seed:db upsert 翻型面 in-place 落库+seed:check clean（dedupe 2 variant 常态）
+  →DB 探针（29/10 formula+13 manual/10 卡/10 links/52 std-bind/IP-0004 式(66)
+  串逐字）→双门全绿。
+
 - test(seeds): **批R14——GB/T 18242-2025 弹性体/塑性体改性沥青防水卷材 tech-req 全面导守卫入库+旧钉改钉（共随 shared 批R14，wp 域产品标首例）**——
   新守卫 tests/seeds/wp-r14-18242-techreq.test.ts 10 it：恰 38 行钉死（数值
   22+文字 16）/表1 厚度·可溶物面/表2·表3 拉力·延伸率面（APP 低柔 -7℃ OCR
