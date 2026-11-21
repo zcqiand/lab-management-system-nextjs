@@ -21,7 +21,6 @@ const calcRows = loadSharedSeedRaw("inspection_calculation_methods") as Row[];
 const interfaces = loadSharedSeedRaw("inspection_param_interfaces") as Row[];
 const interfaceLinks = loadSharedSeedRaw("inspection_param_interface_links") as Row[];
 
-const OBJECT = "OBJ-SP01-P1";
 const STD = "GB/T 176-2025";
 
 // —— 29 中间量 IP→卡字段键映射（SSOT=批F3 计划映射表；键须标识符安全，

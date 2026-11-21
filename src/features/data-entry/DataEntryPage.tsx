@@ -41,7 +41,7 @@ import { paramLabel, standardLabels } from "../receipts/detailLabels";
 import { useReportNameInterfaces } from "./models/reportNameInterface";
 import { parseFormSchema } from "./models/schema";
 import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
-import { formulaIdents } from "@/lib/calc-engine/parser";
+import { buildFormulaCrossValues } from "./models/formula-sources";
 import type { FormulaInput } from "./models/types";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
@@ -254,10 +254,15 @@ export function EntryModal({
   const formulaInputFor = (code: string): FormulaInput | undefined => {
     const row = calcByParam.get(code);
     if (!row?.formula) return undefined;
-    const crossValues: Record<string, number | undefined> = {};
-    for (const ident of formulaIdents(row.formula)) {
-      crossValues[ident] = paramResultValue(ident);
-    }
+    // 批F3 双源合并：字段键吃卡内 dirty 值（优先）→ 跨参数记录兜底；
+    // IP 形吃跨参数记录。都缺 → undefined 禁兜 0（警告面在算法层）。
+    const crossValues = buildFormulaCrossValues({
+      paramCode: code,
+      formula: row.formula,
+      cardConfig: interfaceByParam.get(code)?.config,
+      dirtyInputs: inputs as unknown as Record<string, Record<string, unknown>>,
+      paramResultValue,
+    });
     return { formula: row.formula, crossValues };
   };
 
