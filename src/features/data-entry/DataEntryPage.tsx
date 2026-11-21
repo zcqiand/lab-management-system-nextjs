@@ -251,16 +251,20 @@ export function EntryModal({
     const n = Number(raw);
     return Number.isFinite(n) ? n : undefined;
   };
-  const formulaInputFor = (code: string): FormulaInput | undefined => {
+  const formulaInputFor = (sid: string, code: string): FormulaInput | undefined => {
     const row = calcByParam.get(code);
     if (!row?.formula) return undefined;
-    // 批F3 双源合并：字段键吃卡内 dirty 值（优先）→ 跨参数记录兜底；
-    // IP 形吃跨参数记录。都缺 → undefined 禁兜 0（警告面在算法层）。
+    // 批F3 双源合并：卡输入列吃 ext 平袋（dataBufs[k] = renderer onChange 回传，
+    // 落档后回退 record.ext）→ 跨参数记录兜底；IP 形吃跨参数记录。
+    // 都缺 → undefined 禁兜 0（警告面在算法层）。击键面滞后由 renderer
+    // mergeFormulaCrossValues 在本地 values 上覆盖消化。
     const crossValues = buildFormulaCrossValues({
-      paramCode: code,
       formula: row.formula,
       cardConfig: interfaceByParam[code]?.config as CardConfig | undefined,
-      dirtyInputs: inputs as unknown as Record<string, Record<string, unknown>>,
+      extBag: (dataBufs[`${sid}#${code}`] ?? recordByParam.get(code)?.ext) as Record<
+        string,
+        unknown
+      > | null,
       paramResultValue,
     });
     return { formula: row.formula, crossValues };
@@ -623,7 +627,7 @@ export function EntryModal({
                               crossRecord={
                                 RATIO_PARAMS.has(p.code) ? crossRecord : undefined
                               }
-                              formulaInput={formulaInputFor(p.code)}
+                              formulaInput={formulaInputFor(selectedSample.id, p.code)}
                               onChange={(patch) =>
                                 applyPatch(selectedSample.id, p.code, patch)
                               }

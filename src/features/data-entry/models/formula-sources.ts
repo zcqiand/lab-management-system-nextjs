@@ -1,11 +1,15 @@
-// 批F3：formula 求值源双源合并。
-// 键二分：ident 在卡输入列 field 集内 -> 卡内 dirty 值优先（Number 化，
-// 空/非数 -> undefined）-> 跨参数记录兜底；否则 IP 形 -> 跨参数记录；
-// 都缺 -> undefined（禁兜 0，缺失语义由算法层警告承担）。
+// 批F3：formula 求值源双源合并（r75 修正版）。
+// 键二分语义：ident 在卡输入列 field 集内 -> 卡内值优先（ext 平袋 /
+// renderer 击键面，Number 化，空/非数 -> undefined）-> 跨参数记录兜底；
+// 否则 IP 形 -> 跨参数记录；都缺 -> undefined（禁兜 0，缺失语义由算法层警告承担）。
+// 实况接线：卡内 dirty 值在 renderer 本地 values，页面只见 onChange 回传的
+// ext 平袋（dataBufs[k]）——无 totalTable 嵌套袋（首版假设错误已翻正）。
 
 export type Column = { field: string; mode?: string };
-export type CardConfig = { fields: Array<{ type: string; columns?: Column[] }> };
-type DirtyBag = Record<string, Record<string, unknown>>;
+// 兼容 FormSchema（columns?: number | SchemaTableColumn[]）与卡 config 原始形。
+export type CardConfig = {
+  fields: Array<{ columns?: number | Column[] | null }>;
+};
 
 const asNumber = (v: unknown): number | undefined => {
   if (typeof v === "number") return Number.isFinite(v) ? v : undefined;
@@ -16,26 +20,35 @@ const asNumber = (v: unknown): number | undefined => {
   return undefined;
 };
 
+// ident 提取与 calc-engine parser 同则：IP 码连字吸并（IP-0622 一枚 token）。
+export function formulaIdentsOf(formula: string): string[] {
+  const out: string[] = [];
+  for (const mt of formula.matchAll(/[A-Za-z_][A-Za-z0-9_]*(?:-[0-9]+)?/g)) {
+    const tok = mt[0];
+    if (!out.includes(tok)) out.push(tok);
+  }
+  return out;
+}
+
+function inputFieldSet(cardConfig?: CardConfig | null): Set<string> {
+  const columns = cardConfig?.fields?.[0]?.columns;
+  const list = Array.isArray(columns) ? columns : [];
+  return new Set(list.filter((c) => c.mode === "input").map((c) => c.field));
+}
+
+// 页面侧：ext 平袋（dataBufs[k] ?? record.ext）优先，跨参数记录兜底。
 export function buildFormulaCrossValues(args: {
-  paramCode: string;
   formula: string;
-  cardConfig?: CardConfig;
-  dirtyInputs: DirtyBag;
-  record?: { ext?: Record<string, unknown> } | null;
+  cardConfig?: CardConfig | null;
+  extBag?: Record<string, unknown> | null;
   paramResultValue: (code: string) => number | undefined;
 }): Record<string, number | undefined> {
   const out: Record<string, number | undefined> = {};
   const idents = formulaIdentsOf(args.formula);
-  const columns = args.cardConfig?.fields?.[0]?.columns ?? [];
-  const inputFields = new Set(
-    columns.filter((c) => c.mode === "input").map((c) => c.field),
-  );
-  const bag = args.dirtyInputs?.totalTable ?? {};
+  const inputFields = inputFieldSet(args.cardConfig);
   for (const ident of idents) {
     if (inputFields.has(ident)) {
-      const cells = bag[ident];
-      const cell = Array.isArray(cells) ? cells[0] : undefined;
-      const v = asNumber(cell);
+      const v = asNumber(args.extBag?.[ident]);
       if (v !== undefined) {
         out[ident] = v;
         continue;
@@ -47,12 +60,26 @@ export function buildFormulaCrossValues(args: {
   return out;
 }
 
-// ident 提取与 calc-engine parser 同则：IP 码连字吸并（IP-0622 一枚 token）。
-function formulaIdentsOf(formula: string): string[] {
-  const out: string[] = [];
-  for (const mt of formula.matchAll(/[A-Za-z_][A-Za-z0-9_]*(?:-[0-9]+)?/g)) {
-    const tok = mt[0];
-    if (!out.includes(tok)) out.push(tok);
+// renderer 侧：击键面（本地 values）覆盖卡输入列，页面 crossValues 兜底——
+// 消掉「onChange 回传 ext 再触发页面重算」的一拍滞后。
+export function mergeFormulaCrossValues(args: {
+  formula: string;
+  cardConfig?: CardConfig | null;
+  liveValues: Record<string, unknown>;
+  fallback: Record<string, number | undefined>;
+}): Record<string, number | undefined> {
+  const out: Record<string, number | undefined> = {};
+  const idents = formulaIdentsOf(args.formula);
+  const inputFields = inputFieldSet(args.cardConfig);
+  for (const ident of idents) {
+    if (inputFields.has(ident)) {
+      const v = asNumber(args.liveValues[ident]);
+      if (v !== undefined) {
+        out[ident] = v;
+        continue;
+      }
+    }
+    out[ident] = args.fallback[ident];
   }
   return out;
 }

@@ -23,6 +23,7 @@ import {
   type TableRowState,
 } from "./models/algorithms";
 import { requirementLabel, requirementOptionLabel } from "./models/requirement";
+import { mergeFormulaCrossValues } from "./models/formula-sources";
 import { sieveColumns } from "./models/gradation";
 
 /** 只读灰化样式（与退役卡一致：read-only/disabled 双形态）。 */
@@ -338,6 +339,21 @@ function SchemaForm({
     });
   }, [formulaInput, schema]);
 
+  // 批F3 双源合并（击键面）：卡输入列取本地 values（消「onChange 回传 ext 再触发
+  // 页面重算」的一拍滞后），页面 crossValues（跨参数记录兜底）保持原位。
+  const liveFormulaInput = useMemo(() => {
+    if (!formulaInput) return formulaInput;
+    return {
+      ...formulaInput,
+      crossValues: mergeFormulaCrossValues({
+        formula: formulaInput.formula,
+        cardConfig: schema,
+        liveValues: values,
+        fallback: formulaInput.crossValues,
+      }),
+    };
+  }, [formulaInput, schema, values]);
+
   // 算法派发（渲染层唯一计算入口）
   const outputs = useMemo(
     () =>
@@ -349,10 +365,10 @@ function SchemaForm({
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
           crossRecord,
-          formulaInput,
+          formulaInput: liveFormulaInput,
         } satisfies AlgorithmContext),
       ),
-    [schema, values, selReq, crossRecord, formulaInput],
+    [schema, values, selReq, crossRecord, liveFormulaInput],
   );
 
   const autoVerdict = outputs.find(
@@ -374,6 +390,17 @@ function SchemaForm({
     (nextValues: Record<string, unknown>, extra?: Partial<TestRecord>) => {
       if (readOnly) return;
       // 与 emit 相同的合并逻辑，但基于 nextValues 计算（keystroke 同步，不用 stale closure）
+      const nextFormulaInput = formulaInput
+        ? {
+            ...formulaInput,
+            crossValues: mergeFormulaCrossValues({
+              formula: formulaInput.formula,
+              cardConfig: schema,
+              liveValues: nextValues,
+              fallback: formulaInput.crossValues,
+            }),
+          }
+        : formulaInput;
       const nextOutputs = schema.computed.map((c) =>
         runAlgorithm(c, {
           values: hoistTableBags(nextValues, schema.fields),
@@ -382,7 +409,7 @@ function SchemaForm({
           techReqId: selReq?.id ?? "",
           techReqLabel: selReq ? requirementLabel(selReq) : "",
           crossRecord,
-          formulaInput,
+          formulaInput: nextFormulaInput,
         } satisfies AlgorithmContext),
       );
       const nextData: Record<string, unknown> = { ...nextValues };
