@@ -73,8 +73,7 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string | null }>
     roundingRule: null,
   },
   "IP-0628": {
-    formula:
-      "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
+    formula: "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
     roundingRule: null,
   },
   "IP-0007": {

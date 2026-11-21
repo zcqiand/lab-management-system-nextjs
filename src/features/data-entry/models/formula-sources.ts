@@ -3,8 +3,8 @@
 // 空/非数 -> undefined）-> 跨参数记录兜底；否则 IP 形 -> 跨参数记录；
 // 都缺 -> undefined（禁兜 0，缺失语义由算法层警告承担）。
 
-type Column = { field: string; mode?: string };
-type CardConfig = { fields: Array<{ type: string; columns?: Column[] }> };
+export type Column = { field: string; mode?: string };
+export type CardConfig = { fields: Array<{ type: string; columns?: Column[] }> };
 type DirtyBag = Record<string, Record<string, unknown>>;
 
 const asNumber = (v: unknown): number | undefined => {

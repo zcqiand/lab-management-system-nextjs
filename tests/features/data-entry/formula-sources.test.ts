@@ -4,8 +4,6 @@
 import { describe, expect, it } from "vitest";
 import { buildFormulaCrossValues } from "@/features/data-entry/models/formula-sources";
 
-type Col = { field: string; label?: string; mode: string };
-
 const cardConfig = (fields: string[]) => ({
   fields: [
     {
@@ -35,12 +33,12 @@ describe("buildFormulaCrossValues 双源合并", () => {
     const cfg = cardConfig(["T_Al2O3", "V24", "V25", "V024", "V025", "m17"]);
     const out = buildFormulaCrossValues({
       paramCode: "IP-0623",
-      formula: "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
+      formula:
+        "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
       cardConfig: cfg,
       dirtyInputs: { totalTable: { T_Al2O3: ["1.2"], V24: [5] } },
       record: undefined,
-      paramResultValue: (code: string) =>
-        code === "IP-0622" ? 2 : undefined,
+      paramResultValue: (code: string) => (code === "IP-0622" ? 2 : undefined),
     });
     expect(out).toEqual({
       T_Al2O3: 1.2,
@@ -71,7 +69,7 @@ describe("buildFormulaCrossValues 双源合并", () => {
       dirtyInputs: { totalTable: { V44: [""] } },
       record: undefined,
       paramResultValue: (code: string) =>
-        code === "IP-0006" ? undefined : (code === "V43" ? 10 : undefined),
+        code === "IP-0006" ? undefined : code === "V43" ? 10 : undefined,
     });
     expect(out).toEqual({ V44: undefined, V43: 10, m50: undefined });
   });

@@ -75,8 +75,7 @@ export const F3_FORMULAS: Record<string, string> = {
   "IP-0623":
     "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
   "IP-0624": "T_CaO * (V26 - V026) * 10 / (m17 * 1000) * 100",
-  "IP-0628":
-    "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
+  "IP-0628": "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
   "IP-0007": "IP-0627 + 0.658 * IP-0626",
   "IP-0636": "IP-0635 + 0.658 * IP-0634",
 };
@@ -182,8 +181,8 @@ const WITH_COLLECTION = Object.entries(CARD_INPUT_FIELDS).filter(
 );
 
 describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () => {
-  it("①29 中间量 IP 不在字典（675→650）——检测参数面只留标准规定的报告/评定量", () => {
-    expect(params.length, "字典总数 675→650").toBe(650);
+  it("①29 中间量 IP 不在字典（675→646）——检测参数面只留标准规定的报告/评定量", () => {
+    expect(params.length, "字典总数 675→646").toBe(646);
     const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
     expect(leaked, "中间量残留字典").toEqual([]);
   });
@@ -307,9 +306,11 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     }
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const card = interfaces.find((r) => r.code === cardCode);
-      const config = card?.config as {
-        fields: Array<{ type: string; columns?: Array<Row> }>;
-      } | undefined;
+      const config = card?.config as
+        | {
+            fields: Array<{ type: string; columns?: Array<Row> }>;
+          }
+        | undefined;
       const inputFields = new Set(
         (config?.fields?.[0]?.columns ?? [])
           .filter((c) => c.mode === "input")
