@@ -44,37 +44,37 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string | null }>
   // 0634/0635；采集值立码码面路）。钉值/回归锚/边界钉在 cement-176-formula-batch
   // 护栏（本文件只守全域不变式）。
   "IP-0004": {
-    formula: "1.773 * 5.00 * (IP-0648 - IP-0649) / (IP-0650 * 1000) * 100",
+    formula: "1.773 * 5.00 * (V44 - V43) / (m50 * 1000) * 100",
     roundingRule: null,
   },
   "IP-0008": {
-    formula: "(IP-0651 - IP-0652) * 0.343 / IP-0653 * 100",
+    formula: "(m14 - m014) * 0.343 / m13 * 100",
     roundingRule: null,
   },
   "IP-0218": {
-    formula: "(IP-0654 - IP-0655) / IP-0654 * 100",
+    formula: "(m - m1) / m * 100",
     roundingRule: null,
   },
   "IP-0385": {
-    formula: "(IP-0656 - IP-0657) / IP-0658 * 100",
+    formula: "(m16 - m016) / m15 * 100",
     roundingRule: null,
   },
   "IP-0403": {
-    formula: "IP-0659 * IP-0660 / (IP-0661 * 1000) * 100",
+    formula: "T_FCaO * V47 / (m58 * 1000) * 100",
     roundingRule: null,
   },
   "IP-0623": {
     formula:
-      "IP-0662 * ((IP-0663 + IP-0664) - (IP-0665 + IP-0666)) * 10 / (IP-0670 * 1000) * 100 - 0.639 * IP-0622",
+      "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
     roundingRule: null,
   },
   "IP-0624": {
-    formula: "IP-0667 * (IP-0668 - IP-0669) * 10 / (IP-0670 * 1000) * 100",
+    formula: "T_CaO * (V26 - V026) * 10 / (m17 * 1000) * 100",
     roundingRule: null,
   },
   "IP-0628": {
     formula:
-      "0.4810 * ((IP-0671 - IP-0676 * IP-0672) - (IP-0673 - IP-0676 * IP-0674)) / (IP-0675 * 1000) * 100",
+      "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
     roundingRule: null,
   },
   "IP-0007": {

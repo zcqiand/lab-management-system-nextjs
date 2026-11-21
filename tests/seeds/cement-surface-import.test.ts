@@ -49,11 +49,11 @@ describe("cement surface import T1: new dictionary codes", () => {
     expect(row!.unit).toBeNull();
   });
 
-  it("dictionary total pinned at 675 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 + 29 批F2 化学采集/配置码)", () => {
+  it("dictionary total pinned at 646 (594 + 2 cement + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 surface-import codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码)", () => {
     // 2026-11-20 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
-    // 2026-11-21 批F2：IP-0648~0676 化学面 29 码（GB/T 176-2025 采集 25+配置 4，人批立码）→ 646→675
-    expect(params.length).toBe(675);
+    // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
+    expect(params.length).toBe(646);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1477,14 +1477,14 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-20 批R12：挂链 +1（GB/T 25181-2019 × IP-0569，人批补绑定）→ 538→539
     // 2026-11-21 批R13：挂链 +1（GB/T 11968-2020 × IP-0639，本批人批立码绑定）→ 539→540
     // 2026-11-21 批R14：挂链 +12（GB/T 18242-2025 × IP-0013/0059/0421/0297 + IP-0640~0647）→ 540→552
-    // 2026-11-21 批F2：挂链 +29（GB/T 176-2025 × IP-0648~0676，formula 翻型采集/配置码面路）→ 552→581（176 档 23→52）
-    expect(bindings.length).toBe(581);
+    // 2026-11-21 批F2：+29（552→581，176 档 23→52）；批F3 同日翻案撤码 → 581→552（176 档 52→23 回 F2 前值）
+    expect(bindings.length).toBe(552);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(22);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
-    expect(countFor("GB/T 176-2025")).toBe(52);
+    expect(countFor("GB/T 176-2025")).toBe(23); // 批F3 撤码回 F2 前值（52−29 中间量绑定）
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
