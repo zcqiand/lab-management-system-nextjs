@@ -260,6 +260,13 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
         bad.push(`${cardCode} computed 列形状`);
       const comp = config.computed?.[0];
       if (!comp || comp.algorithm !== "formula") bad.push(`${cardCode} computed 项形状`);
+      // 去重判定键钉（终审 Minor 4，2026-11-22）：顶层 computed.field 与表内
+      // computed 列同 field 且 algorithm==="formula" 是灰底盒去重条件
+      // （DynamicFormRenderer）——顶层 field 漂移会静默去重失效（灰盒复现）。
+      if (comp && computedCol && comp.field !== computedCol.field)
+        bad.push(
+          `${cardCode} 顶层 computed.field=${String(comp.field)} ≠ 列 field=${String(computedCol.field)}（去重判定键漂移）`,
+        );
       const formula = F3_FORMULAS[param]!;
       const idents = formulaIdents(formula);
       if (JSON.stringify(comp?.from) !== JSON.stringify(idents))

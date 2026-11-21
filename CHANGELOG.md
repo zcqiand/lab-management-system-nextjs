@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- test(data-entry): **批F3 终审 Minor 2-5 处置（随处置批搭车，reviewer 2026-11-22）**——
+  ①readCell 嵌套扫描收窄到已知 table 字段名（tableFieldNames(cardConfig)）：
+  ext 袋混入其它嵌套对象不再按 Object.values 顺序静默取错源（红测：decoyTable
+  同名字段诱饵不误取）；②formula-sources.test.ts「renderer 独立可算」标题落回
+  实测面（纯函数），renderer 无 formulaInput 早返回分支不在覆盖声明内；
+  ③cement-176-formula-batch 守卫补顶层 computed.field === 表内列 field 钉
+  （灰底盒去重判定键，漂移=静默失效灰盒复现）；④inputFieldSet 导出+双源等价
+  守卫（原始 config ↔ parseFormSchema 产物同集，防 parse 滤列分叉复活一拍滞后）。
+  data-entry 260/260 绿，全量门绿。
+
 - fix(api/data-entry): **批F3 终审修复批——list GET 派生 id 回归 + formula 格改值滞旧（终审 BLOCK）**——
   ①list GET 派生 id（technical-requirements / calculation-methods 两 route.ts）：
   `inspection_technical_requirements` 表无 id 列，契约注记（data-entry/models/types.ts）

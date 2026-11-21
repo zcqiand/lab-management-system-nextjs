@@ -6,12 +6,15 @@
 import { describe, expect, it } from "vitest";
 import {
   buildFormulaCrossValues,
+  inputFieldSet,
   mergeFormulaCrossValues,
 } from "@/features/data-entry/models/formula-sources";
+import { parseFormSchema } from "@/features/data-entry/models/schema";
 
 const cardConfig = (fields: string[]) => ({
   fields: [
     {
+      field: "totalTable",
       type: "table",
       columns: [
         ...fields.map((f) => ({ field: f, label: f, mode: "input" as const })),
@@ -138,7 +141,7 @@ describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）"
     });
     expect(out).toEqual({ V44: 11, V43: 10, m50: 0.5 });
   });
-  it("无 formulaInput（页面无 calc 行）→ liveValues 仍可全拼（renderer 独立可算）", () => {
+  it("fallback 空（页面无 calc 行兜底空袋）→ liveValues 仍可全拼（纯函数面；renderer 接线另有 liveFormulaInput 早返回分支，此处不覆盖）", () => {
     const out = mergeFormulaCrossValues({
       formula: "(m - m1) / m * 100",
       cardConfig: cardConfig(["m", "m1"]),
@@ -146,5 +149,53 @@ describe("mergeFormulaCrossValues renderer 击键面覆盖（消一拍滞后）"
       fallback: {},
     });
     expect(out).toEqual({ m: 1, m1: 0.965 });
+  });
+  it("嵌套扫描收窄：非 table 字段的同名字段诱饵不误取（终审 Minor 2）", () => {
+    // 真形状=只有 cardConfig 里 table 字段名（totalTable）的袋才允许嵌套取格；
+    // ext 袋若混入其它嵌套对象（同名字段 decoy），旧实现按 Object.values 顺序
+    // 先命中先返回 → 静默取错源。
+    const out = mergeFormulaCrossValues({
+      formula: "V44 - V43",
+      cardConfig: cardConfig(["V44", "V43"]),
+      liveValues: {
+        decoyTable: { V44: [999], V43: [998] },
+        totalTable: { V44: [11], V43: [10] },
+      },
+      fallback: {},
+    });
+    expect(out, "只认已知 table 字段名袋，诱饵不误取").toEqual({
+      V44: 11,
+      V43: 10,
+    });
+  });
+  it("inputFieldSet 双源等价：原始 config 与 parseFormSchema 产物同集（终审 Minor 5）", () => {
+    // renderer 路径喂 parseFormSchema 产物、页面路径喂原始 config——今日等值
+    // （parseFormSchema 保序），钉住防 parse 滤列时两集分叉无声复活一拍滞后。
+    const cfg = {
+      fields: [
+        {
+          field: "totalTable",
+          type: "table",
+          label: "总质量分数测定",
+          columns: [
+            { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+            { field: "V43", label: "试样滴定消耗体积 (mL)", mode: "input" },
+            { field: "total", label: "检测结果", mode: "computed" },
+          ],
+        },
+      ],
+      computed: [
+        {
+          field: "total",
+          algorithm: "formula",
+          from: ["V44", "V43"],
+          label: "检测结果",
+        },
+      ],
+      params: {},
+    };
+    const schema = parseFormSchema(cfg);
+    expect(schema).not.toBeNull();
+    expect([...inputFieldSet(cfg)].sort()).toEqual([...inputFieldSet(schema)].sort());
   });
 });
