@@ -4,6 +4,23 @@
 
 ## [Unreleased]
 
+- fix(api/data-entry): **批F3 终审修复批——list GET 派生 id 回归 + formula 格改值滞旧（终审 BLOCK）**——
+  ①list GET 派生 id（technical-requirements / calculation-methods 两 route.ts）：
+  `inspection_technical_requirements` 表无 id 列，契约注记（data-entry/models/types.ts）
+  承诺 list 行附加派生 id `tr-<obj>-<param>-<std>`（calc 面 `cr-<obj>-<param>`，
+  与 POST/single 同形）——B1 fixtures→PG 迁移时 list GET 丢失该面，前端 req_select
+  option value 全 undefined → 技术要求下拉恒「——」（2026-11-22 上屏发现）。
+  修后 live 探针：IP-0005 行带 `tr-OBJ-SP01-P1-IP-0005-GB/T 3183-2025`，下拉可定位。
+  ②formula 格改值滞旧（DynamicFormRenderer setStructuredCell，终审 BLOCK）：逐行
+  重算 formula computed 列传原始页面级 formulaInput（闭包旧 crossValues）→ 格写入
+  慢一拍；回填 effect arr[0]===0 护栏只填零格 → 首录能出值、改任一采集值后可见格
+  永久滞旧（屏显≠落库）。修：formula 列改用 mergeFormulaCrossValues 以在飞 nextBag
+  为 liveValues 合并（镜像 emitWith/outputs 形状）；机械算法不吃 formulaInput 不受影响。
+  测试：calc-techreq-pg.test.ts「list GET 附加派生 id」describe 2 it +
+  formulaCardAutoEmit.dom.test.tsx 采集改值滞旧 describe 1 it（首录 11/10/0.5 出 1.5
+  后改 12 → 格 2.5）。红测先行（gate --only L4 取红证据出红区），双测红→绿，
+  全量门绿。
+
 - fix(data-entry): **批F3——formula 求值源双源合并 + 灰底盒去重（共随 shared 批F3，2026-11-21 用户裁定，F2 分叉 2-A 当日翻案）**——
   ①求值源双源合并（src/features/data-entry/models/formula-sources.ts）：ident ∈ 卡
   输入列 field → 卡内值优先（readCell 统一取格：直接键→table 袋层级→行首元素）→

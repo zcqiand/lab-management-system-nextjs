@@ -24,13 +24,16 @@ import {
   updateTechReqDb,
   deleteTechReqDb,
 } from "@/lib/db-queries";
-import { POST as calcPost } from "@/app/api/calculation-methods/route";
+import {
+  POST as calcPost,
+  GET as calcListGet,
+} from "@/app/api/calculation-methods/route";
 import {
   GET as calcOneGet,
   PUT as calcOnePut,
   DELETE as calcOneDelete,
 } from "@/app/api/calculation-methods/[id]/[parameter]/route";
-import { POST as trPost } from "@/app/api/technical-requirements/route";
+import { POST as trPost, GET as trListGet } from "@/app/api/technical-requirements/route";
 import {
   GET as trOneGet,
   PUT as trOnePut,
@@ -424,5 +427,61 @@ describe("calc/techreq route 层（批6）", () => {
     });
     expect([200, 204]).toContain(del.status);
     expect(await getTechReqDb(MARK + "OBJ", MARK + "IP", MARK + "STD-A")).toBeNull();
+  });
+});
+
+// 验收修（2026-11-22 用户屏上实锤「技术要求没有定位到」）：types.ts:10 契约注记
+// 「lab 后端 list 响应会附加派生 id」——single/POST 两路由实现了（tr-/cr-），
+// list GET 漏实现（B1 fixtures→PG 迁移丢失）。前端下拉 option value=r.id 全
+// undefined → select 恒显示「——」且 ext.techReqId 锚失位。
+describe("list GET 附加派生 id（tr-/cr-）", () => {
+  it("tech-req list GET 每行带 id=tr-<obj>-<param>-<std>", async () => {
+    await createTechReqDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      judgmentStandardCode: MARK + "STD-B",
+      comparison: "≥",
+      valueType: "numeric",
+      judgmentMode: "manual",
+      verificationStatus: "draft",
+      sortOrder: 1,
+      createdAt: NOW_STAMP,
+      updatedAt: NOW_STAMP,
+    });
+    const res = await trListGet(
+      req(`http://localhost/api/technical-requirements?inspectionObjectCode=${MARK}OBJ`),
+    );
+    expect(res.status).toBe(200);
+    const rows = (await res.json()) as Array<Record<string, string>>;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(
+        r.id,
+        `list 行 ${r.judgmentStandardCode} 须带派生 id（types.ts 契约注记）`,
+      ).toBe(
+        `tr-${r.inspectionObjectCode}-${r.inspectionParameterCode}-${r.judgmentStandardCode}`,
+      );
+    }
+  });
+
+  it("calc-methods list GET 每行带 id=cr-<obj>-<param>", async () => {
+    await createCalcMethodDb({
+      inspectionObjectCode: MARK + "OBJ",
+      inspectionParameterCode: MARK + "IP",
+      testingStandardCode: MARK + "STD-A",
+      algorithmType: "manual",
+      sortOrder: 1,
+    });
+    const res = await calcListGet(
+      req(`http://localhost/api/calculation-methods?inspectionObjectCode=${MARK}OBJ`),
+    );
+    expect(res.status).toBe(200);
+    const rows = (await res.json()) as Array<Record<string, string>>;
+    expect(rows.length).toBeGreaterThan(0);
+    for (const r of rows) {
+      expect(r.id, "list 行须带派生 id（同 POST/single 面）").toBe(
+        `cr-${r.inspectionObjectCode}-${r.inspectionParameterCode}`,
+      );
+    }
   });
 });

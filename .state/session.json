@@ -1,20 +1,20 @@
 {
-  "current_task": "批F2（GB/T 176-2025 化学面 formula 翻型修正批）收官——守卫 8 it 转绿+旧钉 5 处+双门全绿",
+  "current_task": "批F3 终审修复批——list GET 派生 id 回归+formula 格改值滞旧，双测红→绿全量门绿",
   "done": [
-    "新守卫 tests/seeds/cement-176-formula-batch.test.ts 8 it：29 IP 钉值/配对面/calc 串钉+引擎门/evaluateFormula 数值回归锚十 case/卡模板 v1+links/全域 IP 形 idents 防悬挂/manual 边界钉/176 行面守恒 23——先红 7 红/66 绿（_work/r75-f2-red.txt）后绿",
-    "旧钉改钉 5 处：cement/rebar dictionary 646→675+bindings 552→581（176 档 23→52）+CE8 翻走 4 行型面（F2_FLIPPED）+calc-method-formula EXPECTED 扩十五参数",
-    "L2 修一处 unused calcByParam；L1 prettier 一轮；L4 forks worker 假红指纹一次（隔离复跑全绿定性 flaky 后重跑过门）",
-    "seed:db + seed:check clean + DB 探针全对；双门全绿；CHANGELOG 批F2 段落档"
+    "list GET 派生 id（technical-requirements tr-… / calculation-methods cr-…，B1 迁移丢失面）：修后 live 探针 IP-0005 行带 tr-OBJ-SP01-P1-IP-0005-GB/T 3183-2025，前端 req_select 下拉可定位（用户上屏报「——」根因）",
+    "setStructuredCell formula 列改值滞旧（终审 BLOCK）：per-cell 重算改 mergeFormulaCrossValues 以在飞 nextBag 为 liveValues（镜像 emitWith 形状）；红测首录 1.5 改 12 后出 2.5",
+    "红测先行（gate --only L4 取红证据→phase --to green→实现→双测绿→全量门绿）；contract-test 同 commit 同步 nextjs 收窄派生 id 断言（两文件各 1 it）"
   ],
-  "next": "无本仓待办。批R15（GB 13788-2024）回位续作时本仓角色=守卫+旧钉改钉随 shared 批",
+  "next": "无本仓待办。挂账候选：氧化镁方案2（spec/plan 人批）；decimals 显示口径；GB 175 物理性能限值导面（凝结时间/安定性）；IP-0004 GB175 行 max_value=None；其余栈 list 派生 id 对齐批（contract-test 断言已收窄 nextjs）",
   "open_questions": [
-    "挂账 77（IP-0631 CO₂ 翻型）/78（烧失量式(30) 校正面）F2 期新挂——禁顺手做",
-    "L4 forks worker 负载假红再次命中（本批第二次全家族性指纹）——复跑定性规程有效"
+    "contract-test L2 存量红（gen-shared marker 陈旧：nextjs 落后 shared HEAD 41 commit/react/vue/aspnetcore/springboot 141）——跨仓 gen-shared 刷新批，须人批",
+    "氧化镁 formula 化方案2（2026-11-22 用户裁）——独立立批禁搭车"
   ],
   "dont": [
     "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）",
-    "通用采集卡不消费 formulaInput——formula 参数必须配卡模板（SchemaForm computed formula 列），采集值 IP 走通用卡零模板",
-    "gate L4 「Failed to start forks worker」=负载假红——隔离 npx --no -- vitest run 复跑定性，别当断言红修"
+    "gate L4 fixtures-token/no-generated-imports 红=dev server 后台负载假红（复跑自愈），勿当断言红修",
+    "灰底盒去重判定键必须带 algorithm===\"formula\"——机械卡盒显均值格显逐试件值",
+    "contract-test 四方比对 list 只断言 status（body 漂移未断言）——勿据此以为响应面有四方护栏"
   ],
-  "last_gate_passed_at": "2026-11-21T21:20:00+08:00"
+  "last_gate_passed_at": "2026-11-22T01:29:00+08:00"
 }

@@ -3,7 +3,7 @@
 // **最新** formulaInput 的求值产物。回归锚：emitWith useCallback 漏 formulaInput 依赖
 // 时闭包捕获旧值，联动上报滞后一个输入更新（exhaustive-deps 实红，2026-11-19）。
 import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, cleanup } from "@testing-library/react";
+import { render, cleanup, fireEvent, screen } from "@testing-library/react";
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import type { FormulaInput } from "@/features/data-entry/models/types";
 
@@ -124,5 +124,80 @@ describe("灰底盒去重：顶层 computed 已是表内 computed 列", () => {
     expect(container.textContent, "无表内同名列 → 灰底盒保留").toContain(
       "合计 (%)：87.8",
     );
+  });
+});
+
+// 终审 BLOCK 修（2026-11-22）：setStructuredCell 逐行重算 formula computed 列时
+// 传原始页面级 formulaInput（闭包旧 crossValues）→ 格写入慢一拍；回填 effect 有
+// arr[0]===0 护栏只填零格 → 首录能出值、改任一采集值后可见格永久滞旧（屏显≠落库）。
+// INPUT_CARD 三输入列 + formula computed 列，公式 V44 - V43 + m50。
+const INPUT_CARD = {
+  fields: [
+    {
+      field: "chlorideTable",
+      type: "table",
+      label: "氯离子测定",
+      showLabel: false,
+      rows: 1,
+      columns: [
+        { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+        { field: "V43", label: "试样滴定消耗体积 (mL)", mode: "input" },
+        { field: "m50", label: "试料质量 (g)", mode: "input" },
+        {
+          field: "total",
+          label: "总量合成 (%)",
+          mode: "computed",
+          algorithm: "formula",
+        },
+      ],
+    },
+  ],
+  params: {},
+  computed: [
+    {
+      field: "total",
+      algorithm: "formula",
+      from: ["V44", "V43", "m50"],
+      label: "总量合成 (%)",
+    },
+  ],
+};
+
+describe("采集改值后 formula 格不滞旧（终审阻断修）", () => {
+  it("首录 11/10/0.5 出 1.5 后改 12 → 格随新值 2.5（回填护栏不锁非零格）", () => {
+    const onChange = vi.fn();
+    const fi = (v44: number): FormulaInput => ({
+      formula: "V44 - V43 + m50",
+      crossValues: { V44: v44, V43: 10, m50: 0.5 },
+    });
+    const { container, rerender } = render(
+      <DynamicFormRenderer
+        {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(11) })}
+      />,
+    );
+    const set = (label: string, v: string) =>
+      fireEvent.change(screen.getByLabelText(`第 1 行 ${label}`), {
+        target: { value: v },
+      });
+    set("空白滴定消耗体积 (mL)", "11");
+    set("试样滴定消耗体积 (mL)", "10");
+    set("试料质量 (g)", "0.5");
+    // 页面 roundtrip：formulaInput 带值回来 → 回填 effect 首次填零格 → 1.5
+    rerender(
+      <DynamicFormRenderer
+        {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(11) })}
+      />,
+    );
+    expect(container.textContent, "首录出值 11-10+0.5=1.5").toContain("1.5");
+    // 改采集值 11→12（页面同步 roundtrip formulaInput V44:12）
+    set("空白滴定消耗体积 (mL)", "12");
+    rerender(
+      <DynamicFormRenderer
+        {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(12) })}
+      />,
+    );
+    // 12-10+0.5=2.5；滞旧则格仍 1.5（旧 crossValues 慢一拍 + 回填护栏不覆盖非零格）
+    expect(container.textContent, "改值后格随新值 2.5").toContain("2.5");
+    expect(container.textContent, "滞旧值 1.5 不得残留").not.toContain("1.5");
   });
 });

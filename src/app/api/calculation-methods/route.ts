@@ -22,7 +22,14 @@ export async function GET(req: NextRequest) {
       inspectionParameterCode: url.get("inspectionParameterCode") ?? undefined,
       testingStandardCode: url.get("testingStandardCode") ?? undefined,
     });
-    return NextResponse.json(items);
+    // 表无 id 列——list 行附加派生 id `cr-<obj>-<param>`（与 POST/single 同形；
+    // 丢失同 tr- 面，2026-11-22 修）。
+    return NextResponse.json(
+      items.map((r) => ({
+        ...r,
+        id: `cr-${r.inspectionObjectCode}-${r.inspectionParameterCode}`,
+      })),
+    );
   } catch (e) {
     if (isDbUnavailable(e)) {
       return NextResponse.json(

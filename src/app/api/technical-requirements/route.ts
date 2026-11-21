@@ -22,7 +22,15 @@ export async function GET(req: NextRequest) {
       inspectionParameterCode: url.get("inspectionParameterCode") ?? undefined,
       judgmentStandardCode: url.get("judgmentStandardCode") ?? undefined,
     });
-    return NextResponse.json(items);
+    // 表无 id 列——契约注记（data-entry/models/types.ts）：list 行附加派生 id
+    // `tr-<obj>-<param>-<std>`（与 POST/single 同形）。B1 迁移时丢失致前端
+    // req_select option value 全 undefined、下拉恒「——」（2026-11-22 上屏发现）。
+    return NextResponse.json(
+      items.map((r) => ({
+        ...r,
+        id: `tr-${r.inspectionObjectCode}-${r.inspectionParameterCode}-${r.judgmentStandardCode}`,
+      })),
+    );
   } catch (e) {
     if (isDbUnavailable(e)) {
       return NextResponse.json(

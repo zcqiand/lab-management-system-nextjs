@@ -748,6 +748,21 @@ function SchemaForm({
                 if (ic.mode === "input" || ic.mode === "readonly")
                   rowVals[ic.field] = [nextBag[ic.field]?.[ri] ?? 0];
               }
+              // formula 列：用在飞 nextBag 合并 crossValues（镜像 emitWith/outputs 的
+              // live 合并形状）——原始 prop 是页面级闭包旧值，改采集值后格滞旧
+              // （终审 BLOCK 修，2026-11-22）。机械算法不吃 formulaInput，不受影响。
+              const cellFormulaInput =
+                cc.algorithm === "formula" && formulaInput
+                  ? {
+                      ...formulaInput,
+                      crossValues: mergeFormulaCrossValues({
+                        formula: formulaInput.formula,
+                        cardConfig: schema,
+                        liveValues: nextBag,
+                        fallback: formulaInput.crossValues,
+                      }),
+                    }
+                  : formulaInput;
               const out = runAlgorithm(
                 {
                   field: cc.field,
@@ -765,7 +780,7 @@ function SchemaForm({
                   techReqId: selReq?.id ?? "",
                   techReqLabel: selReq ? requirementLabel(selReq) : "",
                   crossRecord,
-                  formulaInput,
+                  formulaInput: cellFormulaInput,
                 },
               );
               const rv = out.data[cc.field];
