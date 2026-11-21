@@ -90,3 +90,39 @@ describe("formula 合成卡 auto-emit 联动（挂账 58 组件级）", () => {
     expect(totals, "缺依赖不求值不上报").toEqual([]);
   });
 });
+
+// 批F3 验收人裁（2026-11-22）：顶层 computed 与表内 computed 列同 field 时灰底盒
+// 纯重复（同一公式两处表达，且两条路径取整口径还不同：格 toFixed(decimals??1)
+// vs 盒 round2）→ 渲染层去重。outputs 派发不动（缺依赖警告/自动判定/auto-emit
+// 都吃 outputs，去重只压显示面）。
+describe("灰底盒去重：顶层 computed 已是表内 computed 列", () => {
+  it("同 field → 「label：值」灰底行消失，onChange 求值上报不受影响", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ onChange, formulaInput: full })} />,
+    );
+    expect(
+      container.textContent,
+      "灰底盒与表内列同 field → 不再重复显示 label：值",
+    ).not.toContain("总量合成 (%)：");
+    // 去重只压显示面，派发面同屏断言（防「隐藏实现=删派发」假绿）
+    const emitted = onChange.mock.calls
+      .map((c) => c[0] as { result?: string })
+      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+      .filter((d) => typeof d.total === "number");
+    expect(emitted.at(-1)?.total, "auto-emit 上报带求值产物").toBe(87.8);
+  });
+
+  it("异 field（顶层 computed 不在表内列）→ 灰底盒照常显示（回归锚）", () => {
+    const config = {
+      ...FORMULA_CARD,
+      computed: [{ ...FORMULA_CARD.computed[0]!, field: "sum", label: "合计 (%)" }],
+    };
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ config, formulaInput: full })} />,
+    );
+    expect(container.textContent, "无表内同名列 → 灰底盒保留").toContain(
+      "合计 (%)：87.8",
+    );
+  });
+});

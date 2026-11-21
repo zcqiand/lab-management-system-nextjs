@@ -1074,12 +1074,27 @@ function SchemaForm({
   // (MPa)：—」与下拉同排）；displayLines 多行面、以及无下拉卡（req_select 列
   // 在卡内）保持独立成行旧位。
   const showReqRow = needsTechReq && !hasReqSelectColumn;
+  // 批F3 验收人裁（2026-11-22）：formula 卡（cement-chem-*）顶层 computed 与
+  // 表内 computed 列同 field 时，同一公式同一单值两处表达（且两路显示取整口径
+  // 不同：格 toFixed(decimals??1) vs 盒 round2）→ 显示面去重。限定 algorithm
+  // === "formula"：机械卡（compressive/flexural/tensile）同形状但盒显多试件
+  // 均值、格显逐试件值，语义不同不去重。只压显示：outputs 派发不动（缺依赖
+  // 警告/自动判定/auto-emit 都吃 outputs）。
+  const tableComputedFields = new Set<string>();
+  for (const f of schema.fields) {
+    if (Array.isArray(f.columns)) {
+      for (const c of f.columns) {
+        if (c.mode === "computed") tableComputedFields.add(c.field);
+      }
+    }
+  }
   const inlineComputed: Array<{ key: string; label: string; display: string | number }> =
     [];
   const blockComputed: Array<[SchemaComputed, AlgorithmOutput]> = [];
   schema.computed.forEach((c, i) => {
     const o = outputs[i];
     if (!o) return;
+    if (c.algorithm === "formula" && tableComputedFields.has(c.field)) return;
     if (
       showReqRow &&
       o.display !== undefined &&
