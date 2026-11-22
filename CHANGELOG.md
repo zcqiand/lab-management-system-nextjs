@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): **gen-shared marker 刷新——api_synced_sha 7661804c→413cb67（shared HEAD），消费侧同步免批**——contract-test L2 §3 marker 陈旧存量红收口第一步；orval 重生成零产物漂移（生成面与 shared HEAD 契约字节一致），仅 marker 落盘。兄弟仓刷新批（react/vue/aspnetcore/springboot）另仓提交。
+
 - test(data-entry): **批F3 终审 Minor 2-5 处置（随处置批搭车，reviewer 2026-11-22）**——
   ①readCell 嵌套扫描收窄到已知 table 字段名（tableFieldNames(cardConfig)）：
   ext 袋混入其它嵌套对象不再按 Object.values 顺序静默取错源（红测：decoyTable
