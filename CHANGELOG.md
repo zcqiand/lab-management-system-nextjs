@@ -4,7 +4,9 @@
 
 ## [Unreleased]
 
-- chore(gen-shared): **gen-shared marker 刷新——api_synced_sha 7661804c→413cb67（shared HEAD），消费侧同步免批**——contract-test L2 §3 marker 陈旧存量红收口第一步；orval 重生成零产物漂移（生成面与 shared HEAD 契约字节一致），仅 marker 落盘。兄弟仓刷新批（react/vue/aspnetcore/springboot）另仓提交。
+- chore(gen-shared): **gen-shared marker 刷新——api_synced_sha 413cb67→8c95025（shared calc 契约段 M06.F10 落树，REQ-2026-043），消费侧同步免批**——orval 重生成零产物漂移（calc client 已在库），仅 marker 落盘。兄弟仓刷新批（react/vue/springboot 同批；aspnetcore 被 codegen-impl-drift §4.2 护栏拒刷，CT L2 §3 红挂账 R5，2026-11-23 人批）。本仓 L4 门当窗红为环境红（ComfyUI 重负载 vitest 超时假红指纹，红面定性挂账）。
+
+- chore(gen-shared): gen-shared marker 刷新——api_synced_sha 7661804c→413cb67（shared HEAD），消费侧同步免批——contract-test L2 §3 marker 陈旧存量红收口第一步；orval 重生成零产物漂移（生成面与 shared HEAD 契约字节一致），仅 marker 落盘。兄弟仓刷新批（react/vue/aspnetcore/springboot）另仓提交。
 
 - test(data-entry): **批F3 终审 Minor 2-5 处置（随处置批搭车，reviewer 2026-11-22）**——
   ①readCell 嵌套扫描收窄到已知 table 字段名（tableFieldNames(cardConfig)）：
