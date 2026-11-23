@@ -114,6 +114,14 @@ const okResult = (mean: number) => ({
   verdict: "合格",
 });
 
+// 数组版（真实比值响应：strengths 多行 + mean 均值）
+const okResult2 = (strengths: number[], mean: number) => ({
+  strengths,
+  mean,
+  errors: [],
+  verdict: "合格",
+});
+
 const emittedTotals = (onChange: ReturnType<typeof vi.fn>) =>
   onChange.mock.calls
     .map((c) => c[0] as { result?: string })
@@ -285,6 +293,148 @@ describe("公式卡服务端求值（R3）", () => {
 });
 
 describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () => {
+  // 真实种子形状（shared seeds rebar-mech-yield-ratio）：表内 computed 列 field
+  // （strengths）≠ 顶层 computed 项 field（mean）——storage 真键=列 field。
+  const RATIO_CARD_REAL = {
+    fields: [
+      {
+        field: "ratioTable",
+        type: "table",
+        label: "强屈比",
+        showLabel: false,
+        rows: 2,
+        columns: [
+          {
+            field: "strengths",
+            label: "强屈比",
+            mode: "computed",
+            algorithm: "yield_ratio",
+            decimals: 2,
+          },
+          { field: "req", label: "技术要求", mode: "req_select" },
+        ],
+      },
+    ],
+    params: {},
+    computed: [
+      {
+        field: "mean",
+        algorithm: "yield_ratio",
+        from: ["gaugeLengths", "ratios"],
+        label: "强屈比均值",
+        showDisplay: false,
+      },
+    ],
+  };
+
+  const TR = {
+    id: "tr-9",
+    inspectionParameterCode: "IP-0568",
+    verificationStatus: "verified",
+    comparison: "≥",
+    minValue: 1.2,
+  } as unknown as Parameters<typeof DynamicFormRenderer>[0]["techReqs"][number];
+
+  it("真实种子形状（computed field=mean）→ 计算数组落库键=表列 field，mean 不撞键", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(okResult2([1.26, 1.25], 1.26)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps(
+          {
+            onChange,
+            crossRecord: { tensileStrengths: [542, 538], yieldStrengths: [431, 429] },
+            formulaInput: { formula: "ROUND_HALF_EVEN(Rm / ReH, 2)", crossValues: {} },
+            techReqs: [TR],
+          },
+          RATIO_CARD_REAL,
+        )}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    await waitFor(
+      () => {
+        const last = onChange.mock.calls
+          .map((c) => c[0] as { result?: string })
+          .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+          .at(-1);
+        expect(Array.isArray(last?.strengths)).toBe(true);
+      },
+      { timeout: 2000 },
+    );
+    const last = onChange.mock.calls
+      .map((c) => c[0] as { result?: string })
+      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+      .at(-1)!;
+    expect((last.strengths as number[]).join(",")).toBe("1.26,1.25");
+    expect(last.mean).toBe(1.26);
+  });
+
+  it("比值卡落库带 techReqId/techReqLabel/requirement（needsTechReq 服务面恢复）", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(okResult2([1.26, 1.25], 1.26)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const onChange = vi.fn();
+    render(
+      <DynamicFormRenderer
+        {...makeProps(
+          {
+            onChange,
+            crossRecord: { tensileStrengths: [542, 538], yieldStrengths: [431, 429] },
+            formulaInput: { formula: "ROUND_HALF_EVEN(Rm / ReH, 2)", crossValues: {} },
+            techReqs: [TR],
+          },
+          RATIO_CARD_REAL,
+        )}
+      />,
+    );
+    await waitFor(
+      () => {
+        const last = onChange.mock.calls
+          .map(
+            (c) =>
+              c[0] as { result?: string; techReqId?: unknown; requirement?: unknown },
+          )
+          .map((r) => ({
+            ...r,
+            ...(r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}),
+          }))
+          .at(-1);
+        expect(last?.techReqId).toBe("tr-9");
+      },
+      { timeout: 2000 },
+    );
+    const last = onChange.mock.calls
+      .map(
+        (c) =>
+          c[0] as {
+            result?: string;
+            requirement?: unknown;
+          } & Record<string, unknown>,
+      )
+      .map((r) => ({
+        ...r,
+        ...(r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}),
+      }))
+      .at(-1)!;
+    expect(last.techReqId).toBe("tr-9");
+    expect(last.techReqLabel).toBe("≥ 1.2");
+    expect(last.requirement).toBe("≥ 1.2");
+  });
+
   it("crossRecord 数组逐组展开进 contexts，响应 strengths 逐行回显", async () => {
     fetchMock.mockResolvedValue(
       new Response(

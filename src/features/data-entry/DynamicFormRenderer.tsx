@@ -44,6 +44,22 @@ function numToInput(v: number): string | number {
   return v === 0 ? "" : v;
 }
 
+/** 比值卡数组 storage 真键 = 表内首个非 formula computed 列 field（终审 I-1）：
+ * 真实种子比值卡（rebar-mech-yield-ratio/super-ratio）表列 field（strengths/
+ * superRatios）≠ 顶层 computed 项 field（mean）——格回填/auto-emit/emit 消费全按
+ * 列 field 取，顶层项 field 是灰盒 mean 键。无形状卡返回 ""（调用方兜底）。 */
+function ratioArrayKeyOf(schema: FormSchema): string {
+  for (const f of schema.fields) {
+    if (!Array.isArray(f.columns)) continue;
+    for (const col of f.columns) {
+      if (col.mode === "computed" && (col.variant ?? col.algorithm) !== "formula") {
+        return col.field;
+      }
+    }
+  }
+  return "";
+}
+
 /** 结构化表格列袋提升（2026-11-11 未评定修复）：机械表格卡（rebar-mech-*）数据按
  * 列袋存 values["strengthTable"]={loads:[...],diameters:[...]}，而算法域读顶层键
  * （ctx.values["loads"]）。派发 schema.computed 前提升为顶层视图——只影响派发
@@ -352,16 +368,28 @@ function SchemaForm({
           ...(verdictOut ? { verdict: verdictOut } : {}),
         };
       }
+      // 终审 I-1：比值数组键 = 表内 computed 列 field（storage 真键——格回填/
+      // auto-emit/emit 消费全按列 field 取；本地算法旧形状同键 strengths/
+      // superRatios）。c.field 是灰盒 mean 键不是数组键——按 c.field 键 strengths
+      // 再被 mean spread 覆盖，data["strengths"] 恒 undefined → auto-emit 永不发、
+      // 计算值不落库（真实种子 rebar-mech-yield-ratio/super-ratio 均此形状）。
+      // 终审 I-2：techReqId/techReqLabel/needsTechReq 随本地算法旧形状带上——
+      // 回载 selection（dataTechReqId）与 requirement 落库两处消费，缺=新存档
+      // 回载回退 reqOptions[0] + requirement 文本缺失。
+      const ratioArrayKey = ratioArrayKeyOf(schema) || c.field;
       return {
         data: {
-          [c.field]: strengths.map((v) => (typeof v === "number" ? v : 0)),
+          [ratioArrayKey]: strengths.map((v) => (typeof v === "number" ? v : 0)),
           ...(mean !== null ? { mean, jz: mean } : {}),
+          techReqId: selReq?.id ?? "",
+          techReqLabel: selReq ? requirementLabel(selReq) : "",
         },
         display: String(mean),
         ...(verdictOut ? { verdict: verdictOut } : {}),
+        needsTechReq: true,
       };
     },
-    [calcResult],
+    [calcResult, schema, selReq],
   );
 
   // R3 服务端求值回填（挂账 58 预填语义升级）：响应到位即回填 formula/比值格——
@@ -547,15 +575,26 @@ function SchemaForm({
     updateValue(field, rows);
   };
 
-  // 联立自动（比值卡）：跨记录数据就绪/变化时同步一次落 dirty（序列化 dep 防重复触发）
+  // 联立自动（比值卡）：跨记录数据就绪/变化时同步一次落 dirty（序列化 dep 防重复触发）。
+  // 终审 I-1 补口：isRatio 按 variant ?? algorithm 三键判定——真实种子卡
+  // rebar-mech-yield-ratio 是 algorithm="yield_ratio" 无 variant（旧判定只认
+  // variant==="yield_ratio" || algorithm==="auto_calc_ratio"，真卡恒 false，
+  // auto-emit 从未触发）；super-ratio（variant super_ratio）同批入列。
+  const firstComputed = schema.computed[0];
+  const ratioVariant = firstComputed?.variant ?? firstComputed?.algorithm;
   const isRatio =
-    schema.computed[0]?.variant === "yield_ratio" ||
-    schema.computed[0]?.algorithm === "auto_calc_ratio";
-  const autoKey = isRatio ? JSON.stringify(outputs[0]?.data["strengths"] ?? []) : "";
+    ratioVariant === "yield_ratio" ||
+    ratioVariant === "super_ratio" ||
+    ratioVariant === "auto_calc_ratio";
+  // 数组键 = 表内 computed 列 field（ratioArrayKeyOf）——super-ratio 列是
+  // superRatios，旧硬编码 "strengths" 对它永 miss（本地算法时代同 miss，
+  // 本次一并收口）。
+  const ratioArrKey = ratioArrayKeyOf(schema);
+  const autoKey = isRatio ? JSON.stringify(outputs[0]?.data[ratioArrKey] ?? []) : "";
   const lastAuto = useRef("");
   useEffect(() => {
     if (readOnly || !isRatio) return;
-    const strengths = outputs[0]?.data["strengths"];
+    const strengths = outputs[0]?.data[ratioArrKey];
     const hasAuto =
       Array.isArray(strengths) && strengths.some((v) => typeof v === "number" && v > 0);
     if (!hasAuto) return;
