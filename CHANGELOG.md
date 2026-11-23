@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- feat(calc/data-entry): **R3 calc 前端面收官（REQ-2026-043 R3，spec `docs/superpowers/specs/2026-11-23-r3-calc-frontend-design.md`，2026-11-23）**——公式/比值卡计算面全部转 rules（M06.F10.I01 `POST /api/calc/evaluate` 保存前预览+verdict；比值卡 crossRecord 数组逐组展开进 contexts，2026-11-23 人裁「强屈比/超强比…都转给 rules」），F3 本地内联求值退役（`isServerDriven` 分流：formulaInput+四 variant 才服务驱动）；记录复现卡 M06.F10.I02（ReceiptDetail 记录行「公式复现」展开 → `GET /api/calc/records/{recordId}` 只读四段展示，404→「无适用计算方法」/502→「计算服务不可达」）；数据面=同源代理 rules 5214（`LAB_RULES_API_URL` 四面+deploy 自举）。迁移三测（autoEmit 原地迁移 mock 按请求键面分流、ServerEval 新 5 用例、cement-176 ③b 断 buildCalcEvaluateRequest 组装等价）。树镜像 M06.F10/I01/I02 mirror 免批通道落 nextjs 树。全套 1168 passed、双门绿（nextjs exit 0）。同步清单：shared/rules 无需回放（消费侧落地）；CT 仓 run-live 清单「calc 段 rules 单目标（nextjs 无 calc 面）」注记已过时可回放（nextjs 现有 calc 代理面，可加双目标）；react/vue 树镜像 M06.F10 后置另批。
+
 - test(dict-pg): **junction 反查链两处跨快照断言收进单快照族**——`total ≡ items.length`（整页同源恒等）+ 对全库 junction distinct 数只保 ≤ 上界。红证据 2026-11-23 全门 `591≠592`：并行 pg worker（inspection-links/standards-delete-fk/seeds×5 同动 junction 表）恰在 listDictDb 内部 count 与裸 count 双读之间删行，慢盘把 TOCTOU 窗口拉宽到必炸——定性竞争非回归（语义契约由 IP_A∈/IP_B∈/IP_C∉ + 单快照恒等 + ≤ 上界继续钉住）。
 
 - chore(gen-shared): **gen-shared marker 刷新——api_synced_sha 413cb67→8c95025（shared calc 契约段 M06.F10 落树，REQ-2026-043），消费侧同步免批**——orval 重生成零产物漂移（calc client 已在库），仅 marker 落盘。兄弟仓刷新批（react/vue/springboot 同批；aspnetcore 被 codegen-impl-drift §4.2 护栏拒刷，CT L2 §3 红挂账 R5，2026-11-23 人批）。本仓 L4 门当窗红为环境红（ComfyUI 重负载 vitest 超时假红指纹，红面定性挂账）。
