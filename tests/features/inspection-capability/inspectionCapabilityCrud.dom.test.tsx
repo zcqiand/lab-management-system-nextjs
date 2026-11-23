@@ -231,16 +231,13 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
       await waitFor(() => {
         expect(screen.getByText("共 16 条")).toBeTruthy();
       });
-      expect(
-        screen.getByRole("button", { name: "编辑 GB 175-2023" }),
-      ).toBeTruthy();
+      expect(screen.getByRole("button", { name: "编辑 GB 175-2023" })).toBeTruthy();
       const junctionParamCalls = getSpy.mock.calls.filter(
         ([path, cfg]) =>
           path === API_ROUTES["/inspection-standards"] &&
           (cfg as unknown as { params?: Record<string, string> })?.params &&
           ["inspectionSpecialtyCode", "inspectionObjectCode"].some(
-            (k) =>
-              (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
+            (k) => (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
           ),
       );
       expect(junctionParamCalls).toEqual([]);
@@ -276,9 +273,12 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
         ([path, cfg]) =>
           path === API_ROUTES["/inspection-parameters"] &&
           (cfg as unknown as { params?: Record<string, string> })?.params &&
-          ["inspectionSpecialtyCode", "inspectionObjectCode", "inspectionStandardCode"].some(
-            (k) =>
-              (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
+          [
+            "inspectionSpecialtyCode",
+            "inspectionObjectCode",
+            "inspectionStandardCode",
+          ].some(
+            (k) => (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
           ),
       );
       expect(junctionParamCalls).toEqual([]);

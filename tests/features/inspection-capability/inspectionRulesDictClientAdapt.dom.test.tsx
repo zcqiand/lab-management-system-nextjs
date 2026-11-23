@@ -70,8 +70,7 @@ function rulesDictHandler(rows: DictRow[]) {
     const kw = url.searchParams.get("keyword") ?? "";
     const items = kw
       ? rows.filter(
-          (r) =>
-            String(r.code ?? "").includes(kw) || String(r.name ?? "").includes(kw),
+          (r) => String(r.code ?? "").includes(kw) || String(r.name ?? "").includes(kw),
         )
       : rows;
     return HttpResponse.json({
@@ -93,8 +92,7 @@ function objectsHandler({ request }: { request: Request }) {
   const items = sp
     ? OBJECTS.filter((o) =>
         SPEC_OBJ_LINKS.some(
-          (l) =>
-            l.inspectionSpecialtyCode === sp && l.inspectionObjectCode === o.code,
+          (l) => l.inspectionSpecialtyCode === sp && l.inspectionObjectCode === o.code,
         ),
       )
     : OBJECTS;
@@ -122,10 +120,7 @@ function installRulesSemanticsHandlers(standards: DictRow[] = STANDARDS) {
     http.get("*/api/inspection/links/specialty-object", linksHandler(SPEC_OBJ_LINKS)),
     http.get("*/api/inspection/links/object-standard", linksHandler(OBJ_STD_LINKS)),
     http.get("*/api/inspection/links/object-parameter", linksHandler(OBJ_PARAM_LINKS)),
-    http.get(
-      "*/api/inspection/links/standard-parameter",
-      linksHandler(STD_PARAM_LINKS),
-    ),
+    http.get("*/api/inspection/links/standard-parameter", linksHandler(STD_PARAM_LINKS)),
   );
 }
 
@@ -275,7 +270,9 @@ describe("检测参数页客户端适配（rules 直连语义）", () => {
     // 无项目筛选：标准下拉=全部 3 条标准
     const allSelect = screen.getByLabelText("检测标准筛选") as HTMLSelectElement;
     expect(
-      within(allSelect).getAllByRole("option").map((o) => o.textContent),
+      within(allSelect)
+        .getAllByRole("option")
+        .map((o) => o.textContent),
     ).toEqual(["全部标准", "STD-1", "STD-2", "STD-3"]);
 
     // 选中 OBJ-A（唯一挂链标准 STD-1）：下拉收窄；OBJ-B 无挂链：仅剩占位
@@ -283,14 +280,18 @@ describe("检测参数页客户端适配（rules 直连语义）", () => {
     await waitFor(() => {
       const sel = screen.getByLabelText("检测标准筛选") as HTMLSelectElement;
       expect(
-        within(sel).getAllByRole("option").map((o) => o.textContent),
+        within(sel)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
       ).toEqual(["全部标准", "STD-1"]);
     });
     await user.selectOptions(screen.getByLabelText("检测项目筛选"), "OBJ-B");
     await waitFor(() => {
       const sel = screen.getByLabelText("检测标准筛选") as HTMLSelectElement;
       expect(
-        within(sel).getAllByRole("option").map((o) => o.textContent),
+        within(sel)
+          .getAllByRole("option")
+          .map((o) => o.textContent),
       ).toEqual(["全部标准"]);
     });
   });

@@ -551,8 +551,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
       derivedItems = state.items.filter((it) => {
         const code = String((it as { code: string }).code);
         return (
-          (!bySpecialty || bySpecialty.has(code)) &&
-          (!byObject || byObject.has(code))
+          (!bySpecialty || bySpecialty.has(code)) && (!byObject || byObject.has(code))
         );
       });
     } else {
@@ -809,7 +808,9 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               >
                 上一页
               </button>
-              <span>第 {page} / {totalPages} 页</span>
+              <span>
+                第 {page} / {totalPages} 页
+              </span>
               <button
                 type="button"
                 aria-label="下一页"
