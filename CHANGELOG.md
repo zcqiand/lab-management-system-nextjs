@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(dict-pg): **junction 反查链两处跨快照断言收进单快照族**——`total ≡ items.length`（整页同源恒等）+ 对全库 junction distinct 数只保 ≤ 上界。红证据 2026-11-23 全门 `591≠592`：并行 pg worker（inspection-links/standards-delete-fk/seeds×5 同动 junction 表）恰在 listDictDb 内部 count 与裸 count 双读之间删行，慢盘把 TOCTOU 窗口拉宽到必炸——定性竞争非回归（语义契约由 IP_A∈/IP_B∈/IP_C∉ + 单快照恒等 + ≤ 上界继续钉住）。
+
 - chore(gen-shared): **gen-shared marker 刷新——api_synced_sha 413cb67→8c95025（shared calc 契约段 M06.F10 落树，REQ-2026-043），消费侧同步免批**——orval 重生成零产物漂移（calc client 已在库），仅 marker 落盘。兄弟仓刷新批（react/vue/springboot 同批；aspnetcore 被 codegen-impl-drift §4.2 护栏拒刷，CT L2 §3 红挂账 R5，2026-11-23 人批）。本仓 L4 门当窗红为环境红（ComfyUI 重负载 vitest 超时假红指纹，红面定性挂账）。
 
 - chore(gen-shared): gen-shared marker 刷新——api_synced_sha 7661804c→413cb67（shared HEAD），消费侧同步免批——contract-test L2 §3 marker 陈旧存量红收口第一步；orval 重生成零产物漂移（生成面与 shared HEAD 契约字节一致），仅 marker 落盘。兄弟仓刷新批（react/vue/aspnetcore/springboot）另仓提交。

@@ -166,11 +166,16 @@ describe(
       expect(byObj.items.some((it) => it.code === IP_A)).toBe(true);
       expect(byObj.items.some((it) => it.code === IP_B)).toBe(true);
       expect(byObj.items.some((it) => it.code === IP_C)).toBe(false);
-      // total = object_parameters 里出现过的不重复参数数（与库内其他对象共享链接集）
+      // total = 有任意链接的参数数。整页（pageSizeParam 1000 ≥ 全集）下 total 与
+      // items.length 同源同快照恒等；对全库 junction distinct 数只保 ≤ 上界——
+      // 跨查询双读（listDictDb 内部 count vs 裸 count）非同快照，并行 worker
+      // 增删 junction 行即 ±1（2026-11-23 慢盘拉宽 TOCTOU 窗口炸过 591≠592，
+      // 定性竞争非回归，断言收进单快照族）
+      expect(byObj.total).toBe(byObj.items.length);
       const s = await connect();
       const linked = await s`
         select count(distinct inspection_parameter_code)::int as n from inspection_object_parameters`;
-      expect(byObj.total).toBe(linked[0]!.n);
+      expect(byObj.total).toBeLessThanOrEqual(linked[0]!.n);
       const bySp = await listDictDb(TENANT, DICT_CFGS.parameters, {
         direct: { inspectionSpecialtyCode: SP },
         page: 1,
@@ -184,9 +189,11 @@ describe(
         pageSizeParam: "1000",
       });
       expect(stds.items.some((it) => it.code === STD)).toBe(true);
+      // 同上：单快照恒等 + 全库 ≤ 上界（并行 worker 会动 inspection_object_standards）
+      expect(stds.total).toBe(stds.items.length);
       const stdLinked = await s`
         select count(distinct inspection_standard_code)::int as n from inspection_object_standards`;
-      expect(stds.total).toBe(stdLinked[0]!.n);
+      expect(stds.total).toBeLessThanOrEqual(stdLinked[0]!.n);
     });
 
     it("聚合列：name 兜底 + '，' join + 去重保序", async () => {
