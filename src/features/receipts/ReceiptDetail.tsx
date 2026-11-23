@@ -26,6 +26,7 @@ import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInterfaceByParam";
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
+import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
 
 interface TestRecord {
   id: string;
@@ -337,6 +338,8 @@ export function ReceiptDetail({
                             }}
                             readOnly
                           />
+                          {/* R3 记录复现（spec 2026-11-23 G3）：展开 → I02 只读复现，不落库 */}
+                          <CalcReproductionCard recordId={rec.id} />
                         </div>
                       );
                     })}
