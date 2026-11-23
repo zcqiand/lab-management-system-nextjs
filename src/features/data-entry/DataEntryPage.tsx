@@ -253,21 +253,32 @@ export function EntryModal({
   };
   const formulaInputFor = (sid: string, code: string): FormulaInput | undefined => {
     const row = calcByParam.get(code);
-    if (!row?.formula) return undefined;
-    // 批F3 双源合并：卡输入列吃 ext 平袋（dataBufs[k] = renderer onChange 回传，
-    // 落档后回退 record.ext）→ 跨参数记录兜底；IP 形吃跨参数记录。
-    // 都缺 → undefined 禁兜 0（警告面在算法层）。击键面滞后由 renderer
-    // mergeFormulaCrossValues 在本地 values 上覆盖消化。
-    const crossValues = buildFormulaCrossValues({
-      formula: row.formula,
-      cardConfig: interfaceByParam[code]?.config as CardConfig | undefined,
-      extBag: (dataBufs[`${sid}#${code}`] ?? recordByParam.get(code)?.ext) as Record<
-        string,
-        unknown
-      > | null,
-      paramResultValue,
-    });
-    return { formula: row.formula, crossValues };
+    if (row?.formula) {
+      // 批F3 双源合并：卡输入列吃 ext 平袋（dataBufs[k] = renderer onChange 回传，
+      // 落档后回退 record.ext）→ 跨参数记录兜底；IP 形吃跨参数记录。
+      // 都缺 → undefined 禁兜 0（警告面在算法层）。击键面滞后由 renderer
+      // mergeFormulaCrossValues 在本地 values 上覆盖消化。
+      const crossValues = buildFormulaCrossValues({
+        formula: row.formula,
+        cardConfig: interfaceByParam[code]?.config as CardConfig | undefined,
+        extBag: (dataBufs[`${sid}#${code}`] ?? recordByParam.get(code)?.ext) as Record<
+          string,
+          unknown
+        > | null,
+        paramResultValue,
+      });
+      return { formula: row.formula, crossValues };
+    }
+    // R3（2026-11-23 人裁「都转给 rules」）：强屈比/超强比也走 I01——比值键面
+    // （Rm/ReH/ReH_spec）由 crossRecord 数组逐组展开（renderer/组装器承担），
+    // formulaInput 只驮种子公式串；本地 super_ratio/yield_ratio 渲染面退役。
+    if (RATIO_PARAMS.has(code)) {
+      const ratioRow = calcMethods.find(
+        (m) => m.inspectionParameterCode === code && m.formula,
+      );
+      if (ratioRow?.formula) return { formula: ratioRow.formula, crossValues: {} };
+    }
+    return undefined;
   };
 
   // 参数 → 界面 schema 派发表（ADR-0056）：未绑定的参数由 DynamicFormRenderer 走通用采集卡回退。

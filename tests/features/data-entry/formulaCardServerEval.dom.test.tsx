@@ -1,0 +1,348 @@
+// 公式/比值卡服务端求值（R3 spec 2026-11-23 G3）：渲染器计算面改由
+// POST /api/calc/evaluate（同源代理 → rules）驱动，本地 formula/比值算法退役。
+// 四用例钉 plan Review Focus：请求形状/错误警示/不可达不滞旧/乱序守卫；
+// 第五用例钉比值卡 crossRecord 数组逐组展开（2026-11-23 人裁「都转给 rules」）。
+//
+// 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
+import type { FormulaInput } from "@/features/data-entry/models/types";
+import type { CrossRecordInput } from "@/features/data-entry/models/types";
+
+const fetchMock = vi.fn();
+
+const INPUT_CARD = {
+  fields: [
+    {
+      field: "chlorideTable",
+      type: "table",
+      label: "氯离子测定",
+      showLabel: false,
+      rows: 1,
+      columns: [
+        { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+        { field: "V43", label: "试样滴定消耗体积 (mL)", mode: "input" },
+        { field: "m50", label: "试料质量 (g)", mode: "input" },
+        {
+          field: "total",
+          label: "总量合成 (%)",
+          mode: "computed",
+          algorithm: "formula",
+        },
+      ],
+    },
+  ],
+  params: {},
+  computed: [
+    {
+      field: "total",
+      algorithm: "formula",
+      from: ["V44", "V43", "m50"],
+      label: "总量合成 (%)",
+    },
+  ],
+};
+
+const RATIO_CARD = {
+  fields: [
+    {
+      field: "ratioTable",
+      type: "table",
+      label: "拉伸比值",
+      showLabel: false,
+      rows: 2,
+      columns: [
+        { field: "loads", label: "实测值", mode: "input" },
+        {
+          field: "strengths",
+          label: "强屈比",
+          mode: "computed",
+          algorithm: "auto_calc_ratio",
+          variant: "yield_ratio",
+          decimals: 2,
+        },
+      ],
+    },
+  ],
+  params: {},
+  computed: [
+    {
+      field: "strengths",
+      algorithm: "auto_calc_ratio",
+      variant: "yield_ratio",
+      from: ["loads"],
+      label: "强屈比",
+    },
+  ],
+};
+
+function makeProps(
+  over: Partial<Parameters<typeof DynamicFormRenderer>[0]>,
+  config: unknown = INPUT_CARD,
+) {
+  return {
+    parameter: { code: "IP-0568", name: "总质量分数" },
+    record: undefined,
+    sampleId: "s1",
+    standards: [],
+    stdParams: [],
+    techReqs: [],
+    config,
+    onChange: vi.fn(),
+    readOnly: false,
+    ...over,
+  } as Parameters<typeof DynamicFormRenderer>[0];
+}
+
+const full: FormulaInput = {
+  formula: "V44 - V43 + m50",
+  crossValues: { V44: 11, V43: 10, m50: 0.5 },
+};
+
+// 已录记录形状（真实流：页面按 record.ext 灌格——initValuesFromSchema 零填充
+// 只对新纪录；formulaInput.crossValues 与格值同源，二者不一致是假夹具）。
+const recordWithVals = {
+  id: "r1",
+  ext: { chlorideTable: { V44: [11], V43: [10], m50: [0.5] } },
+} as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
+
+const okResult = (mean: number) => ({
+  strengths: [mean],
+  mean,
+  errors: [],
+  verdict: "合格",
+});
+
+const emittedTotals = (onChange: ReturnType<typeof vi.fn>) =>
+  onChange.mock.calls
+    .map((c) => c[0] as { result?: string })
+    .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+    .filter((d) => typeof d.total === "number");
+
+beforeEach(() => {
+  cleanup();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("公式卡服务端求值（R3）", () => {
+  it("录入到位 → 发 evaluate 请求（contexts=组装产物）且计算列显示响应 mean", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(okResult(1.5)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const onChange = vi.fn();
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ onChange, formulaInput: full, record: recordWithVals })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toContain("/api/calc/evaluate");
+    expect(init!.method).toBe("POST");
+    const body = JSON.parse(String(init!.body)) as {
+      formula: string;
+      contexts: Record<string, number>[];
+    };
+    expect(body.formula).toBe("V44 - V43 + m50");
+    expect(body.contexts).toEqual([{ V44: 11, V43: 10, m50: 0.5 }]);
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("1.5");
+      },
+      { timeout: 2000 },
+    );
+    await waitFor(
+      () => {
+        expect(emittedTotals(onChange).at(-1)?.total).toBe(1.5);
+      },
+      { timeout: 2000 },
+    );
+  });
+
+  it("响应 errors 非空 → 计算列显 — 且警示文案含 errors[0].message", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          strengths: [null],
+          mean: null,
+          errors: [{ code: "CONTEXT_KEY_MISSING", message: "缺少 V43" }],
+          verdict: "",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ formulaInput: full })} />,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("缺少 V43");
+      },
+      { timeout: 2000 },
+    );
+    expect(container.textContent, "求值失败不显数值").not.toContain("87.8");
+  });
+
+  it("服务不可达 → 显计算服务不可达且不回退显示旧数值", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(okResult(1.5)), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockRejectedValueOnce(new TypeError("fetch failed"));
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, record: recordWithVals })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("1.5");
+      },
+      { timeout: 2000 },
+    );
+    // 采集值改动 → 新请求 reject → 旧数值不得滞留
+    fireEvent.change(screen.getByLabelText(`第 1 行 空白滴定消耗体积 (mL)`), {
+      target: { value: "12" },
+    });
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("计算服务不可达");
+      },
+      { timeout: 2000 },
+    );
+    expect(container.textContent, "旧数值 1.5 不回退滞留").not.toContain("1.5");
+  });
+
+  it("乱序双响应 → 只认末次输入对应的结果", async () => {
+    const slow = { resolve: (_: unknown) => {} };
+    const deferreds: Array<(v: unknown) => void> = [];
+    fetchMock.mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          deferreds.push(resolve);
+        }),
+    );
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, record: recordWithVals })}
+      />,
+    );
+    // 首请求在飞后再改值 → 第二请求（V44:12 → 期望 2.5）先行到达
+    await waitFor(
+      () => {
+        expect(deferreds.length).toBe(1);
+      },
+      { timeout: 2000 },
+    );
+    fireEvent.change(screen.getByLabelText(`第 1 行 空白滴定消耗体积 (mL)`), {
+      target: { value: "12" },
+    });
+    await waitFor(
+      () => {
+        expect(deferreds.length).toBe(2);
+      },
+      { timeout: 2000 },
+    );
+    deferreds[1]!(
+      new Response(JSON.stringify(okResult(2.5)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("2.5");
+      },
+      { timeout: 2000 },
+    );
+    // 慢的第一次响应（1.5，对应旧输入）后到 → 不得覆盖
+    deferreds[0]!(
+      new Response(JSON.stringify(okResult(1.5)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    expect(container.textContent, "慢响应不得覆盖末次结果").not.toContain("1.5");
+    expect(container.textContent).toContain("2.5");
+    void slow;
+  });
+});
+
+describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () => {
+  it("crossRecord 数组逐组展开进 contexts，响应 strengths 逐行回显", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          strengths: [1.26, 1.25],
+          mean: 1.26,
+          errors: [],
+          verdict: "合格",
+        }),
+        { status: 200, headers: { "content-type": "application/json" } },
+      ),
+    );
+    const crossRecord: CrossRecordInput = {
+      tensileStrengths: [542, 538],
+      yieldStrengths: [431, 429],
+    };
+    const onChange = vi.fn();
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps(
+          {
+            onChange,
+            crossRecord,
+            formulaInput: {
+              formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
+              crossValues: {},
+            },
+          },
+          RATIO_CARD,
+        )}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      contexts: Record<string, number>[];
+    };
+    expect(body.contexts).toEqual([
+      { Rm: 542, ReH: 431 },
+      { Rm: 538, ReH: 429 },
+    ]);
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("1.26");
+        expect(container.textContent).toContain("1.25");
+      },
+      { timeout: 2000 },
+    );
+    const strengthsEmitted = onChange.mock.calls
+      .map((c) => c[0] as { result?: string })
+      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+      .filter((d) => Array.isArray(d.strengths));
+    expect((strengthsEmitted.at(-1)?.strengths as number[]).join(",")).toBe("1.26,1.25");
+  });
+});

@@ -30,7 +30,10 @@ const RATIO_KEY_SOURCES: Record<
   ReH_spec: (cr) => cr.specStandardYield,
 };
 
-/** 技术要求行 → 判定参照子集（CalcTechReqRef，契约判定四键）。 */
+/** 技术要求行 → 判定参照子集（CalcTechReqRef，契约判定四键）。
+ * 镜像 rules I02 选取：verified 优先、sortOrder 升序、首行。契约 comparison 枚举
+ * 只有 ≥/≤/range（orval 生成物）——'='/'eq' 行（目标值型）带不上 I01，返回
+ * undefined（预览侧无 verdict，rules I02 复现不受影响——它走 DB 行直判）。 */
 export function pickTechReqRef(
   rows: TechnicalRequirementRow[],
 ): CalcTechReqRef | undefined {
@@ -41,6 +44,9 @@ export function pickTechReqRef(
   });
   const r = sorted[0];
   if (!r) return undefined;
+  if (r.comparison !== "≥" && r.comparison !== "≤" && r.comparison !== "range") {
+    return undefined;
+  }
   return {
     comparison: r.comparison,
     minValue: r.minValue,
@@ -96,10 +102,8 @@ export function buildCalcEvaluateRequest(args: {
     return cross[ident];
   };
   const techReq = pickTechReqRef(args.techReq ? [args.techReq] : []);
-  const ratioKeys = args.crossRecord
-    ? idents.filter((k) => k in RATIO_KEY_SOURCES)
-    : [];
-  if (ratioKeys.length > 0) {
+  const ratioKeys = args.crossRecord ? idents.filter((k) => k in RATIO_KEY_SOURCES) : [];
+  if (args.crossRecord && ratioKeys.length > 0) {
     return {
       formula: args.formula,
       contexts: expandRatioContexts(idents, args.crossRecord, scalarResolve),

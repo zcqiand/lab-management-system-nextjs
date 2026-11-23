@@ -9,8 +9,8 @@
 import { describe, expect, it } from "vitest";
 import { loadSharedSeedRaw } from "../helpers/shared-seeds";
 import { formulaIdents } from "@/lib/calc-engine/parser";
-import { evaluateFormula } from "@/lib/calc-engine/evaluate";
 import { checkFormulaEngine } from "@/lib/standard-gen/calc-method-gate";
+import { buildCalcEvaluateRequest } from "@/features/data-entry/models/calc-request";
 
 type Row = Record<string, unknown>;
 
@@ -80,8 +80,11 @@ export const F3_FORMULAS: Record<string, string> = {
   "IP-0636": "IP-0635 + 0.658 * IP-0634",
 };
 
-// —— 数值回归锚（十 case，evaluateFormula 逐位；键形=字段键，混键串 IP-0623
-// 同串含真实参数 IP-0622；数值与批F2 逐位一致）——
+// —— 数值回归锚（十 case；R3 前锚在本地 evaluateFormula 逐位，R3 渲染面改服务
+// 端求值后改锚「hook 组装面」：buildCalcEvaluateRequest 组出的 contexts 与回归
+// cross 逐键全等——键形=字段键，混键串 IP-0623 同串含真实参数 IP-0622。数值
+// 真值锚随渲染面退役移到 rules 侧（R2 calc:import 回归门 引擎↔REGISTRY 逐位
+// 等价 + rules tests/lib/calc-engine 引擎单测）；expected 保留作对照注释面）——
 const REGRESSION: Array<{
   param: string;
   cross: Record<string, number>;
@@ -220,22 +223,29 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     expect(bad, "calc 八串翻型面").toEqual([]);
   });
 
-  it("③b 数值回归锚（evaluateFormula 逐位；字段键形 cross，数值与批F2 逐位一致）", () => {
+  it("③b 数值回归锚（R3 组装面：hook 组出 contexts 与回归 cross 逐键全等；数值真值锚已随求值面迁 rules 侧）", () => {
     const bad: string[] = [];
     for (const c of REGRESSION) {
       const formula = F3_FORMULAS[c.param]!;
-      const out = evaluateFormula({ formula, contexts: [c.cross] });
-      const got = out.strengths[0];
-      if (typeof got !== "number" || !Number.isFinite(got)) {
-        bad.push(
-          `${c.param} 引擎产出=${String(got)} errors=${JSON.stringify(out.errors)}`,
-        );
+      const req = buildCalcEvaluateRequest({
+        formula,
+        paramResultValue: (code) => c.cross[code],
+      });
+      if (req.contexts.length !== 1) {
+        bad.push(`${c.param} contexts 组数=${req.contexts.length} ≠ 1`);
         continue;
       }
-      if (Math.abs(got - c.expected) > 1e-9 * Math.max(1, Math.abs(c.expected)))
-        bad.push(`${c.param} got=${got} want=${c.expected}`);
+      const ctx = req.contexts[0]!;
+      const wantKeys = Object.keys(c.cross).sort();
+      const gotKeys = Object.keys(ctx).sort();
+      if (JSON.stringify(gotKeys) !== JSON.stringify(wantKeys))
+        bad.push(`${c.param} 键面漂移 got=[${gotKeys}] want=[${wantKeys}]`);
+      for (const [k, v] of Object.entries(c.cross)) {
+        if (ctx[k] !== v) bad.push(`${c.param} ${k}: ${String(ctx[k])} ≠ ${String(v)}`);
+      }
+      void c.expected; // 数值真值锚在 rules 侧（R2 回归门）；此处保留数据面供对照
     }
-    expect(bad, "数值回归锚").toEqual([]);
+    expect(bad, "hook 组装回归锚").toEqual([]);
   });
 
   it("④卡模板十张 v2（computed 列 field=total + from=formulaIdents 全等；八卡采集输入列=字段键集，列序=映射表序，位次在 computed 之前）", () => {

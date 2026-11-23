@@ -1,11 +1,18 @@
-// 挂账 58 formula 合成卡运行时面（组件级）：formulaInput（跨参数依赖实测值）
-// 变化 → formula auto-emit effect 同步一次落 dirty，onChange 上报的 result 必须带
-// **最新** formulaInput 的求值产物。回归锚：emitWith useCallback 漏 formulaInput 依赖
-// 时闭包捕获旧值，联动上报滞后一个输入更新（exhaustive-deps 实红，2026-11-19）。
-import { describe, expect, it, vi, beforeEach } from "vitest";
-import { render, cleanup, fireEvent, screen } from "@testing-library/react";
+// 挂账 58 formula 合成卡运行时面（组件级）——R3 迁移版（2026-11-23 人裁「都转
+// rules」）：formula/比值列求值面改 POST /api/calc/evaluate 服务驱动，本文件三
+// describe 的回归锚逐条迁到 mock fetch 下，断言语义不变：
+//   ① stale closure 回归锚（emitWith/evalInput 漏 formulaInput 依赖 → 上报滞后）
+//      → mock 按请求体键面出值：依赖不齐响应 errors，齐了才回 87.8——闭包滞旧
+//      时第二次请求带不出全键 → 永收不到 87.8（本地同步求值的「滞后一个输入」
+//      语义在服务面等价于「依赖不齐不出值」）。
+//   ② 缺依赖零上报 → errors 响应不产数值产物（禁兜 0 语义保持）。
+//   ③ 灰底盒去重（批F3 验收人裁）+ 不滞旧（终审 BLOCK 修）语义原样。
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { render, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import type { FormulaInput } from "@/features/data-entry/models/types";
+
+const fetchMock = vi.fn();
 
 const FORMULA_CARD = {
   fields: [
@@ -62,58 +69,115 @@ const full: FormulaInput = {
   crossValues: { "IP-0621": 70.5, "IP-0622": 5.2, "IP-0623": 12.1 },
 };
 
-beforeEach(() => cleanup());
+// 87.8=70.5+5.2+12.1（批F2 逐位回归值）；响应按请求键面分流——依赖不齐回 errors
+const ctxTotal = (init: RequestInit | undefined): number | null => {
+  const body = JSON.parse(String(init?.body ?? "{}")) as {
+    contexts: Array<Record<string, number>>;
+  };
+  const ctx = body.contexts[0] ?? {};
+  return "IP-0622" in ctx && "IP-0623" in ctx ? 87.8 : null;
+};
+const jsonRes = (payload: unknown) =>
+  new Response(JSON.stringify(payload), {
+    status: 200,
+    headers: { "content-type": "application/json" },
+  });
+const okResult = (mean: number) => ({
+  strengths: [mean],
+  mean,
+  errors: [],
+  verdict: "合格",
+});
+const errResult = (message: string) => ({
+  strengths: [null],
+  mean: null,
+  errors: [{ code: "CONTEXT_KEY_MISSING", message }],
+  verdict: "",
+});
 
-describe("formula 合成卡 auto-emit 联动（挂账 58 组件级）", () => {
-  it("formulaInput 从缺依赖到齐 → onChange 上报 result 带最新合成值 87.8（stale closure 回归锚）", () => {
+const emittedTotals = (onChange: ReturnType<typeof vi.fn>) =>
+  onChange.mock.calls
+    .map((c) => c[0] as { result?: string })
+    .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+    .filter((d) => typeof d.total === "number");
+
+beforeEach(() => {
+  cleanup();
+  fetchMock.mockReset();
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("formula 合成卡 auto-emit 联动（挂账 58 组件级·R3 服务求值版）", () => {
+  it("formulaInput 从缺依赖到齐 → onChange 上报 result 带最新合成值 87.8（stale closure 回归锚）", async () => {
+    fetchMock.mockImplementation((_u: unknown, init: RequestInit | undefined) => {
+      const total = ctxTotal(init);
+      return Promise.resolve(
+        jsonRes(total !== null ? okResult(total) : errResult("缺少 IP-0622")),
+      );
+    });
     const onChange = vi.fn();
     const { rerender } = render(
       <DynamicFormRenderer {...makeProps({ onChange, formulaInput: partial })} />,
     );
     rerender(<DynamicFormRenderer {...makeProps({ onChange, formulaInput: full })} />);
-    // 依赖齐 → 求值 70.5+5.2+12.1=87.8；auto-emit 上报的 result 必含该值
-    // （emitWith 捕获旧 formulaInput 时 result.total 缺失/滞后 → 本断言红）
-    const emitted = onChange.mock.calls
-      .map((c) => c[0] as { result?: string })
-      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
-      .filter((d) => typeof d.total === "number");
-    expect(emitted.at(-1)?.total, "联动上报带最新 formulaInput 求值产物").toBe(87.8);
+    // 依赖齐 → 服务回 87.8；auto-emit 上报的 result 必含该值（evalInput/emitWith
+    // 捕获旧 formulaInput 时请求键面不齐 → 服务回 errors → 本断言红）
+    await waitFor(
+      () => {
+        expect(emittedTotals(onChange).at(-1)?.total).toBe(87.8);
+      },
+      { timeout: 2000 },
+    );
   });
 
-  it("依赖缺失（partial）→ 零上报产物（禁兜 0，警告面由 REGISTRY 单测覆盖）", () => {
+  it("依赖缺失（partial）→ 零上报产物（禁兜 0；errors 警示面由 dom 用例②覆盖）", async () => {
+    fetchMock.mockImplementation((_u: unknown, init: RequestInit | undefined) => {
+      const total = ctxTotal(init);
+      return Promise.resolve(
+        jsonRes(total !== null ? okResult(total) : errResult("缺少 IP-0622")),
+      );
+    });
     const onChange = vi.fn();
-    render(<DynamicFormRenderer {...makeProps({ onChange, formulaInput: partial })} />);
-    const totals = onChange.mock.calls
-      .map((c) => c[0] as { result?: string })
-      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
-      .filter((d) => typeof d.total === "number");
-    expect(totals, "缺依赖不求值不上报").toEqual([]);
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ onChange, formulaInput: partial })} />,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("缺少 IP-0622");
+      },
+      { timeout: 2000 },
+    );
+    expect(emittedTotals(onChange), "缺依赖不求值不上报").toEqual([]);
   });
 });
 
 // 批F3 验收人裁（2026-11-22）：顶层 computed 与表内 computed 列同 field 时灰底盒
-// 纯重复（同一公式两处表达，且两条路径取整口径还不同：格 toFixed(decimals??1)
-// vs 盒 round2）→ 渲染层去重。outputs 派发不动（缺依赖警告/自动判定/auto-emit
-// 都吃 outputs，去重只压显示面）。
+// 纯重复 → 渲染层去重。outputs 派发不动（缺依赖警告/自动判定/auto-emit 都吃
+// outputs，去重只压显示面）。
 describe("灰底盒去重：顶层 computed 已是表内 computed 列", () => {
-  it("同 field → 「label：值」灰底行消失，onChange 求值上报不受影响", () => {
+  it("同 field → 「label：值」灰底行消失，onChange 求值上报不受影响", async () => {
+    fetchMock.mockResolvedValue(jsonRes(okResult(87.8)));
     const onChange = vi.fn();
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ onChange, formulaInput: full })} />,
+    );
+    await waitFor(
+      () => {
+        expect(emittedTotals(onChange).at(-1)?.total).toBe(87.8);
+      },
+      { timeout: 2000 },
     );
     expect(
       container.textContent,
       "灰底盒与表内列同 field → 不再重复显示 label：值",
     ).not.toContain("总量合成 (%)：");
-    // 去重只压显示面，派发面同屏断言（防「隐藏实现=删派发」假绿）
-    const emitted = onChange.mock.calls
-      .map((c) => c[0] as { result?: string })
-      .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
-      .filter((d) => typeof d.total === "number");
-    expect(emitted.at(-1)?.total, "auto-emit 上报带求值产物").toBe(87.8);
   });
 
-  it("异 field（顶层 computed 不在表内列）→ 灰底盒照常显示（回归锚）", () => {
+  it("异 field（顶层 computed 不在表内列）→ 灰底盒照常显示（回归锚）", async () => {
+    fetchMock.mockResolvedValue(jsonRes(okResult(87.8)));
     const config = {
       ...FORMULA_CARD,
       computed: [{ ...FORMULA_CARD.computed[0]!, field: "sum", label: "合计 (%)" }],
@@ -121,16 +185,20 @@ describe("灰底盒去重：顶层 computed 已是表内 computed 列", () => {
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ config, formulaInput: full })} />,
     );
-    expect(container.textContent, "无表内同名列 → 灰底盒保留").toContain(
-      "合计 (%)：87.8",
+    await waitFor(
+      () => {
+        expect(container.textContent, "无表内同名列 → 灰底盒保留").toContain(
+          "合计 (%)：87.8",
+        );
+      },
+      { timeout: 2000 },
     );
   });
 });
 
-// 终审 BLOCK 修（2026-11-22）：setStructuredCell 逐行重算 formula computed 列时
-// 传原始页面级 formulaInput（闭包旧 crossValues）→ 格写入慢一拍；回填 effect 有
-// arr[0]===0 护栏只填零格 → 首录能出值、改任一采集值后可见格永久滞旧（屏显≠落库）。
-// INPUT_CARD 三输入列 + formula computed 列，公式 V44 - V43 + m50。
+// 终审 BLOCK 修（2026-11-22）：采集改值后 formula 格不滞旧（屏显≠落库）。
+// R3 版：格值来自服务响应回填（serverOwnedRef）——录入 11/10/0.5 → 服务回 1.5；
+// 改 12 → 新响应 2.5，服务写过的格随新响应刷新（回填护栏不锁非零格）。
 const INPUT_CARD = {
   fields: [
     {
@@ -163,14 +231,23 @@ const INPUT_CARD = {
   ],
 };
 
-describe("采集改值后 formula 格不滞旧（终审阻断修）", () => {
-  it("首录 11/10/0.5 出 1.5 后改 12 → 格随新值 2.5（回填护栏不锁非零格）", () => {
+describe("采集改值后 formula 格不滞旧（终审阻断修·R3 服务回填版）", () => {
+  it("首录 11/10/0.5 服务回 1.5 后改 12 → 格随新响应 2.5（回填护栏不锁非零格）", async () => {
+    // mock 按请求 context 真算 V44-V43+m50——格值严格由服务响应驱动
+    fetchMock.mockImplementation((_u: unknown, init: RequestInit | undefined) => {
+      const body = JSON.parse(String(init?.body ?? "{}")) as {
+        contexts: Array<Record<string, number>>;
+      };
+      const ctx = body.contexts[0] ?? {};
+      const total = (ctx.V44 ?? 0) - (ctx.V43 ?? 0) + (ctx.m50 ?? 0);
+      return Promise.resolve(jsonRes(okResult(total)));
+    });
     const onChange = vi.fn();
     const fi = (v44: number): FormulaInput => ({
       formula: "V44 - V43 + m50",
       crossValues: { V44: v44, V43: 10, m50: 0.5 },
     });
-    const { container, rerender } = render(
+    const { container } = render(
       <DynamicFormRenderer
         {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(11) })}
       />,
@@ -182,22 +259,21 @@ describe("采集改值后 formula 格不滞旧（终审阻断修）", () => {
     set("空白滴定消耗体积 (mL)", "11");
     set("试样滴定消耗体积 (mL)", "10");
     set("试料质量 (g)", "0.5");
-    // 页面 roundtrip：formulaInput 带值回来 → 回填 effect 首次填零格 → 1.5
-    rerender(
-      <DynamicFormRenderer
-        {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(11) })}
-      />,
+    // 11-10+0.5=1.5（防抖末次请求 → 服务响应回填零格）
+    await waitFor(
+      () => {
+        expect(container.textContent, "首录出值 11-10+0.5=1.5").toContain("1.5");
+      },
+      { timeout: 2000 },
     );
-    expect(container.textContent, "首录出值 11-10+0.5=1.5").toContain("1.5");
-    // 改采集值 11→12（页面同步 roundtrip formulaInput V44:12）
+    // 改采集值 11→12（页面同步 roundtrip formulaInput V44:12）→ 新请求 → 新响应回填
     set("空白滴定消耗体积 (mL)", "12");
-    rerender(
-      <DynamicFormRenderer
-        {...makeProps({ config: INPUT_CARD, onChange, formulaInput: fi(12) })}
-      />,
+    await waitFor(
+      () => {
+        expect(container.textContent, "改值后格随新值 2.5").toContain("2.5");
+      },
+      { timeout: 2000 },
     );
-    // 12-10+0.5=2.5；滞旧则格仍 1.5（旧 crossValues 慢一拍 + 回填护栏不覆盖非零格）
-    expect(container.textContent, "改值后格随新值 2.5").toContain("2.5");
     expect(container.textContent, "滞旧值 1.5 不得残留").not.toContain("1.5");
   });
 });

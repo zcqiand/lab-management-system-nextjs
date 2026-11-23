@@ -2,6 +2,10 @@
 // 渲染层零业务计算：schema.computed 按 variant ?? algorithm 派发到 models/algorithms.ts
 // 算法注册表；无 schema（config 缺失/解析失败）回退通用四格采集卡（算法域 requirement.ts
 // 出技术要求文本，契约不再收 requirementCode）。
+// R3（2026-11-23 人裁「都转给 rules」）：formula / auto_calc_ratio / yield_ratio /
+// super_ratio 计算面改由 useCalcEvaluate（POST /api/calc/evaluate → rules）驱动，
+// 本地注册表同键算法仅保留给纯 node 测试路径；formulaInput 缺位（无 calc 行）
+// 时回退本地算法（数据面降级，不静默）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TestRecord } from "@/api/endpoints/model";
 import type {
@@ -24,6 +28,8 @@ import {
 } from "./models/algorithms";
 import { requirementLabel, requirementOptionLabel } from "./models/requirement";
 import { mergeFormulaCrossValues } from "./models/formula-sources";
+import { pickTechReqRef } from "./models/calc-request";
+import { useCalcEvaluate } from "./useCalcEvaluate";
 import { sieveColumns } from "./models/gradation";
 
 /** 只读灰化样式（与退役卡一致：read-only/disabled 双形态）。 */
@@ -233,6 +239,7 @@ function SchemaForm({
               >)
             : ({} as Record<string, number[]>);
         for (const c of f.columns.filter((x) => x.mode === "computed")) {
+          if (isServerDriven(c)) continue; // R3：服务驱动列由响应回填
           const arr = Array.isArray(cur[c.field])
             ? [...cur[c.field]!]
             : Array<number>(rows).fill(0);
@@ -276,69 +283,6 @@ function SchemaForm({
     });
   }, [crossRecord, formulaInput, schema]);
 
-  // formula 合成卡（挂账 58）：跨参数 formulaInput 到位且求值成功即预填合成列——
-  // 合成格只读（人裁 ③），只回填 0 值格不覆盖存档值；依赖缺失时求值产物空，
-  // 合成格保持 0/空（原因经 outputs.warning 显示，禁兜 0）。
-  useEffect(() => {
-    if (!formulaInput) return;
-    setValues((prev) => {
-      let changed = false;
-      const next = { ...prev };
-      for (const f of schema.fields) {
-        if (f.type !== "table" || !Array.isArray(f.columns)) continue;
-        const fCols = f.columns.filter(
-          (c) =>
-            typeof c === "object" && c.mode === "computed" && c.algorithm === "formula",
-        );
-        if (fCols.length === 0) continue;
-        const rows = f.rows ?? 1;
-        const cur =
-          typeof prev[f.field] === "object" && prev[f.field] !== null
-            ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
-                string,
-                number[]
-              >)
-            : ({} as Record<string, number[]>);
-        for (const c of fCols) {
-          const arr = Array.isArray(cur[c.field])
-            ? [...cur[c.field]!]
-            : Array<number>(rows).fill(0);
-          const out = runAlgorithm(
-            {
-              field: c.field,
-              algorithm: "formula",
-              variant: undefined,
-              from: [],
-              label: c.label,
-            },
-            {
-              values: {},
-              params: {},
-              techReq: undefined,
-              techReqId: "",
-              techReqLabel: "",
-              crossRecord: undefined,
-              formulaInput,
-            },
-          );
-          const v = out.data[c.field];
-          if (
-            typeof v === "number" &&
-            Number.isFinite(v) &&
-            arr[0] === 0 &&
-            arr[0] !== v
-          ) {
-            arr[0] = v;
-            changed = true;
-          }
-          cur[c.field] = arr;
-        }
-        next[f.field] = cur;
-      }
-      return changed ? next : prev;
-    });
-  }, [formulaInput, schema]);
-
   // 批F3 双源合并（击键面）：卡输入列取本地 values（消「onChange 回传 ext 再触发
   // 页面重算」的一拍滞后），页面 crossValues（跨参数记录兜底）保持原位。
   const liveFormulaInput = useMemo(() => {
@@ -354,21 +298,150 @@ function SchemaForm({
     };
   }, [formulaInput, schema, values]);
 
-  // 算法派发（渲染层唯一计算入口）
+  // R3 服务端求值（2026-11-23 人裁）：formula/比值列由 rules evaluate 驱动。
+  // techReq 镜像 rules I02 选取（verified 优先 + sortOrder 升序首行，spec 人裁 ⑥）
+  // ——预览与记录复现同参照，verdict 才一致；不随卡内下拉选择漂移。
+  const evalInput = useMemo(() => {
+    if (!formulaInput) return undefined;
+    return {
+      formula: formulaInput.formula,
+      cardConfig: schema,
+      crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
+      crossRecord,
+      techReq: pickTechReqRef(reqOptions),
+    };
+  }, [formulaInput, liveFormulaInput, schema, crossRecord, reqOptions]);
+  const calcResult = useCalcEvaluate(evalInput);
+
+  // 服务驱动列集合：formula + 比值三键（variant ?? algorithm 口径）。formulaInput
+  // 缺位（无 calc 行）不驱动——回退本地算法，数据面降级可见（禁静默）。
+  const isServerDriven = useCallback(
+    (c: { algorithm?: string; variant?: string }) =>
+      formulaInput !== undefined &&
+      ["formula", "auto_calc_ratio", "yield_ratio", "super_ratio"].includes(
+        c.variant ?? c.algorithm ?? "",
+      ),
+    [formulaInput],
+  );
+
+  // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
+  // 比值列 data[c.field]=strengths（逐行回显）+ mean/jz（模板两口径，存储形状与
+  // 本地算法产物对齐）。errors/不可达 → "—" + 警示（禁兜 0，缺失语义可诊断）。
+  const serverOutput = useCallback(
+    (c: SchemaComputed): AlgorithmOutput => {
+      const isFormulaCol = (c.variant ?? c.algorithm) === "formula";
+      if (!calcResult.data) {
+        return {
+          data: {},
+          display: "—",
+          ...(calcResult.error ? { warning: calcResult.error } : {}),
+        };
+      }
+      const { strengths, mean, errors, verdict } = calcResult.data;
+      if (errors.length > 0 || mean === null) {
+        const msg = errors[0]?.message ?? "求值失败";
+        const warning =
+          errors[0]?.code === "CONTEXT_KEY_MISSING" ? `待依赖参数录入：${msg}` : msg;
+        return { data: {}, display: "—", warning };
+      }
+      const verdictOut = verdict === "合格" || verdict === "不合格" ? verdict : undefined;
+      if (isFormulaCol) {
+        return {
+          data: { total: mean },
+          display: String(mean),
+          ...(verdictOut ? { verdict: verdictOut } : {}),
+        };
+      }
+      return {
+        data: {
+          [c.field]: strengths.map((v) => (typeof v === "number" ? v : 0)),
+          ...(mean !== null ? { mean, jz: mean } : {}),
+        },
+        display: String(mean),
+        ...(verdictOut ? { verdict: verdictOut } : {}),
+      };
+    },
+    [calcResult],
+  );
+
+  // R3 服务端求值回填（挂账 58 预填语义升级）：响应到位即回填 formula/比值格——
+  // 零格直接填（存档非零格不覆盖，人裁 ③）；服务写过的格随新响应刷新（不滞旧，
+  // 终审 BLOCK 语义保持）；错误 → 服务写过的格归零 + warning（禁兜 0 语义：
+  // 失败面可诊断，存档值不经本 effect 触碰）。
+  const serverOwnedRef = useRef(new Set<string>());
+  useEffect(() => {
+    if (!formulaInput) return;
+    setValues((prev) => {
+      let changed = false;
+      const next = { ...prev };
+      for (const f of schema.fields) {
+        if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+        const rows = f.rows ?? 1;
+        const cur =
+          typeof prev[f.field] === "object" && prev[f.field] !== null
+            ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
+                string,
+                number[]
+              >)
+            : ({} as Record<string, number[]>);
+        for (const c of f.columns.filter((x) => x.mode === "computed")) {
+          if (!isServerDriven(c)) continue;
+          const owned = serverOwnedRef.current.has(`${f.field}|${c.field}`);
+          const arr = Array.isArray(cur[c.field])
+            ? [...cur[c.field]!]
+            : Array<number>(rows).fill(0);
+          const isFormulaCol = (c.variant ?? c.algorithm) === "formula";
+          // undefined=求值中不动格；null=失败（owned 格归零）；数组=回填源
+          const list = calcResult.error
+            ? null
+            : calcResult.data
+              ? isFormulaCol
+                ? [calcResult.data.mean]
+                : calcResult.data.strengths
+              : undefined;
+          if (list === undefined) {
+            cur[c.field] = arr;
+            continue;
+          }
+          for (let i = 0; i < rows; i++) {
+            const v =
+              list === null || typeof list[i] !== "number" ? 0 : (list[i] as number);
+            if (arr[i] === 0 && arr[i] !== v) {
+              arr[i] = v;
+              changed = true;
+            } else if (owned && arr[i] !== v) {
+              arr[i] = v;
+              changed = true;
+            }
+          }
+          if (changed && list !== null) {
+            serverOwnedRef.current.add(`${f.field}|${c.field}`);
+          }
+          cur[c.field] = arr;
+        }
+        next[f.field] = cur;
+      }
+      return changed ? next : prev;
+    });
+  }, [calcResult.data, calcResult.error, schema, formulaInput, isServerDriven]);
+
+  // 算法派发（渲染层唯一计算入口；R3：服务驱动列走 rules 响应映射）
   const outputs = useMemo(
     () =>
       schema.computed.map((c) =>
-        runAlgorithm(c, {
-          values: hoistTableBags(values, schema.fields),
-          params: schema.params,
-          techReq: selReq,
-          techReqId: selReq?.id ?? "",
-          techReqLabel: selReq ? requirementLabel(selReq) : "",
-          crossRecord,
-          formulaInput: liveFormulaInput,
-        } satisfies AlgorithmContext),
+        isServerDriven(c)
+          ? serverOutput(c)
+          : runAlgorithm(c, {
+              values: hoistTableBags(values, schema.fields),
+              params: schema.params,
+              techReq: selReq,
+              techReqId: selReq?.id ?? "",
+              techReqLabel: selReq ? requirementLabel(selReq) : "",
+              crossRecord,
+              formulaInput: liveFormulaInput,
+            } satisfies AlgorithmContext),
       ),
-    [schema, values, selReq, crossRecord, liveFormulaInput],
+    [schema, values, selReq, crossRecord, liveFormulaInput, isServerDriven, serverOutput],
   );
 
   const autoVerdict = outputs.find(
@@ -402,15 +475,17 @@ function SchemaForm({
           }
         : formulaInput;
       const nextOutputs = schema.computed.map((c) =>
-        runAlgorithm(c, {
-          values: hoistTableBags(nextValues, schema.fields),
-          params: schema.params,
-          techReq: selReq,
-          techReqId: selReq?.id ?? "",
-          techReqLabel: selReq ? requirementLabel(selReq) : "",
-          crossRecord,
-          formulaInput: nextFormulaInput,
-        } satisfies AlgorithmContext),
+        isServerDriven(c)
+          ? serverOutput(c)
+          : runAlgorithm(c, {
+              values: hoistTableBags(nextValues, schema.fields),
+              params: schema.params,
+              techReq: selReq,
+              techReqId: selReq?.id ?? "",
+              techReqLabel: selReq ? requirementLabel(selReq) : "",
+              crossRecord,
+              formulaInput: nextFormulaInput,
+            } satisfies AlgorithmContext),
       );
       const nextData: Record<string, unknown> = { ...nextValues };
       for (const o of nextOutputs) Object.assign(nextData, o.data);
@@ -426,7 +501,16 @@ function SchemaForm({
         ...extra,
       });
     },
-    [schema, selReq, crossRecord, formulaInput, readOnly, onChange],
+    [
+      schema,
+      selReq,
+      crossRecord,
+      formulaInput,
+      readOnly,
+      onChange,
+      isServerDriven,
+      serverOutput,
+    ],
   );
 
   const updateValue = (field: string, v: unknown) => {
@@ -743,6 +827,7 @@ function SchemaForm({
             // computed 列逐行重算：把该行各 input/readonly 列值喂给算法注册表（单元素序列）
             for (const cc of sCols) {
               if (cc.mode !== "computed") continue;
+              if (isServerDriven(cc)) continue; // R3：服务驱动列由响应回填
               const rowVals: Record<string, unknown> = {};
               for (const ic of sCols) {
                 if (ic.mode === "input" || ic.mode === "readonly")
