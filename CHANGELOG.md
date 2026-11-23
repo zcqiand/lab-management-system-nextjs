@@ -4,6 +4,34 @@
 
 ## [Unreleased]
 
+- fix(inspection-capability): **standards/parameters 两页客户端适配——rules 直连第四消费端收口（终审修复波修2，2026-11-24）**——
+  终审（`.superpowers/sdd/2026-11-23-rules-domain-direct-connection/final-review.md`
+  Critical 2）发现迁移集审计漏了第四消费端：InspectionCapabilityPage 的
+  standards/parameters 两页经 legacy apiClient 消费 `/api/inspection/standards|
+  parameters`（T6 后直连 rules），而 rules 实现无 junction 反查过滤/无聚合列/
+  不切片——四症状：筛选静默失效、翻页重复行、聚合列恒 '-'、标准下拉过滤失效。
+  修复走 controller 裁定路径 (b) 客户端适配（spec §6 人批①同款模式；路径 (a)
+  rules 补 junction 反查涉 shared 契约 ADR-0029 人批，禁做、parked 另批）：
+  全量拉取（page:1+BIG_PAGE）+ 借留驻 links 端点（specialty-object /
+  object-standard / object-parameter 落 5201；standard-parameter 随前缀表直连
+  rules）客户端过滤（专项两跳/项目·标准一跳值反查）+ 客户端切片（跨页不相交）
+  + 聚合列客户端拼装（link 行序去重 + name 缺失回落 code + 全角逗号 join，老
+  wrapDict fillAggregates 语义逐字对齐）；parameters 页标准下拉改 object-standard
+  links 一跳反查客户端收窄。specialties/objects 两页（留驻 5201）行为不变。
+  翻页零请求（page 出 effect 依赖）；筛选/搜索仍 refetch（links/名称映射同刷）。
+  测试：新 `inspectionRulesDictClientAdapt.dom.test.tsx` 5 it（mock 按 rules 语义
+  忽略切片与 junction 参数、links 可辨集合）先红后绿；旧两 cascade it 适配
+  （请求带 junction 参数断言 → 「请求不带参数 + fixture 行为收窄」双锚，fixture
+  链 SP01→OBJ-SP01-P1→GB 175-2023 = 16 标准/17 参数）。全套 1188 passed。
+  兄弟仓同步：contract-test 迁移域 target 剔 nextjs（见其 CHANGELOG 终审修3 条）；
+  rules 仓 deploy 脚本补 LAB_JWT_SECRET 双源检查注记（终审修4）。
+- fix(deploy): **发版前置检查：nextjs lab.env 与 rules env-file 的 LAB_JWT_SECRET 须同值（终审修复波修4，2026-11-24）**——
+  双源自举不同源：nextjs deploy 脚本缺键时地自生成 `openssl rand -hex 32` 永不
+  覆盖；rules env-file 的值来自 GitHub secret `LAB_JWT_SECRET` 转发 fail-fast。
+  不等 = 双仓发版后 prod 所有 rules 域请求 401（nextjs 签发的 token rules 验
+  不过）。发 nextjs prod 前必须在 VPS 比对两 env-file 同值；真源=GitHub secret
+  `LAB_JWT_SECRET`，口径细则见 rules 仓 `deploy/lab-management-system-rules.sh`
+  LAB_JWT_SECRET fail-fast 段注记。
 - chore(arch): **rules 域直连架构总条（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Tasks 1-7 收口汇总，2026-11-24）**——
   rules 域 8 组端点自本批起浏览器直连 rules 5214，nextjs 侧路由物理删除（T6，
   30 route.ts，见下方 feat! 条）：①calculation-methods ②technical-requirements

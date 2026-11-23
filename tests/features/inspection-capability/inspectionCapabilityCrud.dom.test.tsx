@@ -210,10 +210,13 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
 
   fnTest(
     ["M06.F04.I01"],
-    "检测标准页级联下拉：选专项后请求带 inspectionSpecialtyCode",
+    "检测标准页级联筛选：junction 反查转客户端 links（请求不带过滤参数）",
     async () => {
-      // standards 主表行没有 inspectionSpecialtyCode 列——REF 语义经 junction 过滤。
-      // 本仓 msw seeds 的 standards 无该列，这里断言请求参数发出（getSpy）即可。
+      // 终审修2：standards 直连 rules（无 junction 反查过滤），筛选转客户端
+      // （全量拉取 + 留驻 links 端点集合反查）。断言两面：①standards 请求
+      // 不再带 inspectionSpecialtyCode/inspectionObjectCode（rules 忽略之，
+      // 带了也不生效——静默失效症状的机制锚）；②筛选行为真收窄（fixture：
+      // OBJ-SP01-P1 挂链 16 条标准，含 GB 175-2023）。
       const getSpy = vi.spyOn(apiClient, "get");
       renderPage("standards");
       await flush();
@@ -221,20 +224,35 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
       const spSelect = screen.getByLabelText("检测专项筛选");
       await user.selectOptions(spSelect, "SP01");
       await flush();
-      const hit = getSpy.mock.calls.find(
+      await user.selectOptions(
+        await screen.findByLabelText("检测项目筛选"),
+        "OBJ-SP01-P1",
+      );
+      await waitFor(() => {
+        expect(screen.getByText("共 16 条")).toBeTruthy();
+      });
+      expect(
+        screen.getByRole("button", { name: "编辑 GB 175-2023" }),
+      ).toBeTruthy();
+      const junctionParamCalls = getSpy.mock.calls.filter(
         ([path, cfg]) =>
           path === API_ROUTES["/inspection-standards"] &&
-          (cfg as unknown as { params?: { inspectionSpecialtyCode?: string } })?.params
-            ?.inspectionSpecialtyCode === "SP01",
+          (cfg as unknown as { params?: Record<string, string> })?.params &&
+          ["inspectionSpecialtyCode", "inspectionObjectCode"].some(
+            (k) =>
+              (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
+          ),
       );
-      expect(hit).toBeTruthy();
+      expect(junctionParamCalls).toEqual([]);
     },
   );
 
   fnTest(
     ["M06.F03.I01"],
-    "检测参数页三级级联：选专项→项目→标准后请求带全部参数",
+    "检测参数页三级级联：junction 反查转客户端 links 后列表收窄",
     async () => {
+      // 终审修2 同款：parameters 直连 rules 无 junction 反查。fixture 链
+      // SP01→OBJ-SP01-P1→GB 175-2023 三级交集 = 17 条（含 IP-0001 凝结时间）。
       const getSpy = vi.spyOn(apiClient, "get");
       renderPage("parameters");
       await flush();
@@ -250,18 +268,20 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
         await screen.findByLabelText("检测标准筛选"),
         "GB 175-2023",
       );
-      await flush();
-      const hit = getSpy.mock.calls.find(
+      await waitFor(() => {
+        expect(screen.getByText("共 17 条")).toBeTruthy();
+      });
+      expect(screen.getByRole("button", { name: "编辑 IP-0001" })).toBeTruthy();
+      const junctionParamCalls = getSpy.mock.calls.filter(
         ([path, cfg]) =>
           path === API_ROUTES["/inspection-parameters"] &&
-          (cfg as unknown as { params?: Record<string, string> })?.params
-            ?.inspectionSpecialtyCode === "SP01" &&
-          (cfg as unknown as { params?: Record<string, string> })?.params
-            ?.inspectionObjectCode === "OBJ-SP01-P1" &&
-          (cfg as unknown as { params?: Record<string, string> })?.params
-            ?.inspectionStandardCode === "GB 175-2023",
+          (cfg as unknown as { params?: Record<string, string> })?.params &&
+          ["inspectionSpecialtyCode", "inspectionObjectCode", "inspectionStandardCode"].some(
+            (k) =>
+              (cfg as unknown as { params?: Record<string, string> })?.params?.[k],
+          ),
       );
-      expect(hit).toBeTruthy();
+      expect(junctionParamCalls).toEqual([]);
     },
   );
 
