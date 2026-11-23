@@ -9,6 +9,23 @@
 
 import axios, { type AxiosError } from "axios";
 import { getApiBaseUrl } from "./backend-config";
+import { resolveRulesDispatch, resolveRequestUrl } from "./rules-dispatch";
+
+/**
+ * rules 域直连（spec 2026-11-23 Task 4）：axios 请求命中 rules 域前缀时把
+ * baseURL 覆写为 rules base（url 保持相对 path 交 axios 拼接）。"" 同源语义下
+ * 覆写为 ""，与现行同源行为等价；未命中维持现行 baseURL 逻辑。
+ * 返回是否命中——命中必须短路后续兜底（"" 是 falsy，不短路会被运行时切换
+ * 的后端 base 二次覆写）。
+ */
+function applyRulesDispatchBaseURL(config: { url?: string; baseURL?: string }): boolean {
+  const rulesBase = resolveRulesDispatch(config.url ?? "");
+  if (rulesBase !== null) {
+    config.baseURL = rulesBase;
+    return true;
+  }
+  return false;
+}
 
 export class ApiError extends Error {
   status: number;
@@ -49,7 +66,9 @@ export function installHttpClient(getToken: () => string | null): void {
     axios.interceptors.request.eject(interceptorId);
   }
   interceptorId = axios.interceptors.request.use((config) => {
-    if (!config.baseURL) {
+    // rules 域直连（spec 2026-11-23 Task 4）：命中前缀覆写 baseURL，其余走现行逻辑
+    const rulesHit = applyRulesDispatchBaseURL(config);
+    if (!rulesHit && !config.baseURL) {
       config.baseURL = getApiBaseUrl();
     }
     // 跨源后端（aspnetcore/springboot）的 SSO state cookie 依赖 withCredentials：
@@ -82,7 +101,8 @@ export async function apiRequest<T>(
   };
   if (token) headers["Authorization"] = `Bearer ${token}`;
 
-  const res = await fetch(`${getApiBaseUrl()}${path}`, {
+  // rules 域直连（spec 2026-11-23 Task 4）：URL 终态统一经 rules-dispatch 分流
+  const res = await fetch(resolveRequestUrl(path), {
     method: options.method ?? "GET",
     headers,
     body: options.body !== undefined ? JSON.stringify(options.body) : undefined,

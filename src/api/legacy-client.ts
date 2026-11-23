@@ -4,6 +4,7 @@
 import axios, { AxiosError, type AxiosInstance } from "axios";
 import { getApiBaseUrl, getToken, TOKEN_STORAGE_KEY } from "./backend-config";
 import { env } from "./env";
+import { resolveRulesDispatch } from "./rules-dispatch";
 
 // token SSOT = localStorage lab.token（backend-config.getToken()）。
 // 2026-11-09 事故修复：原模块作用域 currentToken 只在登录瞬间被 setToken，
@@ -39,7 +40,16 @@ export const identityClient: AxiosInstance = axios.create({
 //   登录/登出/切后端清 key 后下一请求即生效）
 //   响应拦截器：401 调 unauthorizedHandler（路由守卫跳 /login）
 apiClient.interceptors.request.use((config) => {
-  if (!config.baseURL) config.baseURL = getApiBaseUrl() || "";
+  // rules 域直连（spec 2026-11-23 Task 4）：命中前缀覆写 baseURL 为 rules base
+  // （url 保持相对 path 交 axios 拼）；"" 同源语义覆写为 ""，与现行等价。
+  // identityClient 不接分流——auth 面留 nextjs。命中须短路后续兜底（"" 是
+  // falsy，不短路会被现行 base 二次覆写）。
+  const rulesBase = resolveRulesDispatch(config.url ?? "");
+  if (rulesBase !== null) {
+    config.baseURL = rulesBase;
+  } else if (!config.baseURL) {
+    config.baseURL = getApiBaseUrl() || "";
+  }
   const token = getToken();
   if (token) config.headers.set("Authorization", `Bearer ${token}`);
   return config;

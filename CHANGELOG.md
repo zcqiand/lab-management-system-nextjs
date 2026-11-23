@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+- feat(api): **三 transport 链 rules 域直连接线（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 4，2026-11-23）**——
+  rules 域 8 组端点浏览器直连 rules 5214，三处接线消费 Task 3 判定模块，业务组件零改动：
+  ①`apiRequest`（裸 fetch）URL 组装改 `resolveRequestUrl`（getToken/Bearer 逻辑不动）；
+  ②`installHttpClient` axios 拦截器命中前缀覆写 `config.baseURL` 为 rules base（url 保留
+  相对 path 交 axios 拼），命中须短路现行兜底（"" 同源是 falsy，不短路会被运行时切换
+  的后端 base 二次覆写）；③`apiClient` 请求拦截器同款覆写；`identityClient` 不接分流
+  （auth 面留 nextjs）。红测先行 3 it RED→GREEN（apiRequest 绝对/未命中/"" 同源三态 +
+  axios 拦截器命中/未命中 + apiClient 命中/未命中/"" 同源 + identityClient 撞前缀不覆写，
+  共 11 it）。审计：`apiRequest<` 调用方两处（useCalcEvaluate `/api/calc/evaluate`、
+  CalcReproductionCard `/api/calc/records/:id`）均传 `getToken()` 合规。测试坑在册：
+  axios 是外置单例 `vi.resetModules()` 不重置——同文件更早测试经静态 import 装上的
+  拦截器闭包持文件加载期 env 快照，axios 拦截器 LIFO 后跑会覆写新拦截器的结果
+  （gate 注入 NEXT_PUBLIC_*="" 时显形，直跑 setup.ts seed 恰好同值偶然全绿），
+  测试内先 `interceptors.request.clear()` 清场再装。全套 1193 passed、全门绿 L0-L5。
+  兄弟仓同步清单：无（消费侧纯前端接线，shared/rules 契约零改动）。
 - feat(api): **rules 域直连 env 键 + 前缀判定模块（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 3，2026-11-23）**——
   新键 `NEXT_PUBLIC_LAB_RULES_API_URL`（env.ts 字面量访问 + undefined throw + "" 显式同源，
   照 NEXT_PUBLIC_API_BASE_URL 形状）+ `src/api/rules-dispatch.ts`（`RULES_DOMAIN_PREFIXES`
