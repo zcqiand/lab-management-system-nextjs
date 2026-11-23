@@ -204,6 +204,8 @@ if [ -f "$BASE/lab.env" ]; then
   append_if_missing WEAVIATE_COLLECTION 'StandardClauseV1'
   # rules 服务（R3 calc 代理，spec 2026-11-23 G7；prod 走家族域 lab-rules.xiangru.uk）
   append_if_missing LAB_RULES_API_URL 'https://lab-rules.xiangru.uk'
+  # rules 域直连（spec 2026-11-23 Task 3）：NEXT_PUBLIC_* build-time env 浏览器 bundle 烘焙用
+  append_if_missing NEXT_PUBLIC_LAB_RULES_API_URL 'https://lab-rules.xiangru.uk'
   # 2026-09-13 saas pivot: client_id = oauth_client.client_id 字符串 code（行 UUID 必 404）
   # 2026-09-25 线上 400 事故根因：saas-shared seeds/oauth_client.json 已收敛 clientId="lab-management"，
   # 但 VPS 旧 lab.env 里 SAAS_OAUTH_CLIENT_ID 仍是 UUID 字面（lib/auth/route.ts 走 requireEnv

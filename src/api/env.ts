@@ -32,11 +32,23 @@ if (NEXT_PUBLIC_API_BASE_URL_RAW === undefined) {
   );
 }
 
+// rules 域直连 base（spec 2026-11-23 rules 域直连改造）：浏览器直连 rules 5214，
+// 同源语义与 NEXT_PUBLIC_API_BASE_URL 同款——字面量访问 + undefined throw +
+// "" 显式同源（rules-dispatch.ts 消费）。
+const NEXT_PUBLIC_LAB_RULES_API_URL_RAW = process.env.NEXT_PUBLIC_LAB_RULES_API_URL;
+if (NEXT_PUBLIC_LAB_RULES_API_URL_RAW === undefined) {
+  throw new Error(
+    "NEXT_PUBLIC_LAB_RULES_API_URL env is required (ADR-0019 禁字面默认值). " +
+      "Set via .env.local (dev) or Dockerfile ENV (prod).",
+  );
+}
+
 export const env = {
   IDENTITY_BASE_URL: process.env.NEXT_PUBLIC_IDENTITY_BASE_URL || "/api",
   APP_ID: process.env.NEXT_PUBLIC_APP_ID || "lab-management",
   SSO_AUTHORIZE_URL: process.env.NEXT_PUBLIC_SSO_AUTHORIZE_URL || "/sso/authorize",
   OAUTH_SCOPES: process.env.NEXT_PUBLIC_OAUTH_SCOPES || "",
   NEXT_PUBLIC_API_BASE_URL: NEXT_PUBLIC_API_BASE_URL_RAW,
+  NEXT_PUBLIC_LAB_RULES_API_URL: NEXT_PUBLIC_LAB_RULES_API_URL_RAW,
   NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE || "nextjs-self",
 } as const;

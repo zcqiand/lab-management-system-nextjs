@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- feat(api): **rules 域直连 env 键 + 前缀判定模块（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 3，2026-11-23）**——
+  新键 `NEXT_PUBLIC_LAB_RULES_API_URL`（env.ts 字面量访问 + undefined throw + "" 显式同源，
+  照 NEXT_PUBLIC_API_BASE_URL 形状）+ `src/api/rules-dispatch.ts`（`RULES_DOMAIN_PREFIXES`
+  十条具体前缀禁 /api/inspection 整段 + `resolveRulesDispatch`/`resolveRequestUrl`
+  未命中复用 `getApiBaseUrl`，供 Task 4 三 transport 接线消费）。红测先行 8 it
+  RED→GREEN（三 env 态驱动：undefined throw / "" 同源 / 绝对 URL；十条前缀含子路径
+  命中 + objects/specialties/object-standard/samples/auth/me 负例 + 相邻路由不粘连误命中）。
+  env 契约四处同批（.env.example + deploy 脚本 append_if_missing——deploy-env-parity
+  锁死三方 key 集合，brief 未列但缺则 L4 假红；.env.test/.env.local/.env.production
+  为 gitignored 本地件随批更新）+ tests/setup.ts seed。全套门绿 L0-L5。
 - fix(data-entry): **三修复批（2026-11-23 用户报障「氯离子卡下拉重复/只有一个 ≤/显示与配置不符」）**——
   ①req_select 候选跨标准时 option 文本拼标准号注记（`requirementOptionLabel(r, withStd)`，
   renderer 判 `reqMultiStd` 集合级歧义才启用，单标准卡零视觉变化）——氯离子 IP-0004
