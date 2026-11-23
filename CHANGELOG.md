@@ -12,7 +12,7 @@
   的后端 base 二次覆写）；③`apiClient` 请求拦截器同款覆写；`identityClient` 不接分流
   （auth 面留 nextjs）。红测先行 3 it RED→GREEN（apiRequest 绝对/未命中/"" 同源三态 +
   axios 拦截器命中/未命中 + apiClient 命中/未命中/"" 同源 + identityClient 撞前缀不覆写，
-  共 11 it）。审计：`apiRequest<` 调用方两处（useCalcEvaluate `/api/calc/evaluate`、
+  共 9 it（两文件含既有共 11））。审计：`apiRequest<` 调用方两处（useCalcEvaluate `/api/calc/evaluate`、
   CalcReproductionCard `/api/calc/records/:id`）均传 `getToken()` 合规。测试坑在册：
   axios 是外置单例 `vi.resetModules()` 不重置——同文件更早测试经静态 import 装上的
   拦截器闭包持文件加载期 env 快照，axios 拦截器 LIFO 后跑会覆写新拦截器的结果

@@ -88,13 +88,16 @@ export function ReportNameList() {
   // 界面预览（2026-11-17：样品界面 + 参数界面两段堆叠，M06.F09.I02）
   const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
 
+  // rules 契约不切片（page/pageSize 仅回显、items 全量，家族语义「lab 不切片」）：
+  // 取数一次拉全量（page:1+BIG_PAGE），翻页在客户端切片渲染，total=items.length。
   const load = () => {
     setLoading(true);
     setLoadError(null);
-    reportNamesListReportNames({ page, pageSize: PAGE_SIZE })
+    reportNamesListReportNames({ page: 1, pageSize: BIG_PAGE })
       .then((res) => {
-        setRows(Array.isArray(res?.items) ? res.items : []);
-        setTotal(typeof res?.total === "number" ? res.total : 0);
+        const items = Array.isArray(res?.items) ? res.items : [];
+        setRows(items);
+        setTotal(items.length);
       })
       .catch((err: unknown) => {
         // REQ-2026-040 §2 裁定 3：错误时显示既有错误条，不得停在永久加载
@@ -107,7 +110,7 @@ export function ReportNameList() {
       })
       .finally(() => setLoading(false));
   };
-  useEffect(load, [page]);
+  useEffect(load, []);
 
   const loadAssociations = () => {
     Promise.all([
@@ -215,6 +218,8 @@ export function ReportNameList() {
   };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+  // 客户端切片：rows=全量，当前页条带在渲染层切（rules 不切片语义适配）
+  const pageRows = rows.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
   const canAssociate = !!savedCode;
 
   const closeForm = () => {
@@ -260,14 +265,14 @@ export function ReportNameList() {
                 </tr>
               </thead>
               <tbody>
-                {rows.length === 0 && (
+                {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
                       暂无数据
                     </td>
                   </tr>
                 )}
-                {rows.map((r) => {
+                {pageRows.map((r) => {
                   const stds = stdByRn[r.code] ?? [];
                   const params = (paramByRn[r.code] ?? []).map(
                     (c) => paramNameByCode[c] ?? c,

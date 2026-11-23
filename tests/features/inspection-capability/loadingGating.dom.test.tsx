@@ -451,7 +451,9 @@ const rnRow = (code: string, name: string) => ({
   sortOrder: 1,
 });
 
-/** 列表族三态 handler：hold=无限悬挂；error=500；ok=按 page 参数给行（total 51 制造两页）。 */
+/** 列表族三态 handler：hold=无限悬挂；error=500；ok=按 page 参数给行。
+ * 注：Task 5（rules 直连分页适配）后组件取数恒 page:1+BIG_PAGE 拉全量、
+ * 翻页改客户端切片不再发请求——refetch 触发面只剩保存/删除，见下方用例。 */
 function pagedModeHandler(
   url: string,
   mode: { value: FetchMode },
@@ -487,6 +489,7 @@ describe("ParamInterfaceList 列表加载态（REQ-2026-040 T2）", () => {
       pagedModeHandler("*/api/param-interfaces", mode, (page) =>
         page === 1 ? [piRow("PI-A", "界面甲")] : [piRow("PI-B", "界面乙")],
       ),
+      http.delete("*/api/param-interfaces/:code", () => HttpResponse.json({})),
     );
   });
 
@@ -495,26 +498,25 @@ describe("ParamInterfaceList 列表加载态（REQ-2026-040 T2）", () => {
     server.resetHandlers();
   });
 
-  it("翻页 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
+  it("删除 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
     render(<ParamInterfaceList />);
     await screen.findByRole("button", { name: "编辑 PI-A" });
 
-    // 挂 pending 后翻页：数据区必须翻到加载态，旧行不可见（B6 保旧行为已翻转）
+    // 挂 pending 后删除行触发 refetch（翻页已改客户端切片不发请求）：数据区必须翻到
+    // 加载态，旧行不可见（B6 保旧行为已翻转；触发面改动见 Task 5 分页适配）
     mode.value = "hold";
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "下一页" }));
+    await user.click(screen.getByRole("button", { name: "删除 PI-A" }));
     await waitFor(() => {
       expect(screen.getByTestId("page-loading")).toBeInTheDocument();
     });
     expect(screen.queryByRole("button", { name: "编辑 PI-A" })).toBeNull();
 
-    // 放行 + 重挂载：数据到才渲染（第 2 页行可见、加载态消失）
+    // 放行 + 重挂载：数据到才渲染（行可见、加载态消失）
     mode.value = "ok";
     cleanup();
     render(<ParamInterfaceList />);
     await screen.findByRole("button", { name: "编辑 PI-A" });
-    await user.click(screen.getByRole("button", { name: "下一页" }));
-    expect(await screen.findByRole("button", { name: "编辑 PI-B" })).toBeTruthy();
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
   });
 
@@ -542,6 +544,7 @@ describe("ReportNameList 列表加载态（REQ-2026-040 T2）", () => {
       pagedModeHandler("*/api/report-names", mode, (page) =>
         page === 1 ? [rnRow("RN-A", "报告甲")] : [rnRow("RN-B", "报告乙")],
       ),
+      http.delete("*/api/report-names/:code", () => HttpResponse.json({})),
     );
   });
 
@@ -550,26 +553,25 @@ describe("ReportNameList 列表加载态（REQ-2026-040 T2）", () => {
     server.resetHandlers();
   });
 
-  it("翻页 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
+  it("删除 refetch 期间数据区显示 PageLoading 且旧行不可见；数据到才渲染", async () => {
     render(<ReportNameList />);
     await screen.findByRole("button", { name: "编辑 RN-A" });
 
-    // 挂 pending 后翻页：数据区必须翻到加载态，旧行不可见（B6 保旧行为已翻转）
+    // 挂 pending 后删除行触发 refetch（翻页已改客户端切片不发请求）：数据区必须翻到
+    // 加载态，旧行不可见（B6 保旧行为已翻转；触发面改动见 Task 5 分页适配）
     mode.value = "hold";
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "下一页" }));
+    await user.click(screen.getByRole("button", { name: "删除 RN-A" }));
     await waitFor(() => {
       expect(screen.getByTestId("page-loading")).toBeInTheDocument();
     });
     expect(screen.queryByRole("button", { name: "编辑 RN-A" })).toBeNull();
 
-    // 放行 + 重挂载：数据到才渲染（第 2 页行可见、加载态消失）
+    // 放行 + 重挂载：数据到才渲染（行可见、加载态消失）
     mode.value = "ok";
     cleanup();
     render(<ReportNameList />);
     await screen.findByRole("button", { name: "编辑 RN-A" });
-    await user.click(screen.getByRole("button", { name: "下一页" }));
-    expect(await screen.findByRole("button", { name: "编辑 RN-B" })).toBeTruthy();
     expect(screen.queryByTestId("page-loading")).not.toBeInTheDocument();
   });
 
