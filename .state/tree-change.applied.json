@@ -1,53 +1,23 @@
 {
   "schema": 1,
   "approved": false,
+  "base_sha": "e60e17a9674db6eb",
   "mirror": true,
-  "summary": "镜像登记 M06.F09 报告名称扩展属性界面 I01-I07 子项段（父行 M06.F09 已随上一枚令牌落树）：shared BASE 已登记（2026-11-10 人批，报告名称扩展属性界面接替 ext_fields）；REQ-2026-042 给已上线接口补前端维护页（SpecimenInterfaceList）时 L5 暴露本仓镜像树缺 F09——mirror 免批通道补镜像",
+  "summary": "mirror 镜像登记 M06.F10 公式求值与记录复现（shared BASE 已人批在案，R3 前端面落地补镜像；F 行已写，本笔补 I 行 section）",
   "changes": [
     {
-      "id": "M06.F09.I01",
+      "id": "M06.F10.I01",
       "action": "新增",
-      "name": "界面列表",
-      "reason": "镜像 shared BASE；REQ-2026-042 样品界面维护页列表面引用"
+      "name": "公式求值",
+      "reason": "REQ-2026-043"
     },
     {
-      "id": "M06.F09.I02",
+      "id": "M06.F10.I02",
       "action": "新增",
-      "name": "界面详情",
-      "reason": "镜像 shared BASE；REQ-2026-042 预览弹窗引用"
-    },
-    {
-      "id": "M06.F09.I03",
-      "action": "新增",
-      "name": "创建界面",
-      "reason": "镜像 shared BASE；REQ-2026-042 新建弹窗引用"
-    },
-    {
-      "id": "M06.F09.I04",
-      "action": "新增",
-      "name": "更新界面",
-      "reason": "镜像 shared BASE；REQ-2026-042 编辑弹窗引用"
-    },
-    {
-      "id": "M06.F09.I05",
-      "action": "新增",
-      "name": "删除界面",
-      "reason": "镜像 shared BASE；REQ-2026-042 删除按钮引用"
-    },
-    {
-      "id": "M06.F09.I06",
-      "action": "新增",
-      "name": "报告名称↔界面 link",
-      "reason": "镜像 shared BASE；REQ-2026-042 AssociationManager 关联页签引用"
-    },
-    {
-      "id": "M06.F09.I07",
-      "action": "新增",
-      "name": "报告名称↔界面 unlink",
-      "reason": "镜像 shared BASE；REQ-2026-042 关联移除按钮（manager 内部）引用"
+      "name": "检测记录复现",
+      "reason": "REQ-2026-043"
     }
   ],
   "sync_files": [],
-  "base_sha": "6f93c2b90089b1a6",
-  "applied_at": "2026-11-17T11:25:42+0800"
+  "applied_at": "2026-11-23T18:01:06+0800"
 }

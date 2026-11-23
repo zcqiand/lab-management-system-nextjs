@@ -15,8 +15,7 @@ import {
 } from "@/features/data-entry/models/calc-request";
 import type { TechnicalRequirementRow } from "@/features/data-entry/models/types";
 
-const paramResultValueOf = (map: Record<string, number>) => (code: string) =>
-  map[code];
+const paramResultValueOf = (map: Record<string, number>) => (code: string) => map[code];
 
 function row(
   overrides: Partial<TechnicalRequirementRow> & { id: string },

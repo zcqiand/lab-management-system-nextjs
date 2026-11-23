@@ -213,6 +213,17 @@ function SchemaForm({
   // 跨记录联立的 computed-only 表格（强屈比/超强比，2026-11-10 人裁）：crossRecord
   // 到位即预填计算列——这些表没有 input 列，onChange 路径永远不会触发，
   // 不预填就永远显示 0.00。只回填 0 值格，不覆盖已有/存档值。
+  // R3 服务驱动列集合（formula + 比值三键，variant ?? algorithm 口径）——声明在
+  // 机械预填 effect 之前（该 effect 跳过服务列，exhaustive-deps 要求列入）。
+  // formulaInput 缺位（无 calc 行）不驱动——回退本地算法，数据面降级可见（禁静默）。
+  const isServerDriven = useCallback(
+    (c: { algorithm?: string; variant?: string }) =>
+      formulaInput !== undefined &&
+      ["formula", "auto_calc_ratio", "yield_ratio", "super_ratio"].includes(
+        c.variant ?? c.algorithm ?? "",
+      ),
+    [formulaInput],
+  );
   useEffect(() => {
     if (!crossRecord) return;
     setValues((prev) => {
@@ -281,7 +292,7 @@ function SchemaForm({
       }
       return changed ? next : prev;
     });
-  }, [crossRecord, formulaInput, schema]);
+  }, [crossRecord, formulaInput, schema, isServerDriven]);
 
   // 批F3 双源合并（击键面）：卡输入列取本地 values（消「onChange 回传 ext 再触发
   // 页面重算」的一拍滞后），页面 crossValues（跨参数记录兜底）保持原位。
@@ -312,17 +323,6 @@ function SchemaForm({
     };
   }, [formulaInput, liveFormulaInput, schema, crossRecord, reqOptions]);
   const calcResult = useCalcEvaluate(evalInput);
-
-  // 服务驱动列集合：formula + 比值三键（variant ?? algorithm 口径）。formulaInput
-  // 缺位（无 calc 行）不驱动——回退本地算法，数据面降级可见（禁静默）。
-  const isServerDriven = useCallback(
-    (c: { algorithm?: string; variant?: string }) =>
-      formulaInput !== undefined &&
-      ["formula", "auto_calc_ratio", "yield_ratio", "super_ratio"].includes(
-        c.variant ?? c.algorithm ?? "",
-      ),
-    [formulaInput],
-  );
 
   // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
   // 比值列 data[c.field]=strengths（逐行回显）+ mean/jz（模板两口径，存储形状与

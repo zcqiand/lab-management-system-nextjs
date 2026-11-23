@@ -231,7 +231,6 @@ describe("公式卡服务端求值（R3）", () => {
   });
 
   it("乱序双响应 → 只认末次输入对应的结果", async () => {
-    const slow = { resolve: (_: unknown) => {} };
     const deferreds: Array<(v: unknown) => void> = [];
     fetchMock.mockImplementation(
       () =>
@@ -282,7 +281,6 @@ describe("公式卡服务端求值（R3）", () => {
     await new Promise((r) => setTimeout(r, 30));
     expect(container.textContent, "慢响应不得覆盖末次结果").not.toContain("1.5");
     expect(container.textContent).toContain("2.5");
-    void slow;
   });
 });
 
