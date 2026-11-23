@@ -52,6 +52,9 @@ const ADR0019_TEST_ENV: Record<string, string> = {
   NEXT_PUBLIC_SAAS_BASE_URL: "http://localhost:5101",
   NEXT_PUBLIC_LAB_APP_CODE: "lab-management",
   NEXT_PUBLIC_SAAS_OAUTH_CLIENT_ID: "lab-management",
+  // R3 calc 代理（spec 2026-11-23 G2）：calc-proxy route requireEnv，缺 seed 则 500。
+  // route 测试对 env 缺失语义自行删键覆写（500 用例），其余测试走黑洞 5214 等价。
+  LAB_RULES_API_URL: "http://localhost:5214",
 };
 for (const [k, v] of Object.entries(ADR0019_TEST_ENV)) {
   if (process.env[k] === undefined) process.env[k] = v;

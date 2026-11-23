@@ -99,4 +99,16 @@ describe("deploy lab.env ↔ .env.example key parity", () => {
     expect(envKeys(envExample).has("LAB_SSO_PROFILE")).toBe(false);
     expect(deployScriptKeys(deployScript).has("LAB_SSO_PROFILE")).toBe(false);
   });
+
+  it("LAB_RULES_API_URL 已进 env 契约且 deploy 脚本会写入（R3 calc 代理，spec 2026-11-23 G2/G7）", () => {
+    expect(envKeys(envExample).has("LAB_RULES_API_URL")).toBe(true);
+    expect(deployScriptKeys(deployScript).has("LAB_RULES_API_URL")).toBe(true);
+    let prodText: string;
+    try {
+      prodText = readFileSync(join(REPO_ROOT, ".env.production"), "utf-8");
+    } catch {
+      return; // gitignored 文件缺席（新 clone/CI）合法
+    }
+    expect(envKeys(prodText).has("LAB_RULES_API_URL")).toBe(true);
+  });
 });
