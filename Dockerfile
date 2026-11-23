@@ -73,6 +73,10 @@ ENV NEXT_PUBLIC_API_BASE_URL=""
 ENV NEXT_PUBLIC_API_MODE=nextjs
 ENV NEXT_PUBLIC_SAAS_BASE_URL=https://saas-nextjs.xiangru.uk
 ENV NEXT_PUBLIC_LAB_APP_CODE=lab-management
+# rules 域直连（spec 2026-11-23 Task 6 / 终审修1）：src/api/env.ts:38-44 对
+# NEXT_PUBLIC_LAB_RULES_API_URL 同款模块顶层 undefined-throw，且被三链 transport
+# 全量引用——运行时 lab.env 注入对 client bundle 无效，必须在此 build-time 烘焙。
+ENV NEXT_PUBLIC_LAB_RULES_API_URL=https://lab-rules.xiangru.uk
 # ADR-0019:login/page.tsx 顶层 throw if undefined(删了 UUID 字面兜底),
 # next build "Collecting page data" 阶段即崩。NEXT_PUBLIC_* build-time 烘焙进
 # bundle,运行时 lab.env 注入对 client 侧无效,必须在此声明。

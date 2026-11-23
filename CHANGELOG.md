@@ -15,8 +15,9 @@
   ②列表语义按家族「lab 不切片」裁定（keyword 子串过滤、全量 items、page/pageSize
   仅回显——rules 侧镜像见其 CHANGELOG 直连批条）；③server 侧旧键 LAB_RULES_API_URL
   退役，新键 `NEXT_PUBLIC_LAB_RULES_API_URL`（env.ts 字面量访问 + undefined throw +
-  "" 显式同源；`.env.production` 烘焙 `https://lab-rules.xiangru.uk`，deploy 脚本
-  append_if_missing 随 T3 四处同批）。两项人批裁定：①出红——phase lock red 期出红
+  "" 显式同源；真烘焙点 = Dockerfile build-time `ENV`（终审修1 补齐——`.env.production`
+  gitignored 不进 Docker build context，原「.env.production 烘焙」表述不实；deploy 脚本
+  append_if_missing 随 T3 四处同批只救 server 侧，client bundle 唯此一处）。两项人批裁定：①出红——phase lock red 期出红
   需红灯证据，本批纯删除无新行为无红灯路径，须人交互 `phase --to green --force`
   （ADR-0044，模型不可自批，T6 报告在案）；②发版顺序——rules 先重发版（携带
   7400018 三件套端点，现网 v0.1.0-20261122 无三件套，直连必 404）之后才可发本仓
