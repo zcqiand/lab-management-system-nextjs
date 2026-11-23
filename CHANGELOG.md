@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- chore(arch): **rules 域直连架构总条（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Tasks 1-7 收口汇总，2026-11-24）**——
+  rules 域 8 组端点自本批起浏览器直连 rules 5214，nextjs 侧路由物理删除（T6，
+  30 route.ts，见下方 feat! 条）：①calculation-methods ②technical-requirements
+  ③param-interfaces ④report-names（+object/parameter/standard 三 links）
+  ⑤report-name-interfaces ⑥catalog 四码表 ⑦calc evaluate+records ⑧inspection
+  三件套（standards+parameters+standard-parameter links）；非 rules 域（接样/样品/
+  检测记录/summary/租户/auth 与 inspection objects/specialties 留驻 links）保持
+  nextjs 自读 PG 不变。三项新裁：①删除非薄代理（用户裁定「直接删除」，T6 落地）；
+  ②列表语义按家族「lab 不切片」裁定（keyword 子串过滤、全量 items、page/pageSize
+  仅回显——rules 侧镜像见其 CHANGELOG 直连批条）；③server 侧旧键 LAB_RULES_API_URL
+  退役，新键 `NEXT_PUBLIC_LAB_RULES_API_URL`（env.ts 字面量访问 + undefined throw +
+  "" 显式同源；`.env.production` 烘焙 `https://lab-rules.xiangru.uk`，deploy 脚本
+  append_if_missing 随 T3 四处同批）。两项人批裁定：①出红——phase lock red 期出红
+  需红灯证据，本批纯删除无新行为无红灯路径，须人交互 `phase --to green --force`
+  （ADR-0044，模型不可自批，T6 报告在案）；②发版顺序——rules 先重发版（携带
+  7400018 三件套端点，现网 v0.1.0-20261122 无三件套，直连必 404）之后才可发本仓
+  prod（CORS 前置 rules 现网自首航已含 lab-nextjs origin，见 rules CHANGELOG
+  Task 7 核验条）。分任务分条见下方 Task 3/4/6 各条；CT 接线验证见 contract-test
+  CHANGELOG T2 条（两文件 50/50）；e2e 起服清单已同批加 rules 5214 行（e2e 仓
+  Task 7）。
 - feat(api)!: **rules 域 nextjs 路由物理删除——浏览器直连 5214 切换生效点（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 6，2026-11-24）**——
   用户裁定「不是退化（薄代理）而是直接删除」落地面：删 30 个 route.ts（calculation-methods 2 +
   technical-requirements 2 + param-interfaces 3 + report-name-interfaces 3 + report-names 5 +
