@@ -100,15 +100,15 @@ describe("deploy lab.env ↔ .env.example key parity", () => {
     expect(deployScriptKeys(deployScript).has("LAB_SSO_PROFILE")).toBe(false);
   });
 
-  it("LAB_RULES_API_URL 已进 env 契约且 deploy 脚本会写入（R3 calc 代理，spec 2026-11-23 G2/G7）", () => {
-    expect(envKeys(envExample).has("LAB_RULES_API_URL")).toBe(true);
-    expect(deployScriptKeys(deployScript).has("LAB_RULES_API_URL")).toBe(true);
+  it("LAB_RULES_API_URL 已删（2026-11-23 同源代理退役，rules 域浏览器直连）且 deploy 脚本不再写入", () => {
+    expect(envKeys(envExample).has("LAB_RULES_API_URL")).toBe(false);
+    expect(deployScriptKeys(deployScript).has("LAB_RULES_API_URL")).toBe(false);
     let prodText: string;
     try {
       prodText = readFileSync(join(REPO_ROOT, ".env.production"), "utf-8");
     } catch {
       return; // gitignored 文件缺席（新 clone/CI）合法
     }
-    expect(envKeys(prodText).has("LAB_RULES_API_URL")).toBe(true);
+    expect(envKeys(prodText).has("LAB_RULES_API_URL")).toBe(false);
   });
 });

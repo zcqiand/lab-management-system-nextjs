@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(api)!: **rules 域 nextjs 路由物理删除——浏览器直连 5214 切换生效点（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 6，2026-11-24）**——
+  用户裁定「不是退化（薄代理）而是直接删除」落地面：删 30 个 route.ts（calculation-methods 2 +
+  technical-requirements 2 + param-interfaces 3 + report-name-interfaces 3 + report-names 5 +
+  catalog 8 + calc 2 + inspection 三件套 5（standards/parameters 各 2 + links/standard-parameter；
+  objects/specialties/其余 links 留驻）——brief 标题写 28 但逐字面清单实列 30 条，照清单删）；
+  连带删死代码 `src/app/api/calc/_proxy.ts`（唯一消费面=被删两 calc route）。被删路由的
+  db-queries 函数全部留驻（samples/test-records/summary/inspection 留驻路由仍消费）。
+  server 侧旧键 `LAB_RULES_API_URL` 退役四面：.env.example / deploy 脚本 append_if_missing /
+  tests/setup.ts seed / 本地 gitignored .env.local+.env.production 同批删键（deploy-env-parity
+  集合相等两条 it 不受扰）；新键 `NEXT_PUBLIC_LAB_RULES_API_URL` 不动。middleware.ts 未动
+  （brief 预期的「代理逻辑」实际在 _proxy.ts helper，middleware 只有 CORS）。
+  测试清理：整删 4 文件（calc-proxy / calc-techreq-pg / param-interfaces-route /
+  standards-delete-fk-pg）+ fixtures-token 裁段（technical-requirements 两 it 删 +
+  calculation-methods/param-interfaces 401 行删留 inspection links 段，连带 tech-req
+  PG 自播父链 beforeAll/afterAll 清理）；deploy-env-parity「LAB_RULES_API_URL 已进契约」it
+  翻转为「已删」负例护栏（照 LAB_SSO_PROFILE 退役先例形状，非新测试）。被删路由无第三引用
+  （src 全量 grep：仅 rules-dispatch 前缀表与生成端点层 URL 字符串，均直连态合法消费）。
+  全套 1183 passed + 1 skipped、tsc/prettier 绿。兄弟仓同步清单：无（本仓删除面，
+  shared/rules/CT 契约零改动；CT run-live 清单 nextjs 段 5214 直连注记后置另批）。
 - feat(api): **三 transport 链 rules 域直连接线（spec `docs/superpowers/plans/2026-11-23-rules-domain-direct-connection` Task 4，2026-11-23）**——
   rules 域 8 组端点浏览器直连 rules 5214，三处接线消费 Task 3 判定模块，业务组件零改动：
   ①`apiRequest`（裸 fetch）URL 组装改 `resolveRequestUrl`（getToken/Bearer 逻辑不动）；

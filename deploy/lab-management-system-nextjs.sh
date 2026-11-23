@@ -202,9 +202,9 @@ if [ -f "$BASE/lab.env" ]; then
   append_if_missing WEAVIATE_URL 'http://127.0.0.1:8080'
   append_if_missing WEAVIATE_API_KEY 'change-me'
   append_if_missing WEAVIATE_COLLECTION 'StandardClauseV1'
-  # rules 服务（R3 calc 代理，spec 2026-11-23 G7；prod 走家族域 lab-rules.xiangru.uk）
-  append_if_missing LAB_RULES_API_URL 'https://lab-rules.xiangru.uk'
-  # rules 域直连（spec 2026-11-23 Task 3）：NEXT_PUBLIC_* build-time env 浏览器 bundle 烘焙用
+  # rules 域直连（spec 2026-11-23 Task 3/6）：NEXT_PUBLIC_* build-time env 浏览器 bundle 烘焙用。
+  # server 侧旧键 LAB_RULES_API_URL 已随同源代理删除退役（2026-11-23 Task 6），
+  # 线上旧 lab.env 残留值无害（无代码消费）。
   append_if_missing NEXT_PUBLIC_LAB_RULES_API_URL 'https://lab-rules.xiangru.uk'
   # 2026-09-13 saas pivot: client_id = oauth_client.client_id 字符串 code（行 UUID 必 404）
   # 2026-09-25 线上 400 事故根因：saas-shared seeds/oauth_client.json 已收敛 clientId="lab-management"，
