@@ -50,3 +50,22 @@ describe("requirementOptionLabel 维度注记（批57）", () => {
     expect(f).not.toBe(c);
   });
 });
+
+describe("requirementOptionLabel 标准号注记（2026-11-23）", () => {
+  // 动机：氯离子同参数 7 行跨 7 标准，同限值行（≤0.06 有 3 个标准给出）在
+  // 候选下拉里不可辨。标准号注记是集合级歧义面：仅候选集跨多标准时启用
+  //（withStd 由 renderer 判），单标准卡零视觉变化。
+  it("withStd=true 拼标准号注记", () => {
+    expect(requirementOptionLabel(row({}), true)).toBe("≤ 2.6 g/cm³（GB/T 1596-2017）");
+  });
+
+  it("withStd 与 model 维度共存：维度在前标准号殿后 · 连接", () => {
+    expect(requirementOptionLabel(row({ model: "C类" }), true)).toBe(
+      "≤ 2.6 g/cm³（C类·GB/T 1596-2017）",
+    );
+  });
+
+  it("withStd=false 零视觉变化（向后兼容面）", () => {
+    expect(requirementOptionLabel(row({ model: "C类" }))).toBe("≤ 2.6 g/cm³（C类）");
+  });
+});

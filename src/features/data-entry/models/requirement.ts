@@ -26,9 +26,15 @@ export function requirementLabel(r: InspectionTechnicalRequirement): string {
  * （批57/账 57①：F类/C类 同限值行渲染成相同选项，溯源可辨性损失——存限值文本
  * 不变，value 面仍走 requirementLabel，只改显示）。
  */
-export function requirementOptionLabel(r: InspectionTechnicalRequirement): string {
+export function requirementOptionLabel(
+  r: InspectionTechnicalRequirement,
+  withStd = false,
+): string {
   const base = requirementLabel(r);
   const dims = [r.model, r.grade, r.spec].filter(Boolean).map((s) => String(s).trim());
+  // 标准号注记（2026-11-23）：候选集跨多标准时由 renderer 传 withStd——
+  // 氯离子同限值行有 3 个标准给出，不带标准号则不可辨；单标准卡零视觉变化。
+  if (withStd && r.judgmentStandardCode) dims.push(r.judgmentStandardCode);
   if (dims.length === 0) return base;
   return `${base}（${dims.join("·")}）`;
 }

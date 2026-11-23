@@ -3053,7 +3053,11 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
   });
 
   it("zero-drift: all non-hitchfix rows deep-equal the pre-hitchfix snapshot", () => {
-    const snapUntouched = snapshot.filter((r) => !isTouched(r));
+    const isBackfill20261123 = (r: Row) =>
+      r.inspection_parameter_code === "IP-0004" &&
+      (r.judgment_standard_code === "GB 175-2023" ||
+        (r.judgment_standard_code === "GB/T 14684-2022" && r.grade === "Ⅰ类"));
+    const snapUntouched = snapshot.filter((r) => !isTouched(r) && !isBackfill20261123(r));
     // 批AG 14685 单行 + 账 6 三部批 35 行（TB 10424 / TB∕T 3275 全码）+ CE7 1596 全码
     // + 批21372 3 行滤出 + 批R4 18046 5 行滤出 + 批R5 13544 5 行滤出 + 批R6 21144 8 行滤出
     // + 批R7 50119 4 行滤出 + 批R8 11945 5 行滤出 + 批R9 25779 3 行滤出 + 批R10 18243 3 行滤出
@@ -3078,12 +3082,32 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
       r.judgment_standard_code === "GB/T 5101-2017" ||
       r.judgment_standard_code === "GB/T 11968-2020" ||
       r.judgment_standard_code === "GB/T 18242-2025";
-    const nowUntouched = techReqs.filter((r) => !isTouched(r) && !isAgRow(r));
-    expect(snapUntouched.length).toBe(384);
-    expect(nowUntouched.length).toBe(384); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）一并滤出
+    const nowUntouched = techReqs.filter(
+      (r) => !isTouched(r) && !isAgRow(r) && !isBackfill20261123(r),
+    );
+    expect(snapUntouched.length).toBe(382);
+    expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行一并滤出
     const a = snapUntouched.map(canonical).sort();
     const b = nowUntouched.map(canonical).sort();
     expect(b).toEqual(a);
+  });
+
+  it("2026-11-23 氯离子限值回填两行新值钉死（legacy DDL null 欠账清偿）", () => {
+    const hit = (std: string, grade: string) =>
+      techReqs.find(
+        (r) =>
+          r.inspection_parameter_code === "IP-0004" &&
+          r.judgment_standard_code === std &&
+          r.grade === grade,
+      );
+    const gb175 = hit("GB 175-2023", "");
+    expect(gb175?.max_value, "GB 175-2023 ≤0.06").toBe(0.06);
+    expect(gb175?.expression).toBe("≤0.06");
+    expect(gb175?.unit).toBe("%");
+    const b14684 = hit("GB/T 14684-2022", "Ⅰ类");
+    expect(b14684?.max_value, "14684 Ⅰ类 ≤0.01").toBe(0.01);
+    expect(b14684?.expression).toBe("≤0.01");
+    expect(b14684?.unit).toBe("%");
   });
 
   it("hitchfix touched rows: exactly 29 in snapshot; deleted 8 gone by 8-key; surviving 21 all changed", () => {

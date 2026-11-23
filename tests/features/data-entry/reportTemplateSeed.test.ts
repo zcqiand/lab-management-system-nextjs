@@ -42,9 +42,9 @@ describe("reportTemplateSeed", () => {
     // IP-0055 抗压强度 ≥30
     expect(requirementFor("IP-0055").jz).toBe("≥ 30");
     // B1 9b 数据面更新：bundle 时代只有 5 条精选 demo 行（IP-0004 ≤0.06 / IP-0171 ≤3）；
-    // shared 种子全量 125 行中两参数首行 min/max 均为 null（分档值在后续 grade 行）→
-    // 首匹配落空 = 模板化描述。分档展示走 requirementsByGrade / 二维 sieve 路径。
-    expect(requirementFor("IP-0004").jz).toBe("符合相应标准要求");
+    // IP-0004 首行（GB 175-2023）2026-11-23 人批复填 max 0.06 后首匹配真命中；
+    // IP-0171 首行仍无边界值（分档值在后续 grade 行）→ 模板化描述。
+    expect(requirementFor("IP-0004").jz).toBe("≤ 0.06");
     expect(requirementFor("IP-0171").jz).toBe("符合相应标准要求");
   });
 
@@ -61,12 +61,12 @@ describe("reportTemplateSeed", () => {
     expect(m.jd).toBe("合格");
   });
 
-  it("IP-0004 氯离子首行无边界值 → 无真技术要求，mock 落百分比兜底区间", () => {
+  it("IP-0004 氯离子首行 ≤0.06（2026-11-23 回填）→ mock 落 (0.03, 0.06] 判合格", () => {
     const m = mockResult("IP-0004");
     expect(m.dw).toBe("%");
     const v = Number(m.jcz);
-    expect(v).toBeGreaterThanOrEqual(0.5); // PERCENT_FALLBACK_RANGE
-    expect(v).toBeLessThanOrEqual(8);
+    expect(v).toBeGreaterThan(0.03); // 窗口 = min(50, max/2)
+    expect(v).toBeLessThanOrEqual(0.06);
     expect(m.jd).toBe("合格");
   });
 

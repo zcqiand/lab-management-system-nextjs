@@ -204,6 +204,12 @@ function SchemaForm({
       ),
     [techReqs, p.code],
   );
+  // 候选集跨多标准 → option 文本拼标准号（2026-11-23）：氯离子同限值行
+  // 有 3 个标准给出，不带标准号不可辨；单标准卡零视觉变化。
+  const reqMultiStd = useMemo(
+    () => new Set(reqOptions.map((r) => r.judgmentStandardCode)).size > 1,
+    [reqOptions],
+  );
   // 列头单位注入（2026-11-20 人裁收敛批「单位由参数传入」）：tech-req 行 unit
   // 优先（标准真源），参数字典 unit 兜底（覆盖零限值行参数如比表面积）。
   // 仅「技术要求/检测结果」两列注入——专用卡既有单位后缀（初凝 (min) 等）零变化。
@@ -1066,7 +1072,7 @@ function SchemaForm({
                                 <option value="">——</option>
                                 {reqOptions.map((r) => (
                                   <option key={r.id} value={r.id}>
-                                    {requirementOptionLabel(r)}
+                                    {requirementOptionLabel(r, reqMultiStd)}
                                   </option>
                                 ))}
                               </select>
@@ -1279,7 +1285,7 @@ function SchemaForm({
               <option value="">——</option>
               {reqOptions.map((r) => (
                 <option key={r.id} value={r.id}>
-                  {requirementOptionLabel(r)}
+                  {requirementOptionLabel(r, reqMultiStd)}
                 </option>
               ))}
             </select>

@@ -1,23 +1,25 @@
 {
-  "current_task": "批F3 全闭环（含终审处置）——BLOCK+Minor 2-5 全数收口，双仓提交，台账封账",
+  "current_task": "氯离子录入卡三修复批收官（req_select 标准号注记 + 种子限值回填两行 + 显示不符定性），全门绿",
   "done": [
-    "list GET 派生 id 回归修复（tr-/cr-，B1 迁移丢失面）：live 探针 IP-0005 带 tr-OBJ-SP01-P1-IP-0005-GB/T 3183-2025，前端 req_select 下拉可定位（用户上屏「——」根因）",
-    "终审 BLOCK 修：setStructuredCell formula 列 mergeFormulaCrossValues live 合并（改值滞旧红测 1.5→2.5）",
-    "终审 Minor 2-5 处置：readCell 收窄（decoy 红测）/测试标题落回/去重判定键钉/inputFieldSet 双源等价守卫（698977c）",
-    "contract-test 同 commit 同步断言（3657d8d，nextjs 收窄派生 id）；台账封账 workspace 已删",
-    "红测先行全流程走通两轮（gate --only L4 红证据→phase --to green→实现→绿→全量门绿）"
+    "①req_select 候选重复/不可辨：requirementOptionLabel 加 withStd 参数拼标准号注记 + renderer reqMultiStd（候选集跨多标准才传，单标准卡零视觉变化）；红测先行（requirement-option-label 3 it + dom 2 it RED→GREEN）",
+    "②「只有一个≤」：shared 种子两行回填——GB 175-2023/IP-0004 max null→0.06 + ≤0.06 + %；GB/T 14684-2022/IP-0004 Ⅰ类 null→0.01（legacy DDL integer 欠账，V014 升 numeric 后未回填，2026-11-23 人批）；seed:db 重浇 + DB 探针 Decimal 落库确认 + seed:check（7 漂移=CT 残留，先于本批）",
+    "③「显示数据与配置不符」：定性=页显 1.8 是旧存值 + 跨标准聚合 vs 维护页按标准展示；live evaluate 实测 19.503（前段验证，非代码修）",
+    "护栏四处随批：cement-surface max_value 断言翻 0.06 / rebar-surface zero-drift 加 isBackfill20261123 谓词+钉死 it / reportTemplateSeed requirementFor(IP-0004)='≤ 0.06'+mock 窗口 (0.03,0.06]；全套 1176 passed；nextjs 门 exit 0；shared 门全绿",
+    "两仓 CHANGELOG 入账（shared 种子条 + nextjs 三修复批条 + 架构提案挂账条）"
   ],
-  "next": "无本仓待办。候选批：氧化镁方案2（单参数+卡内方法切换，须 spec/plan 人批）；decimals 显示口径；GB 175 物理性能限值导面（凝结时间/安定性）；IP-0004 GB175 行 max_value=None 补值；其余栈 list 派生 id 对齐批",
+  "next": "无本仓待办。挂账余面：①react/vue 树镜像 M06.F10 后置另批；②react 门复跑待用户停 5201 dev server；③springboot calc R5；④rules I02 数组 ext 复现空 context（rules 侧）；⑤复现卡错误映射按 body.code 分流（deferred minor）；⑥用户两阻塞项（gate.py 5214 端口、CT trace_env 加 rules）；⑦**架构提案待 ADR 级另批人批**：rules 域端点搬 rules + nextjs 路由删除 + 前端直连（CORS 白名单 localhost:5201 + 家族 JWT 直验），非 rules 域保持 nextjs 自读 PG；⑧派生 id tr-<obj>-<param>-<std> 对 8 列 PK 变体行键冲突 React 警告（观察项）；⑨CT 残留行 seed:check 7 漂移另批清",
   "open_questions": [
-    "contract-test L2 存量红（gen-shared marker 陈旧：nextjs 落后 shared HEAD 41 commit/react/vue/aspnetcore/springboot 141）——跨仓 gen-shared 刷新批须人批，非本批引入",
-    "氧化镁 formula 化方案2（2026-11-22 用户裁）——独立立批禁搭车"
+    "push 需用户指令（nextjs 本批 + shared 本批 + 前批 c26b6c8 均未推）"
   ],
   "dont": [
-    "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）",
-    "gate L4 fixtures-token/no-generated-imports 红=dev server 后台负载假红（复跑自愈），勿当断言红修",
-    "灰底盒去重判定键=同 field 且 algorithm===\"formula\"（守卫已钉顶层 computed.field===列 field）",
-    "contract-test 四方比对 list 只断言 status（body 漂移未断言）——勿据此以为响应面有四方护栏",
-    "接纯函数先 dump 数据形状实况再定签名（批F3 接线两轮返工教训）"
+    "Windows /tmp 双解析：python 解析到 D:\\tmp、Git Bash curl 解析到自己 Temp——跨工具传文件用 python urllib 全程或显式路径（verdict 探针 mojibake 假象根因）",
+    "npx tsx -e 在 Windows 无输出——探针落盘 _work/*.ts 直跑",
+    "phase lock 修旧测试（护栏对齐人批新状态）无新红证据：hook 指定通道=用户交互跑 phase --to green --force，模型不能自批；red.json 证据一笔一焚；gate FAIL 在 green 期不落 red.json",
+    "比值卡数组 storage 真键=表内 computed 列 field（strengths/superRatios），顶层 computed 项 field（mean）是灰盒键",
+    "phase lock 红证据：写测试后 gate --only L4 真红落 red.json → phase --to green；--force 交互式人批不可批量",
+    "tree-change --apply 只发令牌不改树文件，令牌 sha 一次性且一笔写入即焚——多段树编辑要重新 --apply",
+    "gate L4 fixtures-token 红=并行 DB 互撞在册指纹（隔离复跑定性）；ComfyUI 重负载=全套超时假红",
+    "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）"
   ],
-  "last_gate_passed_at": "2026-11-22T01:46:00+08:00"
+  "last_gate_passed_at": "2026-11-23T22:00:00+08:00"
 }

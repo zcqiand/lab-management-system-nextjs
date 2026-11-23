@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- fix(data-entry): **三修复批（2026-11-23 用户报障「氯离子卡下拉重复/只有一个 ≤/显示与配置不符」）**——
+  ①req_select 候选跨标准时 option 文本拼标准号注记（`requirementOptionLabel(r, withStd)`，
+  renderer 判 `reqMultiStd` 集合级歧义才启用，单标准卡零视觉变化）——氯离子 IP-0004
+  七行跨七标准、≤0.06 有三标准给出，旧同值选项不可辨；批57 model/grade/spec 注记同型延伸。
+  ②/③配套种子回填见 shared CHANGELOG（GB 175-2023 ≤0.06 + GB/T 14684-2022 Ⅰ类 ≤0.01，
+  legacy DDL integer null 欠账，2026-11-23 人批）；guardrail 四处随批更新（cement T3
+  max_value 断言、rebar zero-drift 回填两行滤出 384→382 + 新值钉死 it、reportTemplateSeed
+  requirementFor/mockResult IP-0004 新期望）。红测先行（requirement-option-label 3 it +
+  DynamicFormRenderer.dom 2 it RED→GREEN）；全套 1176 passed。验证链：rules evaluate live
+  `1.773*5*(21-10)/(0.5*1000)*100 → 19.503`（5201 代理穿 rules 5214 200）。
+- chore(arch): **架构提案挂账（2026-11-23 用户三连裁定方向）**——rules 域 nextjs 后端端点
+  （calculation-methods/technical-requirements/standard-parameter 等）逻辑搬 rules，nextjs
+  侧路由**直接删除**（非薄代理），前端直连 rules（CORS 白名单 + 家族 JWT 直验）；非 rules 域
+  （接样/样品/租户/auth）保持 nextjs 自读 PG。涉及 shared 契约增面 + rules 扩仓，ADR 级另批人批。
 - fix(data-entry): **R3 终审修复批（opus fresh reviewer，2026-11-23）**——比值卡服务驱动两处 storage 回归：①比值数组键改表内 computed 列 field（`ratioArrayKeyOf` 共用）——真实种子卡（rebar-mech-yield-ratio/super-ratio）表列 field（strengths/superRatios）≠ 顶层 computed 项 field（mean），旧 `[c.field]` 键被 mean spread 覆盖致 auto-emit 永不发、计算值不落库；isRatio 判定放宽 variant ?? algorithm 三键（真卡 algorithm=yield_ratio 无 variant 旧判定恒 false，pre-existing emit 缺口一并收口）；auto-emit 读动态数组键（super-ratio 列 superRatios 旧硬编码 strengths 永 miss）。②serverOutput 比值分支带 techReqId/techReqLabel/needsTechReq（本地算法旧形状）——回载 selection 与 requirement 落库两处消费恢复。红测两条（真实种子形状夹具）RED→GREEN，全套 1170 passed、全门绿。Deferred minors（ledger 在案）：复现卡错误映射按 body.code 分流、useCalcEvaluate techReq 死参数、回填/显示 errors 口径差、route params Next16 债。
 - feat(calc/data-entry): **R3 calc 前端面收官（REQ-2026-043 R3，spec `docs/superpowers/specs/2026-11-23-r3-calc-frontend-design.md`，2026-11-23）**——公式/比值卡计算面全部转 rules（M06.F10.I01 `POST /api/calc/evaluate` 保存前预览+verdict；比值卡 crossRecord 数组逐组展开进 contexts，2026-11-23 人裁「强屈比/超强比…都转给 rules」），F3 本地内联求值退役（`isServerDriven` 分流：formulaInput+四 variant 才服务驱动）；记录复现卡 M06.F10.I02（ReceiptDetail 记录行「公式复现」展开 → `GET /api/calc/records/{recordId}` 只读四段展示，404→「无适用计算方法」/502→「计算服务不可达」）；数据面=同源代理 rules 5214（`LAB_RULES_API_URL` 四面+deploy 自举）。迁移三测（autoEmit 原地迁移 mock 按请求键面分流、ServerEval 新 5 用例、cement-176 ③b 断 buildCalcEvaluateRequest 组装等价）。树镜像 M06.F10/I01/I02 mirror 免批通道落 nextjs 树。全套 1168 passed、双门绿（nextjs exit 0）。同步清单：shared/rules 无需回放（消费侧落地）；CT 仓 run-live 清单「calc 段 rules 单目标（nextjs 无 calc 面）」注记已过时可回放（nextjs 现有 calc 代理面，可加双目标）；react/vue 树镜像 M06.F10 后置另批。
 

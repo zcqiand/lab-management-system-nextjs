@@ -63,6 +63,79 @@ function makeProps(
 
 beforeEach(() => cleanup());
 
+const REQ_SELECT_CARD = {
+  fields: [
+    {
+      field: "clTable",
+      type: "table",
+      label: "氯离子测定",
+      showLabel: false,
+      rows: 1,
+      columns: [
+        { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+        { field: "req", label: "技术要求", mode: "req_select" },
+      ],
+    },
+  ],
+  params: {},
+  computed: [],
+};
+
+const stdReq = (id: string, std: string): InspectionTechnicalRequirement =>
+  ({
+    ...REQ,
+    id,
+    inspectionParameterCode: "IP-0556",
+    comparison: "≤",
+    minValue: null,
+    maxValue: 0.06,
+    unit: "%",
+    judgmentStandardCode: std,
+  }) as unknown as InspectionTechnicalRequirement;
+
+const optionTexts = (container: HTMLElement): string[] => {
+  const sel = screen.getByLabelText("第 1 行 技术要求") as HTMLSelectElement;
+  void container;
+  return Array.from(sel.options).map((o) => o.textContent ?? "");
+};
+
+describe("req_select 候选跨标准时拼标准号注记（2026-11-23）", () => {
+  it("候选同限值跨两标准 → option 文本各带标准号可辨", () => {
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: REQ_SELECT_CARD,
+          techReqs: [
+            stdReq("req-gb175", "GB 175-2023"),
+            stdReq("req-gb200", "GB/T 200-2025"),
+          ],
+        })}
+      />,
+    );
+    const texts = optionTexts(container);
+    expect(texts).toContain("≤ 0.06 %（GB 175-2023）");
+    expect(texts).toContain("≤ 0.06 %（GB/T 200-2025）");
+  });
+
+  it("候选单标准 → option 文本不带标准号（零视觉变化面）", () => {
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: REQ_SELECT_CARD,
+          techReqs: [
+            stdReq("req-gb175", "GB 175-2023"),
+            { ...stdReq("req-gb175b", "GB 175-2023"), model: "C类" },
+          ],
+        })}
+      />,
+    );
+    const texts = optionTexts(container);
+    expect(texts).toContain("≤ 0.06 %");
+    expect(texts).toContain("≤ 0.06 %（C类）");
+    expect(texts.every((t) => !t.includes("GB 175-2023"))).toBe(true);
+  });
+});
+
 describe("parseFormSchema", () => {
   it("合法 config → FormSchema；无 fields/非对象 → null（回退通用采集卡）", () => {
     expect(parseFormSchema(undefined)).toBeNull();

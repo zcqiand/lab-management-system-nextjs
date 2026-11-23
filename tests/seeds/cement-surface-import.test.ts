@@ -1418,7 +1418,7 @@ describe("cement surface import T3: ride-along fixes on 175 in-library rows", ()
     expect(row!.clause, "clause").toBe("7.1 表4");
     expect(row!.source_page, "source_page").toBe(6);
     expect(String(row!.remark), "variety note in remark").toContain("全品种适用");
-    expect(row!.max_value, "max_value untouched (null per legacy DDL note)").toBeNull();
+    expect(row!.max_value, "max_value backfilled (2026-11-23 人批)").toBe(0.06);
   });
 
   it("strength 42.5 rows (IP-0556/0557/0558): clause 7.4.3 表5/page 7 attached", () => {
