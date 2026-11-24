@@ -245,6 +245,10 @@ describe("computed 调算法 + onChange 上报 data/result", () => {
         })}
       />,
     );
+    // 2026-11-24 用户裁定：未选⇒不评定——先经底部下拉选取再录入
+    fireEvent.change(screen.getByLabelText("技术要求"), {
+      target: { value: REQ.id },
+    });
     const inputs = screen.getAllByLabelText(/试件 \d+ 破坏荷载/);
     // 80kN ×6 → 50 MPa ≥ 17 → 合格
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } }));
@@ -484,6 +488,10 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
       />,
     );
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
+    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
+    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
+      target: { value: REQ.id },
+    });
     // 4000·260/(π·25²) ≈ 529.7 → 整数修约 530 ≥ minValue 17 → 合格（meanOf 滤零，未填行不进均值）
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     const last = onChange.mock.calls.at(-1)![0] as {
@@ -509,6 +517,10 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     );
     // 空卡：自动可达（已选 verified 技术要求）→ 不出手选「单项评定」下拉
     expect(screen.queryByLabelText("单项评定")).toBeNull();
+    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
+    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
+      target: { value: REQ.id },
+    });
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     // 右上角评定位（头部 span）显示 自动判定结果
@@ -697,6 +709,10 @@ describe("重量偏差卡（rebar-weight-deviation，2026-11-11 用户裁定按�
       const el = screen.getByLabelText(label) as HTMLInputElement;
       fireEvent.change(el, { target: { value } });
     };
+    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
+    fireEvent.change(screen.getByLabelText(`第 1 行 技术要求`), {
+      target: { value: RANGE_REQ.id },
+    });
     set(/第 1 行 试样长度1/, "595");
     set(/第 1 行 试样长度2/, "599");
     set(/第 1 行 试样长度3/, "604");

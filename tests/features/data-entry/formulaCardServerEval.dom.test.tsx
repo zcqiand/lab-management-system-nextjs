@@ -388,6 +388,10 @@ describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () =>
       }),
     );
     const onChange = vi.fn();
+    const recordSelReq = {
+      id: "r1",
+      ext: { techReqId: "tr-9" },
+    } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
     render(
       <DynamicFormRenderer
         {...makeProps(
@@ -396,6 +400,7 @@ describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () =>
             crossRecord: { tensileStrengths: [542, 538], yieldStrengths: [431, 429] },
             formulaInput: { formula: "ROUND_HALF_EVEN(Rm / ReH, 2)", crossValues: {} },
             techReqs: [TR],
+            record: recordSelReq,
           },
           RATIO_CARD_REAL,
         )}
@@ -492,5 +497,164 @@ describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () =>
       .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
       .filter((d) => Array.isArray(d.strengths));
     expect((strengthsEmitted.at(-1)?.strengths as number[]).join(",")).toBe("1.26,1.25");
+  });
+});
+
+// 2026-11-24 用户裁定（技术要求选取语义 + 回填刷新）：
+// ①技术要求未选（req_select「——」）⇒ 该卡不评定——evaluate 请求不带 techReq、
+//   徽章不显存档旧 verdict（显未评定）；selReq 不再兜底 reqOptions[0]。
+// ②选取技术要求 ⇒ 请求带该行 techReq，判定按选取行。
+// ③存档非零 computed 格随服务响应刷新（「存档非零格不覆盖」对只读 computed 列退役）。
+describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）", () => {
+  const REQ_CARD = {
+    fields: [
+      {
+        field: "chlorideTable",
+        type: "table",
+        label: "氯离子测定",
+        showLabel: false,
+        rows: 1,
+        columns: [
+          { field: "req", label: "技术要求", mode: "req_select" },
+          { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+          { field: "V43", label: "试样滴定消耗体积 (mL)", mode: "input" },
+          { field: "m50", label: "试料质量 (g)", mode: "input" },
+          {
+            field: "total",
+            label: "总量合成 (%)",
+            mode: "computed",
+            algorithm: "formula",
+          },
+        ],
+      },
+    ],
+    params: {},
+    computed: [
+      {
+        field: "total",
+        algorithm: "formula",
+        from: ["V44", "V43", "m50"],
+        label: "总量合成 (%)",
+      },
+    ],
+  };
+
+  const TR = {
+    id: "tr-9",
+    inspectionParameterCode: "IP-0568",
+    verificationStatus: "verified",
+    comparison: "≥",
+    minValue: 1.2,
+  } as unknown as Parameters<typeof DynamicFormRenderer>[0]["techReqs"][number];
+
+  it("技术要求未选（——）→ 请求不带 techReq 且徽章显未评定（不兜底首行）", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(okResult(1.5)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, techReqs: [TR] }, REQ_CARD)}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      techReq?: unknown;
+    };
+    expect(body.techReq, "未选「——」不得自动兜底首行判定参照").toBeUndefined();
+    expect(container.textContent).toContain("未评定");
+    expect(container.textContent, "未选不得显示判定").not.toContain("合格");
+  });
+
+  it("选取技术要求 → 请求带该行 techReq 且判定徽章显响应 verdict", async () => {
+    // 每次调用产新 Response——单一 Response 实例 body 只可读一次，二次调用会抛错。
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, techReqs: [TR] }, REQ_CARD)}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    fireEvent.change(screen.getByLabelText(`第 1 行 技术要求`), {
+      target: { value: "tr-9" },
+    });
+    await waitFor(
+      () => {
+        expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls.at(-1)![1]!.body)) as {
+      techReq?: { comparison: string; minValue: number | null };
+    };
+    expect(body.techReq?.comparison).toBe("≥");
+    expect(body.techReq?.minValue).toBe(1.2);
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("合格");
+      },
+      { timeout: 2000 },
+    );
+  });
+
+  it("存档非零 computed 格随服务响应刷新（先 1.8 → 响应 1.5 → 改值响应 2.5）", async () => {
+    fetchMock
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(okResult(1.5)), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      )
+      .mockResolvedValueOnce(
+        new Response(JSON.stringify(okResult(2.5)), {
+          status: 200,
+          headers: { "content-type": "application/json" },
+        }),
+      );
+    const recordArchived = {
+      id: "r1",
+      ext: { chlorideTable: { V44: [11], V43: [10], m50: [0.5], total: [1.8] } },
+    } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, record: recordArchived })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("1.5");
+      },
+      { timeout: 2000 },
+    );
+    fireEvent.change(screen.getByLabelText(`第 1 行 空白滴定消耗体积 (mL)`), {
+      target: { value: "12" },
+    });
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("2.5");
+      },
+      { timeout: 2000 },
+    );
+    expect(container.textContent, "存档旧值 1.8 不得滞留").not.toContain("1.8");
   });
 });

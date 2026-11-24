@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- fix(data-entry): **技术要求未选⇒不评定 + 服务回包全量刷新 computed 格（2026-11-24 用户双裁定）**——
+  live 验证氯离子公式卡报「检测结果没有反应、技术要求为——时仍显判定」双缺陷，
+  用户以产品主身份落两条语义裁定（推翻原 R3 spec 人裁⑥「存档非零格不覆盖」对
+  只读 computed 列的适用）：
+  ① **未选⇒不评定**：技术要求未选（req_select 列/底部下拉「——」）时 evaluate
+  请求不带 techReq、判定徽章不回显存档旧 verdict——`selReq` 不再兜底
+  `reqOptions[0]`（自动首行判定语义退役；I02 记录复现按自身参照镜像不受影响）。
+  徽章门 `verdictShown` 前置 `reqOptions.length > 0 && !selReq ⇒ ""`。
+  ② **服务成功回包全量刷新 computed 格**：evaluate 成功（无 error/业务错/mean
+  非空）时回填 effect 覆盖存档旧值并登记 serverOwnedRef；失败面维持零格/owned
+  语义不覆盖——滞留旧值即「检测结果没有反应」的根因。
+  测试（先红后绿，证据通道出绿）：`formulaCardServerEval.dom.test.tsx` 新
+  describe 三用例（未选不传 techReq+未评定 / 选取后请求带该行 techReq+徽章显
+  响应 verdict / 存档 1.8→响应 1.5→改值 2.5 无滞留）；6 个钉自动首行旧语义的
+  既有用例适配为先选取再判定（cementStrength/DynamicFormRenderer/rebarWelding）。
+  测试指纹：fetch mock 多次调用须每次产新 Response（`mockImplementation`）——
+  单一 Response 实例 body 只可读一次，二次调用 res.json() 抛错→「计算服务不可达」
+  假红（A2 用例实付）。全套 1191 passed + gate exit 0。
+  兄弟仓同步：无（纯 nextjs 前端语义，契约与后端不变；react/vue 镜像同语义
+  挂账另批）。
 - fix(inspection-capability): **standards/parameters 两页客户端适配——rules 直连第四消费端收口（终审修复波修2，2026-11-24）**——
   终审（`.superpowers/sdd/2026-11-23-rules-domain-direct-connection/final-review.md`
   Critical 2）发现迁移集审计漏了第四消费端：InspectionCapabilityPage 的

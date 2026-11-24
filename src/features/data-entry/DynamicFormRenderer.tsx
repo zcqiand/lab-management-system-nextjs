@@ -229,8 +229,11 @@ function SchemaForm({
       ? (record.ext["techReqId"] as string)
       : "";
   const selectedReqId = techReqSel || dataTechReqId;
-  const selReq: InspectionTechnicalRequirement | undefined =
-    reqOptions.find((r) => r.id === selectedReqId) ?? reqOptions[0];
+  // 2026-11-24 用户裁定：技术要求未选（req_select「——」）⇒ 不评定——不再兜底
+  // reqOptions[0]（自动首行判定语义退役；I02 记录复现仍按其自身参照镜像，不受影响）。
+  const selReq: InspectionTechnicalRequirement | undefined = reqOptions.find(
+    (r) => r.id === selectedReqId,
+  );
 
   // 跨记录联立的 computed-only 表格（强屈比/超强比，2026-11-10 人裁）：crossRecord
   // 到位即预填计算列——这些表没有 input 列，onChange 路径永远不会触发，
@@ -332,8 +335,9 @@ function SchemaForm({
   }, [formulaInput, schema, values]);
 
   // R3 服务端求值（2026-11-23 人裁）：formula/比值列由 rules evaluate 驱动。
-  // techReq 镜像 rules I02 选取（verified 优先 + sortOrder 升序首行，spec 人裁 ⑥）
-  // ——预览与记录复现同参照，verdict 才一致；不随卡内下拉选择漂移。
+  // techReq 随卡内技术要求选取（2026-11-24 用户裁定，取代原 spec 人裁 ⑥「不随
+  // 卡内下拉漂移」）：未选「——」⇒ 不传 techReq（rules 按「缺省=不产 verdict」
+  // 回空串，徽章显未评定）；I02 记录复现仍按其自身参照镜像，不受此影响。
   const evalInput = useMemo(() => {
     if (!formulaInput) return undefined;
     return {
@@ -341,9 +345,9 @@ function SchemaForm({
       cardConfig: schema,
       crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
       crossRecord,
-      techReq: pickTechReqRef(reqOptions),
+      techReq: selReq ? pickTechReqRef([selReq]) : undefined,
     };
-  }, [formulaInput, liveFormulaInput, schema, crossRecord, reqOptions]);
+  }, [formulaInput, liveFormulaInput, schema, crossRecord, selReq]);
   const calcResult = useCalcEvaluate(evalInput);
 
   // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
@@ -398,10 +402,11 @@ function SchemaForm({
     [calcResult, schema, selReq],
   );
 
-  // R3 服务端求值回填（挂账 58 预填语义升级）：响应到位即回填 formula/比值格——
-  // 零格直接填（存档非零格不覆盖，人裁 ③）；服务写过的格随新响应刷新（不滞旧，
-  // 终审 BLOCK 语义保持）；错误 → 服务写过的格归零 + warning（禁兜 0 语义：
-  // 失败面可诊断，存档值不经本 effect 触碰）。
+  // R3 服务端求值回填（挂账 58 预填语义升级；2026-11-24 用户裁定修订）：成功响应
+  // 到位即全量刷新 formula/比值格——computed 只读列无用户数据可保护，「存档非零格
+  // 不覆盖」（原人裁 ③）对服务驱动列退役（滞留旧值=「检测结果没有反应」缺陷）；
+  // 求值中不动格；失败 → 服务本会话写过的格归零 + warning（禁兜 0 语义：失败面
+  // 可诊断，存档值不经本 effect 触碰）。
   const serverOwnedRef = useRef(new Set<string>());
   useEffect(() => {
     if (!formulaInput) return;
@@ -425,13 +430,20 @@ function SchemaForm({
             ? [...cur[c.field]!]
             : Array<number>(rows).fill(0);
           const isFormulaCol = (c.variant ?? c.algorithm) === "formula";
-          // undefined=求值中不动格；null=失败（owned 格归零）；数组=回填源
+          const failed =
+            calcResult.error != null ||
+            (calcResult.data != null &&
+              (calcResult.data.errors.length > 0 || calcResult.data.mean === null));
+          // undefined=求值中不动格；null=失败（服务本会话写过的格归零，存档值不触碰）；
+          // 数组=成功回填源（全量刷新，见上方裁定注记）
           const list = calcResult.error
             ? null
             : calcResult.data
-              ? isFormulaCol
-                ? [calcResult.data.mean]
-                : calcResult.data.strengths
+              ? failed
+                ? null
+                : isFormulaCol
+                  ? [calcResult.data.mean]
+                  : calcResult.data.strengths
               : undefined;
           if (list === undefined) {
             cur[c.field] = arr;
@@ -440,15 +452,18 @@ function SchemaForm({
           for (let i = 0; i < rows; i++) {
             const v =
               list === null || typeof list[i] !== "number" ? 0 : (list[i] as number);
-            if (arr[i] === 0 && arr[i] !== v) {
-              arr[i] = v;
-              changed = true;
+            if (list !== null) {
+              // 成功面：全量刷新（存档旧值一并覆盖）
+              if (arr[i] !== v) {
+                arr[i] = v;
+                changed = true;
+              }
             } else if (owned && arr[i] !== v) {
               arr[i] = v;
               changed = true;
             }
           }
-          if (changed && list !== null) {
+          if (list !== null) {
             serverOwnedRef.current.add(`${f.field}|${c.field}`);
           }
           cur[c.field] = arr;
@@ -627,7 +642,10 @@ function SchemaForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
   }, [formulaAutoKey, isFormulaCard, readOnly]);
 
-  const verdictShown = autoVerdict ?? record?.verdict ?? "";
+  // 2026-11-24 用户裁定：有判定参照候选而未选（「——」）⇒ 不评定——徽章不回退
+  // 存档旧 verdict（旧值出自别的参照/输入，显示即误导）。
+  const verdictShown =
+    reqOptions.length > 0 && !selReq ? "" : (autoVerdict ?? record?.verdict ?? "");
   const verdictClass =
     verdictShown === "合格"
       ? "text-green-600"

@@ -280,8 +280,12 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     expect(last.ext.mean).toBe(710);
   });
 
-  it("均值 ≥ 技术要求 → 自动判 合格", () => {
+  it("选取技术要求后均值 ≥ 要求 → 自动判 合格（未选⇒不评定，2026-11-24 裁定）", () => {
     render(<DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />);
+    // 2026-11-24 用户裁定：技术要求未选（——）⇒ 不评定——先经行内 req_select 选取
+    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
+      target: { value: REQ.id },
+    });
     const loadInputs = screen.getAllByLabelText(/最大荷重/);
     // d=22, F=270 → Rm≈710 MPa；技术要求 ≥540 → 合格
     loadInputs.forEach((el) => fireEvent.change(el, { target: { value: "270" } }));
