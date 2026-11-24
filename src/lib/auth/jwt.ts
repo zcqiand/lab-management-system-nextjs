@@ -87,8 +87,12 @@ export class LabJwtSigner {
     return this.sign(claims);
   }
 
-  /** 同步 HMAC 验签 + iss + exp 校验。失败抛 Error。 */
-  verify(token: string): JwtClaims {
+  /**
+   * 同步 HMAC 验签 + iss + exp 校验。失败抛 Error。
+   * expectedTyp 传入时额外校验 claims.typ（access/refresh 互拒——RT 冒充
+   * access、access 冒充 RT 都在此拒绝；不传时行为不变，回归面）。
+   */
+  verify(token: string, expectedTyp?: "access" | "refresh"): JwtClaims {
     if (!token) {
       throw new Error("token is empty");
     }
@@ -114,6 +118,9 @@ export class LabJwtSigner {
     const now = Math.floor(Date.now() / 1000);
     if (typeof claims.exp === "number" && claims.exp < now) {
       throw new Error("token expired");
+    }
+    if (expectedTyp && claims.typ !== expectedTyp) {
+      throw new Error(`typ mismatch: expected ${expectedTyp}, got ${claims.typ}`);
     }
     return claims;
   }

@@ -129,9 +129,10 @@ describe("M98 frontend 接线层", () => {
     expect(body.code).toBe("UNAUTHORIZED");
   });
 
-  it("POST /api/auth/refresh 返 400 REFRESH_NOT_IMPLEMENTED 且不调 saas（ADR-0019）", async () => {
-    // ADR-0019：refresh 现在返 400 REFRESH_NOT_IMPLEMENTED（真路径走 saas /oauth/token grant_type=refresh_token,本仓 demo 暂未接通）。
-    // 钉死「demo refresh 不调 saas」契约——未来接 saas SSO 时此断言会失败提醒扩展。
+  it("POST /api/auth/refresh 无效 RT → 401 且验签闸先于 saas 出站（ADR-0019）", async () => {
+    // 2026-11-24 refresh-token 链批：REFRESH_NOT_IMPLEMENTED 退役（真路径落地，
+    // 见 auth-refresh.test.ts）。此处锁残余边界——验签不过的 RT 一律 401，
+    // 且不出站 saas（verify 闸在 proxySaasRefresh 之前）。
     const origFetch = globalThis.fetch;
     const fetchSpy = vi.fn();
     globalThis.fetch = fetchSpy as unknown as typeof fetch;
@@ -142,9 +143,9 @@ describe("M98 frontend 接线层", () => {
         body: JSON.stringify({ refreshToken: "mock-refresh-labadmin" }),
       });
       const res = await refreshPOST(req);
-      expect(res.status).toBe(400);
+      expect(res.status).toBe(401);
       const body = (await res.json()) as { code: string };
-      expect(body.code).toBe("REFRESH_NOT_IMPLEMENTED");
+      expect(body.code).toBe("UNAUTHORIZED");
       expect(fetchSpy).not.toHaveBeenCalled();
     } finally {
       globalThis.fetch = origFetch;
