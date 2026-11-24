@@ -43,6 +43,7 @@ import { parseFormSchema } from "./models/schema";
 import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
 import { buildFormulaCrossValues, type CardConfig } from "./models/formula-sources";
 import type { FormulaInput } from "./models/types";
+import { RefreshCw } from "lucide-react";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
  * 列表用 FlowStagePage；点「录入结果」打开双栏弹窗：左样品 / 右该样品全部检测参数平铺。
@@ -466,12 +467,26 @@ export function EntryModal({
             <h2 className="text-base font-semibold">
               录入检测结果 — {receipt.commissionCode}
             </h2>
-            <button
-              onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-            >
-              ×
-            </button>
+            <div className="flex items-center gap-3">
+              {/* 刷新工作区数据（2026-11-24 WS-2026-F0003）：重跑 load() 九端点
+                  周期——样品/记录/字典/界面配置全量重拉；加载中禁用防连点。 */}
+              <button
+                onClick={() => void load()}
+                disabled={loading}
+                aria-label="刷新数据"
+                title="刷新数据"
+                data-fn="M03.F03.I06"
+                className="text-gray-400 hover:text-gray-600 disabled:opacity-40 disabled:hover:text-gray-400"
+              >
+                <RefreshCw size={16} aria-hidden="true" />
+              </button>
+              <button
+                onClick={onClose}
+                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
+              >
+                ×
+              </button>
+            </div>
           </header>
 
           {error && (

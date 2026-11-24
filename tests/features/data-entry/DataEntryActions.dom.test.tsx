@@ -241,4 +241,31 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
       expect(texts).toEqual(["—", "≥ 400"]);
     },
   );
+
+  fnTest(
+    ["M03.F03.I06"],
+    "header 刷新按钮（图标）挂 M03.F03.I06 + 点击重拉工作区数据",
+    async () => {
+      // 刷新按钮 = 重跑 load() 九端点周期（2026-11-24 用户需求 WS-2026-F0003）；
+      // 以 samples 拉取次数为探针断言「点了真的重拉」。
+      let sampleFetches = 0;
+      server.use(
+        http.get("*/api/samples*", () => {
+          sampleFetches += 1;
+          return HttpResponse.json({ items: [MOCK_SAMPLE], total: 1 });
+        }),
+      );
+      const { container } = render(
+        <EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />,
+      );
+      await waitFor(() => expect(sampleFetches).toBe(1));
+      const refreshBtn = container.querySelector(
+        '[data-fn="M03.F03.I06"]',
+      ) as HTMLButtonElement | null;
+      expect(refreshBtn, "header 须有 data-fn=I06 的刷新触发元素").not.toBeNull();
+      expect(refreshBtn!.getAttribute("aria-label")).toBe("刷新数据");
+      fireEvent.click(refreshBtn!);
+      await waitFor(() => expect(sampleFetches).toBeGreaterThanOrEqual(2));
+    },
+  );
 });
