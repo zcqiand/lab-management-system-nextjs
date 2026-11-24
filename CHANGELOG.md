@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- feat(auth): **refresh-token 链全链路（2026-11-24 refresh-token 链批 T4/T5/T8，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
+  R1-R11）**——后端 authRefresh 真 token 端点（T4：authRefresh + verify typ=refresh
+  验签闸 + auth-refresh 路由 7 用例）；前端分存两键（T5/T8：`lab.token` 不动 +
+  新 `lab.refreshToken` SSOT 键 REFRESH_TOKEN_STORAGE_KEY，get/setRefreshToken
+  真值守卫；401 单飞 refresh 拦截器——response interceptor 六分支 + 模块级
+  refreshInflight 单飞 + _retry 防循环 + is401 门槛 onUnauthorized!==null 旧
+  1 参调用方行为不变；rules 前缀重放保 baseURL 用例 env 态自管 28e3fb4）；
+  switch-tenant 路由 placeholder RT 退役（T8 裁定：响应省略 refreshToken 键，
+  前端 persist 真值守卫——RT 是 saas 级 grant 与租户无关）。门 L1-L3 绿；
+  L4 本批面绿（5 红全预存：fixtures-token 4=DB 种子漂移 + formulaCardServerEval
+  1=顺序敏感假红，在册）。**同步清单**：rules cd8637e..db25466 / react efe7f04 /
+  vue 1f8956d / CT 1842ed2+0e544be / shared 零改动。
+
 - feat(data-entry): **evaluate 调用方查找式改形（2026-11-24 人批，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`
   裁定 1/3/10）**——请求只带
