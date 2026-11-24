@@ -89,6 +89,9 @@ function makeProps(
     stdParams: [],
     techReqs: [],
     config,
+    // 查找式改形（2026-11-24）：evaluate 目标 = 检测依据 + 样品上下文（服务端
+    // 按 param+std 选行、按 sample 过滤 techReq——判定面全服务端）
+    evaluateTarget: { testingStandardCode: "GB 175-2023" },
     onChange: vi.fn(),
     readOnly: false,
     ...over,
@@ -161,12 +164,24 @@ describe("公式卡服务端求值（R3）", () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(String(url)).toContain("/api/calc/evaluate");
     expect(init!.method).toBe("POST");
+    // 查找式改形（2026-11-24 spec 裁定 1）：请求只带 param+std+contexts，
+    // formula/techReq/resultNonNegative 三请求键退役（全服务端读）
     const body = JSON.parse(String(init!.body)) as {
-      formula: string;
-      contexts: Record<string, number>[];
+      parameterCode?: string;
+      testingStandardCode?: string;
+      contexts?: Record<string, number>[];
+      formula?: unknown;
+      techReq?: unknown;
+      resultNonNegative?: unknown;
     };
-    expect(body.formula).toBe("V44 - V43 + m50");
+    expect(body.parameterCode).toBe("IP-0568");
+    expect(body.testingStandardCode).toBe("GB 175-2023");
     expect(body.contexts).toEqual([{ V44: 11, V43: 10, m50: 0.5 }]);
+    expect("formula" in body, "formula 键退役——服务端按 param+std 查行").toBe(false);
+    expect("techReq" in body, "techReq 键退役——服务端过滤选行").toBe(false);
+    expect("resultNonNegative" in body, "守卫旗标退役——服务端读 method.conditions").toBe(
+      false,
+    );
     await waitFor(
       () => {
         expect(container.textContent).toContain("1.5");
@@ -500,12 +515,10 @@ describe("比值卡服务端求值（2026-11-23 人裁：都转 rules）", () =>
   });
 });
 
-// 2026-11-24 用户裁定（技术要求选取语义 + 回填刷新）：
-// ①技术要求未选（req_select「——」）⇒ 该卡不评定——evaluate 请求不带 techReq、
-//   徽章不显存档旧 verdict（显未评定）；selReq 不再兜底 reqOptions[0]。
-// ②选取技术要求 ⇒ 请求带该行 techReq，判定按选取行。
-// ③存档非零 computed 格随服务响应刷新（「存档非零格不覆盖」对只读 computed 列退役）。
-describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）", () => {
+// 查找式判定语义（2026-11-24 evaluate 查找式改形，spec 裁定 3）：卡内 techReq
+// 下拉退役——判定全服务端（param+std 选行 + sample 属性过滤），响应 verdict 直接
+// 映射徽章（""=「——」不评定，接棒「未选⇒不评定」语义）；存档 verdict 不回显。
+describe("查找式判定语义（2026-11-24）", () => {
   const REQ_CARD = {
     fields: [
       {
@@ -547,12 +560,15 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
     minValue: 1.2,
   } as unknown as Parameters<typeof DynamicFormRenderer>[0]["techReqs"][number];
 
-  it("技术要求未选（——）→ 请求不带 techReq 且徽章显——（不兜底首行）", async () => {
-    fetchMock.mockResolvedValue(
-      new Response(JSON.stringify(okResult(1.5)), {
-        status: 200,
-        headers: { "content-type": "application/json" },
-      }),
+  it("响应 verdict 空 ⇒ 徽章显——（判定面全服务端，请求永不含 techReq 键）", async () => {
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({ strengths: [1.5], mean: 1.5, errors: [], verdict: "" }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          ),
+        ) as unknown as Promise<Response>,
     );
     const { container } = render(
       <DynamicFormRenderer
@@ -568,23 +584,24 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
     const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
       techReq?: unknown;
     };
-    expect(body.techReq, "未选「——」不得自动兜底首行判定参照").toBeUndefined();
-    expect(container.textContent, "未选⇒单项评定显——（2026-11-24 用户裁定）").toContain(
-      "——",
-    );
-    expect(container.textContent, "未选不得显示判定").not.toContain("合格");
+    expect(
+      body.techReq,
+      "请求永不含 techReq（下拉退役，服务端过滤选行）",
+    ).toBeUndefined();
+    expect(container.textContent, "verdict 空⇒单项评定显——").toContain("——");
+    expect(container.textContent, "不得显示判定").not.toContain("合格");
   });
 
-  it("未选但有存档判定 → 徽章显——不回显存档 verdict", async () => {
-    // 2026-11-24 用户 live 复现：技术要求「——」、右上徽章显存档「不合格」——
-    // 未选就是不评定，存档 verdict 不得回显（改判/旧自动判定一律不豁免）。
+  it("响应 verdict 空 + 存档「不合格」→ 徽章显——不回显存档 verdict（服务端空集接棒未选语义）", async () => {
+    // 2026-11-24 live 复现语义升级：下拉没了，服务端 sample 过滤空集 ⇒ verdict ""
+    // ⇒ 不评定——存档旧判定一律不回显（改判/旧自动判定不豁免）。
     fetchMock.mockImplementation(
       () =>
         Promise.resolve(
-          new Response(JSON.stringify(okResult(1.5)), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          }),
+          new Response(
+            JSON.stringify({ strengths: [1.5], mean: 1.5, errors: [], verdict: "" }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          ),
         ) as unknown as Promise<Response>,
     );
     const recordJudged = {
@@ -601,17 +618,15 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
       />,
     );
     await waitFor(() => expect(fetchMock).toHaveBeenCalled(), { timeout: 2000 });
-    expect(container.textContent, "未选⇒单项评定显——").toContain("——");
-    expect(
-      container.textContent,
-      "未选不得回显存档判定（含响应 verdict 与存档 verdict）",
-    ).not.toContain("不合格");
-    expect(container.textContent, "未选不得显示响应判定").not.toContain("合格");
+    expect(container.textContent, "服务端不评定⇒单项评定显——").toContain("——");
+    expect(container.textContent, "不得回显存档判定（服务端空集语义接棒）").not.toContain(
+      "不合格",
+    );
+    expect(container.textContent, "不得显示响应判定").not.toContain("合格");
   });
 
-  it("技术要求候选为空（reqOptions 空）→ 徽章显——不回显存档 verdict", async () => {
-    // 门不得依赖 reqOptions.length：清单空/未加载完同样未选 ⇒ 不评定
-    // （live 时序伪影指纹：techReqs 在途时旧门被旁路回显存档判定）。
+  it("sample 四键下传：evaluateTarget.sample 形状逐键进请求体", async () => {
+    // renderer 直传 sample（DataEntryPage 侧 specification→spec 映射由页面测试钉）
     fetchMock.mockImplementation(
       () =>
         Promise.resolve(
@@ -621,40 +636,15 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
           }),
         ) as unknown as Promise<Response>,
     );
-    const recordJudged = {
-      id: "r1",
-      verdict: "不合格",
-      ext: { chlorideTable: { V44: [27], V43: [10], m50: [0.5], total: [1.8] } },
-    } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
-    const { container } = render(
+    render(
       <DynamicFormRenderer
-        {...makeProps(
-          { formulaInput: full, techReqs: [], record: recordJudged },
-          REQ_CARD,
-        )}
-      />,
-    );
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled(), { timeout: 2000 });
-    expect(container.textContent, "候选空⇒单项评定显——").toContain("——");
-    expect(container.textContent, "候选空不得回显存档判定").not.toContain("不合格");
-    // 响应 verdict 同样不得显——未选就是不评定，与候选清单是否在场无关
-    expect(container.textContent, "候选空不得显示响应判定").not.toContain("合格");
-  });
-
-  it("选取技术要求 → 请求带该行 techReq 且判定徽章显响应 verdict", async () => {
-    // 每次调用产新 Response——单一 Response 实例 body 只可读一次，二次调用会抛错。
-    fetchMock.mockImplementation(
-      () =>
-        Promise.resolve(
-          new Response(JSON.stringify(okResult(1.5)), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          }),
-        ) as unknown as Promise<Response>,
-    );
-    const { container } = render(
-      <DynamicFormRenderer
-        {...makeProps({ formulaInput: full, techReqs: [TR] }, REQ_CARD)}
+        {...makeProps({
+          formulaInput: full,
+          evaluateTarget: {
+            testingStandardCode: "GB 175-2023",
+            sample: { brand: "B1", grade: "G1", spec: "S1", model: "M1" },
+          },
+        })}
       />,
     );
     await waitFor(
@@ -663,26 +653,43 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
       },
       { timeout: 2000 },
     );
-    fireEvent.change(screen.getByLabelText(`第 1 行 技术要求`), {
-      target: { value: "tr-9" },
-    });
-    await waitFor(
-      () => {
-        expect(fetchMock.mock.calls.length).toBeGreaterThanOrEqual(2);
-      },
-      { timeout: 2000 },
-    );
-    const body = JSON.parse(String(fetchMock.mock.calls.at(-1)![1]!.body)) as {
-      techReq?: { comparison: string; minValue: number | null };
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      sample?: Record<string, string>;
     };
-    expect(body.techReq?.comparison).toBe("≥");
-    expect(body.techReq?.minValue).toBe(1.2);
+    expect(body.sample).toEqual({ brand: "B1", grade: "G1", spec: "S1", model: "M1" });
+  });
+
+  it("sample 全空/缺省 → 请求体无 sample 键（请求 JSON 稳定，去重键不抖）", async () => {
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          formulaInput: full,
+          evaluateTarget: {
+            testingStandardCode: "GB 175-2023",
+            sample: { brand: "", grade: undefined, spec: "", model: undefined },
+          },
+        })}
+      />,
+    );
     await waitFor(
       () => {
-        expect(container.textContent).toContain("合格");
+        expect(fetchMock).toHaveBeenCalled();
       },
       { timeout: 2000 },
     );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      sample?: unknown;
+    };
+    expect("sample" in body, "全空 sample 不得带键").toBe(false);
   });
 
   it("存档非零 computed 格随服务响应刷新（先 1.8 → 响应 1.5 → 改值响应 2.5）", async () => {
@@ -727,13 +734,11 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
   });
 });
 
-// 负值物理有效性守卫（2026-11-24 人批「② +① 执行」）：formula 卡经
-// resultNonNegative 旗标走 rules NEGATIVE_RESULT 守卫——旗标源自 calc_methods
-// 行 conditions（DataEntryPage 按 basisStd 拾取下传），请求只在 true 时带键；
-// 负值响应 → 计算列「—」+ 判定面零文案（verdict 强制空）。conditions 脏值
-// ⇒ 旗标 off ⇒ 请求不带键（与 rules parseNonNegativeFlag 逐字面镜像）。
-describe("负值物理有效性守卫（2026-11-24）", () => {
-  it("旗标 true → 请求体带 resultNonNegative=true", async () => {
+// 负值物理有效性守卫（2026-11-24 evaluate 查找式改形）：旗标不再经请求下传——
+// 服务端按 param+std 选 calc_methods 行、读行 conditions（parseNonNegativeFlag），
+// 负值响应 errors 含 NEGATIVE_RESULT、verdict 强制空。请求面钉三退役键永不在体。
+describe("负值物理有效性守卫（查找式，2026-11-24）", () => {
+  it("请求体永不含 formula/techReq/resultNonNegative 三退役键（旗标服务端读 conditions）", async () => {
     fetchMock.mockImplementation(
       () =>
         Promise.resolve(
@@ -743,51 +748,23 @@ describe("负值物理有效性守卫（2026-11-24）", () => {
           }),
         ) as unknown as Promise<Response>,
     );
-    render(
-      <DynamicFormRenderer
-        {...makeProps({ formulaInput: full, resultNonNegative: true })}
-      />,
-    );
+    render(<DynamicFormRenderer {...makeProps({ formulaInput: full })} />);
     await waitFor(
       () => {
         expect(fetchMock).toHaveBeenCalled();
       },
       { timeout: 2000 },
     );
-    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
-      resultNonNegative?: boolean;
-    };
-    expect(body.resultNonNegative).toBe(true);
-  });
-
-  it("旗标 off（conditions 脏值）→ 请求不带 resultNonNegative 键", async () => {
-    fetchMock.mockImplementation(
-      () =>
-        Promise.resolve(
-          new Response(JSON.stringify(okResult(1.5)), {
-            status: 200,
-            headers: { "content-type": "application/json" },
-          }),
-        ) as unknown as Promise<Response>,
-    );
-    render(
-      <DynamicFormRenderer
-        {...makeProps({ formulaInput: full, resultNonNegative: false })}
-      />,
-    );
-    await waitFor(
-      () => {
-        expect(fetchMock).toHaveBeenCalled();
-      },
-      { timeout: 2000 },
-    );
-    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
-      resultNonNegative?: boolean;
-    };
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as Record<
+      string,
+      unknown
+    >;
     expect(
       "resultNonNegative" in body,
-      "旗标 off 不得带键（请求 JSON 稳定，去重键不抖）",
+      "旗标退役——服务端读 calc_methods.conditions",
     ).toBe(false);
+    expect("formula" in body, "formula 退役——服务端按行读公式").toBe(false);
+    expect("techReq" in body, "techReq 退役——服务端 sample 过滤选行").toBe(false);
   });
 
   it("负值响应（NEGATIVE_RESULT）→ 计算列「—」、页面零判定文案", async () => {
@@ -813,9 +790,7 @@ describe("负值物理有效性守卫（2026-11-24）", () => {
         ) as unknown as Promise<Response>,
     );
     const { container } = render(
-      <DynamicFormRenderer
-        {...makeProps({ formulaInput: full, resultNonNegative: true })}
-      />,
+      <DynamicFormRenderer {...makeProps({ formulaInput: full })} />,
     );
     await waitFor(
       () => {

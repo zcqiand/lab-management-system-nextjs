@@ -241,17 +241,15 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
     expect(screen.getAllByLabelText(/第 \d+ 行 破坏荷载/)).toHaveLength(6);
   });
 
-  it("选取技术要求后录入均值达标 → 自动判合格并 onChange（未选⇒不评定，2026-11-24 裁定）", () => {
+  it("技术要求候选在位（查找式：attribution 首行兜底）录入均值达标 → 自动判合格并 onChange", () => {
     const onChange = vi.fn();
     const { container } = render(
       <DynamicFormRenderer
         {...makeProps({ techReqs: [verifiedReq], onChange, config: compressSchema })}
       />,
     );
-    // 2026-11-24 用户裁定：技术要求未选（——）⇒ 不评定——先经底部下拉选取
-    fireEvent.change(screen.getByLabelText("技术要求"), {
-      target: { value: verifiedReq.id },
-    });
+    // 2026-11-24 查找式改形：卡内下拉退役——判定全服务端，本地算法面的
+    // attribution 镜像行（verified 首行兜底）驱动 requirement/verdict 落库链。
     const inputs = screen.getAllByLabelText(/第 \d+ 行 破坏荷载/);
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } })); // → 50 MPa ≥ 17
     const last = onChange.mock.calls.at(-1)![0] as { verdict?: string };

@@ -1,6 +1,12 @@
 // R3（spec 2026-11-23 G3）：POST /api/calc/evaluate 的请求组装器——rules 取代
 // 本地求值（F3 formula 路径 + 强屈比/超强比，2026-11-23 人裁「都转给 rules」）。
 //
+// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）：请求体 =
+// {parameterCode, testingStandardCode, contexts, sample?}——formula/techReq/
+// resultNonNegative 三键退役：formula 来自 calc 行客户端已知（只用于 contexts
+// 组装，不进体）；判定参照与守卫旗标全服务端按 param+std 选行读取，sample
+// 四键（brand/grade/spec/model）下传做行属性过滤。
+//
 // contexts 形状对齐 rules 引擎（Record<string, number>[]，只收有限数）：
 //   标量 formula → 单 context（buildFormulaCrossValues 双源合并，undefined 键剔除）；
 //   比值 formula（种子键面 Rm/ReH/ReH_spec，IP-0559/IP-0560）→ CrossRecordInput
@@ -8,17 +14,15 @@
 //   不进引擎）。键映射 Rm←tensileStrengths / ReH←yieldStrengths /
 //   ReH_spec←specStandardYield 与跨记录联立口径（algorithms.ts CrossRecordInput
 //   语义）一一对应。
-// techReq 选取镜像 rules I02（rules src/routes/calc.ts:119-123）：verified 优先、
-// sortOrder 升序、首行——前端预览与记录复现同参照，verdict 才一致（spec 人裁 ⑥）。
-import type { CalcTechReqRef } from "@/api/endpoints/model/calcTechReqRef";
 import type { CalcEvaluateRequest } from "@/api/endpoints/model/calcEvaluateRequest";
+import type { CalcSampleContext } from "@/api/endpoints/model/calcSampleContext";
 
 import {
   buildFormulaCrossValues,
   formulaIdentsOf,
   type CardConfig,
 } from "./formula-sources";
-import type { CrossRecordInput, TechnicalRequirementRow } from "./types";
+import type { CrossRecordInput } from "./types";
 
 // 比值公式键 → CrossRecordInput 来源（种子公式键面，GB/T 228.1 记号）。
 const RATIO_KEY_SOURCES: Record<
@@ -30,29 +34,16 @@ const RATIO_KEY_SOURCES: Record<
   ReH_spec: (cr) => cr.specStandardYield,
 };
 
-/** 技术要求行 → 判定参照子集（CalcTechReqRef，契约判定四键）。
- * 镜像 rules I02 选取：verified 优先、sortOrder 升序、首行。契约 comparison 枚举
- * 只有 ≥/≤/range（orval 生成物）——'='/'eq' 行（目标值型）带不上 I01，返回
- * undefined（预览侧无 verdict，rules I02 复现不受影响——它走 DB 行直判）。 */
-export function pickTechReqRef(
-  rows: TechnicalRequirementRow[],
-): CalcTechReqRef | undefined {
-  const sorted = [...rows].sort((a, b) => {
-    const av = a.verificationStatus === "verified" ? 0 : 1;
-    const bv = b.verificationStatus === "verified" ? 0 : 1;
-    return av !== bv ? av - bv : a.sortOrder - b.sortOrder;
-  });
-  const r = sorted[0];
-  if (!r) return undefined;
-  if (r.comparison !== "≥" && r.comparison !== "≤" && r.comparison !== "range") {
-    return undefined;
+/** sample 四键收敛（2026-11-24 查找式裁定 3）：空串/undefined 键剔除；全空 ⇒
+ * undefined（请求体省略 sample 键，JSON 稳定去重键不抖）。 */
+function compactSample(sample?: CalcSampleContext | null): CalcSampleContext | undefined {
+  if (!sample) return undefined;
+  const out: Record<string, string> = {};
+  for (const k of ["brand", "grade", "spec", "model"] as const) {
+    const v = sample[k];
+    if (typeof v === "string" && v !== "") out[k] = v;
   }
-  return {
-    comparison: r.comparison,
-    minValue: r.minValue,
-    maxValue: r.maxValue,
-    valueType: r.valueType,
-  };
+  return Object.keys(out).length > 0 ? (out as CalcSampleContext) : undefined;
 }
 
 /** 比值键组装配：第 i 组 = 各数组来源第 i 位（标量来源逐组复用）；全键有限才收。 */
@@ -84,12 +75,14 @@ function expandRatioContexts(
 }
 
 export function buildCalcEvaluateRequest(args: {
+  parameterCode: string;
+  testingStandardCode: string;
   formula: string;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
   paramResultValue: (code: string) => number | undefined;
   crossRecord?: CrossRecordInput | null;
-  techReq?: TechnicalRequirementRow | null;
+  sample?: CalcSampleContext | null;
 }): CalcEvaluateRequest {
   const idents = formulaIdentsOf(args.formula);
   const scalarResolve = (ident: string): number | undefined => {
@@ -101,13 +94,14 @@ export function buildCalcEvaluateRequest(args: {
     });
     return cross[ident];
   };
-  const techReq = pickTechReqRef(args.techReq ? [args.techReq] : []);
+  const sample = compactSample(args.sample);
   const ratioKeys = args.crossRecord ? idents.filter((k) => k in RATIO_KEY_SOURCES) : [];
   if (args.crossRecord && ratioKeys.length > 0) {
     return {
-      formula: args.formula,
+      parameterCode: args.parameterCode,
+      testingStandardCode: args.testingStandardCode,
       contexts: expandRatioContexts(idents, args.crossRecord, scalarResolve),
-      ...(techReq ? { techReq } : {}),
+      ...(sample ? { sample } : {}),
     };
   }
   const cross = buildFormulaCrossValues({
@@ -121,8 +115,9 @@ export function buildCalcEvaluateRequest(args: {
     if (typeof v === "number" && Number.isFinite(v)) ctx[k] = v;
   }
   return {
-    formula: args.formula,
+    parameterCode: args.parameterCode,
+    testingStandardCode: args.testingStandardCode,
     contexts: [ctx],
-    ...(techReq ? { techReq } : {}),
+    ...(sample ? { sample } : {}),
   };
 }

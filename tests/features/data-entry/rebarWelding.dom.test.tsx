@@ -251,8 +251,10 @@ const BEND_SCHEMA = {
 
 describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 进 params）", () => {
   beforeEach(() => cleanup()); // 防上一测试 DOM 残留干扰
-  it("空 record → 3 行表格（荷重/断口距/断裂特征/逐行标准要求），底部技术要求下拉不重复渲染", () => {
-    render(<DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />);
+  it("空 record → 3 行表格（荷重/断口距/断裂特征/逐行标准要求占位），底部技术要求下拉不重复渲染", () => {
+    const { container } = render(
+      <DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />,
+    );
     // 卡内 req_select 列承接技术要求 → 底部下拉不渲染（2026-11-11 hasReqSelectColumn 裁定）
     expect(screen.queryAllByLabelText("技术要求", { selector: "select" })).toHaveLength(
       0,
@@ -260,7 +262,12 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     expect(screen.getAllByLabelText(/最大荷重/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断口距/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断裂特征/)).toHaveLength(TRIAL_COUNT);
-    expect(screen.getAllByLabelText(/标准要求/)).toHaveLength(TRIAL_COUNT);
+    // req_select 列退役为「—」占位格（2026-11-24 裁定 3）——3 行占位防列宽漂移
+    // （钉 td 元素：页面上另有下拉空选项等「—」字样不混计）
+    const placeholderCells = [...container.querySelectorAll("td")].filter(
+      (td) => td.textContent === "—",
+    );
+    expect(placeholderCells).toHaveLength(TRIAL_COUNT);
   });
 
   it("输入 F=270kN ×3（Φ22 硬编码在 params）→ 抗拉强度均值 710（整数）+ onChange 上报 strengths", () => {
@@ -280,12 +287,9 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     expect(last.ext.mean).toBe(710);
   });
 
-  it("选取技术要求后均值 ≥ 要求 → 自动判 合格（未选⇒不评定，2026-11-24 裁定）", () => {
+  it("技术要求候选在位（查找式：attrReq 首行兜底）均值 ≥ 要求 → 自动判 合格", () => {
     render(<DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />);
-    // 2026-11-24 用户裁定：技术要求未选（——）⇒ 不评定——先经行内 req_select 选取
-    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
-      target: { value: REQ.id },
-    });
+    // 2026-11-24 查找式改形：行内 req_select 退役——判定参照首行兜底，录入即自动评定
     const loadInputs = screen.getAllByLabelText(/最大荷重/);
     // d=22, F=270 → Rm≈710 MPa；技术要求 ≥540 → 合格
     loadInputs.forEach((el) => fireEvent.change(el, { target: { value: "270" } }));

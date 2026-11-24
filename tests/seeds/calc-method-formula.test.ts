@@ -97,7 +97,6 @@ function normalize(rows: unknown[]) {
     formula: r.formula === undefined ? null : (r.formula as string | null),
     roundingRule: (r.rounding_rule ?? null) as string | null,
     sortOrder: Number(r.sort_order),
-    reportNameCode: (r.report_name_code ?? null) as string | null,
   }));
 }
 

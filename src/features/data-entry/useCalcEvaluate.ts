@@ -17,18 +17,21 @@ import type { CalcEvaluationResult } from "@/api/endpoints/model/calcEvaluationR
 import { buildCalcEvaluateRequest } from "./models/calc-request";
 import type { CardConfig } from "./models/formula-sources";
 import type { CrossRecordInput } from "./models/types";
-import type { CalcTechReqRef } from "@/api/endpoints/model/calcTechReqRef";
+import type { CalcSampleContext } from "@/api/endpoints/model/calcSampleContext";
 
+// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）：input 改带
+// parameterCode/testingStandardCode/sample——formula 只用于 contexts 组装
+// （不进请求体）；techReq/resultNonNegative 退役（判定参照与守卫旗标全服务端读）。
 export interface CalcEvaluateInput {
+  parameterCode: string;
+  testingStandardCode: string;
   formula: string;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
   crossValues: Record<string, number | undefined>;
   crossRecord?: CrossRecordInput | null;
-  /** 已选取的判定参照（renderer 侧 pickTechReqRef 产物，镜像 rules I02）。 */
-  techReq?: CalcTechReqRef | null;
-  /** 负值守卫旗标（spec 2026-11-24 裁定 3）：仅 true 时进请求体（键稳定防去重键抖）。 */
-  resultNonNegative?: boolean;
+  /** 样品属性上下文（裁定 3：服务端 techReq 行属性过滤）；全空 ⇒ 请求无 sample 键。 */
+  sample?: CalcSampleContext | null;
 }
 
 export interface CalcEvaluateState {
@@ -57,14 +60,15 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
       return;
     }
     const request = buildCalcEvaluateRequest({
+      parameterCode: input.parameterCode,
+      testingStandardCode: input.testingStandardCode,
       formula: input.formula,
       cardConfig: input.cardConfig,
       extBag: input.extBag,
       paramResultValue: (code) => input.crossValues[code],
       crossRecord: input.crossRecord,
+      sample: input.sample,
     });
-    if (input.techReq) request.techReq = input.techReq;
-    if (input.resultNonNegative === true) request.resultNonNegative = true;
     const key = JSON.stringify(request);
     if (key === lastKeyRef.current) return;
     lastKeyRef.current = key;

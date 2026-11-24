@@ -1,53 +1,41 @@
-// calc 请求组装器（POST /api/calc/evaluate 备料面，R3 spec G3）。
+// calc 请求组装器（POST /api/calc/evaluate 备料面，R3 spec G3 → 2026-11-24 查找式改形）。
 //
 // contexts 形状与 rules 引擎语义对齐（Record<string, number>[]）：
 //   标量 formula → 单 context（undefined 键剔除 = rules extToContext 只收有限数）；
 //   比值 formula（种子键面 Rm/ReH/ReH_spec）→ CrossRecordInput 数组逐组展开，
 //   一组一 context（每组 = 一个试件组）；非有限值所在组剔除。
-// techReq 选取镜像 rules I02（calc.ts:119-123）：verified 优先、sortOrder 升序、首行。
+// 查找式 wire：请求体 = {parameterCode, testingStandardCode, contexts, sample?}——
+// formula/techReq/resultNonNegative 三键退役（服务端按 param+std 选行读公式/旗标，
+// sample 属性过滤选 techReq 行）；sample 四键全空 ⇒ 键省略（请求 JSON 稳定）。
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
 import { describe, expect, it } from "vitest";
 
-import {
-  buildCalcEvaluateRequest,
-  pickTechReqRef,
-} from "@/features/data-entry/models/calc-request";
-import type { TechnicalRequirementRow } from "@/features/data-entry/models/types";
+import { buildCalcEvaluateRequest } from "@/features/data-entry/models/calc-request";
 
 const paramResultValueOf = (map: Record<string, number>) => (code: string) => map[code];
 
-function row(
-  overrides: Partial<TechnicalRequirementRow> & { id: string },
-): TechnicalRequirementRow {
-  return {
-    inspectionObjectCode: "OBJ-SP01-P2",
-    inspectionParameterCode: "IP-0559",
-    judgmentStandardCode: "GB/T 228.1-2021",
-    valueType: "number",
-    comparison: "≤",
-    judgmentMode: "automatic",
-    verificationStatus: "verified",
-    sortOrder: 10,
-    createdAt: "2026-01-01T00:00:00Z",
-    updatedAt: "2026-01-01T00:00:00Z",
-    ...overrides,
-  } as TechnicalRequirementRow;
-}
-
-describe("calc 请求组装器（R3 spec G3）", () => {
+describe("calc 请求组装器（查找式 wire，2026-11-24）", () => {
   it("标量 formula 组单 context，undefined 键剔除（rules extToContext 语义）", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
       formula: "Rm/(π*d)",
       paramResultValue: paramResultValueOf({ Rm: 500, d: 18, 缺: undefined as never }),
     });
-    expect(req.formula).toBe("Rm/(π*d)");
+    expect(req.parameterCode).toBe("IP-0568");
+    expect(req.testingStandardCode).toBe("GB 175-2023");
     expect(req.contexts).toEqual([{ Rm: 500, d: 18 }]);
+    expect("formula" in req).toBe(false);
     expect("techReq" in req).toBe(false);
+    expect("resultNonNegative" in req).toBe(false);
+    expect("sample" in req).toBe(false);
   });
 
   it("强屈比 formula 按组展开：tensile/yield 逐位配对成三组 context", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
       formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
       paramResultValue: paramResultValueOf({}),
       crossRecord: {
@@ -65,6 +53,8 @@ describe("calc 请求组装器（R3 spec G3）", () => {
 
   it("超强比 formula 按组展开：yield/标准屈服逐位配对，标准值逐组复用", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
       formula: "ROUND_HALF_EVEN(ReH / ReH_spec, 2)",
       paramResultValue: paramResultValueOf({}),
       crossRecord: {
@@ -80,6 +70,8 @@ describe("calc 请求组装器（R3 spec G3）", () => {
 
   it("数组含非有限值的组剔除（脏值不进引擎）", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
       formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
       paramResultValue: paramResultValueOf({}),
       crossRecord: {
@@ -95,6 +87,8 @@ describe("calc 请求组装器（R3 spec G3）", () => {
 
   it("跨参数值脏优先：页面 dirty 链值压过已存 ext 同键", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0087",
+      testingStandardCode: "GB 175-2023",
       formula: "IP-0087",
       extBag: { "IP-0087": 20 },
       paramResultValue: paramResultValueOf({ "IP-0087": 25 }),
@@ -102,40 +96,43 @@ describe("calc 请求组装器（R3 spec G3）", () => {
     expect(req.contexts).toEqual([{ "IP-0087": 25 }]);
   });
 
-  it("techReq 选取镜像复现侧：verified 优先、sortOrder 升序取首行", () => {
-    const picked = pickTechReqRef([
-      row({ id: "un-1", verificationStatus: "reviewed", sortOrder: 1, comparison: "≥" }),
-      row({ id: "v-10", verificationStatus: "verified", sortOrder: 10, minValue: 400 }),
-    ]);
-    expect(picked).toEqual({
-      comparison: "≤",
-      minValue: 400,
-      maxValue: undefined,
-      valueType: "number",
-    });
-    const firstOfVerified = pickTechReqRef([
-      row({ id: "v-1", sortOrder: 1, minValue: 1 }),
-      row({ id: "v-10", sortOrder: 10, minValue: 2 }),
-    ]);
-    expect(firstOfVerified).toEqual({
-      comparison: "≤",
-      minValue: 1,
-      maxValue: undefined,
-      valueType: "number",
-    });
-  });
-
-  it("带 techReq 行时请求携带判定参照子集", () => {
+  it("sample 四键有值 → 原样进请求体（specification→spec 映射在页面装配层）", () => {
     const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
       formula: "Rm/(π*d)",
       paramResultValue: paramResultValueOf({ Rm: 500, d: 18 }),
-      techReq: row({ id: "v-1", minValue: 400, maxValue: 500 }),
+      sample: { brand: "B1", grade: "G1", spec: "S1", model: "M1" },
     });
-    expect(req.techReq).toEqual({
-      comparison: "≤",
-      minValue: 400,
-      maxValue: 500,
-      valueType: "number",
+    expect(req.sample).toEqual({ brand: "B1", grade: "G1", spec: "S1", model: "M1" });
+  });
+
+  it("sample 四键全空/缺省 → 请求体无 sample 键（JSON 稳定，去重键不抖）", () => {
+    const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
+      formula: "Rm/(π*d)",
+      paramResultValue: paramResultValueOf({ Rm: 500, d: 18 }),
+      sample: { brand: "", grade: undefined, spec: "", model: undefined },
     });
+    expect("sample" in req).toBe(false);
+    const req2 = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
+      formula: "Rm/(π*d)",
+      paramResultValue: paramResultValueOf({ Rm: 500, d: 18 }),
+    });
+    expect("sample" in req2).toBe(false);
+  });
+
+  it("sample 部分键有值 → 只带非空键（空串/undefined 剔除）", () => {
+    const req = buildCalcEvaluateRequest({
+      parameterCode: "IP-0568",
+      testingStandardCode: "GB 175-2023",
+      formula: "Rm/(π*d)",
+      paramResultValue: paramResultValueOf({ Rm: 500, d: 18 }),
+      sample: { brand: "B1", grade: undefined, spec: "", model: "M1" },
+    });
+    expect(req.sample).toEqual({ brand: "B1", model: "M1" });
   });
 });

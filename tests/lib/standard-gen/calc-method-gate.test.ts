@@ -48,11 +48,11 @@ describe("checkFormulaEngine · 引擎门（批C Task 4）", () => {
 // candidate.evidence 非空；fixture 值取种子实测行 IP-0559（auto_calc_ratio）。
 // Phase 3 注（2026-11-17）：specimen_count 列删——种子行 13 键→12 键，残留键
 // 由形状契约键集失配拒（③）。
+// 2026-11-24：report_name_code 列退役（evaluate 查找式批）——12 键→11 键。
 const genRow = (over: Partial<CalcMethodSeedRow> = {}): CalcMethodSeedRow => ({
   inspection_object_code: "OBJ-SP01-P2",
   inspection_parameter_code: "IP-0559",
   testing_standard_code: "GB/T 228.1-2021",
-  report_name_code: null,
   algorithm_type: "auto_calc_ratio",
   formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
   conditions: null,

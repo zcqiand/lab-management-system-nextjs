@@ -228,6 +228,8 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     for (const c of REGRESSION) {
       const formula = F3_FORMULAS[c.param]!;
       const req = buildCalcEvaluateRequest({
+        parameterCode: c.param,
+        testingStandardCode: STD,
         formula,
         paramResultValue: (code) => c.cross[code],
       });

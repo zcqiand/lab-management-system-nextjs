@@ -14,16 +14,16 @@ import type {
   GateRejection,
 } from "@/lib/standard-gen/tech-req-gate";
 
-// ---------- 种子行与 candidate 形状（12 键 snake_case，种子实测行逐字） ----------
+// ---------- 种子行与 candidate 形状（11 键 snake_case，种子实测行逐字） ----------
 // Phase 3 注（2026-11-17）：specimen_count 列删——13 键→12 键，残留键由
 // assertCandidateShape 键集失配拒（tests/lib/standard-gen/calc-method-gate.test.ts ③）。
+// 2026-11-24：report_name_code 列退役（evaluate 查找式批）——12 键→11 键。
 
-/** calc 种子行 12 键（seeds/inspection_calculation_methods.json 行） */
+/** calc 种子行 11 键（seeds/inspection_calculation_methods.json 行） */
 export interface CalcMethodSeedRow {
   inspection_object_code: string;
   inspection_parameter_code: string;
   testing_standard_code: string;
-  report_name_code: string | null;
   algorithm_type: string;
   formula: string | null;
   conditions: string | null;
@@ -64,7 +64,6 @@ const CANONICAL_KEYS: readonly string[] = [
   "inspection_object_code",
   "inspection_parameter_code",
   "testing_standard_code",
-  "report_name_code",
   "algorithm_type",
   "formula",
   "conditions",

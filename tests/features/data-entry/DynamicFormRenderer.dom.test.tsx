@@ -63,24 +63,6 @@ function makeProps(
 
 beforeEach(() => cleanup());
 
-const REQ_SELECT_CARD = {
-  fields: [
-    {
-      field: "clTable",
-      type: "table",
-      label: "氯离子测定",
-      showLabel: false,
-      rows: 1,
-      columns: [
-        { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
-        { field: "req", label: "技术要求", mode: "req_select" },
-      ],
-    },
-  ],
-  params: {},
-  computed: [],
-};
-
 const stdReq = (id: string, std: string): InspectionTechnicalRequirement =>
   ({
     ...REQ,
@@ -93,18 +75,21 @@ const stdReq = (id: string, std: string): InspectionTechnicalRequirement =>
     judgmentStandardCode: std,
   }) as unknown as InspectionTechnicalRequirement;
 
-const optionTexts = (container: HTMLElement): string[] => {
-  const sel = screen.getByLabelText("第 1 行 技术要求") as HTMLSelectElement;
-  void container;
-  return Array.from(sel.options).map((o) => o.textContent ?? "");
+// 卡内选择器退役（2026-11-24 查找式裁定 3）后，标准号/维度注记的幸存面 =
+// needsTechReq 卡底部只读参照行（requirementOptionLabel(attrReq, reqMultiStd)）
+const BOTTOM_ROW_CARD = {
+  fields: [{ field: "loads", type: "number_series", label: "破坏荷载 (kN)", count: 3 }],
+  computed: [
+    { field: "strengths", algorithm: "gb17671_compress", from: ["loads"], label: "强度" },
+  ],
 };
 
-describe("req_select 候选跨标准时拼标准号注记（2026-11-23）", () => {
-  it("候选同限值跨两标准 → option 文本各带标准号可辨", () => {
-    const { container } = render(
+describe("参照行文本注记（原 req_select option 注记，2026-11-24 下拉退役后迁面）", () => {
+  it("候选同限值跨两标准 → 参照行文本带标准号可辨（reqMultiStd 注记）", () => {
+    render(
       <DynamicFormRenderer
         {...makeProps({
-          config: REQ_SELECT_CARD,
+          config: BOTTOM_ROW_CARD,
           techReqs: [
             stdReq("req-gb175", "GB 175-2023"),
             stdReq("req-gb200", "GB/T 200-2025"),
@@ -112,27 +97,24 @@ describe("req_select 候选跨标准时拼标准号注记（2026-11-23）", () =
         })}
       />,
     );
-    const texts = optionTexts(container);
-    expect(texts).toContain("≤ 0.06 %（GB 175-2023）");
-    expect(texts).toContain("≤ 0.06 %（GB/T 200-2025）");
+    // attrReq 首行兜底（sortOrder 同 1 → 数组序），reqMultiStd=true → 拼标准号
+    expect(screen.getByText("≤ 0.06 %（GB 175-2023）")).toBeInTheDocument();
   });
 
-  it("候选单标准 → option 文本不带标准号（零视觉变化面）", () => {
-    const { container } = render(
+  it("候选单标准 → 参照行文本不带标准号（零视觉变化面；维度注记保留）", () => {
+    render(
       <DynamicFormRenderer
         {...makeProps({
-          config: REQ_SELECT_CARD,
+          config: BOTTOM_ROW_CARD,
           techReqs: [
+            { ...stdReq("req-c", "GB 175-2023"), model: "C类", sortOrder: 0 },
             stdReq("req-gb175", "GB 175-2023"),
-            { ...stdReq("req-gb175b", "GB 175-2023"), model: "C类" },
           ],
         })}
       />,
     );
-    const texts = optionTexts(container);
-    expect(texts).toContain("≤ 0.06 %");
-    expect(texts).toContain("≤ 0.06 %（C类）");
-    expect(texts.every((t) => !t.includes("GB 175-2023"))).toBe(true);
+    expect(screen.getByText("≤ 0.06 %（C类）")).toBeInTheDocument();
+    expect(screen.queryByText(/GB 175-2023/)).toBeNull();
   });
 });
 
@@ -245,10 +227,7 @@ describe("computed 调算法 + onChange 上报 data/result", () => {
         })}
       />,
     );
-    // 2026-11-24 用户裁定：未选⇒不评定——先经底部下拉选取再录入
-    fireEvent.change(screen.getByLabelText("技术要求"), {
-      target: { value: REQ.id },
-    });
+    // 2026-11-24 查找式改形：卡内下拉退役——attrReq 首行兜底，录入即自动评定
     const inputs = screen.getAllByLabelText(/试件 \d+ 破坏荷载/);
     // 80kN ×6 → 50 MPa ≥ 17 → 合格
     inputs.forEach((el) => fireEvent.change(el, { target: { value: "80" } }));
@@ -416,15 +395,14 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
     expect(t2.strengths![1]).toBeGreaterThan(0);
   });
 
-  it("req_select 列渲染标准要求下拉（空选项「——」+ techReqs）", () => {
+  it("req_select 列退役为「—」占位格（下拉不渲染、列头保留防列宽漂移，2026-11-24 裁定 3）", () => {
     render(
       <DynamicFormRenderer {...makeProps({ config: structConfig, techReqs: [REQ] })} />,
     );
-    const sel = screen.getAllByLabelText(/第 \d+ 行 标准要求/)[0] as HTMLSelectElement;
-    // 空选项「——」（2026-11-11 用户裁定，原「未选」）+ 1 条技术要求
-    expect(sel.options).toHaveLength(2);
-    expect(sel.options[0]!.textContent).toBe("——");
-    expect(sel.options[1]!.textContent).toContain("17"); // minValue 进 label
+    // 行内选择器不再渲染——判定参照全服务端选行
+    expect(screen.queryByLabelText(/第 \d+ 行 标准要求/)).toBeNull();
+    // 2 行 → 2 个「—」占位格（text-gray-400；判定参照改由底部参照行/服务端承载）
+    expect(screen.getAllByText("—")).toHaveLength(2);
   });
 });
 
@@ -488,10 +466,7 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
       />,
     );
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
-    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
-    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
-      target: { value: REQ.id },
-    });
+    // 2026-11-24 查找式改形：行内 req_select 退役——attrReq 首行兜底，录入即自动评定
     // 4000·260/(π·25²) ≈ 529.7 → 整数修约 530 ≥ minValue 17 → 合格（meanOf 滤零，未填行不进均值）
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     const last = onChange.mock.calls.at(-1)![0] as {
@@ -515,12 +490,8 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
         })}
       />,
     );
-    // 空卡：自动可达（已选 verified 技术要求）→ 不出手选「单项评定」下拉
+    // 空卡：自动可达（verified 技术要求在位，attrReq 首行兜底）→ 不出手选「单项评定」下拉
     expect(screen.queryByLabelText("单项评定")).toBeNull();
-    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
-    fireEvent.change(screen.getByLabelText(`第 1 行 标准要求`), {
-      target: { value: REQ.id },
-    });
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     // 右上角评定位（头部 span）显示 自动判定结果
@@ -547,8 +518,8 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     expect(screen.queryByText("屈服强度测定")).toBeNull();
     // 卡内已有逐行「标准要求」列 → 不再渲染底部「技术要求」下拉（重复选择器）
     expect(screen.queryByLabelText("技术要求")).toBeNull();
-    // 逐行标准要求下拉仍在（req_select 列，aria=`第 N 行 标准要求`）
-    expect(screen.getAllByLabelText(/第 \d+ 行 标准要求/).length).toBeGreaterThan(0);
+    // 逐行标准要求列退役为「—」占位格（2026-11-24 裁定 3），列头保留防列宽漂移
+    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
   });
 });
 
@@ -710,10 +681,7 @@ describe("重量偏差卡（rebar-weight-deviation，2026-11-11 用户裁定按�
       const el = screen.getByLabelText(label) as HTMLInputElement;
       fireEvent.change(el, { target: { value } });
     };
-    // 2026-11-24 用户裁定：未选⇒不评定——先经行内 req_select 选取
-    fireEvent.change(screen.getByLabelText(`第 1 行 技术要求`), {
-      target: { value: RANGE_REQ.id },
-    });
+    // 2026-11-24 查找式改形：行内 req_select 退役——attrReq 首行兜底，录入即自动评定
     set(/第 1 行 试样长度1/, "595");
     set(/第 1 行 试样长度2/, "599");
     set(/第 1 行 试样长度3/, "604");
@@ -898,7 +866,7 @@ describe("技术要求标签带单位和冒号（2026-11-18 用户裁定③④�
 });
 
 describe("computed 显示并入技术要求同一行（2026-11-18 用户裁定）", () => {
-  it("底部下拉在位时，「强度：—」并入下拉同一行，不再单独成行", () => {
+  it("底部参照行在位时，「强度：—」并入参照同一行，不再单独成行", () => {
     render(
       <DynamicFormRenderer
         {...makeProps({
@@ -919,8 +887,9 @@ describe("computed 显示并入技术要求同一行（2026-11-18 用户裁定�
         })}
       />,
     );
-    // 下拉所在行同时含 computed 单行显示（截图：技术要求/抗压强度 (MPa) 同排）
-    const row = screen.getByLabelText("技术要求").closest("div")!;
+    // 下拉退役（2026-11-24 裁定 3）——底部行变只读参照行（label + 参照文本 span），
+    // computed 单行显示仍与之同排（2026-11-18 用户裁定布局不变）
+    const row = screen.getByText("技术要求 (MPa)：").closest("div")!;
     expect(row.textContent).toContain("强度：—");
     // 「强度：」全文唯一——并入行后不再有独立 display 行
     expect(screen.getAllByText("强度：").length).toBe(1);

@@ -4,6 +4,33 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **evaluate 调用方查找式改形（2026-11-24 人批，spec
+  `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-evaluate-lookup-design.md`
+  裁定 1/3/10）**——请求只带
+  `{parameterCode, testingStandardCode, contexts, sample?}`，formula/
+  techReq/resultNonNegative 三请求键退役：公式、守卫旗标、techReq 过滤选行
+  全服务端按 param+std 读 calc_methods 行（verified 优先/sortOrder 升序；
+  行属性空=通配；sample 四键 brand/grade/spec/model 服务端属性过滤）。
+  ① `calc-request.ts`：buildCalcEvaluateRequest 新签名（parameterCode/
+  testingStandardCode 必填），pickTechReqRef 删、compactSample 四键全空⇒键省略
+  （请求 JSON 稳定）；② `useCalcEvaluate.ts`：CalcEvaluateInput 加宽删二键；
+  ③ `DynamicFormRenderer.tsx`：卡内/底部 techReq 选择器退役（req_select 列
+  「—」占位防列宽漂移；底部行变只读参照行 requirementOptionLabel(attrReq,
+  reqMultiStd)），attrReq=存档 ext.techReqId 优先回载/reqOptions 首行兜底
+  （镜像 rules I02 口径）驱动 attribution 镜像落库；verdictShown 新门：
+  referenceBased 卡只映射响应 verdict（空⇒「——」不回显存档），观察直映型
+  （welding_bend/rebar_bend）保持旧样；evaluateTarget prop
+  `{testingStandardCode, sample?}` 接替 resultNonNegative（DataEntryPage 装配
+  specification→spec 映射）；④ `calc-method-gate.ts` 键集 12→11 删
+  report_name_code（用户预授权退役）；types.ts/inspection-calculation-method
+  同步删死手型；calc-conditions.ts 物理删除（resultNonNegativeOf 零消费方）。
+  dom 测试同批改形：formulaCardServerEval 新增判定语义 5 用例+负值守卫 2 用例、
+  calc-request.test 重写 8 用例、4 个兄弟 dom 测试适配（下拉选取步删除/
+  占位格钉法，brief 漏列同族面随批修）。全套 gate L0-L5 exit 0。
+  **同步清单**：shared（契约 d3e9489）/ rules（evaluate 查找式 1e44679）/
+  contract-test（Task 5）/ springboot（Task 6 mapper）/ aspnetcore（Task 6）/
+  react/vue（Task 7 gen 刷新）。
+
 - feat(data-entry): **calc 负值物理有效性守卫——前端旗标下传（2026-11-24 人批「② +① 执行」，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-negative-guard-design.md`）**——
   live 实锤：氯离子卡 V44/V43 填反 → 公式产出负质量分数 → rules 判「合格」上屏。
   前端面：① `src/features/data-entry/models/calc-conditions.ts` 新增

@@ -53,6 +53,9 @@ function makeProps(over: Partial<Parameters<typeof DynamicFormRenderer>[0]>) {
     stdParams: [],
     techReqs: [],
     config: FORMULA_CARD,
+    // 查找式改形（2026-11-24）：无依据标准码 ⇒ renderer 不发求值请求——
+    // mock fetch 面必须有 testingStandardCode 才进服务驱动链。
+    evaluateTarget: { testingStandardCode: "GB 175-2023" },
     onChange: vi.fn(),
     readOnly: false,
     ...over,

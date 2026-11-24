@@ -19,8 +19,6 @@ export interface InspectionCalculationMethod {
   inspectionParameterCode: string;
   /** 限定到该项目的检测依据标准；为空表示适用于该对象+参数所有检测依据标准。 */
   testingStandardCode?: string;
-  /** 限定到该报告名（适用于 M03.F03 数据录入派卡上下文）；为空表示全局适用。 */
-  reportNameCode?: string;
   algorithmType: CalculationAlgorithmType;
   /** 公式或计算说明，formula/manual 时使用。 */
   formula?: string;

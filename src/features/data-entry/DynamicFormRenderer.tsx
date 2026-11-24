@@ -28,7 +28,6 @@ import {
 } from "./models/algorithms";
 import { requirementLabel, requirementOptionLabel } from "./models/requirement";
 import { mergeFormulaCrossValues } from "./models/formula-sources";
-import { pickTechReqRef } from "./models/calc-request";
 import { useCalcEvaluate } from "./useCalcEvaluate";
 import { sieveColumns } from "./models/gradation";
 
@@ -171,7 +170,7 @@ function SchemaForm({
   schema,
   crossRecord,
   formulaInput,
-  resultNonNegative,
+  evaluateTarget,
   onChange,
   readOnly = false,
 }: SchemaFormProps) {
@@ -182,7 +181,6 @@ function SchemaForm({
     [schema, record?.ext, record?.result],
   );
   const [values, setValues] = useState<Record<string, unknown>>(init);
-  const [techReqSel, setTechReqSel] = useState<string>("");
 
   // 样品切换 / 落库回写 → 重置本地值（防跨样品串台）；keystroke 不重置。
   const resetKey = `${sampleId}|${JSON.stringify(record?.ext)}|${JSON.stringify(record?.result)}`;
@@ -191,7 +189,6 @@ function SchemaForm({
     if (lastReset.current === resetKey) return;
     lastReset.current = resetKey;
     setValues(init);
-    setTechReqSel("");
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅 resetKey 变化时重置
   }, [resetKey]);
 
@@ -229,12 +226,13 @@ function SchemaForm({
     typeof record?.ext?.["techReqId"] === "string"
       ? (record.ext["techReqId"] as string)
       : "";
-  const selectedReqId = techReqSel || dataTechReqId;
-  // 2026-11-24 用户裁定：技术要求未选（req_select「——」）⇒ 不评定——不再兜底
-  // reqOptions[0]（自动首行判定语义退役；I02 记录复现仍按其自身参照镜像，不受影响）。
-  const selReq: InspectionTechnicalRequirement | undefined = reqOptions.find(
-    (r) => r.id === selectedReqId,
-  );
+  // 2026-11-24 evaluate 查找式改形（spec 裁定 3）：卡内 techReq 下拉退役——判定
+  // 全服务端（param+std 选行 + sample 属性过滤）。此行仅剩**落库 attribution 镜像**
+  // 用途：存档 techReqId（ext）优先回载，无存档时 reqOptions（DataEntryPage 已
+  // 按样品过滤、仅 verified）sortOrder 升序首行兜底——镜像 rules I02 选取口径。
+  const attrReq: InspectionTechnicalRequirement | undefined =
+    reqOptions.find((r) => r.id === dataTechReqId) ??
+    [...reqOptions].sort((a, b) => a.sortOrder - b.sortOrder)[0];
 
   // 跨记录联立的 computed-only 表格（强屈比/超强比，2026-11-10 人裁）：crossRecord
   // 到位即预填计算列——这些表没有 input 列，onChange 路径永远不会触发，
@@ -335,21 +333,24 @@ function SchemaForm({
     };
   }, [formulaInput, schema, values]);
 
-  // R3 服务端求值（2026-11-23 人裁）：formula/比值列由 rules evaluate 驱动。
-  // techReq 随卡内技术要求选取（2026-11-24 用户裁定，取代原 spec 人裁 ⑥「不随
-  // 卡内下拉漂移」）：未选「——」⇒ 不传 techReq（rules 按「缺省=不产 verdict」
-  // 回空串，徽章显未评定）；I02 记录复现仍按其自身参照镜像，不受此影响。
+  // R3 服务端求值（2026-11-23 人裁）→ 2026-11-24 查找式改形（spec 裁定 1/2/3）：
+  // 请求 = {parameterCode, testingStandardCode, contexts, sample?}——formula 只
+  // 用于 contexts 组装不进体；判定参照/守卫旗标全服务端按行读。testingStandardCode
+  // 空 ⇒ 不发请求（无依据⇒无判定）；formulaInput 缺位回退本地算法（数据面降级）。
   const evalInput = useMemo(() => {
     if (!formulaInput) return undefined;
+    const testingStandardCode = evaluateTarget?.testingStandardCode;
+    if (!testingStandardCode) return undefined;
     return {
+      parameterCode: p.code,
+      testingStandardCode,
       formula: formulaInput.formula,
       cardConfig: schema,
       crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
       crossRecord,
-      techReq: selReq ? pickTechReqRef([selReq]) : undefined,
-      resultNonNegative,
+      sample: evaluateTarget?.sample,
     };
-  }, [formulaInput, liveFormulaInput, schema, crossRecord, selReq, resultNonNegative]);
+  }, [formulaInput, liveFormulaInput, schema, crossRecord, p.code, evaluateTarget]);
   const calcResult = useCalcEvaluate(evalInput);
 
   // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
@@ -393,15 +394,15 @@ function SchemaForm({
         data: {
           [ratioArrayKey]: strengths.map((v) => (typeof v === "number" ? v : 0)),
           ...(mean !== null ? { mean, jz: mean } : {}),
-          techReqId: selReq?.id ?? "",
-          techReqLabel: selReq ? requirementLabel(selReq) : "",
+          techReqId: attrReq?.id ?? "",
+          techReqLabel: attrReq ? requirementLabel(attrReq) : "",
         },
         display: String(mean),
         ...(verdictOut ? { verdict: verdictOut } : {}),
         needsTechReq: true,
       };
     },
-    [calcResult, schema, selReq],
+    [calcResult, schema, attrReq],
   );
 
   // R3 服务端求值回填（挂账 58 预填语义升级；2026-11-24 用户裁定修订）：成功响应
@@ -485,14 +486,22 @@ function SchemaForm({
           : runAlgorithm(c, {
               values: hoistTableBags(values, schema.fields),
               params: schema.params,
-              techReq: selReq,
-              techReqId: selReq?.id ?? "",
-              techReqLabel: selReq ? requirementLabel(selReq) : "",
+              techReq: attrReq,
+              techReqId: attrReq?.id ?? "",
+              techReqLabel: attrReq ? requirementLabel(attrReq) : "",
               crossRecord,
               formulaInput: liveFormulaInput,
             } satisfies AlgorithmContext),
       ),
-    [schema, values, selReq, crossRecord, liveFormulaInput, isServerDriven, serverOutput],
+    [
+      schema,
+      values,
+      attrReq,
+      crossRecord,
+      liveFormulaInput,
+      isServerDriven,
+      serverOutput,
+    ],
   );
 
   const autoVerdict = outputs.find(
@@ -531,9 +540,9 @@ function SchemaForm({
           : runAlgorithm(c, {
               values: hoistTableBags(nextValues, schema.fields),
               params: schema.params,
-              techReq: selReq,
-              techReqId: selReq?.id ?? "",
-              techReqLabel: selReq ? requirementLabel(selReq) : "",
+              techReq: attrReq,
+              techReqId: attrReq?.id ?? "",
+              techReqLabel: attrReq ? requirementLabel(attrReq) : "",
               crossRecord,
               formulaInput: nextFormulaInput,
             } satisfies AlgorithmContext),
@@ -548,13 +557,13 @@ function SchemaForm({
         ext: nextData,
         result: JSON.stringify(nextData),
         ...(v ? { verdict: v } : {}),
-        ...(needReq && selReq ? { requirement: requirementLabel(selReq) } : {}),
+        ...(needReq && attrReq ? { requirement: requirementLabel(attrReq) } : {}),
         ...extra,
       });
     },
     [
       schema,
-      selReq,
+      attrReq,
       crossRecord,
       formulaInput,
       readOnly,
@@ -571,16 +580,16 @@ function SchemaForm({
     emitWith(next);
   };
 
-  // 技术要求切换（含联立数据就绪后首次命中默认项）→ 立即重算并落 dirty
-  const selReqKeyId = selReq?.id ?? "";
-  const lastReqId = useRef(selReqKeyId);
+  // attribution 镜像行就绪（存档回载/首行兜底命中）→ 立即重算并落 dirty
+  const attrReqKeyId = attrReq?.id ?? "";
+  const lastReqId = useRef(attrReqKeyId);
   useEffect(() => {
-    if (lastReqId.current === selReqKeyId) return;
-    lastReqId.current = selReqKeyId;
-    if (!selReqKeyId) return;
+    if (lastReqId.current === attrReqKeyId) return;
+    lastReqId.current = attrReqKeyId;
+    if (!attrReqKeyId) return;
     emitWith(values);
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅技术要求变化时同步一次
-  }, [selReqKeyId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅镜像行变化时同步一次
+  }, [attrReqKeyId]);
 
   const updateSeries = (field: string, i: number, v: number | string) => {
     if (readOnly) return;
@@ -631,7 +640,7 @@ function SchemaForm({
   // verdict/result 随依赖参数录入联动（合成格只读，人裁 ③）。
   const isFormulaCard = schema.computed[0]?.algorithm === "formula";
   const formulaAutoKey = isFormulaCard
-    ? JSON.stringify([outputs[0]?.data["total"], selReqKeyId])
+    ? JSON.stringify([outputs[0]?.data["total"], attrReqKeyId])
     : "";
   const lastFormulaAuto = useRef("");
   useEffect(() => {
@@ -644,15 +653,14 @@ function SchemaForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
   }, [formulaAutoKey, isFormulaCard, readOnly]);
 
-  // 2026-11-24 用户裁定：未选（「——」）⇒ 不评定——徽章不回退存档旧 verdict、
-  // 不显响应 verdict。门只看选取态，不看 reqOptions.length：候选清单为空/未加载
-  // 完同样是未选（live 时序伪影指纹——清单在途时旧门被旁路回显存档判定）。
-  // 门只约束**参照派生**的 verdict 链（本地算法 needsTechReq 旗标 / 服务 formula
-  // 卡——服务端 verdict 由 techReq 派生）；观察直映型（welding_bend/rebar_bend，
-  // 「无裂纹即合格」是标准原文语义，不依赖技术要求行）不受门约束。
+  // 2026-11-24 查找式判定语义（spec 裁定 3）：判定面全服务端——参照派生卡
+  // （formula / needsTechReq）徽章只映射响应 verdict，空 = 不评定 = 「——」，
+  // 存档旧 verdict 不回显（服务端空集/无依据接棒「未选⇒不评定」语义）；
+  // 观察直映型（welding_bend/rebar_bend，标准原文语义）不受门约束，存档回显保持旧样。
   const referenceBased = isFormulaCard || needsTechReq;
-  const verdictShown =
-    !selReq && referenceBased ? "" : (autoVerdict ?? record?.verdict ?? "");
+  const verdictShown = referenceBased
+    ? (autoVerdict ?? "")
+    : (autoVerdict ?? record?.verdict ?? "");
   const verdictClass =
     verdictShown === "合格"
       ? "text-green-600"
@@ -859,13 +867,13 @@ function SchemaForm({
             bag[c.field] = arr;
           }
           const hl = f.highlight;
-          // 越限红显阈值：优先取当前选中技术要求（req_select 下拉），缺省回配置静态 rule。
+          // 越限红显阈值：取 attribution 镜像行（存档优先/首行兜底），缺省回配置静态 rule。
           const dynRule: SchemaTableHighlight["rule"] | null = (() => {
-            if (!selReq) return null;
-            if (selReq.comparison === "≥" && selReq.minValue != null)
-              return { op: "lt", value: selReq.minValue };
-            if (selReq.comparison === "≤" && selReq.maxValue != null)
-              return { op: "gt", value: selReq.maxValue };
+            if (!attrReq) return null;
+            if (attrReq.comparison === "≥" && attrReq.minValue != null)
+              return { op: "lt", value: attrReq.minValue };
+            if (attrReq.comparison === "≤" && attrReq.maxValue != null)
+              return { op: "gt", value: attrReq.maxValue };
             return null;
           })();
           const hlFail = (colField: string, v: number): boolean => {
@@ -931,9 +939,9 @@ function SchemaForm({
                 {
                   values: rowVals,
                   params: schema.params,
-                  techReq: selReq,
-                  techReqId: selReq?.id ?? "",
-                  techReqLabel: selReq ? requirementLabel(selReq) : "",
+                  techReq: attrReq,
+                  techReqId: attrReq?.id ?? "",
+                  techReqLabel: attrReq ? requirementLabel(attrReq) : "",
                   crossRecord,
                   formulaInput: cellFormulaInput,
                 },
@@ -1079,28 +1087,14 @@ function SchemaForm({
                             </td>
                           );
                         if (c.mode === "req_select")
+                          // 下拉退役（2026-11-24 查找式裁定 3）：判定参照全服务端
+                          // 选行——列保留占位防模板列宽漂移，格内不渲染选择器。
                           return (
                             <td
                               key={c.field}
-                              className="border border-gray-300 px-1 py-1 text-center"
+                              className="border border-gray-300 px-1 py-1 text-center text-gray-400"
                             >
-                              <select
-                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                                value={selReq?.id ?? ""}
-                                onChange={(e) => {
-                                  if (readOnly) return;
-                                  setTechReqSel(e.target.value);
-                                }}
-                                disabled={readOnly}
-                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
-                              >
-                                <option value="">——</option>
-                                {reqOptions.map((r) => (
-                                  <option key={r.id} value={r.id}>
-                                    {requirementOptionLabel(r, reqMultiStd)}
-                                  </option>
-                                ))}
-                              </select>
+                              —
                             </td>
                           );
                         if (c.mode === "computed") {
@@ -1284,40 +1278,26 @@ function SchemaForm({
           {p.canonicalName || p.name}
           {p.unit ? `（${p.unit}）` : ""}
         </span>
-        {/* 未选判定参照 ⇒ 显「——」（2026-11-24 用户裁定：技术要求为——时
-            单项评定就显示——表示不评定）；已选而判定未出 ⇒ 显「未评定」。 */}
+        {/* 参照派生卡判定未出（含服务端空集）⇒ 显「——」不评定（2026-11-24
+            查找式裁定 3）；观察直映型判定未出 ⇒ 显「未评定」（旧样）。 */}
         <span className={`text-xs ${verdictClass}`}>
-          {verdictShown || (selReq ? "未评定" : "——")}
+          {verdictShown || (referenceBased ? "——" : "未评定")}
         </span>
       </div>
 
       {schema.fields.map(renderField)}
 
-      {/* 底部技术要求下拉：卡内已有逐行「标准要求」列（req_select）时不重复渲染
-          （2026-11-11 用户裁定；requirement 落库路径不受影响——emitWith 仍按
-          needsTechReq && selReq 上报，仅是选择器由行内列承担） */}
+      {/* 底部技术要求行：下拉退役（2026-11-24 查找式裁定 3）——判定参照全服务端
+          选行；行保留为 computed 单行显示 + warning 的同排容器（2026-11-18 用户裁定
+          布局不变），参照文本按 attribution 镜像行（存档优先/首行兜底）只读展示 */}
       {needsTechReq && !hasReqSelectColumn && (
         <div className="text-xs flex items-center gap-3 bg-gray-50 rounded p-2">
           <span className="text-gray-500">
             {/* 同通用卡：标签带单位和冒号（2026-11-18 用户裁定③④） */}
             技术要求{p.unit ? ` (${p.unit})` : ""}：
-            <select
-              value={selReq?.id ?? ""}
-              onChange={(e) => {
-                if (readOnly) return;
-                setTechReqSel(e.target.value);
-              }}
-              disabled={readOnly}
-              aria-label="技术要求"
-              className={`ml-1 ${selCls}`}
-            >
-              <option value="">——</option>
-              {reqOptions.map((r) => (
-                <option key={r.id} value={r.id}>
-                  {requirementOptionLabel(r, reqMultiStd)}
-                </option>
-              ))}
-            </select>
+            <span className="text-gray-700">
+              {attrReq ? requirementOptionLabel(attrReq, reqMultiStd) : "——"}
+            </span>
           </span>
           {/* computed 单行显示同排（2026-11-18 用户裁定） */}
           {inlineComputed.map(({ key, label, display }) => (

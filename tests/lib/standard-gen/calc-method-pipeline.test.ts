@@ -14,7 +14,6 @@ const row = (over: Partial<CalcMethodSeedRow> = {}): CalcMethodSeedRow => ({
   inspection_object_code: "OBJ-SP01-P2",
   inspection_parameter_code: "IP-0559",
   testing_standard_code: "GB/T 228.1-2021",
-  report_name_code: null,
   algorithm_type: "auto_calc_ratio",
   formula: "ROUND_HALF_EVEN(Rm / ReH, 2)",
   conditions: null,
