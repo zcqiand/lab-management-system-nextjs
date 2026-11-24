@@ -35,6 +35,7 @@ import type {
 } from "./models/types";
 import type { CalculationMethod } from "@/api/endpoints/model/calculationMethod";
 import { DynamicFormRenderer } from "./DynamicFormRenderer";
+import { resultNonNegativeOf } from "./models/calc-conditions";
 import { resolveInterfaceByParam } from "./models/resolveInterfaceByParam";
 import { strengthsFromRecordResult } from "./models/rebar-mechanics";
 import { paramLabel, standardLabels } from "../receipts/detailLabels";
@@ -628,6 +629,25 @@ export function EntryModal({
                         const basisStd =
                           rec?.standardCode ||
                           (paramStdCodes.size === 1 ? [...paramStdCodes][0]! : "");
+                        // 负值物理有效性守卫旗标（2026-11-24 spec 裁定 2）：按
+                        // param+检测依据拾取 calc_methods 行——镜像 rules records
+                        // 路径（obj 升序首个；无匹配行/脏 conditions ⇒ off 零行为）。
+                        const negFlagMethod = basisStd
+                          ? calcMethods
+                              .filter(
+                                (m) =>
+                                  m.inspectionParameterCode === p.code &&
+                                  m.testingStandardCode === basisStd,
+                              )
+                              .sort((a, b) =>
+                                a.inspectionObjectCode.localeCompare(
+                                  b.inspectionObjectCode,
+                                ),
+                              )[0]
+                          : undefined;
+                        const resultNonNegative = resultNonNegativeOf(
+                          negFlagMethod?.conditions,
+                        );
                         const reqOptions = techReqs.filter((r) => {
                           if (r.inspectionParameterCode !== p.code) return false;
                           if (basisStd && r.judgmentStandardCode !== basisStd)
@@ -654,6 +674,7 @@ export function EntryModal({
                                 RATIO_PARAMS.has(p.code) ? crossRecord : undefined
                               }
                               formulaInput={formulaInputFor(selectedSample.id, p.code)}
+                              resultNonNegative={resultNonNegative}
                               onChange={(patch) =>
                                 applyPatch(selectedSample.id, p.code, patch)
                               }

@@ -726,3 +726,105 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
     expect(container.textContent, "存档旧值 1.8 不得滞留").not.toContain("1.8");
   });
 });
+
+// 负值物理有效性守卫（2026-11-24 人批「② +① 执行」）：formula 卡经
+// resultNonNegative 旗标走 rules NEGATIVE_RESULT 守卫——旗标源自 calc_methods
+// 行 conditions（DataEntryPage 按 basisStd 拾取下传），请求只在 true 时带键；
+// 负值响应 → 计算列「—」+ 判定面零文案（verdict 强制空）。conditions 脏值
+// ⇒ 旗标 off ⇒ 请求不带键（与 rules parseNonNegativeFlag 逐字面镜像）。
+describe("负值物理有效性守卫（2026-11-24）", () => {
+  it("旗标 true → 请求体带 resultNonNegative=true", async () => {
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, resultNonNegative: true })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      resultNonNegative?: boolean;
+    };
+    expect(body.resultNonNegative).toBe(true);
+  });
+
+  it("旗标 off（conditions 脏值）→ 请求不带 resultNonNegative 键", async () => {
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, resultNonNegative: false })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      resultNonNegative?: boolean;
+    };
+    expect(
+      "resultNonNegative" in body,
+      "旗标 off 不得带键（请求 JSON 稳定，去重键不抖）",
+    ).toBe(false);
+  });
+
+  it("负值响应（NEGATIVE_RESULT）→ 计算列「—」、页面零判定文案", async () => {
+    // live 事故形状：V44/V43 填反 → 负质量分数。守卫响应 errors 非空 →
+    // 计算列显 — 且警示；verdict 强制空 ⇒ 无「合格」绿标。
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(
+            JSON.stringify({
+              strengths: [-7.09],
+              mean: -7.09,
+              errors: [
+                {
+                  code: "NEGATIVE_RESULT",
+                  message: "计算结果为负，物理量不可为负，请核对录入",
+                },
+              ],
+              verdict: "",
+            }),
+            { status: 200, headers: { "content-type": "application/json" } },
+          ),
+        ) as unknown as Promise<Response>,
+    );
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({ formulaInput: full, resultNonNegative: true })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("计算结果为负");
+      },
+      { timeout: 2000 },
+    );
+    expect(container.textContent, "负值不得显数值").not.toContain("-7.09");
+    expect(container.textContent, "守卫阻断判定——无「合格」").not.toContain("合格");
+    expect(container.textContent, "守卫阻断判定——无「不合格」").not.toContain("不合格");
+  });
+});

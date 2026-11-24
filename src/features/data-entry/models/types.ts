@@ -61,6 +61,13 @@ export interface ParamModelProps {
   crossRecord?: CrossRecordInput;
   /** formula 合成卡（挂账 58）的跨参数求值入参；未接线卡忽略（REGISTRY 透传回退）。 */
   formulaInput?: FormulaInput;
+  /**
+   * 负值物理有效性守卫旗标（2026-11-24 spec 裁定 2/4）：由 DataEntryPage 按
+   * basisStd 拾取 calc_methods 行 conditions 解析（resultNonNegativeOf）。
+   * true ⇒ 请求体带 resultNonNegative，rules 负值 ⇒ NEGATIVE_RESULT + verdict ""。
+   * undefined/false ⇒ 请求不带键（行为零变化）。
+   */
+  resultNonNegative?: boolean;
   /** 把改动上报给父组件（EntryModal）合并入 dirty 缓冲，由保存按钮统一落库。 */
   onChange: (patch: Partial<TestRecord>) => void;
   /**

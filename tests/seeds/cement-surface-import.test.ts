@@ -2065,7 +2065,16 @@ describe("cement surface import CE8: 176 calc 31 式转录 + IP-0568 合成行 (
         expect(r["algorithm_type"], `${code} algorithm_type`).toBe("manual");
         expect(r["formula"], `${code} formula`).toBeNull();
       }
-      expect(r["conditions"], `${code} conditions`).toBeNull();
+      // 2026-11-24 负值守卫批（spec 裁定 2）：formula 行 conditions 带旗标
+      // （不变式 tests/seeds/calc-method-non-negative.test.ts 兜全域），
+      // manual 行维持 null（旗标只在 formula 行出现）。
+      if (r["algorithm_type"] === "formula") {
+        expect(r["conditions"], `${code} conditions 旗标`).toBe(
+          '{"resultNonNegative":true}',
+        );
+      } else {
+        expect(r["conditions"], `${code} conditions`).toBeNull();
+      }
       expect(r["rounding_rule"], `${code} rounding_rule`).toBeNull();
       expect(r["report_name_code"], `${code} report_name_code`).toBeNull();
       expect(r["sort_order"], `${code} sort_order (管线 stamp max+10)`).toBe(125);

@@ -1,15 +1,16 @@
 {
-  "current_task": "氯离子录入卡三修复批收官（req_select 标准号注记 + 种子限值回填两行 + 显示不符定性），全门绿",
+  "current_task": "rules 域前端直连改造批收官（SDD 2026-11-23 批 Task 8：门禁双绿 + Playwright live 冒烟五断言全过 + gitlink 推进 33dd3ad）",
   "done": [
-    "①req_select 候选重复/不可辨：requirementOptionLabel 加 withStd 参数拼标准号注记 + renderer reqMultiStd（候选集跨多标准才传，单标准卡零视觉变化）；红测先行（requirement-option-label 3 it + dom 2 it RED→GREEN）",
-    "②「只有一个≤」：shared 种子两行回填——GB 175-2023/IP-0004 max null→0.06 + ≤0.06 + %；GB/T 14684-2022/IP-0004 Ⅰ类 null→0.01（legacy DDL integer 欠账，V014 升 numeric 后未回填，2026-11-23 人批）；seed:db 重浇 + DB 探针 Decimal 落库确认 + seed:check（7 漂移=CT 残留，先于本批）",
-    "③「显示数据与配置不符」：定性=页显 1.8 是旧存值 + 跨标准聚合 vs 维护页按标准展示；live evaluate 实测 19.503（前段验证，非代码修）",
-    "护栏四处随批：cement-surface max_value 断言翻 0.06 / rebar-surface zero-drift 加 isBackfill20261123 谓词+钉死 it / reportTemplateSeed requirementFor(IP-0004)='≤ 0.06'+mock 窗口 (0.03,0.06]；全套 1176 passed；nextjs 门 exit 0；shared 门全绿",
-    "两仓 CHANGELOG 入账（shared 种子条 + nextjs 三修复批条 + 架构提案挂账条）"
+    "T1 rules 三件套端点（standards/parameters/standard-parameter links，ea79619..7400018）；T2 CT inspection-dictionary 接线核验（da4fe414..e7d850b，定向 live 50/50）；T3 rules-dispatch 前缀 10 条 + env 新键（504f270..40393ca）；T4 http-client/legacy-client/custom-fetch 三链接线（053dad3，全套 1193 passed）；T5 三组件客户端切片（1402149，L4 1205 passed）；T6 删 nextjs 服务端路由 30 条 + calc/_proxy.ts 连带（9bb400d，L4 1183 passed，phase 出红 --force 已人批走完）；T7 CHANGELOG/deploy 核验/起服清单（rules 923a4e3 / CT c2cac2c / e2e 1da7c5e / nextjs 124cba6）",
+    "T8 门禁：nextjs gate exit 0（full，2026-11-24T01:20）；rules gate exit 0（full，2026-11-24T01:44——首轮 L4 超时假红系 saas dev 编译重负载，隔离复跑定性后全套复跑绿）",
+    "T8 live 冒烟五断言全过（Playwright，_work/task8-live-smoke.mjs + task8-live-smoke-result.json）：①rules 域 103 请求全落 5214（除 4 条会话引导期 401 + 设计面 404 外全 200）；②samples/test-records/receipts 全落 5201 全 200；③param-interfaces 客户端分页 40 行 0 重复；④计算方法 CRUD POST 201→行现→DELETE 204→行消；⑤I01 evaluate POST 5214 200（两轮）+ I02 records GET 5214 200（氯离子记录复现命中）",
+    "冒烟实证真缺陷一枚并正门收口：rules CORS 预检缺 credentials:true + methods 全族（nextjs withCredentials=include 全拦 + @fastify/cors 缺省 methods 缺 DELETE/PUT）——rules d799a55 修复 + cors.test.ts 2 测红→绿 + CHANGELOG 入账（rules gate 复绿 exit 0）",
+    "dev 数据顺手拨正一枚：TR-mwqm46d2.standard_code null→'GB/T 176-2025'（该记录存值本出自该标准公式方法，R3 建档未回填标准键致 I02 设计面 404；lab_dev 侧行级修正非代码改动）",
+    "suite gitlink 一笔推进 33dd3ad（仅 rules+CT+e2e+nextjs 四 submodule，未夹带 suite 根杂项）"
   ],
-  "next": "无本仓待办。挂账余面：①react/vue 树镜像 M06.F10 后置另批；②react 门复跑待用户停 5201 dev server；③springboot calc R5；④rules I02 数组 ext 复现空 context（rules 侧）；⑤复现卡错误映射按 body.code 分流（deferred minor）；⑥用户两阻塞项（gate.py 5214 端口、CT trace_env 加 rules）；⑦**架构提案待 ADR 级另批人批**：rules 域端点搬 rules + nextjs 路由删除 + 前端直连（CORS 白名单 localhost:5201 + 家族 JWT 直验），非 rules 域保持 nextjs 自读 PG；⑧派生 id tr-<obj>-<param>-<std> 对 8 列 PK 变体行键冲突 React 警告（观察项）；⑨CT 残留行 seed:check 7 漂移另批清",
+  "next": "无本仓待办。①push 全部待用户指令（rules d799a55 / CT c2cac2c / e2e 1da7c5e / nextjs 124cba6 + suite 33dd3ad 均未推）；②发版顺序（人批裁定不变）：rules 先重发版（携三件套 7400018 + CORS 修复 d799a55——现网 v0.1.0-20261122 两样皆缺，缺则 prod 直连 standards/parameters 面 404、CRUD 预检全拦）→ 之后才可发 nextjs prod；③lab-react/lab-vue 仍消费已删 5201 路由且 e2e §3 指 5201——react/vue e2e 用例必 404，处置（切直连/起自家后端/用例剔除）待人裁另批；④rules 侧挂账沿旧：I02 数组 ext 复现 CONTEXT_KEY_MISSING（冒烟 200 内错误字段实证仍在）、auth live 分叉、树回填批三件套",
   "open_questions": [
-    "push 需用户指令（nextjs 本批 + shared 本批 + 前批 c26b6c8 均未推）"
+    "push 需用户指令（本批四仓 + suite gitlink 均未推）"
   ],
   "dont": [
     "Windows /tmp 双解析：python 解析到 D:\\tmp、Git Bash curl 解析到自己 Temp——跨工具传文件用 python urllib 全程或显式路径（verdict 探针 mojibake 假象根因）",
@@ -19,7 +20,12 @@
     "phase lock 红证据：写测试后 gate --only L4 真红落 red.json → phase --to green；--force 交互式人批不可批量",
     "tree-change --apply 只发令牌不改树文件，令牌 sha 一次性且一笔写入即焚——多段树编辑要重新 --apply",
     "gate L4 fixtures-token 红=并行 DB 互撞在册指纹（隔离复跑定性）；ComfyUI 重负载=全套超时假红",
-    "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）"
+    "formula DSL 减法必须带空格 `A - B`（`-<数字>` 并入 ident parser.ts:41）",
+    "rules 起服须全 env 五键族：SAAS_IDP_URL + LAB_SAAS_SERVICE_USER/PASSWORD/CLIENT_ID + LAB_SAAS_CLIENT_ID（login 链是 saas IdP 代理，6 键不够——run-live 文档 rules 段为准）",
+    "5214 开局被旧代码孤儿占用=裸打新端点 404 即识别，重启前先探活、404 即杀（本批两度命中：孤儿 12052/16340 均实杀）",
+    "单 rules 目标跑 CT inspection-dictionary 会因 targets.length>=2 门全 skip 假绿——CT live 必 nextjs+rules 双打",
+    "nextjs http-client 拦截器全局 withCredentials=true——任何家族后端 CORS 都须 Allow-Credentials:true + methods 全族（rules d799a55 教训，aspnetcore/springboot 已在位勿回退）",
+    "Playwright 翻页循环前必等 tbody tr 真出（dev 惰性编译 >3s 时「下一页」未渲染会把循环早退假报「找不到行」）"
   ],
-  "last_gate_passed_at": "2026-11-23T22:00:00+08:00"
+  "last_gate_passed_at": "2026-11-24T01:44:11+08:00"
 }

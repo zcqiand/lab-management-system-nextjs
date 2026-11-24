@@ -27,6 +27,8 @@ export interface CalcEvaluateInput {
   crossRecord?: CrossRecordInput | null;
   /** 已选取的判定参照（renderer 侧 pickTechReqRef 产物，镜像 rules I02）。 */
   techReq?: CalcTechReqRef | null;
+  /** 负值守卫旗标（spec 2026-11-24 裁定 3）：仅 true 时进请求体（键稳定防去重键抖）。 */
+  resultNonNegative?: boolean;
 }
 
 export interface CalcEvaluateState {
@@ -62,6 +64,7 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
       crossRecord: input.crossRecord,
     });
     if (input.techReq) request.techReq = input.techReq;
+    if (input.resultNonNegative === true) request.resultNonNegative = true;
     const key = JSON.stringify(request);
     if (key === lastKeyRef.current) return;
     lastKeyRef.current = key;

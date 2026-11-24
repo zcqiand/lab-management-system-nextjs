@@ -4,6 +4,30 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **calc 负值物理有效性守卫——前端旗标下传（2026-11-24 人批「② +① 执行」，spec `xr-code-suite/docs/superpowers/specs/2026-11-24-calc-negative-guard-design.md`）**——
+  live 实锤：氯离子卡 V44/V43 填反 → 公式产出负质量分数 → rules 判「合格」上屏。
+  前端面：① `src/features/data-entry/models/calc-conditions.ts` 新增
+  `resultNonNegativeOf`——解析 calc_methods 行 conditions JSON 串
+  `{"resultNonNegative":true}`（与 rules `parseNonNegativeFlag` 逐字面镜像：只认
+  `=== true`、脏值宽读 off）；② DataEntryPage 按 param+检测依据（basisStd）拾取
+  calc_methods 行（obj 升序首个，镜像 rules records 路径）下传
+  `resultNonNegative` prop；③ ParamModelProps/CalcEvaluateInput 加宽 + renderer
+  evalInput 透传；④ useCalcEvaluate 仅 `=== true` 时置请求体键（false/undefined
+  不带键——请求 JSON 稳定，防 300ms 防抖去重键抖动）。orval 生成物随 shared
+  契约加宽重生成（CalcError += NEGATIVE_RESULT / CalcEvaluateRequest +=
+  resultNonNegative）。响应面零新 UI：负值走现成 errors 链（「—」+ 警示文案），
+  verdict 强制空 ⇒ 判定徽章显「——」（dom 测试钉：旗标 true 带键 / 脏值不带键 /
+  负值响应零判定文案）。种子护栏 tests/seeds/calc-method-non-negative.test.ts
+  2 不变式（formula 行必带旗标 / 旗标只在 formula 行）；cement-surface-import
+  钉子测试 conditions 面随规格翻面（formula 行钉旗标、manual 行维持 null）。
+  全套 1199 passed + 1 skipped，门 L0-L5 exit 0。
+  **同步清单**：shared（tsp 契约加宽 7046031 + 种子 11 行 conditions 翻面
+  cc052a5）/ rules（evaluate+records 双路径守卫 481d65b）/ contract-test
+  （calc.test.ts 负值断言，本批 Task 5）。
+  **① eq 行销案注记**（挂账收口，详见 rules CHANGELOG 同名段）：68 条
+  comparison=eq 行全 string 型无 numeric 消费对象，弯曲/外观族=观察直映正确
+  语义；IP-0001 拆行归 JC/T 600 迁移批（IP-0550/0551）——本批不动种子不拆行。
+
 - fix(data-entry): **「——」态徽章仍显判定的残留洞收口：门改只看选取态 + 未选显「——」+ 观察直映型豁免（2026-11-24 用户 live 复现）**——
   live 氯离子卡技术要求「——」但右上徽章仍显存档「不合格」。根因：上午批的
   徽章门 `reqOptions.length > 0 && !selReq` 依赖候选清单在场——清单为空/未加载完

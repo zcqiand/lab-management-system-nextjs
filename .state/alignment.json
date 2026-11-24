@@ -221,20 +221,20 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::SSO 真后端 displayName 为空串时回退 username 渲染（空串回退回归锁）",
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:518 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1564 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:2942 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1640 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:3089 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:1840 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:2158 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:2362 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2586 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:2832 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:1916 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:2418 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:2438 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2662 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:2908 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:734 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples.test.ts:2066 (annot)",
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1255 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6135 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:3046 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1331 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6211 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:3190 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -268,16 +268,16 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::动态菜单下发：route 文件 @entry M01.F04.I01 锚点存在",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:2081 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3247 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3323 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:7980 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:3468 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:4056 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:1384 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1166 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:3852 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:3544 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:4316 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:1460 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1242 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:3928 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:2944 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:2805 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3058 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3134 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:3556 (annot)"
       ],
       "entry": [
@@ -308,11 +308,11 @@
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1883 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:3843 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:3455 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2803 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3356 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:3408 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:3534 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:2724 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2879 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3616 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:3484 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:3610 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:2800 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:2295 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts.test.ts:2203 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:925 (annot)"
@@ -373,17 +373,17 @@
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:1310 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:394 (path)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1178 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1254 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:1784 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:2814 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:2755 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:1121 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1410 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:1714 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:2890 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3060 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces.test.ts:1197 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1486 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:1790 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts.test.ts:1011 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples.test.ts:920 (annot)",
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:743 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:1202 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:1278 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:912 (annot)"
       ],
       "entry": []
@@ -401,16 +401,16 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::apiClient/identityClient 请求拦截器注入 Authorization Bearer",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:4261 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1336 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3991 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:4067 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3632 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3272 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:2601 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2348 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4510 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3708 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3577 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:2677 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2424 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4586 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts-write.test.ts:3538 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:3448 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3755 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:3831 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:4201 (annot)"
       ],
       "entry": [
@@ -919,9 +919,12 @@
       "flows": [],
       "designs": [],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::header 刷新按钮（图标）挂 M03.F03.I06 + 点击重拉工作区数据",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:119 (annot)"
       ],
-      "entry": []
+      "entry": [
+        "src/features/data-entry/DataEntryPage.tsx"
+      ]
     },
     "M03.F03.I07": {
       "name": "检测记录详情",
@@ -950,7 +953,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/test-records.dom.test.tsx::GET /api/test-records 按 sampleId 过滤 + 分页结构 {items,page,pageSize,total}",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19637 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19988 (annot)"
       ],
       "entry": [
         "src/app/api/test-records/route.ts"
@@ -1547,11 +1550,11 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::型号维护：新建按钮开弹窗（检测项目/名称/备注表单）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:4396 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:4725 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:3275 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3046 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:3702 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:4472 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:4985 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:3351 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3122 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:3778 (annot)",
         "output\\lab-management-system-contract-test\\tests\\sample-receipts.test.ts:3250 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:4816 (annot)"
       ],
@@ -1565,11 +1568,11 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:5166 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:5923 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:3897 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3702 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:4798 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:5242 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:6183 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:3973 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3778 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:4874 (annot)"
       ],
       "entry": []
     },
@@ -1584,11 +1587,11 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::型号维护：行内删除按钮开确认弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:5831 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:6605 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:4927 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4660 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:5936 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:5907 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:6865 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:5003 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4736 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names.test.ts:6012 (annot)"
       ],
       "entry": []
     },
@@ -1619,9 +1622,9 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::规格维护：新建按钮开弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4449 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3780 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5201 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4525 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4085 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5277 (annot)"
       ],
       "entry": []
     },
@@ -1633,9 +1636,9 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:6476 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:7262 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5821 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:6552 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:7522 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5897 (annot)"
       ],
       "entry": []
     },
@@ -1650,8 +1653,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::规格维护：行内删除按钮开确认弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7239 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:8379 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7315 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:8652 (annot)"
       ],
       "entry": []
     },
@@ -1682,9 +1685,9 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::等级维护：新建按钮开弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7899 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9064 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7223 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:7975 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9350 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7299 (annot)"
       ],
       "entry": []
     },
@@ -1696,9 +1699,9 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:5262 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4284 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7940 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:5338 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4602 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:8016 (annot)"
       ],
       "entry": []
     },
@@ -1713,8 +1716,8 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::等级维护：行内删除按钮开确认弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:8540 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:9722 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:8616 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10021 (annot)"
       ],
       "entry": []
     },
@@ -2001,9 +2004,9 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测项目页打开“新建项目”弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:9310 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10632 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:9519 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:9386 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:10944 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:9595 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
@@ -2017,9 +2020,9 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:9975 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:11312 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:10195 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:10051 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:11637 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:10271 (annot)"
       ],
       "entry": []
     },
@@ -2033,7 +2036,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12112 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12450 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
@@ -2050,7 +2053,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionSpecialtyObject 中间表维持多对多关系",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4797 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5128 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityFormModal.tsx"
@@ -2136,7 +2139,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数清单分页：可翻到下一页",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数页三级级联：选专项→项目→标准后请求带全部参数",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数页三级级联：junction 反查转客户端 links 后列表收窄",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionParameter 保存 rawName/canonicalName/methodText/aliases"
       ],
       "entry": []
@@ -2153,7 +2156,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数编辑弹窗渲染补足字段（sourceType/aliases）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数页打开“新建参数”弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5348 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5679 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
@@ -2195,7 +2198,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:6448 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:6779 (annot)"
       ],
       "entry": []
     },
@@ -2246,7 +2249,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准清单状态以中文显示（现行）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准页级联下拉：选专项后请求带 inspectionSpecialtyCode",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准页级联筛选：junction 反查转客户端 links（请求不带过滤参数）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionStandard 含 version/status/sourceDocumentId"
       ],
       "entry": []
@@ -2262,7 +2265,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准页打开“新建标准”弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5898 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:6229 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
@@ -2386,7 +2389,7 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:16690 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17028 (annot)"
       ],
       "entry": []
     },
@@ -2400,7 +2403,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17397 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:17735 (annot)"
       ],
       "entry": []
     },
@@ -2415,7 +2418,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::行删除按钮挂 deleteDataFn 锚点",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:18975 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19313 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/CalculationMethodList.tsx"
@@ -2564,7 +2567,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::编辑弹窗 4 关联页签可达：项目/标准(检测+判定)/参数",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:14359 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:14697 (annot)"
       ],
       "entry": []
     },
@@ -2580,7 +2583,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::编辑弹窗 4 关联页签可达：项目/标准(检测+判定)/参数",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::行删除按钮存在（删除保护：被关联时后端拒绝 → error 提示）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:15166 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:15504 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/ReportNameList.tsx"
@@ -2640,9 +2643,6 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST config 非对象（数组）→ 400 BAD_REQUEST",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST 无 componentPath → 201（componentPath 已随契约删除，不再必填）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/param-interfaces-route.test.ts::POST 缺 version → 落服务端缺省 1",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::列表渲染标题 + 表头 4 列（fixtures 穿透；组件路径列随 ADR-0056 退役）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/paramInterfaceScope.dom.test.tsx::表头含 关联标准/关联报告 两列；作用域行解析主表名称，全通用行显示「通用」"
       ],
@@ -2733,7 +2733,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/maintenance.dom.test.tsx::行预览按钮开只读预览弹窗（挂 I06 data-fn）",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:12787 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:13125 (annot)"
       ],
       "entry": []
     },
@@ -2746,7 +2746,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::列表渲染标题 + sri-* fixtures 行穿透（shared 种子 5 行）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1374 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:1450 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
@@ -2764,7 +2764,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::水泥 RN-101：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::预览弹窗标题栏可拖拽（点住移动，2026-11-18 用户需求）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2548 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces.test.ts:2624 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/ReportNameList.tsx",
@@ -2781,7 +2781,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建按钮开弹窗：编码/界面名称/描述字段齐备",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::新建样品界面弹窗标题栏可拖拽（编辑界面同款，2026-11-18 用户需求）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1114 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:1190 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
@@ -2796,7 +2796,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行编辑按钮开弹窗（编辑态，data-fn 挂 I04）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2290 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2366 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
@@ -2811,7 +2811,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行删除按钮存在（删除保护：被关联时后端级联/拒绝 → error 提示）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2985 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3061 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
@@ -2826,7 +2826,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::编辑弹窗「关联报告名称」页签可达：既有 RN-102-* 链接行可见 + 移除按钮（unlink 语义）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3644 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:3720 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/SpecimenInterfaceList.tsx"
@@ -2841,7 +2841,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::编辑弹窗「关联报告名称」页签可达：既有 RN-102-* 链接行可见 + 移除按钮（unlink 语义）",
-        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4600 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:4676 (annot)"
       ],
       "entry": []
     },
@@ -2853,7 +2853,6 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/calc-proxy.test.ts::代理转发 evaluate：Bearer 与请求体透传 rules，结果原样返回",
         "output\\lab-management-system-contract-test\\tests\\calc.test.ts:985 (annot)"
       ],
       "entry": []
@@ -2866,7 +2865,6 @@
       "flows": [],
       "designs": [],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/calc-proxy.test.ts::代理转发 records：动态段拼入上游路径，结果原样返回",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/calc/calc-reproduction.dom.test.tsx::404 CALC_METHOD_NOT_FOUND → 显该记录无适用计算方法",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/calc/calc-reproduction.dom.test.tsx::502/网络错 → 显计算服务不可达",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/calc/calc-reproduction.dom.test.tsx::展开 → 请求记录复现接口并只读展示复算均值与判定",

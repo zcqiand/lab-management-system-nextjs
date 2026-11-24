@@ -171,6 +171,7 @@ function SchemaForm({
   schema,
   crossRecord,
   formulaInput,
+  resultNonNegative,
   onChange,
   readOnly = false,
 }: SchemaFormProps) {
@@ -346,8 +347,9 @@ function SchemaForm({
       crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
       crossRecord,
       techReq: selReq ? pickTechReqRef([selReq]) : undefined,
+      resultNonNegative,
     };
-  }, [formulaInput, liveFormulaInput, schema, crossRecord, selReq]);
+  }, [formulaInput, liveFormulaInput, schema, crossRecord, selReq, resultNonNegative]);
   const calcResult = useCalcEvaluate(evalInput);
 
   // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
