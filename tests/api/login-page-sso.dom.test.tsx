@@ -5,15 +5,18 @@ import { StrictMode } from "react";
 import { render, waitFor } from "@testing-library/react";
 import LoginPage from "@/app/login/page";
 
-const { authorizeMock, callbackMock, routerRef, stableSetToken } = vi.hoisted(() => ({
-  authorizeMock: vi.fn(),
-  callbackMock: vi.fn(),
-  routerRef: { current: { replace: () => {} } },
-  // setToken 必须是稳定引用：真实 app 里 context 的 setToken 恒定；
-  // 若每次 useAuth() 造新 fn，effect 依赖 [setToken] 每次重渲染都变 → effect 重跑，
-  // 那是 mock 噪音不是防重入要测的场景
-  stableSetToken: vi.fn(),
-}));
+const { authorizeMock, callbackMock, routerRef, stableSetToken, stableSetRefreshToken } =
+  vi.hoisted(() => ({
+    authorizeMock: vi.fn(),
+    callbackMock: vi.fn(),
+    routerRef: { current: { replace: () => {} } },
+    // setToken 必须是稳定引用：真实 app 里 context 的 setToken 恒定；
+    // 若每次 useAuth() 造新 fn，effect 依赖 [setToken] 每次重渲染都变 → effect 重跑，
+    // 那是 mock 噪音不是防重入要测的场景
+    stableSetToken: vi.fn(),
+    // RT persist 断言用（refresh-token 链批终审修复波）：同稳定引用纪律
+    stableSetRefreshToken: vi.fn(),
+  }));
 
 vi.mock("@/api/endpoints/auth/auth", () => ({
   authSsoAuthorize: authorizeMock,
@@ -28,6 +31,7 @@ vi.mock("@/state/auth-context", () => ({
 vi.mock("@/api/backend-config", () => ({
   getApiBaseUrl: () => "http://localhost:5204",
   getApiMode: () => "msw",
+  setRefreshToken: stableSetRefreshToken,
 }));
 // 与 getApiMode 返回值对齐：否则 mount 后 setApiMode(getApiMode()) 与初始
 // useState(env.NEXT_PUBLIC_API_MODE) 不一致会触发一次重渲染（测试噪音）
@@ -83,6 +87,7 @@ describe("LoginPage SSO callback 防重入", () => {
   beforeEach(() => {
     authorizeMock.mockReset();
     callbackMock.mockReset();
+    stableSetRefreshToken.mockReset();
     sessionStorage.clear();
     // 回到无参数路径，避免上个用例的 URL 泄漏进下个用例
     window.history.replaceState(null, "", "/login");
@@ -149,5 +154,37 @@ describe("LoginPage SSO callback 防重入", () => {
     // 重走上限 1：不会无限 authorize 循环
     await new Promise((r) => setTimeout(r, 50));
     expect(authorizeMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("callback 带 refreshToken → persist 写入第二键", async () => {
+    callbackMock.mockResolvedValue({ token: "t-1", refreshToken: "new-lab-rt" });
+    sessionStorage.setItem("lab.sso.state", "st-1");
+    window.history.replaceState(null, "", "/login?code=cd-1&state=st-1");
+
+    render(
+      <StrictMode>
+        <LoginPage />
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(stableSetRefreshToken).toHaveBeenCalledWith("new-lab-rt"));
+  });
+
+  it("callback 无 refreshToken → persist 覆写 null（清上个身份的陈旧 RT）", async () => {
+    // 终审修复波：SSO callback = 全新登录（可能换了身份）——saas 未发 RT 时
+    // 响应省略键，此时必须清掉 lab.refreshToken 里上一个身份的 RT；否则刷新
+    // 链会用旧身份的 RT 换出错误会话。覆写语义与 switch-tenant 的
+    // 「保留现有 RT」裁定相反：login 是新 grant，switch 是同 grant 换租户。
+    callbackMock.mockResolvedValue({ token: "t-2" });
+    sessionStorage.setItem("lab.sso.state", "st-1");
+    window.history.replaceState(null, "", "/login?code=cd-1&state=st-1");
+
+    render(
+      <StrictMode>
+        <LoginPage />
+      </StrictMode>,
+    );
+
+    await waitFor(() => expect(stableSetRefreshToken).toHaveBeenCalledWith(null));
   });
 });

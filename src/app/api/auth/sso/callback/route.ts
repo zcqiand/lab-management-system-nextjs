@@ -15,9 +15,11 @@
 // 旧 demo 实现（无条件返 mock-jwt-USER-A）已废弃。
 
 import { NextResponse } from "next/server";
+import { readLabConfig } from "@/lib/auth/factory";
 import { cacheMenuSnapshot } from "@/lib/auth/menu-snapshot";
 import { putMembershipSnapshot } from "@/lib/auth/membership-snapshot";
 import { putUserSnapshot } from "@/lib/auth/user-snapshot";
+import { LabJwtSigner } from "@/lib/auth/jwt";
 import { requireEnv } from "@/lib/env-required";
 
 // v0.3.56:SAAS_BASE_URL 是 Phase 4 对称化已删的死 key(线上一直吃 localhost
@@ -189,9 +191,26 @@ export async function POST(request: Request) {
     });
   }
 
+  // 4. refreshToken（refresh-token 链批终审 Critical 修复）：用 lab 自家
+  //    LabJwtSigner 重签 RT（saas 真 RT 内嵌 saas_refresh_token claim，与
+  //    login/refresh 路由同语义）——此前透传 saas 原始不透明 RT，前端存
+  //    lab.refreshToken 后 /api/auth/refresh 的 verify(rt, "refresh") 验签闸
+  //    结构性拒绝（非 lab JWT → 401）→ 双键清空 → 强制重登，SSO 用户刷新链
+  //    永不生效。saas 未发 RT 时省略键（契约 LoginResponse.refreshToken 可选，
+  //    login 路由先例；绝不回空串）。
+  const labCfg = readLabConfig();
+  const signer = new LabJwtSigner(
+    labCfg.jwt.secret,
+    labCfg.jwt.issuer,
+    labCfg.jwt.ttlSeconds,
+    labCfg.jwt.refreshTtlSeconds,
+  );
+
   return NextResponse.json({
     token: tokenRes.accessToken,
-    refreshToken: tokenRes.refreshToken ?? "",
+    ...(tokenRes.refreshToken
+      ? { refreshToken: signer.issueRefresh(me.id ?? "unknown", tokenRes.refreshToken) }
+      : {}),
     user: {
       id: me.id ?? "unknown",
       username: me.email ?? "unknown",

@@ -211,9 +211,12 @@ export default function LoginPage() {
           if (data.token) {
             sessionStorage.removeItem(SSO_RESTART_COUNT_KEY);
             setToken(data.token);
-            // RT 分存第二键（refresh-token 链批 R1）：真值才写（callback 路由
-            // 的 `refreshToken ?? ""` 空串走 falsy 分支，保留现有 RT）
-            if (data.refreshToken) setRefreshToken(data.refreshToken);
+            // RT 分存第二键（refresh-token 链批 R1 + 终审修复波）：恒覆写——
+            // SSO callback 是全新登录（可能换了身份），saas 未发 RT 时路由省略
+            // 键，必须清掉上一身份的陈旧 RT（否则刷新链换出错误会话）。与
+            // switch-tenant 的「保留现有 RT」裁定相反：login 是新 grant，
+            // switch 是同 grant 换租户。
+            setRefreshToken(data.refreshToken ?? null);
             cleanCallbackParams();
             router.replace(fromParam ?? "/");
           } else {
