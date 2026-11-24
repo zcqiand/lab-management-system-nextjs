@@ -13,6 +13,7 @@ import axios, { AxiosError } from "axios";
 import type { AxiosAdapter, InternalAxiosRequestConfig } from "axios";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { env } from "@/api/env";
 import { installHttpClient } from "@/api/http-client";
 
 interface FakeRoute {
@@ -191,9 +192,14 @@ describe("http-client 401 单飞 refresh 拦截器", () => {
   });
 
   it("rules 前缀命中 401 → refresh → 重放 baseURL 仍是 rules base", async () => {
-    // tests/setup.ts 注入 NEXT_PUBLIC_LAB_RULES_API_URL=http://localhost:5214；
+    // env 态自管（不依赖 setup.ts seed / .env.test 同源空串——gate 注入 "" 时
+    // 依赖环境会假红）：直接设 env 快照属性（resolveRulesDispatch 每请求读），
+    // 用后恢复；rules-dispatch.test.ts 三态语义里「绝对 URL」态。
     // /api/report-names 命中 rules 前缀 → 请求拦截器覆写 baseURL。
     // 重放走 axios.request(config)，拦截器重跑仍命中 rules 前缀——断言直连不被冲掉。
+    const envMut = env as { NEXT_PUBLIC_LAB_RULES_API_URL: string };
+    const savedRulesBase = envMut.NEXT_PUBLIC_LAB_RULES_API_URL;
+    envMut.NEXT_PUBLIC_LAB_RULES_API_URL = "http://localhost:5214";
     const fake = installFakeAdapter([
       {
         match: (u) => u.includes("/report-names"),
@@ -217,5 +223,6 @@ describe("http-client 401 单飞 refresh 拦截器", () => {
     expect(calls[1]!.retry).toBe(true);
     expect(calls[1]!.baseURL).toBe("http://localhost:5214");
     fake.restore();
+    envMut.NEXT_PUBLIC_LAB_RULES_API_URL = savedRulesBase;
   });
 });
