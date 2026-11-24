@@ -33,7 +33,9 @@ type SaasRefreshOk = {
 async function proxySaasRefresh(
   refreshToken: string,
 ): Promise<
-  { kind: "ok"; body: SaasRefreshOk } | { kind: "invalid_grant" } | { kind: "unavailable" }
+  | { kind: "ok"; body: SaasRefreshOk }
+  | { kind: "invalid_grant" }
+  | { kind: "unavailable" }
 > {
   try {
     const resp = await fetch(`${SAAS_BASE_URL().replace(/\/$/, "")}/api/v1/oauth/token`, {
@@ -104,7 +106,10 @@ export async function POST(req: Request) {
   const newSaasRt = grant.body.refreshToken ?? "";
   if (!newSaasRt) {
     return NextResponse.json(
-      { code: "SAAS_UNAVAILABLE", message: "saas refresh grant missing rotated refreshToken" },
+      {
+        code: "SAAS_UNAVAILABLE",
+        message: "saas refresh grant missing rotated refreshToken",
+      },
       { status: 502 },
     );
   }

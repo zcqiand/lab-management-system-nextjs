@@ -17,7 +17,11 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authGetCurrentUser, authRefresh, authSwitchTenant } from "@/api/endpoints/auth/auth";
+import {
+  authGetCurrentUser,
+  authRefresh,
+  authSwitchTenant,
+} from "@/api/endpoints/auth/auth";
 import type { CurrentUser, MyTenant } from "@/api/endpoints/model";
 import {
   getApiBaseUrl,
