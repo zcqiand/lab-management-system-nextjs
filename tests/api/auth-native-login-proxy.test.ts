@@ -152,7 +152,8 @@ describe("原生登录代理 saas IdP（REQ-2026-023）", () => {
   });
 
   it("saas login body 无 refreshToken → 响应省略 refreshToken 键（ADR-0019）", async () => {
-    const { refreshToken: _omit, ...noRt } = SAAS_LOGIN_200;
+    const noRt = { ...SAAS_LOGIN_200 } as Record<string, unknown>;
+    delete noRt.refreshToken;
     installFetchRouter({ proxyBody: noRt });
     const res = await postLogin("alice", "pw-123");
     expect(res.status).toBe(200);
