@@ -547,7 +547,7 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
     minValue: 1.2,
   } as unknown as Parameters<typeof DynamicFormRenderer>[0]["techReqs"][number];
 
-  it("技术要求未选（——）→ 请求不带 techReq 且徽章显未评定（不兜底首行）", async () => {
+  it("技术要求未选（——）→ 请求不带 techReq 且徽章显——（不兜底首行）", async () => {
     fetchMock.mockResolvedValue(
       new Response(JSON.stringify(okResult(1.5)), {
         status: 200,
@@ -569,8 +569,76 @@ describe("技术要求选取语义与回填刷新（2026-11-24 用户裁定）",
       techReq?: unknown;
     };
     expect(body.techReq, "未选「——」不得自动兜底首行判定参照").toBeUndefined();
-    expect(container.textContent).toContain("未评定");
+    expect(container.textContent, "未选⇒单项评定显——（2026-11-24 用户裁定）").toContain(
+      "——",
+    );
     expect(container.textContent, "未选不得显示判定").not.toContain("合格");
+  });
+
+  it("未选但有存档判定 → 徽章显——不回显存档 verdict", async () => {
+    // 2026-11-24 用户 live 复现：技术要求「——」、右上徽章显存档「不合格」——
+    // 未选就是不评定，存档 verdict 不得回显（改判/旧自动判定一律不豁免）。
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    const recordJudged = {
+      id: "r1",
+      verdict: "不合格",
+      ext: { chlorideTable: { V44: [27], V43: [10], m50: [0.5], total: [1.8] } },
+    } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps(
+          { formulaInput: full, techReqs: [TR], record: recordJudged },
+          REQ_CARD,
+        )}
+      />,
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled(), { timeout: 2000 });
+    expect(container.textContent, "未选⇒单项评定显——").toContain("——");
+    expect(
+      container.textContent,
+      "未选不得回显存档判定（含响应 verdict 与存档 verdict）",
+    ).not.toContain("不合格");
+    expect(container.textContent, "未选不得显示响应判定").not.toContain("合格");
+  });
+
+  it("技术要求候选为空（reqOptions 空）→ 徽章显——不回显存档 verdict", async () => {
+    // 门不得依赖 reqOptions.length：清单空/未加载完同样未选 ⇒ 不评定
+    // （live 时序伪影指纹：techReqs 在途时旧门被旁路回显存档判定）。
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(okResult(1.5)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    const recordJudged = {
+      id: "r1",
+      verdict: "不合格",
+      ext: { chlorideTable: { V44: [27], V43: [10], m50: [0.5], total: [1.8] } },
+    } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps(
+          { formulaInput: full, techReqs: [], record: recordJudged },
+          REQ_CARD,
+        )}
+      />,
+    );
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled(), { timeout: 2000 });
+    expect(container.textContent, "候选空⇒单项评定显——").toContain("——");
+    expect(container.textContent, "候选空不得回显存档判定").not.toContain("不合格");
+    // 响应 verdict 同样不得显——未选就是不评定，与候选清单是否在场无关
+    expect(container.textContent, "候选空不得显示响应判定").not.toContain("合格");
   });
 
   it("选取技术要求 → 请求带该行 techReq 且判定徽章显响应 verdict", async () => {

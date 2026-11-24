@@ -262,12 +262,13 @@ describe("水泥抗压（gb17671_compress）渲染与评定", () => {
     expect(disp?.textContent).toContain("抗压强度 (MPa)：50");
   });
 
-  it("无技术要求：不出手选单项评定（2026-11-11 用户裁定全线退役），保持未评定", () => {
+  it("无技术要求：不出手选单项评定（2026-11-11 用户裁定全线退役），徽章显——（2026-11-24 裁定）", () => {
     render(
       <DynamicFormRenderer {...makeProps({ techReqs: [], config: compressSchema })} />,
     );
     expect(screen.queryByLabelText("单项评定")).toBeNull();
-    expect(screen.getByText("未评定")).toBeInTheDocument();
+    // 徽章 span（text-xs）与底部下拉空选项都显「——」——取 getAllByText
+    expect(screen.getAllByText("——").length).toBeGreaterThanOrEqual(1);
   });
 
   it("readOnly：输入吞掉 onChange", () => {

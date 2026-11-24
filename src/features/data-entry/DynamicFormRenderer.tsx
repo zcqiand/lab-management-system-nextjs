@@ -642,10 +642,15 @@ function SchemaForm({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
   }, [formulaAutoKey, isFormulaCard, readOnly]);
 
-  // 2026-11-24 用户裁定：有判定参照候选而未选（「——」）⇒ 不评定——徽章不回退
-  // 存档旧 verdict（旧值出自别的参照/输入，显示即误导）。
+  // 2026-11-24 用户裁定：未选（「——」）⇒ 不评定——徽章不回退存档旧 verdict、
+  // 不显响应 verdict。门只看选取态，不看 reqOptions.length：候选清单为空/未加载
+  // 完同样是未选（live 时序伪影指纹——清单在途时旧门被旁路回显存档判定）。
+  // 门只约束**参照派生**的 verdict 链（本地算法 needsTechReq 旗标 / 服务 formula
+  // 卡——服务端 verdict 由 techReq 派生）；观察直映型（welding_bend/rebar_bend，
+  // 「无裂纹即合格」是标准原文语义，不依赖技术要求行）不受门约束。
+  const referenceBased = isFormulaCard || needsTechReq;
   const verdictShown =
-    reqOptions.length > 0 && !selReq ? "" : (autoVerdict ?? record?.verdict ?? "");
+    !selReq && referenceBased ? "" : (autoVerdict ?? record?.verdict ?? "");
   const verdictClass =
     verdictShown === "合格"
       ? "text-green-600"
@@ -1277,7 +1282,11 @@ function SchemaForm({
           {p.canonicalName || p.name}
           {p.unit ? `（${p.unit}）` : ""}
         </span>
-        <span className={`text-xs ${verdictClass}`}>{verdictShown || "未评定"}</span>
+        {/* 未选判定参照 ⇒ 显「——」（2026-11-24 用户裁定：技术要求为——时
+            单项评定就显示——表示不评定）；已选而判定未出 ⇒ 显「未评定」。 */}
+        <span className={`text-xs ${verdictClass}`}>
+          {verdictShown || (selReq ? "未评定" : "——")}
+        </span>
       </div>
 
       {schema.fields.map(renderField)}

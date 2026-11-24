@@ -555,7 +555,7 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
 describe("单项评定手选全线退役（2026-11-11 用户裁定「都不要」）", () => {
   // 有无技术要求、自动可达与否，一律不出手选——评定只走算法域自动判定，
   // 判不了保持「未评定」。水泥卡旧锚「无技术要求回退手选」随裁定废止。
-  it("伸长率卡（无本参数 verified 技术要求）：输入后也不出手选，保持未评定", () => {
+  it("伸长率卡（无本参数 verified 技术要求）：输入后也不出手选，徽章显——（2026-11-24 裁定）", () => {
     const onChange = vi.fn();
     render(
       <DynamicFormRenderer
@@ -570,7 +570,8 @@ describe("单项评定手选全线退役（2026-11-11 用户裁定「都不要�
     const loads = screen.getAllByLabelText(/第 \d+ 行 荷载/) as HTMLInputElement[];
     fireEvent.change(loads[0]!, { target: { value: "260" } });
     expect(screen.queryByLabelText("单项评定")).toBeNull();
-    expect(screen.getByText("未评定")).toBeInTheDocument();
+    // 徽章 span（text-xs）与行内 req_select 下拉空选项都显「——」——取 getAllByText
+    expect(screen.getAllByText("——").length).toBeGreaterThanOrEqual(1);
   });
 
   it("通用采集卡：不出单项评定下拉（两格：技术要求/检测结果）", () => {

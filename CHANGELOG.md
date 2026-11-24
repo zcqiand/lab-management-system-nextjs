@@ -4,6 +4,22 @@
 
 ## [Unreleased]
 
+- fix(data-entry): **「——」态徽章仍显判定的残留洞收口：门改只看选取态 + 未选显「——」+ 观察直映型豁免（2026-11-24 用户 live 复现）**——
+  live 氯离子卡技术要求「——」但右上徽章仍显存档「不合格」。根因：上午批的
+  徽章门 `reqOptions.length > 0 && !selReq` 依赖候选清单在场——清单为空/未加载完
+  （live 时序伪影指纹）时门被旁路，`autoVerdict ?? record?.verdict` 直落存档判定。
+  三修（DynamicFormRenderer）：
+  ① 门改只看选取态：`!selReq && referenceBased ⇒ ""`，与候选清单是否在场无关；
+  ② 未选徽章显「——」非「未评定」（用户原话：技术要求为——时单项评定就显示——）；
+  ③ 门只约束**参照派生** verdict 链（本地算法 `needsTechReq` 旗标 / 服务 formula
+  卡——服务端 verdict 由 techReq 派生）；观察直映型（welding_bend/rebar_bend，
+  「无裂纹即合格」是标准原文语义）不受门约束——旧门时代弯卡靠清单空旁路活着，
+  收口旁路后必须显式豁免，否则观察型判定被误杀。
+  测试：新 2 it 先红后绿（未选+存档判定不回显 / 候选空不显响应 verdict——
+  首版断言漏 `not.toContain("合格")` 致假绿，补强后真红，DOM 直显「总质量分数
+  合格」复现病根）；「无技术要求保持未评定」2 用例适配显「——」。
+  全套 1194 passed + gate exit 0。
+  兄弟仓同步：无（纯 nextjs；react/vue 镜像同语义挂账另批）。
 - feat(data-entry): **录入检测结果弹窗 header 增图标刷新按钮（WS-2026-F0003，2026-11-24）**——
   `EntryModal` header × 旁新增 lucide `RefreshCw` 图标按钮（aria-label「刷新数据」，
   加载中禁用防连点），点击重跑 `load()` 九端点周期（样品/记录/字典/技术要求/
