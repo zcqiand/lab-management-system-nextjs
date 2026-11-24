@@ -7,7 +7,7 @@
 // 本仓库「nextjs 即后端」模式下，'nextjs' 模式的 baseUrl 是 ""，
 // 客户端组件发出的 fetch/axios 会自动命中本仓 API routes（src/app/api/.../route.ts）。
 
-import axios, { type AxiosError } from "axios";
+import axios, { type AxiosError, type InternalAxiosRequestConfig } from "axios";
 import { getApiBaseUrl } from "./backend-config";
 import { resolveRulesDispatch, resolveRequestUrl } from "./rules-dispatch";
 
@@ -52,16 +52,38 @@ export function toApiError(err: unknown): ApiError {
 }
 
 /**
- * 注入运行时 baseUrl + Bearer token + withCredentials。
+ * 注入运行时 baseUrl + Bearer token + withCredentials + 401 单飞刷新。
  * 在 auth-context 模块加载时调一次（客户端引导，见该文件说明）。
  * 幂等 = eject 旧拦截器再装新的：重复调用（HMR / 意外二次引导）不叠加，
  * 链尾旧闭包覆盖新 token 的 pileup 是 lab-react 踩过的坑。
+ *
+ * onUnauthorized：任一请求 401 时回调（401 且刷新失败时落匿名链路）；
+ * tryRefresh：401 时单飞刷新入口（成功回新 access token 则重放一次，_retry
+ * 防循环；失败落 onUnauthorized）。两参缺省时不装行为——is401 门槛含
+ * onUnauthorized 已装判断，旧 1 参调用方行为完全不变。
+ * 镜像 lab-react efe7f04 同款（2026-11-24 refresh-token 链批）。
  */
+type UnauthorizedHandler = () => void;
+type TryRefresh = () => Promise<string | null>;
+let currentOnUnauthorized: UnauthorizedHandler | null = null;
+let currentTryRefresh: TryRefresh | null = null;
+
+// 单飞：并发 401 共享同一次 refresh。
+let refreshInflight: Promise<string | null> | null = null;
+
 let interceptorId: number | null = null;
-export function installHttpClient(getToken: () => string | null): void {
+let responseInterceptorId: number | null = null;
+
+export function installHttpClient(
+  getToken: () => string | null,
+  onUnauthorized?: UnauthorizedHandler,
+  tryRefresh?: TryRefresh,
+): void {
   // 测试环境可能把 axios mock 成无拦截器面的对象 —— 引导装不上就跳过，
   // 别让模块加载炸掉（真实 axios 恒有 interceptors）。
   if (!axios?.interceptors?.request?.use) return;
+  if (onUnauthorized) currentOnUnauthorized = onUnauthorized;
+  if (tryRefresh) currentTryRefresh = tryRefresh;
   if (interceptorId !== null) {
     axios.interceptors.request.eject(interceptorId);
   }
@@ -77,11 +99,52 @@ export function installHttpClient(getToken: () => string | null): void {
     // 后端 CORS 已配 AllowCredentials（labFrontend policy）。镜像 lab-react 同款。
     config.withCredentials = true;
     const token = getToken();
-    if (token) {
+    // _retry 的重放请求已由 401 handler 写入新 Authorization，
+    // getToken 的旧 token 不再覆盖（getToken 返回 null 时也保留原头）。
+    if (token && !(config as InternalAxiosRequestConfig & { _retry?: boolean })._retry) {
       config.headers.set("Authorization", `Bearer ${token}`);
     }
     return config;
   });
+  if (responseInterceptorId !== null) {
+    axios.interceptors.response.eject(responseInterceptorId);
+  }
+  responseInterceptorId = axios.interceptors.response.use(
+    (response) => response,
+    async (error: unknown) => {
+      const is401 =
+        axios.isAxiosError(error) &&
+        error.response?.status === 401 &&
+        currentOnUnauthorized !== null;
+      if (!is401) return Promise.reject(error);
+
+      const config = error.config as
+        | (InternalAxiosRequestConfig & { _retry?: boolean })
+        | undefined;
+      const url = config?.url ?? "";
+      // refresh 端点自身 401：不重入，直接落 onUnauthorized。
+      if (!currentTryRefresh || !config || url.includes("/api/auth/refresh") || config._retry) {
+        currentOnUnauthorized?.();
+        return Promise.reject(error);
+      }
+
+      // 单飞刷新：await 共享 inflight；null = 刷新失败 → 回匿名链路。
+      const token = await (refreshInflight ??= currentTryRefresh().finally(() => {
+        refreshInflight = null;
+      }));
+      if (token === null) {
+        currentOnUnauthorized?.();
+        return Promise.reject(error);
+      }
+
+      // 重放一次（_retry 防循环）；新 Authorization 覆盖旧头。
+      // rules 前缀命中的请求：config 原样重放，请求拦截器重跑仍命中前缀，
+      // baseURL 维持 rules base（直连不被同源 base 冲掉）。
+      config._retry = true;
+      config.headers.set("Authorization", `Bearer ${token}`);
+      return axios.request(config);
+    },
+  );
 }
 
 export interface ApiRequestOptions {

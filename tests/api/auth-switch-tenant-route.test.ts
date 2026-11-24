@@ -160,4 +160,21 @@ describe("switch-tenant 密码登录会话租户体系（REQ-2026-023 live 回�
     const res = await postSwitch(loginBody.token, "00000000-0000-0000-0000-00000000dead");
     expect(res.status).toBe(404);
   });
+
+  it("响应不返回 refreshToken（无 saas 往返不可换发；placeholder 字面量退役 ADR-0019）", async () => {
+    // refresh-token 链批：switch-tenant 只换发 access token（租户 claim），RT 是
+    // saas 级 grant 与租户无关——响应带 RT 会覆盖前端手里 saas 真 RT（此前是
+    // "dev-refresh-token-placeholder" 字面量，刷新链在换租户后必断）。
+    const loginRes = await postLogin();
+    const loginBody = (await loginRes.json()) as {
+      token: string;
+      refreshToken?: string;
+    };
+    expect(loginBody.refreshToken, "login 响应应带 saas 真 RT").toBeTruthy();
+
+    const res = await postSwitch(loginBody.token, "city-lab");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect("refreshToken" in body, "switch 响应不得带 RT（避免覆盖真 RT）").toBe(false);
+  });
 });

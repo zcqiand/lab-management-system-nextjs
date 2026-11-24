@@ -39,6 +39,10 @@ const BACKEND_LS_KEY = "lab.api.backend";
 // 切后端清 token 的逻辑在这层（见 setSelectedBackend），不能反向 import tsx。
 export const TOKEN_STORAGE_KEY = "lab.token";
 
+// refresh token 独立键（2026-11-24 refresh-token 链批 R1：分存两键，access 键名不动）。
+// 同样锁在本文件：切后端清键与 RT 读写 helper 都在这层。
+export const REFRESH_TOKEN_STORAGE_KEY = "lab.refreshToken";
+
 /** 当前存储的登录 token（无 / SSR / localStorage 不可用返回 null）。
  * BFF 全域 token 化（2026-09-23 P4）：裸 fetch 的业务取数模块经此附带
  * Authorization: Bearer（axios 链路走 legacy-client / http-client 拦截器）。 */
@@ -47,6 +51,26 @@ export function getToken(): string | null {
     return globalThis.localStorage?.getItem(TOKEN_STORAGE_KEY) ?? null;
   } catch {
     return null;
+  }
+}
+
+/** 当前存储的 refresh token（无 / SSR / localStorage 不可用返回 null）。 */
+export function getRefreshToken(): string | null {
+  try {
+    return globalThis.localStorage?.getItem(REFRESH_TOKEN_STORAGE_KEY) ?? null;
+  } catch {
+    return null;
+  }
+}
+
+/** 写/清 refresh token（null = 清键）。真值守卫：空串不清不写（SSO callback
+ * 的 `refreshToken ?? ""` 形状统一走 falsy 分支）。 */
+export function setRefreshToken(value: string | null): void {
+  try {
+    if (value) globalThis.localStorage?.setItem(REFRESH_TOKEN_STORAGE_KEY, value);
+    else globalThis.localStorage?.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+  } catch {
+    /* localStorage 不可用（SSR/隐私模式）：忽略 */
   }
 }
 
@@ -68,7 +92,12 @@ export function setSelectedBackend(key: string): void {
     // aud 约定不互通——2026-09-15 事故：5205 自定义 key 铸的 token 带到 5204
     // 持续 401）。真切换时清掉，让登录页自愈链路对新后端重走 SSO；
     // 同值重复 set（dropdown 重选当前项）不清，避免误伤会话。
-    if (key !== prev) localStorage.removeItem(TOKEN_STORAGE_KEY);
+    if (key !== prev) {
+      localStorage.removeItem(TOKEN_STORAGE_KEY);
+      // RT 同批清（refresh-token 链批）：换验签方后旧 RT 同样无效，留着只会
+      // 让刷新链拿无效 RT 打新后端 401。
+      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+    }
   } catch {
     /* localStorage 不可用（SSR/隐私模式）：忽略 */
   }

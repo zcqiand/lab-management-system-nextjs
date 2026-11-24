@@ -17,29 +17,78 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { authGetCurrentUser, authSwitchTenant } from "@/api/endpoints/auth/auth";
+import { authGetCurrentUser, authRefresh, authSwitchTenant } from "@/api/endpoints/auth/auth";
 import type { CurrentUser, MyTenant } from "@/api/endpoints/model";
-import { getApiBaseUrl, TOKEN_STORAGE_KEY } from "@/api/backend-config";
+import {
+  getApiBaseUrl,
+  getRefreshToken,
+  REFRESH_TOKEN_STORAGE_KEY,
+  setRefreshToken,
+  TOKEN_STORAGE_KEY,
+} from "@/api/backend-config";
 import { installHttpClient } from "@/api/http-client";
 
 // key 的 SSOT 在 backend-config（切后端清 token 的逻辑在那层）。
 const TOKEN_KEY = TOKEN_STORAGE_KEY;
 
-// axios 拦截器安装（baseURL / Bearer / withCredentials）：必须在任何 effect 发请求
-// 之前就位 —— 子组件 effect 先于父 effect 运行，放 AuthProvider 的 useEffect 会晚于
-// login 页的 SSO authorize，所以装在模块作用域（镜像 lab-react main.tsx 引导）。
-// 2026-09-14 回归：此前全仓无人调用 installHttpClient，拦截器是死代码 → 跨源 XHR
-// 不带 credentials，浏览器丢弃 authorize 响应的 Set-Cookie → SSO callback 恒
-// "missing lab_sso_state cookie" 500。window 守卫：SSR 不装（axios 服务端实例共享，
-// 且 token getter 读 localStorage）。
-if (typeof window !== "undefined") {
-  installHttpClient(() => {
+/**
+ * http-client 401 拦截器的刷新入口（2026-11-24 refresh-token 链批）。
+ * 成功 = 新 access token（RT 轮换同批落键）返 token；失败/无 RT = 清两键返 null。
+ * 直接落 localStorage 不动 React state：拦截器 getToken() 每请求读存储，下一请求
+ * 即用新 token；AuthProvider 的 token state 由既有 hydrate 链路自愈。
+ */
+export async function refreshSessionForInterceptor(): Promise<string | null> {
+  const refreshToken = getRefreshToken();
+  if (!refreshToken) return null;
+  try {
+    const resp = await authRefresh({ refreshToken }, { baseURL: getApiBaseUrl() });
     try {
-      return localStorage.getItem(TOKEN_KEY);
+      localStorage.setItem(TOKEN_KEY, resp.token);
+      if (resp.refreshToken) {
+        localStorage.setItem(REFRESH_TOKEN_STORAGE_KEY, resp.refreshToken);
+      }
     } catch {
-      return null;
+      // ignore（隐私模式等）
     }
-  });
+    return resp.token;
+  } catch {
+    try {
+      localStorage.removeItem(TOKEN_KEY);
+      localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+    } catch {
+      // ignore
+    }
+    return null;
+  }
+}
+
+// axios 拦截器安装（baseURL / Bearer / withCredentials / 401 单飞刷新）：必须在任何
+// effect 发请求之前就位 —— 子组件 effect 先于父 effect 运行，放 AuthProvider 的
+// useEffect 会晚于 login 页的 SSO authorize，所以装在模块作用域（镜像 lab-react
+// main.tsx 引导）。2026-09-14 回归：此前全仓无人调用 installHttpClient，拦截器是
+// 死代码 → 跨源 XHR 不带 credentials，浏览器丢弃 authorize 响应的 Set-Cookie →
+// SSO callback 恒 "missing lab_sso_state cookie" 500。window 守卫：SSR 不装
+// （axios 服务端实例共享，且 token getter 读 localStorage）。
+if (typeof window !== "undefined") {
+  installHttpClient(
+    () => {
+      try {
+        return localStorage.getItem(TOKEN_KEY);
+      } catch {
+        return null;
+      }
+    },
+    // 401 且刷新失败 → 回匿名：清两键（access + refresh）
+    () => {
+      try {
+        localStorage.removeItem(TOKEN_KEY);
+        localStorage.removeItem(REFRESH_TOKEN_STORAGE_KEY);
+      } catch {
+        // ignore
+      }
+    },
+    refreshSessionForInterceptor,
+  );
 }
 
 export interface AuthContextValue {
@@ -84,6 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const clearToken = useCallback(() => {
     setToken(null);
+    setRefreshToken(null); // RT 同批清（refresh-token 链批）
     setUser(null);
     setTenants([]);
     setCurrentTenantId(null);
@@ -101,6 +151,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         },
       );
       setToken(resp.token);
+      // RT 真值才覆盖（switch 响应省略 RT 键——RT 是 saas 级 grant 与租户无关，
+      // 保留现有 RT；refresh-token 链批 Task 8 Ruling）
+      if (resp.refreshToken) setRefreshToken(resp.refreshToken);
       setUser(resp.user);
       setTenants(resp.tenants ?? []);
       setCurrentTenantId(tenantId);

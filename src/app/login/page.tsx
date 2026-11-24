@@ -25,7 +25,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/state/auth-context";
-import { getApiBaseUrl, getApiMode } from "@/api/backend-config";
+import { getApiBaseUrl, getApiMode, setRefreshToken } from "@/api/backend-config";
 import { env } from "@/api/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 
@@ -207,10 +207,13 @@ export default function LoginPage() {
         { baseURL: baseUrl },
       )
         .then((resp) => {
-          const data = resp as { token?: string };
+          const data = resp as { token?: string; refreshToken?: string };
           if (data.token) {
             sessionStorage.removeItem(SSO_RESTART_COUNT_KEY);
             setToken(data.token);
+            // RT 分存第二键（refresh-token 链批 R1）：真值才写（callback 路由
+            // 的 `refreshToken ?? ""` 空串走 falsy 分支，保留现有 RT）
+            if (data.refreshToken) setRefreshToken(data.refreshToken);
             cleanCallbackParams();
             router.replace(fromParam ?? "/");
           } else {
