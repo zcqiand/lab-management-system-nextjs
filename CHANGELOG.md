@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- fix(auth): **sso/callback lab 签 refreshToken + login persist 恒覆写（2026-11-25
+  refresh-token 链批终审 Critical 修复，commit 3c03b06）**——① sso/callback 此前
+  透传 saas 原始不透明 RT（`refreshToken ?? ""`），前端存 lab.refreshToken 后
+  /api/auth/refresh 的 verify(rt,"refresh") 验签闸结构性拒绝（非 lab JWT → 401）
+  → 双键清空 → 强制重登，SSO 用户（唯一活登录流）刷新链永不生效；修=saas RT 在场
+  用 LabJwtSigner.issueRefresh(me.id, saasRt) 重签（内嵌 saas_refresh_token claim，
+  与 login/refresh 路由同语义），缺席省略键（契约可选，login 路由先例，不回空串）；
+  ② login 页 persist 从「真值才写保留现有 RT」翻转为 `setRefreshToken(?? null)`
+  恒覆写——SSO callback 是全新 grant（可能换身份），无 RT 必须清上一身份陈旧 RT；
+  switch-tenant「保留现有 RT」裁定不变（同 grant 换租户）。测试：新增
+  tests/api/auth-sso-callback-refresh.test.ts（2 用例）+ login-page-sso dom 增
+  2 用例，RED→GREEN，全量红面不涨（4 红全预存 fixtures-token）。**同步清单**：
+  无（nextjs 侧单仓修复，siblings 契约面不变）。
+
 - feat(auth): **refresh-token 链全链路（2026-11-24 refresh-token 链批 T4/T5/T8，spec
   `xr-code-suite/docs/superpowers/specs/2026-11-24-refresh-token-chain-design.md`
   R1-R11）**——后端 authRefresh 真 token 端点（T4：authRefresh + verify typ=refresh
