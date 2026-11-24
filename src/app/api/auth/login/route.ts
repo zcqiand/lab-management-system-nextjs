@@ -2,7 +2,8 @@
 //
 // REQ-2026-023（2026-10-11 人裁方案 A）：账密校验代理化 saas IdP——请求体账密
 // 调 saas /api/v1/auth/login（clientId=LAB_SAAS_CLIENT_ID），saas 200 → 映射
-// LoginResponse（lab 自家 LabJwtSigner 重签，refresh 维持 dev-placeholder）。
+// LoginResponse（lab 自家 LabJwtSigner 重签；refreshToken=saas 真 RT 内嵌
+// 2026-11-24 refresh-token 链批，placeholder 退役）。
 // 本地 LAB_AUTH_DEV_PASSWORD / checkPassword 路径退役（凭据真源=saas 库）。
 // 错误映射五仓统一：saas 4xx → 401 INVALID_CREDENTIALS（不透传 saas 内部码）；
 // saas 5xx/不可达/超时 → 502 SAAS_UNAVAILABLE。native-login 路由 re-export
@@ -239,8 +240,11 @@ export async function POST(req: Request) {
     // lab 自家 JWT 重签（REQ-2026-023 Q3 人裁：不透传 saas token）；tenantId 取
     // saas currentTenantId，缺省落首租户。
     token: signer.issue(user.id, currentTenantId ?? tenants[0]?.tenantId ?? null),
-    // refresh 维持 dev-placeholder 机制（REQ-2026-023 非目标：refresh 代理化留后续）。
-    refreshToken: signer.issueRefresh(user.id, "dev-refresh-token-placeholder"),
+    // refreshToken = saas 下发真 RT 内嵌进 lab 自签 refresh JWT（M01.F05.I04，
+    // 2026-11-24 refresh-token 链批）；saas 未发时省略键（ADR-0019，禁空值兜底）。
+    ...(saasLogin.refreshToken
+      ? { refreshToken: signer.issueRefresh(user.id, saasLogin.refreshToken) }
+      : {}),
     user,
     tenants,
   });

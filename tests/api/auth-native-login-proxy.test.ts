@@ -2,7 +2,8 @@
 //
 // REQ-2026-023（2026-10-11 人裁方案 A）：登录账密不再本地 LAB_AUTH_DEV_PASSWORD
 // 校验，改为用请求体账密调 saas /api/v1/auth/login（clientId=LAB_SAAS_CLIENT_ID），
-// saas 200 → 映射 LoginResponse（lab 自家 JWT 重签，refresh 维持 dev-placeholder）；
+// saas 200 → 映射 LoginResponse（lab 自家 JWT 重签；refreshToken=saas 真 RT
+// 内嵌，2026-11-24 refresh-token 链批 placeholder 退役）；
 // 错误映射五仓统一：saas 4xx → 401 INVALID_CREDENTIALS（不透传 saas 内部码），
 // saas 5xx/不可达/超时 → 502 SAAS_UNAVAILABLE。
 //
@@ -144,11 +145,19 @@ describe("原生登录代理 saas IdP（REQ-2026-023）", () => {
     expect(claims.sub).toBe("saas-user-alice");
     expect(claims.tenant_id).toBe("city-lab");
     expect(claims.iss).toBe(ISSUER);
-    // refreshToken 维持 dev-placeholder（不透传 saas refreshToken）
-    const refreshPayload = JSON.parse(
-      Buffer.from(body.refreshToken.split(".")[1]!, "base64url").toString("utf8"),
-    ) as Record<string, unknown>;
-    expect(refreshPayload.saas_refresh_token).toBe("dev-refresh-token-placeholder");
+    // refreshToken = lab 自签 refresh JWT（typ=refresh），内嵌 saas 下发的真 RT
+    const refreshClaims = SIGNER.verify(body.refreshToken);
+    expect(refreshClaims.saas_refresh_token).toBe("saas-refresh-token");
+    expect(refreshClaims.typ).toBe("refresh");
+  });
+
+  it("saas login body 无 refreshToken → 响应省略 refreshToken 键（ADR-0019）", async () => {
+    const { refreshToken: _omit, ...noRt } = SAAS_LOGIN_200;
+    installFetchRouter({ proxyBody: noRt });
+    const res = await postLogin("alice", "pw-123");
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as Record<string, unknown>;
+    expect(body.refreshToken).toBeUndefined();
   });
 
   it("出站 LoginRequest：clientId=LAB_SAAS_CLIENT_ID，username/password 原值透传", async () => {
