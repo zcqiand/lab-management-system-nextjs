@@ -166,7 +166,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // 2026-11-21 批F2：GB/T 176-2025 化学面十行 manual→formula（行数不变，
       // 翻型 in-place 只动 algorithm_type/formula/remark/updated_at，见
       // cement-176-formula-batch 护栏；曲线族 12 行+IP-0631 维持 manual 人裁边界）
-      expect(rows.length, `${name} 全文件行数`).toBe(84);
+      // 2026-11-25 A 批：直录参数判定缺口（人批）——IP-0550/0551/0552（GB/T 1346-2024）
+      // + IP-0549（GB/T 1345-2026）manual 四行 → 84→88（P1 域计数无钉）
+      expect(rows.length, `${name} 全文件行数`).toBe(88);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
   });

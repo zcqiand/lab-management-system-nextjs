@@ -30,6 +30,8 @@ export interface CalcEvaluateInput {
   /** 检测依据标准码（calc_methods 选行键；空 ⇒ 请求体键省略，服务端按参数兜底） */
   testingStandardCode?: string;
   formula: string;
+  /** manual 直录单值（2026-11-25 人裁 A 批）：formula==="" 时作 contexts=[{value}] */
+  directValue?: number;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
   crossValues: Record<string, number | undefined>;
@@ -68,6 +70,7 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
       judgmentStandardCode: input.judgmentStandardCode,
       testingStandardCode: input.testingStandardCode,
       formula: input.formula,
+      directValue: input.directValue,
       cardConfig: input.cardConfig,
       extBag: input.extBag,
       paramResultValue: (code) => input.crossValues[code],

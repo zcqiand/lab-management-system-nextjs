@@ -279,6 +279,13 @@ export function EntryModal({
       );
       if (ratioRow?.formula) return { formula: ratioRow.formula, crossValues: {} };
     }
+    // manual 直录卡（2026-11-25 人裁 A 批）：manual calc 行（formula 空）→ 空公式
+    // FormulaInput 作直录信号（renderer 据此进直录分支：单输入列值发 evaluate，
+    // 徽章映射响应 verdict）。无 calc 行参数仍 undefined（无行不判定）。
+    const manualRow = calcMethods.find(
+      (m) => m.inspectionParameterCode === code && !m.formula,
+    );
+    if (manualRow) return { formula: "", crossValues: {} };
     return undefined;
   };
 

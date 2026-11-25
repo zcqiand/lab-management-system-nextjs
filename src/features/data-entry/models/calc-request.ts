@@ -83,12 +83,35 @@ export function buildCalcEvaluateRequest(args: {
   /** 检测依据标准码（calc_methods.testing_standard_code 选行键；空 ⇒ 键省略，服务端按参数兜底） */
   testingStandardCode?: string;
   formula: string;
+  /** manual 直录单值（2026-11-25 人裁 A 批）：formula==="" 时作 contexts=[{value}] */
+  directValue?: number;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
   paramResultValue: (code: string) => number | undefined;
   crossRecord?: CrossRecordInput | null;
   sample?: CalcSampleContext | null;
 }): CalcEvaluateRequest {
+  const sample = compactSample(args.sample);
+  // 检测依据可空（2026-11-25 人裁）：空 ⇒ 键省略（请求 JSON 稳定）
+  const stdKeys =
+    args.testingStandardCode && args.testingStandardCode !== ""
+      ? { testingStandardCode: args.testingStandardCode }
+      : {};
+  // manual 直录分支（2026-11-25 人裁 A 批）：formula=""（manual calc 行直录信号）
+  // → 单值约定 contexts=[{value}]——rules 直录分支取首个有限数值作 mean。
+  // directValue 非有限 → 空 context（调用方 evalInput 已在未录入面拦住不发热请求）
+  if (args.formula === "") {
+    const v = args.directValue;
+    const ctx: Record<string, number> =
+      typeof v === "number" && Number.isFinite(v) ? { value: v } : {};
+    return {
+      parameterCode: args.parameterCode,
+      judgmentStandardCode: args.judgmentStandardCode,
+      ...stdKeys,
+      contexts: [ctx],
+      ...(sample ? { sample } : {}),
+    };
+  }
   const idents = formulaIdentsOf(args.formula);
   const scalarResolve = (ident: string): number | undefined => {
     const cross = buildFormulaCrossValues({
@@ -99,12 +122,6 @@ export function buildCalcEvaluateRequest(args: {
     });
     return cross[ident];
   };
-  const sample = compactSample(args.sample);
-  // 检测依据可空（2026-11-25 人裁）：空 ⇒ 键省略（请求 JSON 稳定）
-  const stdKeys =
-    args.testingStandardCode && args.testingStandardCode !== ""
-      ? { testingStandardCode: args.testingStandardCode }
-      : {};
   const ratioKeys = args.crossRecord ? idents.filter((k) => k in RATIO_KEY_SOURCES) : [];
   if (args.crossRecord && ratioKeys.length > 0) {
     return {

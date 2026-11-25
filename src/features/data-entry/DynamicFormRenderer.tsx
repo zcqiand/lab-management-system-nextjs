@@ -351,8 +351,37 @@ function SchemaForm({
   // 判定参照/守卫旗标全服务端按行读。judgmentStandardCode 空 ⇒ 不发请求
   // （无判据⇒无判定）；testingStandardCode 可空（空 ⇒ 键省略，服务端按参数
   // 兜底选行）；formulaInput 缺位回退本地算法（数据面降级）。
+  // manual 直录卡（2026-11-25 人裁 A 批）：formulaInput.formula==="" 即直录信号
+  // （DataEntryPage.formulaInputFor 对 manual calc 行发空公式 FormulaInput）。
+  const isDirectCard = formulaInput !== undefined && formulaInput.formula === "";
+  // 直录输入值：遍历 table field——恰 1 个 input 列时取 column-bag 该列 [0]；
+  // 跨 field 出现第二个 input 列 → undefined（多输入直录卡聚合面挂账另批，
+  // 安全退化不发请求）。0 = 未录入（袋初值 fill(0) 同约定，hasAuto/numAt 同口径）。
+  const directInputValue = useMemo<number | undefined>(() => {
+    if (!isDirectCard) return undefined;
+    let found: number | undefined;
+    let inputColCount = 0;
+    for (const f of schema.fields) {
+      if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+      const inputCols = f.columns.filter(
+        (c) => typeof c === "object" && c !== null && c.mode === "input",
+      );
+      if (inputCols.length !== 1) continue;
+      inputColCount += 1;
+      const bag = values[f.field];
+      const cell =
+        bag && typeof bag === "object"
+          ? (bag as Record<string, unknown>)[inputCols[0]!.field]
+          : undefined;
+      const v = Array.isArray(cell) ? cell[0] : undefined;
+      if (typeof v === "number" && Number.isFinite(v) && v !== 0) found = v;
+    }
+    return inputColCount === 1 ? found : undefined;
+  }, [isDirectCard, schema, values]);
   const evalInput = useMemo(() => {
     if (!formulaInput) return undefined;
+    // 直录卡未录入（0=袋初值）不发请求——不空烧 POST（红测试 3 实证缺口）
+    if (isDirectCard && directInputValue === undefined) return undefined;
     const judgmentStandardCode = evaluateTarget?.judgmentStandardCode;
     if (!judgmentStandardCode) return undefined;
     return {
@@ -360,12 +389,22 @@ function SchemaForm({
       judgmentStandardCode,
       testingStandardCode: evaluateTarget?.testingStandardCode,
       formula: formulaInput.formula,
+      directValue: isDirectCard ? directInputValue : undefined,
       cardConfig: schema,
       crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
       crossRecord,
       sample: evaluateTarget?.sample,
     };
-  }, [formulaInput, liveFormulaInput, schema, crossRecord, p.code, evaluateTarget]);
+  }, [
+    formulaInput,
+    liveFormulaInput,
+    schema,
+    crossRecord,
+    p.code,
+    evaluateTarget,
+    isDirectCard,
+    directInputValue,
+  ]);
   const calcResult = useCalcEvaluate(evalInput);
 
   // rules 响应 → AlgorithmOutput 映射：formula 列 data.total（合成格消费面不变）；
@@ -523,9 +562,17 @@ function SchemaForm({
     ],
   );
 
-  const autoVerdict = outputs.find(
-    (o) => o.verdict === "合格" || o.verdict === "不合格",
-  )?.verdict;
+  // 直录卡 verdict（A 批）：直录卡无 computed 列（outputs 空）→ 徽章直取响应
+  // verdict；非合格/不合格响应（含空 verdict）→ undefined = 未评定。
+  const directVerdict =
+    isDirectCard && calcResult.data
+      ? calcResult.data.verdict === "合格" || calcResult.data.verdict === "不合格"
+        ? calcResult.data.verdict
+        : undefined
+      : undefined;
+  const autoVerdict =
+    outputs.find((o) => o.verdict === "合格" || o.verdict === "不合格")?.verdict ??
+    directVerdict;
   const needsTechReq = outputs.some((o) => o.needsTechReq);
   const lockInputs = outputs.some((o) => o.lockInputs);
   const warning = outputs.find((o) => o.warning)?.warning;
@@ -671,6 +718,25 @@ function SchemaForm({
     emitWith(valuesRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
   }, [formulaAutoKey, isFormulaCard, readOnly]);
+
+  // 直录卡 auto-emit（A 批）：响应 verdict 到位即落 dirty——extra spread 最后
+  // 覆盖（verdict/requirement 直写，emitWith 的 outputs 合并对直录卡恒空）。
+  const directAutoKey = isDirectCard
+    ? JSON.stringify([calcResult.data?.verdict ?? "", attrReqKeyId])
+    : "";
+  const lastDirectAuto = useRef("");
+  useEffect(() => {
+    if (readOnly || !isDirectCard) return;
+    const v = calcResult.data?.verdict;
+    if (v !== "合格" && v !== "不合格") return;
+    if (lastDirectAuto.current === directAutoKey) return;
+    lastDirectAuto.current = directAutoKey;
+    emitWith(valuesRef.current, {
+      verdict: v,
+      ...(attrReq ? { requirement: requirementLabel(attrReq) } : {}),
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅响应 verdict 变化时同步一次
+  }, [directAutoKey, isDirectCard, readOnly]);
 
   // 2026-11-24 查找式判定语义（spec 裁定 3）：判定面全服务端——参照派生卡
   // （formula / needsTechReq）徽章只映射响应 verdict，空 = 不评定 = 「——」，

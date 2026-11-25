@@ -4,6 +4,19 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **直录卡服务端判定接线（2026-11-25 人裁 A 批：用户报
+  「输入46，单项评定没有反应」）**——manual calc 行（formula 空）直录卡
+  （default 界面单 input 列）数据变化触发 POST /api/calc/evaluate：
+  formulaInputFor 对 manual 行返空公式 FormulaInput 作直录信号；renderer
+  isDirectCard + directInputValue（恰 1 个 input 列 column-bag [0]，0=未录入
+  约定；多输入列 → undefined 安全退化不发）；evalInput 未录入不发（堵 mount
+  空烧 POST 缺口——红测试 3 实证现行代码 formula="" 直通即 mount 空烧）；
+  directValue 进请求 contexts=[{value}]（请求形状零改）；徽章映射响应
+  verdict + auto-emit 落 dirty（emitWith extra verdict/requirement 直写）。
+  TDD：directCardServerEval.dom 3 用例先红（红证据 22:47 落盘）后绿 3/3；
+  gate L4 恰剩 fixtures-token 4 红在册放行基线。同批：calc-method-formula
+  行数护栏 84→88（shared 同批四行）。
+
 - fix(calc): **判定参照回显去维度注记（2026-11-25 用户实测反馈「技术要求多了
   （P·O）」）**——上一批 req_select/底部参照行回显复用 requirementOptionLabel
   （批57 下拉候选消歧语义：限值文本+model/grade/spec 维度注记），回显是归因
