@@ -395,14 +395,32 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
     expect(t2.strengths![1]).toBeGreaterThan(0);
   });
 
-  it("req_select 列退役为「—」占位格（下拉不渲染、列头保留防列宽漂移，2026-11-24 裁定 3）", () => {
+  it("req_select 格回显判定参照行文本（2026-11-25 人裁：占位符藏参照=「要求 — 但评定不合格」观感矛盾）", () => {
     render(
       <DynamicFormRenderer {...makeProps({ config: structConfig, techReqs: [REQ] })} />,
     );
-    // 行内选择器不再渲染——判定参照全服务端选行
+    // 行内选择器仍不渲染——判定参照全服务端选行，格内只读回显 attribution 镜像行
     expect(screen.queryByLabelText(/第 \d+ 行 标准要求/)).toBeNull();
-    // 2 行 → 2 个「—」占位格（text-gray-400；判定参照改由底部参照行/服务端承载）
+    // 2 行 → 2 个参照格（REQ 夹具无 unit → 文本无单位后缀；单标准无注记）
+    expect(screen.getAllByText("≥ 17")).toHaveLength(2);
+  });
+
+  it("无参照行 → req_select 格保持「—」占位（此时评定亦「——」不评定，语义闭环）", () => {
+    render(<DynamicFormRenderer {...makeProps({ config: structConfig })} />);
     expect(screen.getAllByText("—")).toHaveLength(2);
+  });
+
+  it("候选跨多标准 → 参照格文本带标准号注记（reqMultiStd）", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: structConfig,
+          techReqs: [stdReq("req-a", "GB 175-2023"), stdReq("req-b", "GB/T 2015-2017")],
+        })}
+      />,
+    );
+    // attrReq = sortOrder 升序首行（同序保持原数组序 → req-a）
+    expect(screen.getAllByText("≤ 0.06 %（GB 175-2023）")).toHaveLength(2);
   });
 });
 
@@ -518,8 +536,9 @@ describe("表格卡顶层 computed 自动评定（2026-11-11 未评定修复）"
     expect(screen.queryByText("屈服强度测定")).toBeNull();
     // 卡内已有逐行「标准要求」列 → 不再渲染底部「技术要求」下拉（重复选择器）
     expect(screen.queryByLabelText("技术要求")).toBeNull();
-    // 逐行标准要求列退役为「—」占位格（2026-11-24 裁定 3），列头保留防列宽漂移
-    expect(screen.getAllByText("—").length).toBeGreaterThan(0);
+    // 逐行标准要求列只读回显判定参照（2026-11-25 人裁：不再「—」硬编码占位），
+    // 列头保留防列宽漂移
+    expect(screen.getAllByText("≥ 17").length).toBeGreaterThan(0);
   });
 });
 

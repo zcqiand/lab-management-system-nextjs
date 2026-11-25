@@ -4,6 +4,21 @@
 
 ## [Unreleased]
 
+- fix(calc): **req_select 格回显判定参照（2026-11-25 人裁「回显判定参照」；
+  用户报「技术要求 — 但单项评定 不合格」观感矛盾）**——
+  DynamicFormRenderer req_select 列自 2026-11-24 下拉退役后硬编码「—」占位，
+  把服务端实际判定的限值行藏掉（无 req_select 列的卡有底部参照行回显，
+  氯离子这类 req_select 卡参照无处可显）。改为只读回显 attribution 镜像行
+  `requirementOptionLabel(attrReq, reqMultiStd)`（有参照 text-gray-700 /
+  无参照「—」text-gray-400）；真无参照行时评定同帧亦「——」不评定（服务端
+  查无行 verdict "" 语义不变，闭环「技术要求 — ⇒ 评定 ——」）。数据面核实：
+  氯离子 IP-0004 在 OBJ-SP01-P1 名下 5 条 verified 限值行（GB 175-2023 等
+  ≤0.060），3.5% 判不合格是真值，非误判。TDD：dom 测试 2 红（回显 + 多标准
+  注记）→ 实现 → 旧占位断言两处随行为变更更新
+  （DynamicFormRenderer.dom / rebarWelding.dom）。门面：本批改动全绿，
+  L4 余 4 红为在册 fixtures-token 预存红（非本批）。
+  同步清单：无（纯 nextjs 显示面，契约/rules/CT 零改动）。
+
 - feat(calc): **公式卡求值链双标准解耦（2026-11-25 人裁；氯离子公式卡
   「检测结果 -」事故收口，shared 契约/rules 同批改形）**——
   ① 求值 wire：buildCalcEvaluateRequest/useCalcEvaluate/evaluateTarget 全链

@@ -1091,13 +1091,19 @@ function SchemaForm({
                           );
                         if (c.mode === "req_select")
                           // 下拉退役（2026-11-24 查找式裁定 3）：判定参照全服务端
-                          // 选行——列保留占位防模板列宽漂移，格内不渲染选择器。
+                          // 选行——格内只读回显 attribution 镜像行（2026-11-25 人裁：
+                          // 硬编码「—」占位把判定参照藏掉 = 「要求 — 但评定不合格」
+                          // 观感矛盾）；真无参照行时「—」（评定同帧亦「——」不评定）
                           return (
                             <td
                               key={c.field}
-                              className="border border-gray-300 px-1 py-1 text-center text-gray-400"
+                              className={`border border-gray-300 px-1 py-1 text-center ${
+                                attrReq ? "text-gray-700" : "text-gray-400"
+                              }`}
                             >
-                              —
+                              {attrReq
+                                ? requirementOptionLabel(attrReq, reqMultiStd)
+                                : "—"}
                             </td>
                           );
                         if (c.mode === "computed") {

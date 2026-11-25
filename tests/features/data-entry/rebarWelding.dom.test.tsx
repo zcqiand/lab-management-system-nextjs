@@ -251,7 +251,7 @@ const BEND_SCHEMA = {
 
 describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 进 params）", () => {
   beforeEach(() => cleanup()); // 防上一测试 DOM 残留干扰
-  it("空 record → 3 行表格（荷重/断口距/断裂特征/逐行标准要求占位），底部技术要求下拉不重复渲染", () => {
+  it("空 record → 3 行表格（荷重/断口距/断裂特征/逐行标准要求回显），底部技术要求下拉不重复渲染", () => {
     const { container } = render(
       <DynamicFormRenderer {...makeProps({ config: TENSILE_SCHEMA })} />,
     );
@@ -262,12 +262,12 @@ describe("焊接抗拉 UI（welding_tensile，1 样品 = 3 试件，规格 Φ22 
     expect(screen.getAllByLabelText(/最大荷重/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断口距/)).toHaveLength(TRIAL_COUNT);
     expect(screen.getAllByLabelText(/断裂特征/)).toHaveLength(TRIAL_COUNT);
-    // req_select 列退役为「—」占位格（2026-11-24 裁定 3）——3 行占位防列宽漂移
-    // （钉 td 元素：页面上另有下拉空选项等「—」字样不混计）
-    const placeholderCells = [...container.querySelectorAll("td")].filter(
-      (td) => td.textContent === "—",
+    // req_select 列只读回显判定参照（2026-11-25 人裁：不再「—」硬编码占位）
+    // ——3 行回显 REQ 首行（makeProps techReqs 单行；无 unit → 文本无后缀）
+    const refCells = [...container.querySelectorAll("td")].filter(
+      (td) => td.textContent === "≥ 540",
     );
-    expect(placeholderCells).toHaveLength(TRIAL_COUNT);
+    expect(refCells).toHaveLength(TRIAL_COUNT);
   });
 
   it("输入 F=270kN ×3（Φ22 硬编码在 params）→ 抗拉强度均值 710（整数）+ onChange 上报 strengths", () => {
