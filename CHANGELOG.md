@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- test(seeds): **碱含量直录批 nextjs 侧（2026-11-26 人批指令，shared 同批）**——
+  护栏改钉随批：calc-method-formula EXPECTED IP-0007 翻直录 formula；cement-176
+  F3_FIELD_KEYS +3（r1/r2/m30 卡局部采集键，无 IP 码）+ F3_FORMULAS["IP-0007"]
+  翻直录 + REGRESSION 钉值 {r2:10,m30:0.5,r1:25}→0.529 + ④ version 2|3 放行
+  （碱卡真实换版 v3）+ 带采集列卡数 11→12；formula-sources 无卡回退示例串换
+  IP-0636（直录批后唯一在役跨 IP formula）。IP-0626/0627 语料面测试零触碰
+  （CE5_CODES 16 码/CE8_ANCHORS/649/558/929/MUST_STAY_MANUAL 全不动）。
+  同步：shared（seeds 翻型见其 CHANGELOG）。
+
 - feat(data-entry): **MgO 三参数三卡批 nextjs 侧（2026-11-25 人批「② 三参数
   三卡」，shared 同批）**——①解析器 `param:` 源串多参回退：`param:A|B|C:field`
   按序取「首个有记录码」定行归属（行归属参数 = 首个 hasRecord 码，全无记录回落

@@ -76,8 +76,11 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string | null }>
     formula: "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
     roundingRule: null,
   },
+  // 碱含量直录批（2026-11-26 人批指令）：撤批F2 跨 IP 引用，翻卡局部采集键直录型
+  //（GB/T 176-2025 式(42)/(43)/(44)；锚位/钉值面在 cement-176-formula-batch 护栏）。
   "IP-0007": {
-    formula: "IP-0627 + 0.658 * IP-0626",
+    formula:
+      "r2 * 100 / (m30 * 1000000) * 100 + 0.658 * r1 * 100 / (m30 * 1000000) * 100",
     roundingRule: null,
   },
   "IP-0636": {

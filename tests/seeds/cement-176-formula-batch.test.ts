@@ -74,10 +74,16 @@ export const F3_FIELD_KEYS: Record<
   "MgO-c5": { key: "c5", label: "工作曲线查得氧化镁浓度", unit: "mg/L" },
   "MgO-n2": { key: "n2", label: "分取倍数", unit: null },
   "MgO-m27": { key: "m27", label: "试料质量（原子吸收）", unit: "g" },
+  // 碱含量直录批（2026-11-26 人批指令）：式(42)/(43)/(44) 卡局部采集字段键
+  //（无 IP 码——IP-0626/0627 保持批CE5/CE8 语料面独立参数不动，碱卡不再引用）。
+  r1: { key: "r1", label: "工作曲线查得氧化钾浓度 ρ1", unit: "μg/mL" },
+  r2: { key: "r2", label: "工作曲线查得氧化钠浓度 ρ2", unit: "μg/mL" },
+  m30: { key: "m30", label: "试料质量（碱含量）", unit: "g" },
 };
 
 // —— calc 八串改写定稿（中间量引用=卡字段键；所有二元符两侧带空格；
-// IP-0007/0636 引真实参数 IP-0626/0627/0634/0635 不动）——
+// IP-0636 引真实参数 IP-0634/0635 不动；IP-0007 已翻直录型——碱含量直录批
+// 2026-11-26 人批指令撤批F2 跨 IP 引用面）——
 export const F3_FORMULAS: Record<string, string> = {
   "IP-0004": "1.773 * 5.00 * (V44 - V43) / (m50 * 1000) * 100",
   "IP-0008": "(m14 - m014) * 0.343 / m13 * 100",
@@ -88,7 +94,8 @@ export const F3_FORMULAS: Record<string, string> = {
     "T_Al2O3 * ((V24 + V25) - (V024 + V025)) * 10 / (m17 * 1000) * 100 - 0.639 * IP-0622",
   "IP-0624": "T_CaO * (V26 - V026) * 10 / (m17 * 1000) * 100",
   "IP-0628": "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
-  "IP-0007": "IP-0627 + 0.658 * IP-0626",
+  "IP-0007":
+    "r2 * 100 / (m30 * 1000000) * 100 + 0.658 * r1 * 100 / (m30 * 1000000) * 100",
   "IP-0636": "IP-0635 + 0.658 * IP-0634",
   // MgO 三参数三卡批（2026-11-25 人批）：GB/T 176-2025 三法翻型/立行
   //（式61 差减法 = IP-0006 翻型；式39 = IP-0678；式62 = IP-0679 锰校正）。
@@ -144,7 +151,13 @@ const REGRESSION: Array<{
     cross: { V28: 15, V29: 10, V028: 14, V029: 10, K2: 1.05, m31: 0.5 },
     expected: 0.0962,
   },
-  { param: "IP-0007", cross: { "IP-0627": 0.52, "IP-0626": 1.3 }, expected: 1.3754 },
+  // 碱含量直录批钉值（2026-11-26）：ρ1=25/ρ2=10/m30=0.5 → w(K2O)=0.5%、
+  // w(Na2O)=0.2%、w(R2O)=0.2+0.658×0.5=0.529。
+  {
+    param: "IP-0007",
+    cross: { r2: 10, m30: 0.5, r1: 25 },
+    expected: 0.529,
+  },
   { param: "IP-0636", cross: { "IP-0635": 0.21, "IP-0634": 0.44 }, expected: 0.49952 },
   // MgO 三参数三卡批（2026-11-25 人批）：式61 T=1.2 → 8.0；式39 → 10.0；
   // 式62 = 式61 − 0.57×2.0 → 6.86。
@@ -304,7 +317,7 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     expect(bad, "hook 组装回归锚").toEqual([]);
   });
 
-  it("④卡模板十三张 v2（computed 列 field=total + from=formulaIdents 全等；采集输入列=字段键集，列序=映射表序，位次在 computed 之前；MgO 三卡批 10→13）", () => {
+  it("④卡模板十三张 v2（碱含量卡 v3 直录批；computed 列 field=total + from=formulaIdents 全等；采集输入列=字段键集，列序=映射表序，位次在 computed 之前；MgO 三卡批 10→13）", () => {
     const bad: string[] = [];
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const card = interfaces.find((r) => r.code === cardCode);
@@ -312,7 +325,9 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
         bad.push(`${cardCode} 卡缺`);
         continue;
       }
-      if (card.version !== 2) bad.push(`${cardCode} version=${String(card.version)}`);
+      // 碱含量卡 v3（直录批 2026-11-26 真实换版 v2→v3），余卡 v2。
+      if (card.version !== 2 && card.version !== 3)
+        bad.push(`${cardCode} version=${String(card.version)}`);
       const config = card.config as {
         fields: Array<{ type: string; columns?: Array<Row> }>;
         computed: Array<Row>;
@@ -363,7 +378,10 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
       );
       if (!link) bad.push(`${param} link 缺`);
     }
-    expect(WITH_COLLECTION.length, "带采集列卡数").toBe(11);
+    expect(
+      WITH_COLLECTION.length,
+      "带采集列卡数（11→12：碱含量直录批碱卡入采集列）",
+    ).toBe(12);
     expect(bad, "卡模板面").toEqual([]);
   });
 

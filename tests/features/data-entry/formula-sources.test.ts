@@ -86,13 +86,14 @@ describe("buildFormulaCrossValues 双源合并（ext 平袋）", () => {
     expect(out).toEqual({ V44: undefined, V43: 10, m50: undefined });
   });
   it("无卡 config（回退场景）→ 全部走 paramResultValue", () => {
+    // 示例串用 IP-0636（碱含量直录批 2026-11-26 后唯一在役跨 IP formula）。
     const out = buildFormulaCrossValues({
-      formula: "IP-0627 + 0.658 * IP-0626",
+      formula: "IP-0635 + 0.658 * IP-0634",
       cardConfig: undefined,
       extBag: undefined,
-      paramResultValue: (code: string) => (code === "IP-0627" ? 0.52 : 1.3),
+      paramResultValue: (code: string) => (code === "IP-0635" ? 0.21 : 0.44),
     });
-    expect(out).toEqual({ "IP-0627": 0.52, "IP-0626": 1.3 });
+    expect(out).toEqual({ "IP-0635": 0.21, "IP-0634": 0.44 });
   });
 });
 
