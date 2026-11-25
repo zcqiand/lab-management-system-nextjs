@@ -26,7 +26,11 @@ import {
   type AlgorithmOutput,
   type TableRowState,
 } from "./models/algorithms";
-import { requirementLabel, requirementOptionLabel } from "./models/requirement";
+import {
+  requirementEchoLabel,
+  requirementLabel,
+  requirementOptionLabel,
+} from "./models/requirement";
 import { mergeFormulaCrossValues } from "./models/formula-sources";
 import { useCalcEvaluate } from "./useCalcEvaluate";
 import { sieveColumns } from "./models/gradation";
@@ -1113,9 +1117,7 @@ function SchemaForm({
                                 attrReq ? "text-gray-700" : "text-gray-400"
                               }`}
                             >
-                              {attrReq
-                                ? requirementOptionLabel(attrReq, reqMultiStd)
-                                : "—"}
+                              {attrReq ? requirementEchoLabel(attrReq, reqMultiStd) : "—"}
                             </td>
                           );
                         if (c.mode === "computed") {
@@ -1317,7 +1319,7 @@ function SchemaForm({
             {/* 同通用卡：标签带单位和冒号（2026-11-18 用户裁定③④） */}
             技术要求{p.unit ? ` (${p.unit})` : ""}：
             <span className="text-gray-700">
-              {attrReq ? requirementOptionLabel(attrReq, reqMultiStd) : "——"}
+              {attrReq ? requirementEchoLabel(attrReq, reqMultiStd) : "——"}
             </span>
           </span>
           {/* computed 单行显示同排（2026-11-18 用户裁定） */}

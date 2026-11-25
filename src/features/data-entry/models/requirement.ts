@@ -38,3 +38,18 @@ export function requirementOptionLabel(
   if (dims.length === 0) return base;
   return `${base}（${dims.join("·")}）`;
 }
+
+/**
+ * 判定参照**只读回显**文本（2026-11-25 用户反馈「技术要求多了（P·O）」）：
+ * 限值文本 +（候选跨多标准时）标准号注记，不带 model/grade/spec 维度注记——
+ * 回显是归因镜像非候选选择，样品维度已由服务端选行消化，维度后缀是噪音
+ * （option 注记仍是 requirementOptionLabel，候选消歧语义不变）。
+ */
+export function requirementEchoLabel(
+  r: InspectionTechnicalRequirement,
+  withStd = false,
+): string {
+  const base = requirementLabel(r);
+  if (withStd && r.judgmentStandardCode) return `${base}（${r.judgmentStandardCode}）`;
+  return base;
+}

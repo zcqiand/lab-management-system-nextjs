@@ -101,7 +101,7 @@ describe("参照行文本注记（原 req_select option 注记，2026-11-24 下�
     expect(screen.getByText("≤ 0.06 %（GB 175-2023）")).toBeInTheDocument();
   });
 
-  it("候选单标准 → 参照行文本不带标准号（零视觉变化面；维度注记保留）", () => {
+  it("候选单标准 → 参照行文本不带标准号也不带维度注记（2026-11-25 用户反馈：回显是归因镜像非候选选择，维度后缀是噪音）", () => {
     render(
       <DynamicFormRenderer
         {...makeProps({
@@ -113,8 +113,9 @@ describe("参照行文本注记（原 req_select option 注记，2026-11-24 下�
         })}
       />,
     );
-    expect(screen.getByText("≤ 0.06 %（C类）")).toBeInTheDocument();
+    expect(screen.getByText("≤ 0.06 %")).toBeInTheDocument();
     expect(screen.queryByText(/GB 175-2023/)).toBeNull();
+    expect(screen.queryByText(/（C类）/)).toBeNull();
   });
 });
 
@@ -421,6 +422,19 @@ describe("table 结构化列（2026-11-10 人裁三件）", () => {
     );
     // attrReq = sortOrder 升序首行（同序保持原数组序 → req-a）
     expect(screen.getAllByText("≤ 0.06 %（GB 175-2023）")).toHaveLength(2);
+  });
+
+  it("回显不带 model/grade/spec 维度注记（2026-11-25 用户反馈：技术要求多了「（P·O）」——归因镜像非候选选择，维度已由服务端选行消化）", () => {
+    render(
+      <DynamicFormRenderer
+        {...makeProps({
+          config: structConfig,
+          techReqs: [{ ...stdReq("req-po", "GB 175-2023"), model: "P·O" }],
+        })}
+      />,
+    );
+    expect(screen.getAllByText("≤ 0.06 %")).toHaveLength(2);
+    expect(screen.queryAllByText("≤ 0.06 %（P·O）")).toHaveLength(0);
   });
 });
 

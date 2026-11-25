@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- fix(calc): **判定参照回显去维度注记（2026-11-25 用户实测反馈「技术要求多了
+  （P·O）」）**——上一批 req_select/底部参照行回显复用 requirementOptionLabel
+  （批57 下拉候选消歧语义：限值文本+model/grade/spec 维度注记），回显是归因
+  镜像非候选选择，维度已由服务端选行消化，「（P·O）」后缀是噪音。新增
+  requirementEchoLabel（限值文本+仅候选跨多标准时标准号注记），两处回显点
+  换用；requirementOptionLabel 保留给下拉候选（消歧语义不变）。B+C 批后
+  live 复验：三氧化硫 `≤ 3.5000 %`、氯离子 `≤ 0.0600 %`、氧化镁
+  `≤ 5.0000 %` 全部纯文本，评定面不变。TDD：新 dom 用例（回显带 model 行
+  显纯限值文本）先红（gate L4 红证据 22:21/22:24 落盘）后绿；旧「维度注记
+  保留」用例随行为变更翻转。门面：L4 恰剩在册 fixtures-token 4 红（基线）。
+  同步清单：无（纯 nextjs 显示面）。
+
 - fix(calc): **重开会话回载全断（批 3，用户报「保存后下次打开又没了」）**——
   双根因：① useCalcEvaluate 防抖窗竞态——旧码 arm timer 时即烧键
   （`lastKeyRef.current = key` 在挂载期），真实 app 挂载后 300ms 内父组件
