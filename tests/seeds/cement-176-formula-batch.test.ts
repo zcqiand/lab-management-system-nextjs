@@ -184,22 +184,28 @@ const WITH_COLLECTION = Object.entries(CARD_INPUT_FIELDS).filter(
 );
 
 describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () => {
-  it("①29 中间量 IP 不在字典（675→646）——检测参数面只留标准规定的报告/评定量", () => {
-    expect(params.length, "字典总数 675→646").toBe(646);
+  it("①29 中间量 IP 不在字典（675→646→647 批R15 IP-0677 立码）——检测参数面只留标准规定的报告/评定量", () => {
+    // 2026-11-25 批R15：+1（IP-0677 反复弯曲次数，初立 IP-0648 撞本批退役段改号）→ 646→647
+    expect(params.length, "字典总数 675→646→647").toBe(647);
     const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
     expect(leaked, "中间量残留字典").toEqual([]);
   });
 
-  it("②junction/std-bind 无 29 码（950→921 / 581→552）", () => {
+  it("②junction/std-bind 无 29 码（junction 950→921→923：批R15 +2；std-bind 581→552 不变）", () => {
     const bad: string[] = [];
     for (const code of Object.keys(F3_FIELD_KEYS)) {
       const js = junctions.filter((r) => r.inspection_parameter_code === code);
       if (js.length !== 0) bad.push(`${code} junction 残留=${js.length}`);
       const bs = stdBinds.filter((r) => r.inspection_parameter_code === code);
-      if (bs.length !== 0) bad.push(`${code} std-bind 残留=${bs.length}`);
+      if (bs.length !== 0) bad.push(`${code} std-bind 残留面`);
     }
-    expect(junctions.length, "junction 总数 950→921").toBe(921);
-    expect(stdBinds.length, "std-bind 总数 581→552").toBe(552);
+    expect(
+      junctions.length,
+      "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）",
+    ).toBe(923);
+    expect(stdBinds.length, "std-bind 总数 581→552（批R15 零触碰，20065 先例同形）").toBe(
+      552,
+    );
     expect(bad, "junction/std-bind 残留面").toEqual([]);
   });
 

@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- feat(seeds 护栏): **批R15 GB 13788-2024 tech-req 31 行消费面护栏更新（2026-11-25）**——
+  rebar-surface-import（字典 647/总数 612/13788 stdCount=31/isAgRow 滤出链 +
+  13788）/ cement-surface-import（字典 647/总数 612）/ cement-176-formula-batch
+  （字典 647/junction 923）三文件七钉随批更新，tests/seeds 208/208 全绿。
+  **撞码改号在案**：初立 IP-0648 撞批F3（2026-11-21）退役中间量码段 0648~0676
+  （原义「空白滴定消耗体积」V44），人裁改号 IP-0677（退役段外首个空闲码）；
+  批F3 撤码守卫原样不动。**种子新指纹**：IP-0100 松弛行 comparison 方向错
+  （基座 ≥ 未覆盖）被灌库后 DB 探针抓出，种子已修 ≤；DB 探针必须逐字段断言
+  不止行数。**在册红面**：fixtures-token 4 红全预存（SSO mirror 面 ↔ 测试
+  「SSO 见 0 行」断言互斥，任何 lab_test 重浇即触发）——挂账候选：fixtures-token
+  断言对齐 mirror 语义，另批修。
+
 - fix(auth): **sso/callback lab 签 refreshToken + login persist 恒覆写（2026-11-25
   refresh-token 链批终审 Critical 修复，commit 3c03b06）**——① sso/callback 此前
   透传 saas 原始不透明 RT（`refreshToken ?? ""`），前端存 lab.refreshToken 后
