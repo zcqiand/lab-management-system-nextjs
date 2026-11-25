@@ -7,9 +7,16 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import type { SeedCounts } from "@/lib/standard-gen/seed-counts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const here = (rel: string) => resolve(HERE, "../..", rel);
+
+// 批 P1-A：全局盘点钉改读快照（种子变了不重生成快照即红，自洽测试在
+// seed-counts-snapshot.test.ts）。
+const seedCounts = JSON.parse(
+  readFileSync(resolve(HERE, "seed-counts.snapshot.json"), "utf8"),
+) as SeedCounts;
 
 type Row = Record<string, unknown>;
 
@@ -56,7 +63,7 @@ describe("rebar surface import T1: new dictionary totals", () => {
     // 2026-11-25 批R15：IP-0677 反复弯曲次数 次（GB 13788-2024 表2，人批立码；
     // 初立 IP-0648 撞批F3 退役段 0648~0676，人裁改号）→ 646→647
     // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
-    expect(params.length).toBe(649);
+    expect(params.length).toBe(seedCounts.parameters.total);
   });
 
   it("each of the 23 new codes present with pinned name/unit", () => {
@@ -2260,7 +2267,7 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
 
   it("total pinned 632; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20（负差=快照后净增 219）", () => {
     expect(snapshot.length).toBe(413);
-    expect(techReqs.length).toBe(632);
+    expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
     expect(snapshot.length - techReqs.length).toBe(-219);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
@@ -3046,7 +3053,7 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-21 批F2：挂链 +29（552→581）；批F3 同日翻案撤码 → 581→552（rebar 档面不变回 F2 前值）
     // 2026-11-25 MgO 批：+6（552→558，GB 175 档 +2 / 176 档 +2 / JCT600 档 +2；
     // cement-surface-import.test.ts 同批改钉 558——两处同 commit）
-    expect(bindings.length).toBe(558);
+    expect(bindings.length).toBe(seedCounts.standard_parameters.total);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 1499.1-2024")).toBe(6);

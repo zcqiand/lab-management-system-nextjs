@@ -40,6 +40,22 @@ export const IFACE_SEED_PATH = resolve(
   "seeds",
   "inspection_param_interfaces.json",
 );
+/** 批 P1-A：护栏计数快照三读腿（counts:snapshot CLI 消费） */
+export const PARAMS_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_parameters.json",
+);
+export const OBJECT_PARAMS_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_object_parameters.json",
+);
+export const STANDARD_PARAMS_SEED_PATH = resolve(
+  SHARED_ROOT,
+  "seeds",
+  "inspection_standard_parameters.json",
+);
 /** 样品界面配置生成面（spec 2026-11-14-specimen-config-generation）：写落点四族 */
 export const SPECIMEN_IFACE_SEED_PATH = resolve(
   SHARED_ROOT,

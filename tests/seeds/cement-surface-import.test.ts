@@ -12,9 +12,16 @@ import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, resolve } from "node:path";
+import type { SeedCounts } from "@/lib/standard-gen/seed-counts";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const here = (rel: string) => resolve(HERE, "../..", rel);
+
+// 批 P1-A：全局盘点钉改读快照（种子变了不重生成快照即红，自洽测试在
+// seed-counts-snapshot.test.ts）。
+const snapshot = JSON.parse(
+  readFileSync(resolve(HERE, "seed-counts.snapshot.json"), "utf8"),
+) as SeedCounts;
 
 type Row = Record<string, unknown>;
 
@@ -55,7 +62,7 @@ describe("cement surface import T1: new dictionary codes", () => {
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
     // 2026-11-25 批R15：IP-0677 反复弯曲次数 次（GB 13788-2024 表2，人批立码；初立 IP-0648 撞批F3 退役段改号）→ 646→647
     // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
-    expect(params.length).toBe(649);
+    expect(params.length).toBe(snapshot.parameters.total);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1482,7 +1489,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-21 批F2：+29（552→581，176 档 23→52）；批F3 同日翻案撤码 → 581→552（176 档 52→23 回 F2 前值）
     // 2026-11-25 MgO 三参数三卡批：+6（IP-0678/0679 镜像 IP-0006 绑定三元组 GB175/JCT600/176 各 +2）
     // → 552→558（GB 175 档 22→24 / 176 档 23→25 / JCT 600 档 +2 无独立钉）
-    expect(bindings.length).toBe(558);
+    expect(bindings.length).toBe(snapshot.standard_parameters.total);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(24);
@@ -1493,7 +1500,7 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
   });
 
   it("row counts per standard pinned; tech-req total 632 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31)", () => {
-    expect(techReqs.length).toBe(632);
+    expect(techReqs.length).toBe(snapshot.technical_requirements.total);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
     expect(countFor("GB 175-2023")).toBe(74); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）

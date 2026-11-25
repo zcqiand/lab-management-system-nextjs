@@ -6,13 +6,24 @@
 // ④回归锚数值逐位不变（只改键形不改数学）。
 // 人裁边界钉：曲线族 12 行 + IP-0631 维持 manual（挂账另批，禁顺手翻）；
 // 烧失量校正面式(30) 挂账另批。公式真源=calc 行 remark。
+import { readFileSync } from "node:fs";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadSharedSeedRaw } from "../helpers/shared-seeds";
 import { formulaIdents } from "@/lib/calc-engine/parser";
 import { checkFormulaEngine } from "@/lib/standard-gen/calc-method-gate";
 import { buildCalcEvaluateRequest } from "@/features/data-entry/models/calc-request";
+import type { SeedCounts } from "@/lib/standard-gen/seed-counts";
 
 type Row = Record<string, unknown>;
+
+// 批 P1-A：junction/std-bind 全局盘点钉改读快照（种子变了不重生成快照即红，
+// 自洽测试在 seed-counts-snapshot.test.ts）。
+const HERE = dirname(fileURLToPath(import.meta.url));
+const snapshot = JSON.parse(
+  readFileSync(resolve(HERE, "seed-counts.snapshot.json"), "utf8"),
+) as SeedCounts;
 
 const params = loadSharedSeedRaw("inspection_parameters") as Row[];
 const junctions = loadSharedSeedRaw("inspection_object_parameters") as Row[];
@@ -261,11 +272,11 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     expect(
       junctions.length,
       "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）；923→929（MgO 批 IP-0678/0679 ×3 对象镜像）",
-    ).toBe(929);
+    ).toBe(snapshot.object_parameters.total);
     expect(
       stdBinds.length,
       "std-bind 总数 581→552（批R15 零触碰，20065 先例同形）；552→558（MgO 批 ×3 标准镜像：GB175/176 各 +2、JCT600 +2 无独立钉）",
-    ).toBe(558);
+    ).toBe(snapshot.standard_parameters.total);
     expect(bad, "junction/std-bind 残留面").toEqual([]);
   });
 
