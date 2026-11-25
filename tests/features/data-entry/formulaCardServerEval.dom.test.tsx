@@ -297,8 +297,16 @@ describe("公式卡服务端求值（R3）", () => {
       },
       { timeout: 2000 },
     );
-    expect(container.textContent, "旧数值 1.5 不回退滞留").not.toContain("1.5");
-  });
+    // 批3 稳定化：警示（commit N₄）与失败归零格（N₅，R3 effect setValues 次帧）
+    // 差一帧——重负载（gate 并行 worker）下 N₅ 晚于同步断言即抢跑假红（2026-11-25
+    // gate 三连实红）。归零断言进有界 waitFor，意图不变：旧值终局不得滞留。
+    await waitFor(
+      () => {
+        expect(container.textContent, "旧数值 1.5 不回退滞留").not.toContain("1.5");
+      },
+      { timeout: 2000 },
+    );
+  }, 10000);
 
   it("乱序双响应 → 只认末次输入对应的结果", async () => {
     const deferreds: Array<(v: unknown) => void> = [];
@@ -850,5 +858,156 @@ describe("负值物理有效性守卫（查找式，2026-11-24）", () => {
     expect(container.textContent, "负值不得显数值").not.toContain("-7.09");
     expect(container.textContent, "守卫阻断判定——无「合格」").not.toContain("合格");
     expect(container.textContent, "守卫阻断判定——无「不合格」").not.toContain("不合格");
+  });
+});
+
+// 重开会话回载（批3：氯离子卡「保存后重开丢检测结果/单项评定」）。
+// 根因 1 = useCalcEvaluate 防抖窗竞态：挂载 armed timer(300ms) 后父组件重渲染
+// （真实 app 各卡 attrReq 挂载即 emit → applyPatch → 父重渲染风暴）触发 effect
+// cleanup 清 timer；重跑时内容去重（key === lastKeyRef）提前 return 不补 timer
+// ⇒ 键已烧、POST 永不发出（live repro：重开会话 0 evaluate，打字即恢复）。
+// 根因 2 = auto-emit 陈旧闭包：evaluate 响应同 commit 里 R3 effect 先 setValues
+// （total 格刷新），后行的 formulaAutoKey effect 用旧 values 闭包 emit ⇒ 存档
+// ext.totalTable.total 恒 [0]（DB TR-mwvzm6at 实证：totalTable.total=[0] 但
+// 顶层 ext.total=1.773、verdict=不合格 已落库），重开回载即「-」。
+describe("重开会话回载（批3 根因钉死）", () => {
+  const ARCHIVE_CARD = {
+    fields: [
+      {
+        field: "chlorideTable",
+        type: "table",
+        label: "氯离子测定",
+        showLabel: false,
+        rows: 1,
+        columns: [
+          { field: "req", label: "技术要求", mode: "req_select" },
+          { field: "V44", label: "空白滴定消耗体积 (mL)", mode: "input" },
+          { field: "V43", label: "试样滴定消耗体积 (mL)", mode: "input" },
+          { field: "m50", label: "试料质量 (g)", mode: "input" },
+          {
+            field: "total",
+            label: "检测结果 (%)",
+            mode: "computed",
+            algorithm: "formula",
+          },
+        ],
+      },
+    ],
+    params: {},
+    computed: [
+      {
+        field: "total",
+        algorithm: "formula",
+        from: ["V44", "V43", "m50"],
+        label: "检测结果 (%)",
+      },
+    ],
+  };
+
+  const TR = {
+    id: "tr-9",
+    inspectionParameterCode: "IP-0568",
+    verificationStatus: "verified",
+    comparison: "≤",
+    maxValue: 0.06,
+  } as unknown as Parameters<typeof DynamicFormRenderer>[0]["techReqs"][number];
+
+  // 真实存档形状（DB TR-mwvzm6at）：格值 11/10/0.5 完整，total 格 [0]（根因 2
+  // 产物），verdict=不合格 已落库。真实重开 = 挂载后立刻被父组件重渲染（echo）。
+  const recordArchived = {
+    id: "r1",
+    verdict: "不合格",
+    ext: { chlorideTable: { V44: [11], V43: [10], m50: [0.5], req: [0], total: [0] } },
+  } as unknown as Parameters<typeof DynamicFormRenderer>[0]["record"];
+
+  const baseProps = (over: Record<string, unknown> = {}) =>
+    makeProps(
+      {
+        formulaInput: {
+          formula: "V44 - V43 + m50",
+          crossValues: { V44: 11, V43: 10, m50: 0.5 },
+        },
+        record: recordArchived,
+        techReqs: [TR],
+        evaluateTarget: {
+          judgmentStandardCode: "GB 175-2023",
+          testingStandardCode: "GB/T 176-2025",
+        },
+        ...over,
+      } as Partial<Parameters<typeof DynamicFormRenderer>[0]>,
+      ARCHIVE_CARD,
+    );
+
+  const failResult = (mean: number) => ({
+    strengths: [mean],
+    mean,
+    errors: [],
+    verdict: "不合格",
+  });
+
+  it("防抖窗内父重渲染（重开 echo 风暴）不得吞掉挂载 evaluate → 检测结果 1.8 + 判定 不合格 回填", async () => {
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(failResult(1.8)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    const { container, rerender } = render(<DynamicFormRenderer {...baseProps()} />);
+    // 真实重开形态：挂载后 300ms 内父组件重渲染（props 新身份同内容）
+    rerender(<DynamicFormRenderer {...baseProps()} />);
+    await waitFor(
+      () => {
+        expect(
+          fetchMock,
+          "重开会话必须发出 evaluate（竞态吞请求=根因 1）",
+        ).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent, "检测结果格回填响应 mean").toContain("1.8");
+      },
+      { timeout: 2000 },
+    );
+    expect(container.textContent, "单项评定徽章回填响应 verdict").toContain("不合格");
+  });
+
+  it("evaluate 响应后的落库 ext 格值非陈旧（chlorideTable.total=[1.8] 而非存档 [0]）", async () => {
+    // 根因 2 钉死：R3 刷新 values 与 formulaAutoKey emit 同 commit——emit 读到的
+    // 格值必须是刷新后的（存档 [0] 经陈旧闭包落库 = 下次重开又「-」）
+    fetchMock.mockImplementation(
+      () =>
+        Promise.resolve(
+          new Response(JSON.stringify(failResult(1.8)), {
+            status: 200,
+            headers: { "content-type": "application/json" },
+          }),
+        ) as unknown as Promise<Response>,
+    );
+    const onChange = vi.fn();
+    const { rerender } = render(<DynamicFormRenderer {...baseProps({ onChange })} />);
+    rerender(<DynamicFormRenderer {...baseProps({ onChange })} />);
+    await waitFor(
+      () => {
+        const last = onChange.mock.calls
+          .map((c) => c[0] as { result?: string })
+          .map((r) => (r.result ? (JSON.parse(r.result) as Record<string, unknown>) : {}))
+          .at(-1);
+        expect(last?.total, "响应到位后必须 emit（顶层 total=1.8）").toBe(1.8);
+      },
+      { timeout: 2000 },
+    );
+    const lastExt = onChange.mock.calls
+      .map((c) => c[0] as { ext?: Record<string, unknown> })
+      .map((c) => c.ext ?? {})
+      .at(-1)! as { chlorideTable?: { total?: number[] } };
+    expect(
+      lastExt.chlorideTable?.total,
+      "落库格值必须=刷新后的 [1.8]（陈旧闭包落 [0]=根因 2）",
+    ).toEqual([1.8]);
   });
 });

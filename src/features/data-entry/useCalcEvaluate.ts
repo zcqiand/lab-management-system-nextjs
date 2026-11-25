@@ -76,11 +76,16 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
     });
     const key = JSON.stringify(request);
     if (key === lastKeyRef.current) return;
-    lastKeyRef.current = key;
     const seq = ++seqRef.current;
     // 新输入即清旧数据——错误面/换值后旧数值不得滞留（Review Focus #1/#2）
     setState({ data: null, error: null, pending: true });
     const timer = setTimeout(() => {
+      // 键在发出时才烧（批3 竞态修复）：挂载 armed timer 后父组件重渲染
+      // （attrReq 挂载即 emit → applyPatch echo）会 cleanup 清 timer 并以同内容
+      // 键重跑——若键在 arm 时已烧，此处去重提前 return 不补 timer ⇒ POST 永不
+      // 发出（重开会话 0 evaluate、打字才恢复即此形状）。arm 期键未烧 ⇒ 同内容
+      // 重跑会重挂 timer（防抖语义不变）；发出后才烧 ⇒ echo 去重防环语义不变。
+      lastKeyRef.current = key;
       apiRequest<CalcEvaluationResult>(
         "/api/calc/evaluate",
         { method: "POST", body: request },

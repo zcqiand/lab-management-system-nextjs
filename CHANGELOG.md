@@ -4,6 +4,27 @@
 
 ## [Unreleased]
 
+- fix(calc): **重开会话回载全断（批 3，用户报「保存后下次打开又没了」）**——
+  双根因：① useCalcEvaluate 防抖窗竞态——旧码 arm timer 时即烧键
+  （`lastKeyRef.current = key` 在挂载期），真实 app 挂载后 300ms 内父组件
+  重渲染风暴（各卡 attrReq 挂载即 emitWith → applyPatch echo → 父重渲染）
+  触发 effect cleanup 清 timer 后同内容键重跑被 `key === lastKeyRef` 提前
+  return 不补 timer ⇒ POST evaluate 永不发出（重开 0 evaluate、打字才恢复）；
+  修为键在发出时才烧（arm 期未烧 ⇒ 重跑重挂 timer，防抖语义不变；发出后烧
+  ⇒ echo 去重防环语义不变）。② DynamicFormRenderer auto-emit 陈旧闭包——
+  evaluate 响应同 commit 内 R3 effect（先执行）setValues 刷新 total 格后，
+  attrReq/autoKey/formulaAutoKey auto-emit 用旧 `values` 闭包 emit ⇒ 存档
+  `ext.totalTable.total` 恒 [0]（顶层 ext.total 正确、verdict 落库，唯独格
+  值 [0]）→ 重开回载即「-」；修为 valuesRef 模式（ref 渲染体同步 + R3/reset
+  先行写 ref + 四处 emitWith 读 ref）。jsdom 测试无父重渲染风暴故从未红。
+  TDD：formulaCardServerEval 新 describe「重开会话回载（批 3 根因钉死）」
+  2 用例（防抖窗内 rerender 不吞挂载 evaluate / 落库 ext 格值非陈旧）先红
+  后绿；「服务不可达」测试负载下三连红（警示帧与归零帧间抢跑，gate 并行
+  worker 结构性 flake）——归零断言包进有界 waitFor 稳定化。live 验证：
+  纯重开 evaluate 3 发、不误写库、检测结果+评定+输入格全回显；用户实测
+  保存后 TR-mwvzm6at 格值 [3.546] 正确落库。
+  同步清单：无（纯 nextjs 前端修复，契约/rules/CT/种子零改动）。
+
 - fix(calc): **req_select 格回显判定参照（2026-11-25 人裁「回显判定参照」；
   用户报「技术要求 — 但单项评定 不合格」观感矛盾）**——
   DynamicFormRenderer req_select 列自 2026-11-24 下拉退役后硬编码「—」占位，

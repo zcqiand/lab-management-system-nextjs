@@ -181,6 +181,13 @@ function SchemaForm({
     [schema, record?.ext, record?.result],
   );
   const [values, setValues] = useState<Record<string, unknown>>(init);
+  // 同 commit emit 陈旧闭包修复（批3 根因 2）：evaluate 响应同 commit 里 R3
+  // effect 先写格（setValues 排队），后行的 auto-emit effect（attrReq/autoKey/
+  // formulaAutoKey）若读 values 闭包拿到的是刷新前值——存档 totalTable.total
+  // 恒 [0] 即此形状（DB TR-mwvzm6at）。ref 由 R3/reset effect 先行同步，emit
+  // 统一读 ref；渲染体同步保证用户击键路径（updateValue→commit→渲染）亦新鲜。
+  const valuesRef = useRef(values);
+  valuesRef.current = values;
 
   // 样品切换 / 落库回写 → 重置本地值（防跨样品串台）；keystroke 不重置。
   const resetKey = `${sampleId}|${JSON.stringify(record?.ext)}|${JSON.stringify(record?.result)}`;
@@ -188,6 +195,7 @@ function SchemaForm({
   useEffect(() => {
     if (lastReset.current === resetKey) return;
     lastReset.current = resetKey;
+    valuesRef.current = init; // 同 commit 的 R3 effect 读 ref 拿到重置后值（防跨样品串台）
     setValues(init);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅 resetKey 变化时重置
   }, [resetKey]);
@@ -416,68 +424,72 @@ function SchemaForm({
   const serverOwnedRef = useRef(new Set<string>());
   useEffect(() => {
     if (!formulaInput) return;
-    setValues((prev) => {
-      let changed = false;
-      const next = { ...prev };
-      for (const f of schema.fields) {
-        if (f.type !== "table" || !Array.isArray(f.columns)) continue;
-        const rows = f.rows ?? 1;
-        const cur =
-          typeof prev[f.field] === "object" && prev[f.field] !== null
-            ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
-                string,
-                number[]
-              >)
-            : ({} as Record<string, number[]>);
-        for (const c of f.columns.filter((x) => x.mode === "computed")) {
-          if (!isServerDriven(c)) continue;
-          const owned = serverOwnedRef.current.has(`${f.field}|${c.field}`);
-          const arr = Array.isArray(cur[c.field])
-            ? [...cur[c.field]!]
-            : Array<number>(rows).fill(0);
-          const isFormulaCol = (c.variant ?? c.algorithm) === "formula";
-          const failed =
-            calcResult.error != null ||
-            (calcResult.data != null &&
-              (calcResult.data.errors.length > 0 || calcResult.data.mean === null));
-          // undefined=求值中不动格；null=失败（服务本会话写过的格归零，存档值不触碰）；
-          // 数组=成功回填源（全量刷新，见上方裁定注记）
-          const list = calcResult.error
-            ? null
-            : calcResult.data
-              ? failed
-                ? null
-                : isFormulaCol
-                  ? [calcResult.data.mean]
-                  : calcResult.data.strengths
-              : undefined;
-          if (list === undefined) {
-            cur[c.field] = arr;
-            continue;
-          }
-          for (let i = 0; i < rows; i++) {
-            const v =
-              list === null || typeof list[i] !== "number" ? 0 : (list[i] as number);
-            if (list !== null) {
-              // 成功面：全量刷新（存档旧值一并覆盖）
-              if (arr[i] !== v) {
-                arr[i] = v;
-                changed = true;
-              }
-            } else if (owned && arr[i] !== v) {
+    // 批3：从 valuesRef.current 出发（非 setValues 函数式）——同 commit 后续
+    // auto-emit effect 要读刷新后值（valuesRef 先行同步），函数式 updater 拿不到。
+    const prev = valuesRef.current;
+    let changed = false;
+    const next = { ...prev };
+    for (const f of schema.fields) {
+      if (f.type !== "table" || !Array.isArray(f.columns)) continue;
+      const rows = f.rows ?? 1;
+      const cur =
+        typeof prev[f.field] === "object" && prev[f.field] !== null
+          ? ({ ...(prev[f.field] as Record<string, number[]>) } as Record<
+              string,
+              number[]
+            >)
+          : ({} as Record<string, number[]>);
+      for (const c of f.columns.filter((x) => x.mode === "computed")) {
+        if (!isServerDriven(c)) continue;
+        const owned = serverOwnedRef.current.has(`${f.field}|${c.field}`);
+        const arr = Array.isArray(cur[c.field])
+          ? [...cur[c.field]!]
+          : Array<number>(rows).fill(0);
+        const isFormulaCol = (c.variant ?? c.algorithm) === "formula";
+        const failed =
+          calcResult.error != null ||
+          (calcResult.data != null &&
+            (calcResult.data.errors.length > 0 || calcResult.data.mean === null));
+        // undefined=求值中不动格；null=失败（服务本会话写过的格归零，存档值不触碰）；
+        // 数组=成功回填源（全量刷新，见上方裁定注记）
+        const list = calcResult.error
+          ? null
+          : calcResult.data
+            ? failed
+              ? null
+              : isFormulaCol
+                ? [calcResult.data.mean]
+                : calcResult.data.strengths
+            : undefined;
+        if (list === undefined) {
+          cur[c.field] = arr;
+          continue;
+        }
+        for (let i = 0; i < rows; i++) {
+          const v =
+            list === null || typeof list[i] !== "number" ? 0 : (list[i] as number);
+          if (list !== null) {
+            // 成功面：全量刷新（存档旧值一并覆盖）
+            if (arr[i] !== v) {
               arr[i] = v;
               changed = true;
             }
+          } else if (owned && arr[i] !== v) {
+            arr[i] = v;
+            changed = true;
           }
-          if (list !== null) {
-            serverOwnedRef.current.add(`${f.field}|${c.field}`);
-          }
-          cur[c.field] = arr;
         }
-        next[f.field] = cur;
+        if (list !== null) {
+          serverOwnedRef.current.add(`${f.field}|${c.field}`);
+        }
+        cur[c.field] = arr;
       }
-      return changed ? next : prev;
-    });
+      next[f.field] = cur;
+    }
+    if (changed) {
+      valuesRef.current = next; // 同 commit 的 auto-emit effect 由此拿到刷新后值
+      setValues(next);
+    }
   }, [calcResult.data, calcResult.error, schema, formulaInput, isServerDriven]);
 
   // 算法派发（渲染层唯一计算入口；R3：服务驱动列走 rules 响应映射）
@@ -590,7 +602,7 @@ function SchemaForm({
     if (lastReqId.current === attrReqKeyId) return;
     lastReqId.current = attrReqKeyId;
     if (!attrReqKeyId) return;
-    emitWith(values);
+    emitWith(valuesRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅镜像行变化时同步一次
   }, [attrReqKeyId]);
 
@@ -635,7 +647,7 @@ function SchemaForm({
     if (!hasAuto) return;
     if (lastAuto.current === autoKey) return;
     lastAuto.current = autoKey;
-    emitWith(values);
+    emitWith(valuesRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅联立结果变化时同步一次
   }, [autoKey, isRatio, readOnly]);
 
@@ -652,7 +664,7 @@ function SchemaForm({
     if (typeof v !== "number" || !Number.isFinite(v)) return;
     if (lastFormulaAuto.current === formulaAutoKey) return;
     lastFormulaAuto.current = formulaAutoKey;
-    emitWith(values);
+    emitWith(valuesRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps -- 仅合成结果/技术要求变化时同步一次
   }, [formulaAutoKey, isFormulaCard, readOnly]);
 
@@ -1201,7 +1213,7 @@ function SchemaForm({
                               e.target.value === "" ? 0 : Number(e.target.value);
                             updateTableRow(f.field, ri, { ...row, cells });
                           }}
-                          onBlur={() => emitWith(values)}
+                          onBlur={() => emitWith(valuesRef.current)}
                           readOnly={readOnly}
                           className="w-16 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
                         />
@@ -1225,7 +1237,7 @@ function SchemaForm({
                             };
                             updateTableRow(f.field, ri, { ...row, extras: nextExtras });
                           }}
-                          onBlur={() => emitWith(values)}
+                          onBlur={() => emitWith(valuesRef.current)}
                           readOnly={readOnly}
                           className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
                         />
