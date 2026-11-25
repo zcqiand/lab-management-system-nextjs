@@ -63,13 +63,20 @@ export interface ParamModelProps {
   /** formula 合成卡（挂账 58）的跨参数求值入参；未接线卡忽略（REGISTRY 透传回退）。 */
   formulaInput?: FormulaInput;
   /**
-   * evaluate 查找式目标（2026-11-24 spec 裁定 1/2/3）：检测依据标准码 + 样品
+   * evaluate 查找式目标（2026-11-24 spec 裁定 1/2/3 + 2026-11-25 人裁双标准
+   * 解耦）：判定依据标准码（必带——tech_req 选行键，rules 缺省 400）+ 检测依据
+   * 标准码（可空——calc_methods 选行键，空 ⇒ 服务端按参数兜底选行）+ 样品
    * 属性上下文（brand/grade/spec/model）。renderer 组 evaluate 请求时带上——
-   * 服务端按 parameterCode（p.code）+testingStandardCode 选 calc_methods 行、
-   * 读公式/守卫旗标、按 sample 过滤 techReq 行。testingStandardCode 空 ⇒
-   * 不发求值请求（无依据⇒无判定）。specification→spec 映射由 DataEntryPage 装配。
+   * 服务端按 param+testingStandardCode 选 calc_methods 行、读公式/守卫旗标、
+   * 按 judgmentStandardCode+sample 过滤 techReq 行。judgmentStandardCode 空 ⇒
+   * 不发求值请求（无判据⇒无判定）。数组装配由 DataEntryPage 完成
+   * （receipt.judgment_basis/testing_basis 为 jsonb 数组）。
    */
-  evaluateTarget?: { testingStandardCode: string; sample?: CalcSampleContext };
+  evaluateTarget?: {
+    judgmentStandardCode: string;
+    testingStandardCode?: string;
+    sample?: CalcSampleContext;
+  };
   /** 把改动上报给父组件（EntryModal）合并入 dirty 缓冲，由保存按钮统一落库。 */
   onChange: (patch: Partial<TestRecord>) => void;
   /**

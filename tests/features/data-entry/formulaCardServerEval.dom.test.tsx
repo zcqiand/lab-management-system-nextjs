@@ -89,9 +89,13 @@ function makeProps(
     stdParams: [],
     techReqs: [],
     config,
-    // 查找式改形（2026-11-24）：evaluate 目标 = 检测依据 + 样品上下文（服务端
-    // 按 param+std 选行、按 sample 过滤 techReq——判定面全服务端）
-    evaluateTarget: { testingStandardCode: "GB 175-2023" },
+    // 查找式改形（2026-11-24）+ 双标准解耦（2026-11-25 人裁）：evaluate 目标 =
+    // 判定依据（必带）+ 检测依据（可空）+ 样品上下文——techReq 按判定依据查，
+    // calc_methods 按检测依据查（空则服务端按参数兜底选行）
+    evaluateTarget: {
+      judgmentStandardCode: "GB 175-2023",
+      testingStandardCode: "GB/T 176-2025",
+    },
     onChange: vi.fn(),
     readOnly: false,
     ...over,
@@ -164,10 +168,12 @@ describe("公式卡服务端求值（R3）", () => {
     const [url, init] = fetchMock.mock.calls[0]!;
     expect(String(url)).toContain("/api/calc/evaluate");
     expect(init!.method).toBe("POST");
-    // 查找式改形（2026-11-24 spec 裁定 1）：请求只带 param+std+contexts，
-    // formula/techReq/resultNonNegative 三请求键退役（全服务端读）
+    // 查找式改形（2026-11-24 spec 裁定 1）+ 双标准解耦（2026-11-25 人裁）：
+    // 请求只带 param+判定依据+检测依据(+可空)+contexts，formula/techReq/
+    // resultNonNegative 三请求键退役（全服务端读）
     const body = JSON.parse(String(init!.body)) as {
       parameterCode?: string;
+      judgmentStandardCode?: string;
       testingStandardCode?: string;
       contexts?: Record<string, number>[];
       formula?: unknown;
@@ -175,7 +181,8 @@ describe("公式卡服务端求值（R3）", () => {
       resultNonNegative?: unknown;
     };
     expect(body.parameterCode).toBe("IP-0568");
-    expect(body.testingStandardCode).toBe("GB 175-2023");
+    expect(body.judgmentStandardCode).toBe("GB 175-2023");
+    expect(body.testingStandardCode).toBe("GB/T 176-2025");
     expect(body.contexts).toEqual([{ V44: 11, V43: 10, m50: 0.5 }]);
     expect("formula" in body, "formula 键退役——服务端按 param+std 查行").toBe(false);
     expect("techReq" in body, "techReq 键退役——服务端过滤选行").toBe(false);
@@ -191,6 +198,46 @@ describe("公式卡服务端求值（R3）", () => {
     await waitFor(
       () => {
         expect(emittedTotals(onChange).at(-1)?.total).toBe(1.5);
+      },
+      { timeout: 2000 },
+    );
+  });
+
+  it("仅判定依据（检测依据缺省）→ 仍发请求：gate 判据驱动，请求体无 testingStandardCode 键", async () => {
+    // 2026-11-25 人裁双标准解耦：发不发请求由判定依据驱动——检测依据可空
+    // （记录侧 2026-11-11 删依据下拉后常态为 null），空时服务端按参数兜底选行。
+    // 旧 gate（testingStandardCode 空 ⇒ 不发）是氯离子卡「检测结果 -」层 1 根因。
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(okResult(1.5)), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+    );
+    const { container } = render(
+      <DynamicFormRenderer
+        {...makeProps({
+          formulaInput: full,
+          evaluateTarget: { judgmentStandardCode: "GB 175-2023" },
+        })}
+      />,
+    );
+    await waitFor(
+      () => {
+        expect(fetchMock).toHaveBeenCalled();
+      },
+      { timeout: 2000 },
+    );
+    const body = JSON.parse(String(fetchMock.mock.calls[0]![1]!.body)) as {
+      judgmentStandardCode?: string;
+      testingStandardCode?: string;
+    };
+    expect(body.judgmentStandardCode).toBe("GB 175-2023");
+    expect("testingStandardCode" in body, "检测依据缺省键省略——服务端按参数兜底").toBe(
+      false,
+    );
+    await waitFor(
+      () => {
+        expect(container.textContent).toContain("1.5");
       },
       { timeout: 2000 },
     );
@@ -641,7 +688,8 @@ describe("查找式判定语义（2026-11-24）", () => {
         {...makeProps({
           formulaInput: full,
           evaluateTarget: {
-            testingStandardCode: "GB 175-2023",
+            judgmentStandardCode: "GB 175-2023",
+            testingStandardCode: "GB/T 176-2025",
             sample: { brand: "B1", grade: "G1", spec: "S1", model: "M1" },
           },
         })}
@@ -674,7 +722,8 @@ describe("查找式判定语义（2026-11-24）", () => {
         {...makeProps({
           formulaInput: full,
           evaluateTarget: {
-            testingStandardCode: "GB 175-2023",
+            judgmentStandardCode: "GB 175-2023",
+            testingStandardCode: "GB/T 176-2025",
             sample: { brand: "", grade: undefined, spec: "", model: undefined },
           },
         })}

@@ -19,12 +19,16 @@ import type { CardConfig } from "./models/formula-sources";
 import type { CrossRecordInput } from "./models/types";
 import type { CalcSampleContext } from "@/api/endpoints/model/calcSampleContext";
 
-// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）：input 改带
-// parameterCode/testingStandardCode/sample——formula 只用于 contexts 组装
-// （不进请求体）；techReq/resultNonNegative 退役（判定参照与守卫旗标全服务端读）。
+// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）+ 2026-11-25 人裁双标准
+// 解耦：input 带 parameterCode/judgmentStandardCode（必带）/testingStandardCode
+// （可空）/sample——formula 只用于 contexts 组装（不进请求体）；
+// techReq/resultNonNegative 退役（判定参照与守卫旗标全服务端读）。
 export interface CalcEvaluateInput {
   parameterCode: string;
-  testingStandardCode: string;
+  /** 判定依据标准码（tech_req 选行键，2026-11-25 人裁必带） */
+  judgmentStandardCode: string;
+  /** 检测依据标准码（calc_methods 选行键；空 ⇒ 请求体键省略，服务端按参数兜底） */
+  testingStandardCode?: string;
   formula: string;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
@@ -61,6 +65,7 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
     }
     const request = buildCalcEvaluateRequest({
       parameterCode: input.parameterCode,
+      judgmentStandardCode: input.judgmentStandardCode,
       testingStandardCode: input.testingStandardCode,
       formula: input.formula,
       cardConfig: input.cardConfig,

@@ -1,11 +1,13 @@
 // R3（spec 2026-11-23 G3）：POST /api/calc/evaluate 的请求组装器——rules 取代
 // 本地求值（F3 formula 路径 + 强屈比/超强比，2026-11-23 人裁「都转给 rules」）。
 //
-// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）：请求体 =
-// {parameterCode, testingStandardCode, contexts, sample?}——formula/techReq/
-// resultNonNegative 三键退役：formula 来自 calc 行客户端已知（只用于 contexts
-// 组装，不进体）；判定参照与守卫旗标全服务端按 param+std 选行读取，sample
-// 四键（brand/grade/spec/model）下传做行属性过滤。
+// 2026-11-24 evaluate 查找式改形（spec 裁定 1/2/3）+ 2026-11-25 人裁双标准
+// 解耦：请求体 = {parameterCode, judgmentStandardCode, testingStandardCode?,
+// contexts, sample?}——formula/techReq/resultNonNegative 三键退役：formula 来自
+// calc 行客户端已知（只用于 contexts 组装，不进体）；techReq 按**判定依据**查
+// （judgmentStandardCode 必带，rules 缺省 400），calc_methods 行按**检测依据**查
+// （testingStandardCode 可空——空 ⇒ 键省略，服务端按参数兜底选行 obj 升序首个）；
+// sample 四键（brand/grade/spec/model）下传做 techReq 行属性过滤。
 //
 // contexts 形状对齐 rules 引擎（Record<string, number>[]，只收有限数）：
 //   标量 formula → 单 context（buildFormulaCrossValues 双源合并，undefined 键剔除）；
@@ -76,7 +78,10 @@ function expandRatioContexts(
 
 export function buildCalcEvaluateRequest(args: {
   parameterCode: string;
-  testingStandardCode: string;
+  /** 判定依据标准码（tech_req.judgment_standard_code 选行键，2026-11-25 人裁必带） */
+  judgmentStandardCode: string;
+  /** 检测依据标准码（calc_methods.testing_standard_code 选行键；空 ⇒ 键省略，服务端按参数兜底） */
+  testingStandardCode?: string;
   formula: string;
   cardConfig?: CardConfig | null;
   extBag?: Record<string, unknown> | null;
@@ -95,11 +100,17 @@ export function buildCalcEvaluateRequest(args: {
     return cross[ident];
   };
   const sample = compactSample(args.sample);
+  // 检测依据可空（2026-11-25 人裁）：空 ⇒ 键省略（请求 JSON 稳定）
+  const stdKeys =
+    args.testingStandardCode && args.testingStandardCode !== ""
+      ? { testingStandardCode: args.testingStandardCode }
+      : {};
   const ratioKeys = args.crossRecord ? idents.filter((k) => k in RATIO_KEY_SOURCES) : [];
   if (args.crossRecord && ratioKeys.length > 0) {
     return {
       parameterCode: args.parameterCode,
-      testingStandardCode: args.testingStandardCode,
+      judgmentStandardCode: args.judgmentStandardCode,
+      ...stdKeys,
       contexts: expandRatioContexts(idents, args.crossRecord, scalarResolve),
       ...(sample ? { sample } : {}),
     };
@@ -116,7 +127,8 @@ export function buildCalcEvaluateRequest(args: {
   }
   return {
     parameterCode: args.parameterCode,
-    testingStandardCode: args.testingStandardCode,
+    judgmentStandardCode: args.judgmentStandardCode,
+    ...stdKeys,
     contexts: [ctx],
     ...(sample ? { sample } : {}),
   };

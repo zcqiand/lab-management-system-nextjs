@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- feat(calc): **公式卡求值链双标准解耦（2026-11-25 人裁；氯离子公式卡
+  「检测结果 -」事故收口，shared 契约/rules 同批改形）**——
+  ① 求值 wire：buildCalcEvaluateRequest/useCalcEvaluate/evaluateTarget 全链
+  增 `judgmentStandardCode`（判定依据，必带——tech_req 选行键，rules 缺省
+  400）；`testingStandardCode`（检测依据）改可空，空 ⇒ 请求体键省略（服务端
+  按 param 兜底选行 obj 升序首个）。② renderer gate 判据驱动：
+  DynamicFormRenderer evalInput 改 `judgmentStandardCode` 驱动（旧 gate
+  「testingStandardCode 空 ⇒ 不发请求」是层 1 根因——记录侧 2026-11-11 删
+  依据下拉后全前端已无 standardCode 写入路径，求值请求根本不发）。
+  ③ DataEntryPage 装配：判定依据 = 接样单 judgment_basis 数组 ∩ 参数挂链
+  标准集优先 → 退数组首元素 → 退 rec.standardCode → 退该参数唯一挂链
+  （2026-11-11 裁定保留）；检测依据 = testing_basis ∩ 本参数 calc 行
+  标准集，无交集键省略（发无行标准码会吃 404）。reqOptions 判定标准过滤
+  同步改 judgmentStd 驱动。④ TDD：calc-request.test.ts +formulaCardServerEval
+  +formulaCardAutoEmit 9 用例先红后绿，data-entry 目录 290/290；seeds 回归锚
+  cement-176 调用点补键。nextjs L4 仅剩 4 处在册预存红（fixtures-token，
+  挂账候选另批）。
+  同步清单：shared（契约双键改形）/ rules（evaluate/records 双键改形）/
+  CT（请求体补键+两新 pin）。
+
 - feat(seeds 护栏): **批R15 GB 13788-2024 tech-req 31 行消费面护栏更新（2026-11-25）**——
   rebar-surface-import（字典 647/总数 612/13788 stdCount=31/isAgRow 滤出链 +
   13788）/ cement-surface-import（字典 647/总数 612）/ cement-176-formula-batch

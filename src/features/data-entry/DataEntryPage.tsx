@@ -617,23 +617,45 @@ export function EntryModal({
                           .map((sp) => standardByCode.get(sp.inspectionStandardCode))
                           .filter((s): s is InspectionStandard => !!s);
                         // 2026-11-11 用户裁定：技术要求候选按 标准/牌号/等级/规格/型号 过滤。
-                        // 标准取记录已选检测依据；无记录（schema 卡无依据下拉）时回退该参数
-                        // 唯一挂链依据（多条挂链=歧义不过滤）。牌号/等级/规格/型号须与样品
-                        // 一致；技术要求行未设置（空）= 通配不过滤。
+                        // 2026-11-25 人裁双标准解耦：判定依据取接样单 judgment_basis 数组
+                        // （jsonb 数组）∩ 参数挂链标准集优先（有技术要求行的依据才判得了），
+                        // 无交集退数组首元素，再退记录两职键 standardCode（旧记录）；
+                        // 检测依据取 testing_basis 数组 ∩ 本参数计算方法行标准集
+                        // （发一个无 calc 行的标准码会吃 404），无交集键省略——服务端
+                        // 按参数兜底选行（obj 升序首个）。
                         const paramStdCodes = new Set(
                           stdParams
                             .filter((sp) => sp.inspectionParameterCode === p.code)
                             .map((sp) => sp.inspectionStandardCode),
                         );
-                        const basisStd =
-                          rec?.standardCode ||
+                        const judgmentBasisArr = Array.isArray(receipt.judgmentBasis)
+                          ? receipt.judgmentBasis
+                          : [];
+                        const judgmentStd =
+                          judgmentBasisArr.find((c) => paramStdCodes.has(c)) ??
+                          judgmentBasisArr.find((c) => c !== "") ??
+                          rec?.standardCode ??
+                          // 2026-11-11 裁定保留：无判据时回退该参数唯一挂链依据
+                          // （多条挂链=歧义不过滤，空串⇒标准维度不筛）
                           (paramStdCodes.size === 1 ? [...paramStdCodes][0]! : "");
-                        // evaluate 查找式目标（2026-11-24 spec 裁定 1/2/3）：标准码 +
-                        // 样品属性上下文下传——公式/守卫旗标/判定参照全服务端按行读
+                        const calcStdCodes = new Set(
+                          calcMethods
+                            .filter((cm) => cm.inspectionParameterCode === p.code)
+                            .map((cm) => cm.testingStandardCode)
+                            .filter((c): c is string => !!c),
+                        );
+                        const testingBasisArr = Array.isArray(receipt.testingBasis)
+                          ? receipt.testingBasis
+                          : [];
+                        const testingStd =
+                          testingBasisArr.find((c) => calcStdCodes.has(c)) ?? "";
+                        // evaluate 查找式目标（2026-11-24 spec 裁定 1/2/3 + 2026-11-25
+                        // 双标准解耦）：判定依据（必带）+检测依据（可空）+样品属性上下文
+                        // 下传——公式/守卫旗标/判定参照全服务端按行读
                         //（specification→spec 映射在此装配）。
                         const reqOptions = techReqs.filter((r) => {
                           if (r.inspectionParameterCode !== p.code) return false;
-                          if (basisStd && r.judgmentStandardCode !== basisStd)
+                          if (judgmentStd && r.judgmentStandardCode !== judgmentStd)
                             return false;
                           if (r.brand && r.brand !== selectedSample.brand) return false;
                           if (r.grade && r.grade !== selectedSample.grade) return false;
@@ -658,7 +680,8 @@ export function EntryModal({
                               }
                               formulaInput={formulaInputFor(selectedSample.id, p.code)}
                               evaluateTarget={{
-                                testingStandardCode: basisStd,
+                                judgmentStandardCode: judgmentStd,
+                                testingStandardCode: testingStd || undefined,
                                 sample: {
                                   brand: selectedSample.brand,
                                   grade: selectedSample.grade,

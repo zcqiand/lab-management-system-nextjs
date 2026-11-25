@@ -333,17 +333,20 @@ function SchemaForm({
     };
   }, [formulaInput, schema, values]);
 
-  // R3 服务端求值（2026-11-23 人裁）→ 2026-11-24 查找式改形（spec 裁定 1/2/3）：
-  // 请求 = {parameterCode, testingStandardCode, contexts, sample?}——formula 只
-  // 用于 contexts 组装不进体；判定参照/守卫旗标全服务端按行读。testingStandardCode
-  // 空 ⇒ 不发请求（无依据⇒无判定）；formulaInput 缺位回退本地算法（数据面降级）。
+  // R3 服务端求值（2026-11-23 人裁）→ 2026-11-24 查找式改形（spec 裁定 1/2/3）
+  // → 2026-11-25 人裁双标准解耦：请求 = {parameterCode, judgmentStandardCode,
+  // testingStandardCode?, contexts, sample?}——formula 只用于 contexts 组装不进体；
+  // 判定参照/守卫旗标全服务端按行读。judgmentStandardCode 空 ⇒ 不发请求
+  // （无判据⇒无判定）；testingStandardCode 可空（空 ⇒ 键省略，服务端按参数
+  // 兜底选行）；formulaInput 缺位回退本地算法（数据面降级）。
   const evalInput = useMemo(() => {
     if (!formulaInput) return undefined;
-    const testingStandardCode = evaluateTarget?.testingStandardCode;
-    if (!testingStandardCode) return undefined;
+    const judgmentStandardCode = evaluateTarget?.judgmentStandardCode;
+    if (!judgmentStandardCode) return undefined;
     return {
       parameterCode: p.code,
-      testingStandardCode,
+      judgmentStandardCode,
+      testingStandardCode: evaluateTarget?.testingStandardCode,
       formula: formulaInput.formula,
       cardConfig: schema,
       crossValues: liveFormulaInput?.crossValues ?? formulaInput.crossValues,
