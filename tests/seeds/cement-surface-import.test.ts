@@ -54,7 +54,8 @@ describe("cement surface import T1: new dictionary codes", () => {
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（GB/T 18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
     // 2026-11-25 批R15：IP-0677 反复弯曲次数 次（GB 13788-2024 表2，人批立码；初立 IP-0648 撞批F3 退役段改号）→ 646→647
-    expect(params.length).toBe(647);
+    // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
+    expect(params.length).toBe(649);
   });
 
   it("IP-0596/IP-0597 codes appear exactly once; all codes unique", () => {
@@ -1479,26 +1480,28 @@ describe("cement surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-21 批R13：挂链 +1（GB/T 11968-2020 × IP-0639，本批人批立码绑定）→ 539→540
     // 2026-11-21 批R14：挂链 +12（GB/T 18242-2025 × IP-0013/0059/0421/0297 + IP-0640~0647）→ 540→552
     // 2026-11-21 批F2：+29（552→581，176 档 23→52）；批F3 同日翻案撤码 → 581→552（176 档 52→23 回 F2 前值）
-    expect(bindings.length).toBe(552);
+    // 2026-11-25 MgO 三参数三卡批：+6（IP-0678/0679 镜像 IP-0006 绑定三元组 GB175/JCT600/176 各 +2）
+    // → 552→558（GB 175 档 22→24 / 176 档 23→25 / JCT 600 档 +2 无独立钉）
+    expect(bindings.length).toBe(558);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
-    expect(countFor("GB 175-2023")).toBe(22);
+    expect(countFor("GB 175-2023")).toBe(24);
     expect(countFor("GB/T 3183-2025")).toBe(9);
     expect(countFor("GB/T 2015-2017")).toBe(9);
-    expect(countFor("GB/T 176-2025")).toBe(23); // 批F3 撤码回 F2 前值（52−29 中间量绑定）
+    expect(countFor("GB/T 176-2025")).toBe(25); // MgO 批 +2（F2/F3 撤码史见上）
     expect(countFor("GB/T 1346-2024")).toBe(3);
   });
 
-  it("row counts per standard pinned; tech-req total 612 (441 + CE7 29 + 批21372 3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38: 数值 22+文字 16 全面导 + 批R15 13788×31)", () => {
-    expect(techReqs.length).toBe(612);
+  it("row counts per standard pinned; tech-req total 632 (612 + MgO 批 IP-0678/0679 ×10 行镜像: 数值 22+文字 16 全面导 + 批R15 13788×31)", () => {
+    expect(techReqs.length).toBe(632);
     const countFor = (std: string) =>
       techReqs.filter((r) => r.judgment_standard_code === std).length;
-    expect(countFor("GB 175-2023")).toBe(58); // 5 + 53
+    expect(countFor("GB 175-2023")).toBe(74); // 58 + MgO 批 IP-0678/0679 各 8 行（品种矩阵镜像）
     expect(countFor("GB/T 3183-2025")).toBe(20); // 8 + 12
     expect(countFor("GB/T 2015-2017")).toBe(23); // 12 + 11
     expect(countFor("GB 1499.2-2024")).toBe(180); // 79 + 109 − 8 搭车删（钢筋组导面批 2026-11-16）
-    expect(countFor("JC/T 600-2010")).toBe(23);
-    expect(countFor("GB/T 200-2025")).toBe(35);
+    expect(countFor("JC/T 600-2010")).toBe(25); // 23 + MgO 批 IP-0678/0679 各 1
+    expect(countFor("GB/T 200-2025")).toBe(37); // 35 + MgO 批 IP-0678/0679 各 1
     expect(countFor("GB/T 1596-2017")).toBe(29); // CE7: 18 表1 + 10 表2 + 1 条款 6.4
     expect(countFor("GB/T 20065-2016")).toBe(29); // 20 + 9（钢筋组导面批）
     expect(countFor("GB 1499.1-2024")).toBe(19); // 8 + 11（钢筋组导面批）

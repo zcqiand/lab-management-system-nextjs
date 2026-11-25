@@ -364,6 +364,9 @@ export interface ParameterItem {
   jcyj: string; // 检测依据/标准（per-row，为空表示无 per-param 检测标准）
   /** 每个试件的单个强度值（强度类参数：抗折 3 个 / 抗压 6 个），来自 TestRecord.ext.strengths。 */
   strengths?: number[];
+  /** 该行有真记录支撑（多参回退批 2026-11-25）：多参源串 param:A|B|C 按「首个有记录码」定行归属——
+   *  无记录码的 jcz/jd 已烘入 mock 值，逐格「首个非空」会被首码 mock 遮蔽，故归属判定必须在 assemble 期做。 */
+  hasRecord?: boolean;
 }
 
 /** 通用表头字段（= ConcreteReportData 去 rows）。 */
@@ -461,6 +464,7 @@ export function assembleReport(
       jcyj: rec?.standardCode ?? "",
       // 强度类参数：rec.ext.strengths 直取（供模板 {qd*_0..N} 单格填充）。
       strengths: recordStrengths(rec),
+      hasRecord: !!rec,
     };
   });
 
@@ -565,32 +569,61 @@ function resolveSource(
     return raw.replace(/[\s　]+$/u, "");
   }
   if (src.startsWith("param:")) {
-    const parts = src.split(":"); // ['param', code, field] 或 ['param', code, grade, sieve]
-    const code = parts[1] ?? "";
+    const parts = src.split(":"); // ['param', code(s), field] 或 ['param', code, grade, sieve]
+    // 多参回退（MgO 三参数三卡批 2026-11-25）：param:A|B|C:field 按序取首个非空——
+    // 同一报告行可能落三条参数任一条（如氧化镁三法 IP-0006/0678/0679），模板源串
+    // 列全部候选，取到第一条有记录的即用。单码路径行为逐字不变。
+    const codes = (parts[1] ?? "").split("|").filter(Boolean);
     // param:<code>:<grade>:<sieve> —— 二维限值（颗粒级配 GB/T 14684-2022 表 3），
-    // 优先于 jzN/sN/jcyj 等一维字段检测（parts.length === 4 才进）。
+    // 优先于 jzN/sN/jcyj 等一维字段检测（parts.length === 4 才进）；
+    // 二维限值不支持多参回退，只认首码。
     if (parts.length >= 4) {
       const grade = parts[2] ?? "";
       const sieve = parts[3] ?? "";
-      return requirementByZoneAndSieve(code, grade, sieve) ?? "";
+      return requirementByZoneAndSieve(codes[0] ?? "", grade, sieve) ?? "";
     }
     const field = parts[2] ?? "";
-    const it = itemByCode.get(code);
     // field = sN → 单个强度值（第 N 个试件）；无记录/无该试件则空。
-    // field = jzN → 技术要求第 N 个分类列（jz1=Ⅰ类, jz2=Ⅱ类, jz3=Ⅲ类）
-    const jzMatch = /^jz(\d+)$/.exec(field);
-    if (jzMatch) {
-      const idx = Number(jzMatch[1]) - 1;
-      if (it) return it.jzByGrade?.[idx] ?? "";
-      return requirementsByGrade(code)[idx] ?? "";
+    // field = jzN → 技术要求第 N 个分类列（jz1=Ⅰ类, jz2=Ⅱ类, jz3=Ⅲ类）。
+    // evalCode 返回 { v, hit }：hit=「该码有 item（jzN 可从要求面兜底）」，
+    // v=字段值（可能空串）。hit=false 时由调用方落 mockField。
+    const evalCode = (code: string): { v: string; hit: boolean } => {
+      const it = itemByCode.get(code);
+      const jzMatch = /^jz(\d+)$/.exec(field);
+      if (jzMatch) {
+        const idx = Number(jzMatch[1]) - 1;
+        const v = it
+          ? (it.jzByGrade?.[idx] ?? "")
+          : (requirementsByGrade(code)[idx] ?? "");
+        return { v, hit: true };
+      }
+      const sMatch = /^s(\d+)$/.exec(field);
+      if (sMatch) {
+        const v = it?.strengths?.[Number(sMatch[1])];
+        return {
+          v: v === undefined || v === null ? "" : String(v),
+          hit: !!it,
+        };
+      }
+      if (it) {
+        return {
+          v: String((it as unknown as Record<string, string>)[field] ?? ""),
+          hit: true,
+        };
+      }
+      return { v: "", hit: false };
+    };
+    if (codes.length === 1) {
+      const { v, hit } = evalCode(codes[0] ?? "");
+      return hit ? v : mockField(codes[0] ?? "", field);
     }
-    const sMatch = /^s(\d+)$/.exec(field);
-    if (sMatch) {
-      const v = it?.strengths?.[Number(sMatch[1])];
-      return v === undefined || v === null ? "" : String(v);
-    }
-    if (it) return String((it as unknown as Record<string, string>)[field] ?? "");
-    return mockField(code, field);
+    // 多参：行归属参数 = 首个有记录的码（不能逐格取「首个非空」——item 组装
+    // 对无记录码已烘入 mock 值，逐格非空会被首码 mock 遮蔽）。全无记录回落
+    // 首码（保持单码 mock 行为）；归属码定下后 jz/jzN/jcyj/jcz/jd 各格都取
+    // 同一参数，不逐格漂移。
+    const hitCode = codes.find((c) => itemByCode.get(c)?.hasRecord) ?? codes[0] ?? "";
+    const { v, hit } = evalCode(hitCode);
+    return hit ? v : mockField(hitCode, field);
   }
   if (src.startsWith("sample.")) {
     const f = src.slice(7);

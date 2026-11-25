@@ -369,21 +369,21 @@
     },
     {
       "tag": "p9_jz",
-      "source": "param:IP-0006:jz",
+      "source": "param:IP-0006|IP-0678|IP-0679:jz",
       "table": 0,
       "row": 17,
       "col": 8
     },
     {
       "tag": "p9_jcz",
-      "source": "param:IP-0006:jcz",
+      "source": "param:IP-0006|IP-0678|IP-0679:jcz",
       "table": 0,
       "row": 17,
       "col": 15
     },
     {
       "tag": "p9_jd",
-      "source": "param:IP-0006:jd",
+      "source": "param:IP-0006|IP-0678|IP-0679:jd",
       "table": 0,
       "row": 17,
       "col": 17

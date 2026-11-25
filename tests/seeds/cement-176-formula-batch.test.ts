@@ -62,6 +62,18 @@ export const F3_FIELD_KEYS: Record<
   "IP-0674": { key: "V029", label: "空白硫代硫酸钠消耗体积", unit: "mL" },
   "IP-0675": { key: "m31", label: "硫化物试料质量", unit: "g" },
   "IP-0676": { key: "K2", label: "碘酸钾与硫代硫酸钠体积比", unit: null },
+  // MgO 三参数三卡批（2026-11-25 人批）：三法采集字段键（式39/式61/式62）。
+  // 无 IP 码（卡局部采集列，不入字典——同 29 中间量撤码纪律）。
+  "MgO-T": { key: "T_MgO", label: "EDTA对氧化镁滴定度", unit: "mg/mL" },
+  "MgO-V37": { key: "V37", label: "钙镁合量滴定消耗体积（试样）", unit: "mL" },
+  "MgO-V037": { key: "V037", label: "钙镁合量滴定消耗体积（空白）", unit: "mL" },
+  "MgO-V38": { key: "V38", label: "滴钙消耗体积（试样）", unit: "mL" },
+  "MgO-V038": { key: "V038", label: "滴钙消耗体积（空白）", unit: "mL" },
+  "MgO-m23": { key: "m23", label: "试料质量（氧化镁）", unit: "g" },
+  "MgO-wMnO": { key: "wMnO", label: "氧化锰含量 w(MnO)", unit: "%" },
+  "MgO-c5": { key: "c5", label: "工作曲线查得氧化镁浓度", unit: "mg/L" },
+  "MgO-n2": { key: "n2", label: "分取倍数", unit: null },
+  "MgO-m27": { key: "m27", label: "试料质量（原子吸收）", unit: "g" },
 };
 
 // —— calc 八串改写定稿（中间量引用=卡字段键；所有二元符两侧带空格；
@@ -78,6 +90,12 @@ export const F3_FORMULAS: Record<string, string> = {
   "IP-0628": "0.4810 * ((V28 - K2 * V29) - (V028 - K2 * V029)) / (m31 * 1000) * 100",
   "IP-0007": "IP-0627 + 0.658 * IP-0626",
   "IP-0636": "IP-0635 + 0.658 * IP-0634",
+  // MgO 三参数三卡批（2026-11-25 人批）：GB/T 176-2025 三法翻型/立行
+  //（式61 差减法 = IP-0006 翻型；式39 = IP-0678；式62 = IP-0679 锰校正）。
+  "IP-0006": "T_MgO * ((V37 - V037) - (V38 - V038)) * 10 / (m23 * 1000) * 100",
+  "IP-0678": "c5 * 100 * n2 / (m27 * 1000000) * 100",
+  "IP-0679":
+    "T_MgO * ((V37 - V037) - (V38 - V038)) * 10 / (m23 * 1000) * 100 - 0.57 * wMnO",
 };
 
 // —— 数值回归锚（十 case；R3 前锚在本地 evaluateFormula 逐位，R3 渲染面改服务
@@ -128,11 +146,33 @@ const REGRESSION: Array<{
   },
   { param: "IP-0007", cross: { "IP-0627": 0.52, "IP-0626": 1.3 }, expected: 1.3754 },
   { param: "IP-0636", cross: { "IP-0635": 0.21, "IP-0634": 0.44 }, expected: 0.49952 },
+  // MgO 三参数三卡批（2026-11-25 人批）：式61 T=1.2 → 8.0；式39 → 10.0；
+  // 式62 = 式61 − 0.57×2.0 → 6.86。
+  {
+    param: "IP-0006",
+    cross: { T_MgO: 1.2, V37: 12, V037: 0.5, V38: 8, V038: 0.5, m23: 0.5 },
+    expected: 8,
+  },
+  { param: "IP-0678", cross: { c5: 10, n2: 50, m27: 0.5 }, expected: 10 },
+  {
+    param: "IP-0679",
+    cross: {
+      T_MgO: 1.2,
+      V37: 12,
+      V037: 0.5,
+      V38: 8,
+      V038: 0.5,
+      m23: 0.5,
+      wMnO: 2,
+    },
+    expected: 6.86,
+  },
 ];
 
-// 人裁边界钉：翻型后仍须 manual 的十三行（曲线族 12 + 0631 遗漏挂账）。
+// 人裁边界钉：翻型后仍须 manual 的十二行（曲线族 12 + 0631 遗漏挂账）。
+// IP-0006 曾在此列——MgO 三参数三卡批（2026-11-25 用户拍板「② 三参数三卡」）
+// 人批翻出，六行钉面随之减员。
 const MUST_STAY_MANUAL = [
-  "IP-0006",
   "IP-0621",
   "IP-0622",
   "IP-0625",
@@ -159,6 +199,11 @@ const CARDS: Record<string, string> = {
   "IP-0628": "cement-chem-sulfide",
   "IP-0007": "cement-chem-alkali",
   "IP-0636": "cement-chem-water-alkali",
+  // MgO 三参数三卡批（2026-11-25 人批）：三法各一卡；IP-0006 旧 default link
+  // 随批重指（同批 F2 五参数先例）。
+  "IP-0006": "cement-chem-mgo-edta",
+  "IP-0678": "cement-chem-mgo-aas",
+  "IP-0679": "cement-chem-mgo-mn",
 };
 
 // 每卡采集输入列（field 键列序=映射表序；混键串的 IP-0622 是真实参数，
@@ -184,14 +229,15 @@ const WITH_COLLECTION = Object.entries(CARD_INPUT_FIELDS).filter(
 );
 
 describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () => {
-  it("①29 中间量 IP 不在字典（675→646→647 批R15 IP-0677 立码）——检测参数面只留标准规定的报告/评定量", () => {
+  it("①29 中间量 IP 不在字典（675→646→647 批R15 IP-0677 立码；647→649 MgO 三参数三卡批 IP-0678/0679 立码）——检测参数面只留标准规定的报告/评定量", () => {
     // 2026-11-25 批R15：+1（IP-0677 反复弯曲次数，初立 IP-0648 撞本批退役段改号）→ 646→647
-    expect(params.length, "字典总数 675→646→647").toBe(647);
+    // 2026-11-25 MgO 三参数三卡批：+2（IP-0678/0679 三法立码，IP-0006 改名带方法名）→ 647→649
+    expect(params.length, "字典总数 675→646→647→649").toBe(649);
     const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
     expect(leaked, "中间量残留字典").toEqual([]);
   });
 
-  it("②junction/std-bind 无 29 码（junction 950→921→923：批R15 +2；std-bind 581→552 不变）", () => {
+  it("②junction/std-bind 无 29 码（junction 950→921→923：批R15 +2；923→929：MgO 批 +6；std-bind 581→552 不变；552→558：MgO 批 +6）", () => {
     const bad: string[] = [];
     for (const code of Object.keys(F3_FIELD_KEYS)) {
       const js = junctions.filter((r) => r.inspection_parameter_code === code);
@@ -201,11 +247,12 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     }
     expect(
       junctions.length,
-      "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）",
-    ).toBe(923);
-    expect(stdBinds.length, "std-bind 总数 581→552（批R15 零触碰，20065 先例同形）").toBe(
-      552,
-    );
+      "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）；923→929（MgO 批 IP-0678/0679 ×3 对象镜像）",
+    ).toBe(929);
+    expect(
+      stdBinds.length,
+      "std-bind 总数 581→552（批R15 零触碰，20065 先例同形）；552→558（MgO 批 ×3 标准镜像：GB175/176 各 +2、JCT600 +2 无独立钉）",
+    ).toBe(558);
     expect(bad, "junction/std-bind 残留面").toEqual([]);
   });
 
@@ -257,7 +304,7 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     expect(bad, "hook 组装回归锚").toEqual([]);
   });
 
-  it("④卡模板十张 v2（computed 列 field=total + from=formulaIdents 全等；八卡采集输入列=字段键集，列序=映射表序，位次在 computed 之前）", () => {
+  it("④卡模板十三张 v2（computed 列 field=total + from=formulaIdents 全等；采集输入列=字段键集，列序=映射表序，位次在 computed 之前；MgO 三卡批 10→13）", () => {
     const bad: string[] = [];
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const card = interfaces.find((r) => r.code === cardCode);
@@ -316,7 +363,7 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
       );
       if (!link) bad.push(`${param} link 缺`);
     }
-    expect(WITH_COLLECTION.length, "带采集列卡数").toBe(8);
+    expect(WITH_COLLECTION.length, "带采集列卡数").toBe(11);
     expect(bad, "卡模板面").toEqual([]);
   });
 
@@ -367,9 +414,9 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     expect(bad, "manual 边界面").toEqual([]);
   });
 
-  it("⑦GB/T 176-2025 calc 行面守恒——23 行不增不减不重", () => {
+  it("⑦GB/T 176-2025 calc 行面守恒——25 行不增不减不重（MgO 三参数三卡批 23→25：IP-0006 翻型 + IP-0678/0679 立行）", () => {
     const rows = calcRows.filter((r) => r.testing_standard_code === STD);
-    expect(rows.length, "176 calc 行数守恒").toBe(23);
+    expect(rows.length, "176 calc 行数守恒").toBe(25);
     const keys = rows.map((r) => String(r.inspection_parameter_code));
     expect(new Set(keys).size, "参数码无重复").toBe(keys.length);
   });

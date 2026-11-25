@@ -84,6 +84,21 @@ const EXPECTED: Record<string, { formula: string; roundingRule: string | null }>
     formula: "IP-0635 + 0.658 * IP-0634",
     roundingRule: null,
   },
+  // MgO 三参数三卡批（2026-11-25 人批）：GB/T 176-2025 三法（式39/式61/式62），
+  // 锚位/字段键/钉值面在 cement-176-formula-batch 护栏。
+  "IP-0006": {
+    formula: "T_MgO * ((V37 - V037) - (V38 - V038)) * 10 / (m23 * 1000) * 100",
+    roundingRule: null,
+  },
+  "IP-0678": {
+    formula: "c5 * 100 * n2 / (m27 * 1000000) * 100",
+    roundingRule: null,
+  },
+  "IP-0679": {
+    formula:
+      "T_MgO * ((V37 - V037) - (V38 - V038)) * 10 / (m23 * 1000) * 100 - 0.57 * wMnO",
+    roundingRule: null,
+  },
 };
 
 type Row = Record<string, unknown>;
@@ -168,7 +183,9 @@ describe("种子不变式：钢筋域 calc 行公式填充（批1）", () => {
       // cement-176-formula-batch 护栏；曲线族 12 行+IP-0631 维持 manual 人裁边界）
       // 2026-11-25 A 批：直录参数判定缺口（人批）——IP-0550/0551/0552（GB/T 1346-2024）
       // + IP-0549（GB/T 1345-2026）manual 四行 → 84→88（P1 域计数无钉）
-      expect(rows.length, `${name} 全文件行数`).toBe(88);
+      // 2026-11-25 MgO 三参数三卡批（人批「② 三参数三卡」）：IP-0006 翻型
+      // + IP-0678/0679 新行（GB/T 176-2025 三法，P1）→ 88→90（P1 域计数无钉）
+      expect(rows.length, `${name} 全文件行数`).toBe(90);
       expect(p2(rows).length, `${name} ${OBJECT} 域行数`).toBe(13);
     }
   });

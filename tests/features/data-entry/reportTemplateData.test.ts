@@ -73,6 +73,34 @@ describe("assembleReport", () => {
     if ("items" in out) expect(out.items.every((i) => i.jcz.length > 0)).toBe(true);
   });
 
+  it("多参回退：param:A|B|C:field 首个非空（MgO 三参数三卡批——报告行共用，仅 IP-0678 有记录时该值落行）", () => {
+    // GB/T 176-2025 三法拆三参数（IP-0006 EDTA差减 / IP-0678 原子吸收 /
+    // IP-0679 锰校正）后，101/106 报告行仍只有一行氧化镁——source 改多参形
+    // `param:IP-0006|IP-0678|IP-0679:<field>`，解析器按序取首个非空。
+    const mgoRec = {
+      id: "t-mgo",
+      tenantId: "T",
+      sampleId: "s1",
+      parameterCode: "IP-0678",
+      requirement: "≤ 5.0",
+      result: "10.00",
+      verdict: "合格",
+      createdAt: "",
+      updatedAt: "",
+    } as unknown as TestRecord;
+    const out = assembleReport({
+      receipt: receipt("RN-101"),
+      samples: [sample("s1")],
+      records: [mgoRec],
+      org: null,
+    });
+    const flat = flattenForDocx("RN-101", "101_水泥检测报告", out, [
+      sample("s1"),
+    ]) as Record<string, string>;
+    expect(flat.r16_jcz).toBe("10.00"); // IP-0006 无记录 → 落 IP-0678 的值
+    expect(flat.r16_jd).toBe("合格");
+  });
+
   it("试件轴：rows pad 到 15 行", () => {
     const out = assembleReport({
       receipt: receipt("RN-105-1"),

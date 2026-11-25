@@ -249,7 +249,8 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     "检测参数页三级级联：junction 反查转客户端 links 后列表收窄",
     async () => {
       // 终审修2 同款：parameters 直连 rules 无 junction 反查。fixture 链
-      // SP01→OBJ-SP01-P1→GB 175-2023 三级交集 = 17 条（含 IP-0001 凝结时间）。
+      // SP01→OBJ-SP01-P1→GB 175-2023 三级交集 = 19 条（含 IP-0001 凝结时间；
+      // MgO 三参数三卡批 2026-11-25 IP-0678/0679 ×2 镜像入集 → 17→19）。
       const getSpy = vi.spyOn(apiClient, "get");
       renderPage("parameters");
       await flush();
@@ -266,7 +267,7 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
         "GB 175-2023",
       );
       await waitFor(() => {
-        expect(screen.getByText("共 17 条")).toBeTruthy();
+        expect(screen.getByText("共 19 条")).toBeTruthy();
       });
       expect(screen.getByRole("button", { name: "编辑 IP-0001" })).toBeTruthy();
       const junctionParamCalls = getSpy.mock.calls.filter(

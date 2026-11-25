@@ -48,14 +48,15 @@ const NEW_CODES: Array<[string, string, string | null]> = [
 ];
 
 describe("rebar surface import T1: new dictionary totals", () => {
-  it("dictionary total pinned at 647 (596 + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15)", () => {
+  it("dictionary total pinned at 649 (596 + 23 rebar + 16 ce5 + 1 ce6 + 1 batch54 codes + 1 批R13 + 8 批R14 wp 立码 − 29 批F3 撤码 + 1 批R15 + 2 MgO 三参数三卡批)", () => {
     // 2026-11-19 批54：IP-0638 标准稠度用水量（GB/T 1346-2024 水泥域）→ 636→637
     // 2026-11-21 批R13：IP-0639 干燥收缩值 mm/m（GB/T 11968-2020 6.4，人批立码）→ 637→638
     // 2026-11-21 批R14：IP-0640~0647 wp 域 8 参（18242-2025，人批立码）→ 638→646
     // 2026-11-21 批F2：+29（646→675）；批F3 同日翻案撤码 → 675→646（中间量改卡字段键，非检测参数）
     // 2026-11-25 批R15：IP-0677 反复弯曲次数 次（GB 13788-2024 表2，人批立码；
     // 初立 IP-0648 撞批F3 退役段 0648~0676，人裁改号）→ 646→647
-    expect(params.length).toBe(647);
+    // 2026-11-25 MgO 三参数三卡批：IP-0678/0679 三法立码 + IP-0006 改名带方法名（人批）→ 647→649
+    expect(params.length).toBe(649);
   });
 
   it("each of the 23 new codes present with pinned name/unit", () => {
@@ -2257,10 +2258,10 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 612; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31（负差=快照后净增 199）", () => {
+  it("total pinned 632; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20（负差=快照后净增 219）", () => {
     expect(snapshot.length).toBe(413);
-    expect(techReqs.length).toBe(612);
-    expect(snapshot.length - techReqs.length).toBe(-199);
+    expect(techReqs.length).toBe(632);
+    expect(snapshot.length - techReqs.length).toBe(-219);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
@@ -2290,6 +2291,9 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB/T 5101-2017", // 批R13: 5 行新标单独钉死见 brick-r13-5101-11968-techreq.test.ts
       "GB/T 11968-2020", // 批R13: 16 行新标同上（双标同批）
       "GB/T 18242-2025", // 批R14: 38 行新标单独钉死见 wp-r14-18242-techreq.test.ts
+      "GB 175-2023", // MgO 批 2026-11-25: IP-0678/0679 ×8 镜像 +16，单独钉死见 cement-surface-import（GB 175 档 58→74）
+      "JC/T 600-2010", // MgO 批: ×1 镜像 +2，cement-surface-import 同批钉（在册码 2010 非 2011）
+      "GB/T 200-2025", // MgO 批: ×1 镜像 +2，cement-surface-import 同批钉
     ]);
     const stds = new Set([
       ...snapshot.map((r) => r.judgment_standard_code as string),
@@ -3040,7 +3044,9 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
     // 2026-11-21 批R13：挂链 +1（GB/T 11968-2020 × IP-0639，本批人批立码绑定）→ 539→540
     // 2026-11-21 批R14：挂链 +12（GB/T 18242-2025 × IP-0013/0059/0421/0297 补绑 4 + IP-0640~0647 立码 8）→ 540→552
     // 2026-11-21 批F2：挂链 +29（552→581）；批F3 同日翻案撤码 → 581→552（rebar 档面不变回 F2 前值）
-    expect(bindings.length).toBe(552);
+    // 2026-11-25 MgO 批：+6（552→558，GB 175 档 +2 / 176 档 +2 / JCT600 档 +2；
+    // cement-surface-import.test.ts 同批改钉 558——两处同 commit）
+    expect(bindings.length).toBe(558);
     const countFor = (std: string) =>
       bindings.filter((b) => b.inspection_standard_code === std).length;
     expect(countFor("GB 1499.1-2024")).toBe(6);
@@ -3088,10 +3094,15 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
       r.judgment_standard_code === "GB/T 18242-2025" ||
       r.judgment_standard_code === "GB 13788-2024"; // 批R15: 31 行滤出（挂账 33 解锁，表2 整表）
     const nowUntouched = techReqs.filter(
-      (r) => !isTouched(r) && !isAgRow(r) && !isBackfill20261123(r),
+      (r) =>
+        !isTouched(r) &&
+        !isAgRow(r) &&
+        !isBackfill20261123(r) &&
+        // MgO 三参数三卡批（2026-11-25 人批）：IP-0678/0679 ×10 镜像 = +20 行滤出
+        !["IP-0678", "IP-0679"].includes(String(r.inspection_parameter_code)),
     );
     expect(snapUntouched.length).toBe(382);
-    expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行一并滤出
+    expect(nowUntouched.length).toBe(382); // 三部批 35 行同批AG 单行及各批新标行（含批R12/R13）+ 2026-11-23 氯离子回填两行 + MgO 批 20 行一并滤出
     const a = snapUntouched.map(canonical).sort();
     const b = nowUntouched.map(canonical).sort();
     expect(b).toEqual(a);

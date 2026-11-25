@@ -100,6 +100,9 @@ describe("收敛批：单值同构卡→默认卡+link（2026-11-20 用户裁定
       "IP-0008": "cement-chem-sulfate",
       "IP-0218": "cement-chem-loi",
       "IP-0403": "cement-chem-fcao",
+      // MgO 三参数三卡批（2026-11-25 人批）：IP-0006 default link 重指
+      // EDTA 差减法 formula 卡（同批 F2 五参数先例）。
+      "IP-0006": "cement-chem-mgo-edta",
     };
     const links = readSeed("inspection_param_interface_links.json") as Array<
       Record<string, unknown>

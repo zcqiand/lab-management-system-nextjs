@@ -4,6 +4,24 @@
 
 ## [Unreleased]
 
+- feat(data-entry): **MgO 三参数三卡批 nextjs 侧（2026-11-25 人批「② 三参数
+  三卡」，shared 同批）**——①解析器 `param:` 源串多参回退：`param:A|B|C:field`
+  按序取「首个有记录码」定行归属（行归属参数 = 首个 hasRecord 码，全无记录回落
+  首码；单码路径逐字不变；归属码定下后 jz/jzN/jcyj/jcz/jd 各格取同一参数不逐格
+  漂移——item 组装对无记录码已烘入 mock 值，逐格「首个非空」会被首码 mock 遮蔽，
+  首版逐格非空实现已证假）。②101/106 报告氧化镁行源串改多参形
+  `param:IP-0006|IP-0678|IP-0679:<field>`（inject.json shared 单源
+  assets/templates 改后 sync-templates 分发四消费位；manifests.ts 同批）。
+  ③种子护栏随批改钉：calc-method-formula EXPECTED +3（roundingRule null）、
+  cement-176 ②junction 929/std-bind 558/①649/⑦calc 25、cement-surface-import
+  （649/558/632/GB175 74/JCT600 25/GB200 37）、flat-card-table-form
+  F2_REALLOCATED +IP-0006、rebar-surface-import 全域计数（649/632/558/
+  GB175+16/JCT600-2010+2/GB200 +2 零触碰集 +MgO 20 行滤出）、
+  inspectionCapabilityCrud dom 三级级联交集 17→19、calc-method-non-negative
+  （conditions 列=JSON 字符串形踩坑修正）。④hasRecord 落 ParameterItem。
+  门：nextjs L4 仅 fixtures-token 4 红基线；shared 全绿。
+  同步清单：shared（seeds+assets templates，同批）；rules/CT 零改动。
+
 - feat(data-entry): **直录卡服务端判定接线（2026-11-25 人裁 A 批：用户报
   「输入46，单项评定没有反应」）**——manual calc 行（formula 空）直录卡
   （default 界面单 input 列）数据变化触发 POST /api/calc/evaluate：
