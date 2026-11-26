@@ -106,7 +106,9 @@ function runProbe(table: string, std: string): number {
 function main() {
   const queueArg = argValue("--queue");
   if (typeof queueArg !== "string" || queueArg.trim() === "") {
-    fail("用法: npm run queue:run -- --queue <queue.json> [--only <std>]（--queue 必传）");
+    fail(
+      "用法: npm run queue:run -- --queue <queue.json> [--only <std>]（--queue 必传）",
+    );
   }
   const only = argValue("--only");
   const queuePath = resolve(process.cwd(), queueArg);
@@ -270,6 +272,5 @@ function main() {
 }
 
 // 仅 CLI 直跑时执行 main（vitest import 不触网/spawn——task-4 先例）。
-const isMain =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) main();

@@ -90,17 +90,14 @@ import type { ImportSummary } from "./import-summary";
 //  supersededCodes 非空 真实换版=人裁②
 //  retiredCount>0       退役翻转=语义变更面,保守停
 // 全零 -> proceed;空 summaries 防御性 proceed(validateQueue 已保证非空)。
-export type StopDecision =
-  | { proceed: true }
-  | { proceed: false; stopReasons: string[] };
+export type StopDecision = { proceed: true } | { proceed: false; stopReasons: string[] };
 
 export function decideItem(summaries: ImportSummary[]): StopDecision {
   const reasons: string[] = [];
   for (const s of summaries) {
     if (s.rejectedCount > 0)
       reasons.push(`${s.tool}: rejectedCount=${s.rejectedCount}（停点语义）`);
-    if (s.medCount > 0)
-      reasons.push(`${s.tool}: medCount=${s.medCount}（停点语义）`);
+    if (s.medCount > 0) reasons.push(`${s.tool}: medCount=${s.medCount}（停点语义）`);
     if (s.supersededCodes.length > 0)
       reasons.push(
         `${s.tool}: supersededCodes=${s.supersededCodes.join(",")}（真实换版=人裁②）`,

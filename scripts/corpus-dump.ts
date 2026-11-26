@@ -14,10 +14,7 @@
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import {
-  exactGate,
-  safeDumpName,
-} from "../src/lib/standard-gen/corpus-dump-gate";
+import { exactGate, safeDumpName } from "../src/lib/standard-gen/corpus-dump-gate";
 
 const FIELDS =
   "text context standard_no std_id block_type clause_id chapter page cites source_pdf corpus";
@@ -31,9 +28,7 @@ export function blockTypeStats(blocks) {
     const bt = String(b.block_type ?? "?");
     counts[bt] = (counts[bt] ?? 0) + 1;
   }
-  return Object.entries(counts).sort(
-    (a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
-  );
+  return Object.entries(counts).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
 }
 
 export function renderDump(blocks) {
@@ -74,13 +69,17 @@ function argValue(name) {
 async function main() {
   const std = argValue("--std");
   if (typeof std !== "string" || std.trim() === "") {
-    fail("用法: npm run corpus:dump -- --std <标准码> [--like] [--out <路径>]（--std 必传）");
+    fail(
+      "用法: npm run corpus:dump -- --std <标准码> [--like] [--out <路径>]（--std 必传）",
+    );
   }
   const URL = process.env.WEAVIATE_URL;
   const KEY = process.env.WEAVIATE_API_KEY;
   const COLL = process.env.WEAVIATE_COLLECTION;
   if (!URL || !KEY || !COLL) {
-    fail("WEAVIATE_URL/WEAVIATE_API_KEY/WEAVIATE_COLLECTION required（--env-file-if-exists=.env.local 供入；禁默认兜底）");
+    fail(
+      "WEAVIATE_URL/WEAVIATE_API_KEY/WEAVIATE_COLLECTION required（--env-file-if-exists=.env.local 供入；禁默认兜底）",
+    );
   }
   const like = process.argv.includes("--like");
   const outArg = argValue("--out");
@@ -146,6 +145,5 @@ async function main() {
 
 // 仅 CLI 直跑时执行 main——测试 import 本模块时不触 env/网络（vitest 内
 // process.exit 会炸 unhandled rejection，task-4 首跑实锤）。
-const isMain =
-  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+const isMain = process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) main().catch((e) => fail(String(e)));
