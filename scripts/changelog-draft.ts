@@ -6,9 +6,12 @@
 // 零触碰，人誊抄。--batch 必传缺则 fail；零 summary 命中 fail（禁静默空转）；
 // 坏文件报文件名 fail（禁猜 0 兜底）。
 
-import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readdirSync, readFileSync, renameSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { renderChangelogDraft } from "../src/lib/standard-gen/changelog-draft";
+import {
+  renderChangelogDraft,
+  summaryArchiveRenames,
+} from "../src/lib/standard-gen/changelog-draft";
 import type { ImportSummary, ImportTool } from "../src/lib/standard-gen/import-summary";
 
 function fail(message: string): never {
@@ -74,7 +77,13 @@ for (const name of names) {
   for (const f of SUMMARY_FIELDS) {
     if (!(f in o)) fail(`summary 缺字段 ${f} (${name})`);
   }
-  for (const f of ["acceptedNew", "skippedExisting", "medCount", "rejectedCount", "retiredCount"]) {
+  for (const f of [
+    "acceptedNew",
+    "skippedExisting",
+    "medCount",
+    "rejectedCount",
+    "retiredCount",
+  ]) {
     if (typeof o[f] !== "number") fail(`summary 字段 ${f} 非数值 (${name})`);
   }
   if (!Array.isArray(o.supersededCodes)) {
@@ -87,6 +96,13 @@ const draft = renderChangelogDraft(batch, summaries);
 mkdirSync(workDir, { recursive: true });
 const outPath = resolve(workDir, "changelog-draft.md");
 writeFileSync(outPath, draft, "utf-8");
+// 终审 I-2（consume-once）：消费过的 summary 改名退出命中面——下一批聚合
+// 不会再吃到本批残留；重跑本批 = 重跑 import dry-run 再生 summary（零成本）。
+const archives = summaryArchiveRenames(names, batch);
+for (const { from, to } of archives) {
+  renameSync(resolve(workDir, from), resolve(workDir, to));
+}
 console.log(draft);
 console.log(`草稿已落: ${outPath}（来源 ${names.length} 件：${names.join(", ")}）`);
+console.log(`summary 已归档（consume-once）: ${archives.map((a) => a.to).join(", ")}`);
 console.log("CHANGELOG.md 未触碰——正式条目请人誊抄。");

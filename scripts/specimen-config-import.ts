@@ -195,9 +195,14 @@ const reportMd = lines.join("\n");
 mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "specimen-config-import-report.md"), reportMd, "utf-8");
 // 批 P2-F：机读 summary 供 changelog:draft 聚合（_work 过程件）。
+// 拒收面在 gate 不在 report——展开接线传入（终审 I-1，缺面 adapter throw 报阻）。
 writeFileSync(
   resolve(workDir, "specimen-config-import-summary.json"),
-  `${JSON.stringify(buildImportSummary("specimen-config", report), null, 2)}\n`,
+  `${JSON.stringify(
+    buildImportSummary("specimen-config", { ...report, rejected: gate.rejected }),
+    null,
+    2,
+  )}\n`,
   "utf-8",
 );
 console.log(reportMd);

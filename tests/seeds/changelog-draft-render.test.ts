@@ -3,7 +3,10 @@
 // 报阻在渲染层先钉）；同步清单骨架行（shared/contract-test 两占位）由
 // 「后端 API 端点增/改/删必须同步 contract-test 仓」纪律背书。
 import { describe, expect, it } from "vitest";
-import { renderChangelogDraft } from "@/lib/standard-gen/changelog-draft";
+import {
+  renderChangelogDraft,
+  summaryArchiveRenames,
+} from "@/lib/standard-gen/changelog-draft";
 import type { ImportSummary } from "@/lib/standard-gen/import-summary";
 
 const techReq: ImportSummary = {
@@ -56,5 +59,33 @@ describe("renderChangelogDraft", () => {
   });
   it("空 summaries → throw（空输入报阻在渲染层先钉）", () => {
     expect(() => renderChangelogDraft("批P2-demo", [])).toThrow();
+  });
+});
+
+describe("summaryArchiveRenames（终审 I-2 consume-once）", () => {
+  it("summary 改名归档 used-<batch>，glob 契约不变", () => {
+    expect(
+      summaryArchiveRenames(
+        ["tech-req-import-summary.json", "calc-method-import-summary.json"],
+        "批P2-demo",
+      ),
+    ).toEqual([
+      {
+        from: "tech-req-import-summary.json",
+        to: "tech-req-import-summary.used-批P2-demo.json",
+      },
+      {
+        from: "calc-method-import-summary.json",
+        to: "calc-method-import-summary.used-批P2-demo.json",
+      },
+    ]);
+  });
+  it("batch 空白 → throw；names 空 → throw（禁静默空转）", () => {
+    expect(() => summaryArchiveRenames(["a-import-summary.json"], " ")).toThrow();
+    expect(() => summaryArchiveRenames([], "批P2")).toThrow();
+  });
+  it("batch 内路径敌对字符收敛为 -（归档名安全落盘；点号保留——单文件名内无遍历风险）", () => {
+    const r = summaryArchiveRenames(["x-import-summary.json"], "批A/../b c");
+    expect(r[0]?.to).toBe("x-import-summary.used-批A-..-b-c.json");
   });
 });

@@ -54,3 +54,34 @@ export function renderChangelogDraft(
   );
   return lines.join("\n");
 }
+
+/** batch → 归档名安全段：路径敌对字符（空白/分隔符/控制面）收敛为 - */
+function safeBatchSegment(batch: string): string {
+  const seg = batch.replace(/[^\p{L}\p{N}_.-]+/gu, "-");
+  if (seg === "" || seg === "-" || seg === ".") {
+    throw new Error(`changelog-draft: batch 归档段退化（实得 ${JSON.stringify(batch)}）`);
+  }
+  return seg;
+}
+
+/**
+ * 终审 I-2（consume-once）：聚合后 summary 改名归档 `*.used-<batch>.json`——
+ * glob 契约不变（CLI 仍只认 `*-import-summary.json`），但消费过的文件退出
+ * 命中面，下一批不再聚合到本批残留。names 空/batch 空白 throw（禁静默空转）。
+ */
+export function summaryArchiveRenames(
+  names: string[],
+  batch: string,
+): { from: string; to: string }[] {
+  if (!batch || batch.trim() === "") {
+    throw new Error("changelog-draft: batch 空白——归档名无段可用，报阻");
+  }
+  if (names.length === 0) {
+    throw new Error("changelog-draft: names 空——无可归档面，报阻");
+  }
+  const seg = safeBatchSegment(batch);
+  return names.map((from) => ({
+    from,
+    to: from.replace(/-import-summary\.json$/, `-import-summary.used-${seg}.json`),
+  }));
+}

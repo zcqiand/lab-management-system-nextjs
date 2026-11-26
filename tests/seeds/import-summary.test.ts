@@ -59,7 +59,7 @@ describe("buildImportSummary 四形状 adapter", () => {
     expect(s.supersededCodes).toEqual(["sri-ce-001", "sri-ce-002"]);
     expect(s.retiredCount).toBe(0);
   });
-  it("specimen-config：三段嵌套归一（medCount 位=links.updated+dicts.updated.length+sortOrderFlags.length，rejectedCount 恒 0）", () => {
+  it("specimen-config：三段嵌套归一（medCount 位=links.updated+dicts.updated.length+sortOrderFlags.length；rejectedCount=gate.rejected 接线面，禁猜 0）", () => {
     expect(
       buildImportSummary("specimen-config", {
         interfaces: {
@@ -74,13 +74,14 @@ describe("buildImportSummary 四形状 adapter", () => {
           updated: [{ table: "brands", code: "b1", changes: [] }],
           sortOrderFlags: [{ table: "grades", code: "g1", from: 1, to: 2 }],
         },
+        rejected: [{ key: "sri-x", reason: "FK_MISS" }],
       }),
     ).toEqual({
       tool: "specimen-config",
       acceptedNew: 2,
       skippedExisting: 9,
       medCount: 3,
-      rejectedCount: 0,
+      rejectedCount: 1,
       retiredCount: 0,
       supersededCodes: ["sri-a"],
     });
@@ -91,5 +92,23 @@ describe("buildImportSummary 四形状 adapter", () => {
       buildImportSummary("specimen-config", { interfaces: { acceptedNew: 1 } }),
     ).toThrow();
     expect(() => buildImportSummary("tech-req", {})).toThrow();
+  });
+  it("specimen 缺 rejected 面 → throw（终审 I-1：拒收在 gate 不在 report，CLI 接线传入；缺面报阻不记零拒收）", () => {
+    expect(() =>
+      buildImportSummary("specimen-config", {
+        interfaces: {
+          acceptedNew: 1,
+          skippedExisting: 1,
+          superseded: [],
+        },
+        links: { appended: 0, updated: 0, skipped: 0, changes: [] },
+        dicts: {
+          appended: 0,
+          skipped: 0,
+          updated: [],
+          sortOrderFlags: [],
+        },
+      }),
+    ).toThrow();
   });
 });

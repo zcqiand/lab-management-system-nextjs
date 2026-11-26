@@ -98,7 +98,9 @@ export function buildImportSummary(tool: ImportTool, report: Report): ImportSumm
           reqNum(links, "updated") +
           reqArray(dicts, "updated").length +
           reqArray(dicts, "sortOrderFlags").length,
-        rejectedCount: 0,
+        // 拒收在 gate 不在 report——CLI 接线传 {...report, rejected: gate.rejected}；
+        // 缺面 throw 报阻不记零拒收（终审 I-1）。
+        rejectedCount: reqArray(report, "rejected").length,
         retiredCount: 0,
         supersededCodes: codesFrom(reqArray(ifaces, "superseded"), "code"),
       };
