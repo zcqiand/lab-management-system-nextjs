@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): 批R20 工具修三处 + queue runner（账 7 Phase 3 E）——①corpus:dump 等值门（fetch 仍 Like，落地前 normalizeStdCode 等值分组，exact 零 exit 1 列变体——2653→26538 混部防护；`--like` 显式逃生；safeDumpName 文件名消毒斜杠——corpus-JG/ 子目录事故防护；2000 截断警示；CLI 迁 .mjs→.tsx）；②probe:seeds --std 双零假绿门（assertStdSurface：种子/DB 双侧皆零 exit 1 指路 codes:check/corpus:dump——门在 queue runner 冒烟中首战实战拦截 std=GB/T 假绿）；③queue:run CLI（validateQueue/decideItem/buildSpawnPlan/isFresh 纯侧 + IO 壳：逐 item dry-run→summary mtime isFresh→四判据停点决策→write→probe:seeds→tail seed:check；exit 0/1/2=全过/故障/停点；`_work/queue-runner-<batch>-report.md` 停点清单分流①②③；seed:db --reset 破坏性不进自动面）；tests/seeds 287 全绿，双门绿，冒烟 A/B 零真实写入实证；SKILL.md runbook Step 1.5（suite 仓）。
+
 - chore(standard-gen): **批R19 废止标准种子退役随批（shared 七表删除见其 CHANGELOG；
   2026-11-26 人裁）**——护栏改钉四处：① judgment-link-snapshot 快照锚删 6 对废止
   JUDGMENT 链（108→102 对）+ ③ 代表方法标零链列表除名 GBJ 82-85（五→四）+
