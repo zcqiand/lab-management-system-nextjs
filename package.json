@@ -31,7 +31,7 @@
     "codes:check": "tsx --env-file-if-exists=.env.local scripts/param-codes-check.ts",
     "changelog:draft": "tsx --env-file-if-exists=.env.local scripts/changelog-draft.ts",
     "plan:dry-run": "tsx --env-file-if-exists=.env.local scripts/batch-plan-dry-run.ts",
-    "corpus:dump": "node --env-file-if-exists=.env.local scripts/corpus-dump.mjs"
+    "corpus:dump": "tsx --env-file-if-exists=.env.local scripts/corpus-dump.ts"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",

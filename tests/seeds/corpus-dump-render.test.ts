@@ -1,8 +1,9 @@
 // 批 P1-D（产线优化批 1）：corpus:dump 纯函数测试面。
 // 输出形状照 dump-r15-corpus.py 实况钉死（===== std ===== (N clauses) 头 +
 // [ch=|id=|pg=|bt=] 标注行）；0 块 fail-fast 由 CLI main 负责，纯函数不抛。
+// 批R20 Task 1：CLI 迁 .mjs→.ts（tsx 面），import 路径同步（纯函数搬家，零语义改动）。
 import { describe, expect, it } from "vitest";
-import { blockTypeStats, renderDump } from "../../scripts/corpus-dump.mjs";
+import { blockTypeStats, renderDump } from "../../scripts/corpus-dump";
 
 type Block = Record<string, unknown>;
 
