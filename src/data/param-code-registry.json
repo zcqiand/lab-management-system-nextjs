@@ -1,0 +1,11 @@
+{
+  "retired": [
+    {
+      "start": "IP-0648",
+      "end": "IP-0676",
+      "batch": "批F3",
+      "reason": "中间量撤码（2026-11-21 人裁：采集值不立 IP 码，进 formula 卡字段键）",
+      "origin": "HISTORY.md 批F3 段/批R15 撞码改号条"
+    }
+  ]
+}
