@@ -118,4 +118,12 @@ describe("toShellArg(冒烟 B 修复)", () => {
   it("含引号参数先转义再包引号", () => {
     expect(toShellArg('a"b c')).toBe('"a\\"b c"');
   });
+  it("含 cmd 元字符(& | < > ^ %)的参数包双引号(终审 Important#1:防 shell 拆命令)", () => {
+    expect(toShellArg("_work/pcs&ri.json")).toBe('"_work/pcs&ri.json"');
+    expect(toShellArg("a|b.json")).toBe('"a|b.json"');
+    expect(toShellArg("a>b.json")).toBe('"a>b.json"');
+    expect(toShellArg("a<b.json")).toBe('"a<b.json"');
+    expect(toShellArg("a^b.json")).toBe('"a^b.json"');
+    expect(toShellArg("100%calc.json")).toBe('"100%calc.json"');
+  });
 });

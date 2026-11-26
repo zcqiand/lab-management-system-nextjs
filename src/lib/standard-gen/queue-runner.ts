@@ -163,8 +163,10 @@ export function isFresh(before: number, after: number): boolean {
   return after > before;
 }
 
-/** shell:true 拼命令行的参数消毒:含空白/引号的参数包双引号(引号转义)。
- *  冒烟 B 实锤:--std GB/T 11945-2019 不包引号被 shell 拆成 --std GB/T。 */
+/** shell:true 拼命令行的参数消毒:含空白/引号/cmd 元字符(& | < > ^ %)的参数包双引号
+ *  (引号转义)。冒烟 B 实锤:--std GB/T 11945-2019 不包引号被 shell 拆成 --std GB/T;
+ *  终审 Important#1:cmd.exe 下 & 不包引号会拆命令行(_work/pcs&ri.json 先例)。
+ *  % 在引号内仍会 env 展开,但只是变量替换非命令执行,数据损害路径不存在。 */
 export function toShellArg(a: string): string {
-  return /[\s"]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a;
+  return /[\s"&|<>^%]/.test(a) ? `"${a.replace(/"/g, '\\"')}"` : a;
 }
