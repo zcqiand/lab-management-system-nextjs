@@ -21,6 +21,11 @@
     dump 全块 + block_type 分布，替代每域手写 `_work/dump-*.py`；三键缺失/0 块/graphql
     错误 fail-fast；输出形状照 dump-r15-corpus.py 实况。
   - 门：L0-L3 全绿；L4 恰 fixtures-token 4 红预存基线（红数不涨）。
+  - 终审修复轮（opus 全分支审查 1C+3I，commit 3162ab4）：probe tech-req 键模型
+    真列 judgment_standard_code + sort_order 行唯一键（原 testing_standard_code
+    双侧不存在）；对象/数组列 canonical JSON 深比（jsonb config 漂移曾不可见）；
+    重复键 DUPLICATE_KEY 护栏（不再静默折叠）；codes:check 形状坏令牌透传判
+    MALFORMED exit 1（原正则预滤静默绿）。
   - 同步清单：无 sibling 面（纯 nextjs 仓新增 CLI/纯函数/测试）。
 
 - test(seeds): **碱含量直录批 nextjs 侧（2026-11-26 人批指令，shared 同批）**——
