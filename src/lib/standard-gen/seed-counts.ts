@@ -20,7 +20,7 @@ function byStandard(rows: Row[], field: string): Record<string, number> {
     counts[key] = (counts[key] ?? 0) + 1;
   }
   const out: Record<string, number> = {};
-  for (const k of Object.keys(counts).sort()) out[k] = counts[k];
+  for (const k of Object.keys(counts).sort()) out[k] = counts[k] ?? 0;
   return out;
 }
 

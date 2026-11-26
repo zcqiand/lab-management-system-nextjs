@@ -6,7 +6,6 @@ import { describe, expect, it } from "vitest";
 import { probeTable } from "@/lib/standard-gen/seed-probe";
 
 const KEYS = ["obj", "param", "std"];
-type Row = Record<string, unknown>;
 
 describe("probeTable 逐字段比对归一语义", () => {
   it("DB numeric 字符串 '30.0' vs 种子 30 判等（零 diff）", () => {
