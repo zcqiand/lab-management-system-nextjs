@@ -29,6 +29,7 @@
     "counts:snapshot": "tsx --env-file-if-exists=.env.local scripts/counts-snapshot.ts",
     "probe:seeds": "tsx --env-file-if-exists=.env.local scripts/probe-seeds.ts",
     "codes:check": "tsx --env-file-if-exists=.env.local scripts/param-codes-check.ts",
+    "changelog:draft": "tsx --env-file-if-exists=.env.local scripts/changelog-draft.ts",
     "corpus:dump": "node --env-file-if-exists=.env.local scripts/corpus-dump.mjs"
   },
   "dependencies": {
