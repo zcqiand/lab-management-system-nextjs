@@ -51,16 +51,23 @@ const TAB_LABELS: Record<TabKey, string> = {
 
 const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
 
-/** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断为 "+N"，完整清单放 title。 */
+/** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断，完整清单放 title。
+ * 批R22（2026-11-26 用户报告）：「等 N 项」徽标独立元素（shrink-0 不收缩 +
+ * whitespace-nowrap），截断只作用于清单本体——旧实现徽标拼进截断文本自身，
+ * max-w-md truncate 把徽标一并 CSS 省略掉（长编码清单「等 15 项」不可见）。 */
 const AGG_LIMIT = 5;
 function AggregateList({ items, emptyText }: { items: string[]; emptyText: string }) {
   if (items.length === 0) return <span className="text-gray-400">{emptyText}</span>;
   const shown = items.slice(0, AGG_LIMIT);
   const rest = items.length - shown.length;
-  const text = rest > 0 ? `${shown.join("、")} 等 ${items.length} 项` : shown.join("、");
   return (
-    <span title={items.join("、")} className="block max-w-md truncate">
-      {text}
+    <span title={items.join("、")} className="flex max-w-md items-baseline">
+      <span className="min-w-0 truncate">{shown.join("、")}</span>
+      {rest > 0 && (
+        <span className="ml-1 shrink-0 whitespace-nowrap text-gray-500">
+          等 {items.length} 项
+        </span>
+      )}
     </span>
   );
 }
