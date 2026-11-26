@@ -21,6 +21,13 @@
     不执行，执行面属 Phase 3 另批；示例 manifest 留 `_work/batch-plan-example.json`
     （Step 2→6 八步序列）。
   - 门：L0-L3+codegen 全绿；L4 恰 fixtures-token 4 红预存基线（红数不涨）。
+  - 终审修复轮（opus 全分支审查 0C+2I+2M，commit d752ec3）：①specimen
+    rejectedCount 硬编码 0 → gate.rejected 接线（拒收在 gate 不在 report——
+    adapter 缺面 throw 报阻，本批「禁猜 0」纪律自身漏网收口）；②changelog:draft
+    聚合后 summary 改名归档 `*.used-<batch>.json`（consume-once，glob 契约
+    不变）关跨批次陈旧聚合向量——重跑需先重跑 import dry-run 再生 summary。
+    Minor 两笔递延（supersededCodes 元素类型不验 / import.meta.url 无
+    percent-decode 家法继承）。
   - 同步清单：无 sibling 面（纯 nextjs 仓新增 CLI/纯函数/测试）。
 
 - feat(standard-gen): **产线优化批 1（批 P1，spec `docs/superpowers/specs/2026-11-26-standard-gen-pipeline-optimization-design.md`，suite 仓承载）**——四 CLI 落地（全部 TDD、零新 npm 依赖、npm scripts 走 `--env-file-if-exists=.env.local`）：
