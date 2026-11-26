@@ -88,7 +88,7 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
     }
   });
 
-  it("6. generic codes elsewhere pinned: other-standard IP-0055/0056 = 50081×1 + 批R5 13544×5 + 批R6 21144×8 + 批R8 11945×5 + 批R9 25779×3 + 批R12 25181×7 + 批R16 13545×4+26538×5", () => {
+  it("6. generic codes elsewhere pinned: other-standard IP-0055/0056 = 50081×1 + 批R5 13544×5 + 批R6 21144×8 + 批R8 11945×5 + 批R9 25779×3 + 批R12 25181×7 + 批R16 13545×4+26538×5（批R19 废止退役 −2）", () => {
     const otherTechReq = techReq.filter(
       (r) =>
         GENERIC_CODES.includes(r.inspection_parameter_code as string) &&
@@ -106,7 +106,7 @@ describe("JC/T 600-2010 age-in-parameter-name migration", () => {
         GENERIC_CODES.includes(r.inspection_parameter_code as string) &&
         r.inspection_standard_code !== JCT,
     );
-    expect(otherBind.length).toBe(38); // pre-migration baseline
+    expect(otherBind.length).toBe(36); // pre-migration 38 − 批R19 废止退役 2（Q/ZTG/T/ZBTA generic 码 junction 行）
   });
 
   it("7. binding surface: (JC/T 600-2010, IP-0055/0056) gone; (JC/T 600-2010, IP-0555~0558) present", () => {

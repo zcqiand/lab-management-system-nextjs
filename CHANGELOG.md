@@ -4,6 +4,20 @@
 
 ## [Unreleased]
 
+- chore(standard-gen): **批R19 废止标准种子退役随批（shared 七表删除见其 CHANGELOG；
+  2026-11-26 人裁）**——护栏改钉四处：① judgment-link-snapshot 快照锚删 6 对废止
+  JUDGMENT 链（108→102 对）+ ③ 代表方法标零链列表除名 GBJ 82-85（五→四）+
+  ④ GBJ 82-85@P5 翻转钉锚随废止链退役、全量挂链 200→192 + METHOD_TESTING_STANDARDS
+  除名 GB/T 531.1-2008 / GBJ 82-85（40→38 条）；② age-param test6 otherBind 38→36
+  （Q/ZTG/T/ZBTA generic 码 junction 行退役）；③ retest-mode-seeds.test.ts 整文件
+  撤除——守护对象 RECEIPT-FM-0017 实证含 Q/ZTG/T/ZBTA 废止码随 35 演示行删除
+  （本文件头「失去守护对象随之撤除」先例）；④ counts 快照 CLI 正门重生成
+  （standard_parameters 558→532，余键不动）。重浇：lab_dev（mirror=on，sso +175）、
+  lab_test（bash inline 双键纪律，sso mirror 零行）→ seed:check clean（26 表）。
+  首跑双红定性=负载假红（forks worker 超时指纹，隔离复跑 fixtures-token 7/7 绿、
+  --only L4 1276 passed）。
+  同步：contract-test 零改动（端点/DTO 零触碰）。
+
 - feat(standard-gen): **真实导入批 R16（GB/T 13545 - 2014 烧结多孔砖 + GB/T 26538-2011
   烧结保温砖，tech-req 11 行全导；范围人裁 2026-11-26「11 行全导」）**——
   13545 表3 强度×4（IP-0055，grade=MU 键，comparison=≥ 平均值列，remark 携 fk/fmin

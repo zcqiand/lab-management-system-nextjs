@@ -5,14 +5,13 @@
 // 五断言：
 //  ① 不变量：每条判定行 (object, judgmentStandardCode) ∈ JUDGMENT 链集合
 //    ∪ 例外集（批AG 起为空——§5 两版本错位例外已升格真链入锚）。
-//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（108 对，写死在测试内；
-//    T1 后 104 + §8.2 翻转 2 + 批AG 归一 2）。
-//  ③ 五个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
-//    JTG 3420-2020 / GB/T 228.1-2021 / GBJ 82-85，跨全量 object 扫）。
-//  ④ GBJ 82-85 在 OBJ-SP01-P5 恰 1 条链且 role=TESTING（翻转非增删）；
-//    全量挂链总行数 == 195（194 + 批R3 P2×GB 13788-2024 TESTING 补链 1：
-//    13788 calc 一行（IP-0153 7.5 式(3)）落库随批挂链；192 + 批AG 归一 2
-//    （JUDGMENT）+ 批R3 TESTING 1）。
+//  ② JUDGMENT 链全集合 == 快照锚 EXPECTED_JUDGMENT_STANDARDS（102 对，写死在测试内；
+//    T1 后 104 + §8.2 翻转 2 + 批AG 归一 2；批R19 废止退役 −6 = 102）。
+//  ③ 四个代表方法标准零 JUDGMENT 链（GB/T 1346-2024 / GB/T 17671-2021 /
+//    JTG 3420-2020 / GB/T 228.1-2021，跨全量 object 扫）。
+//  ④ 全量挂链总行数 == 192（批R19 废止退役 200−8；沿革：194 + 批R3 P2×
+//    GB 13788-2024 TESTING 补链 1 → 195 + 批M 补链 4 → 199 + 批CE8 补链 1
+//    → 200；原 GBJ 82-85 @ P5 翻转钉锚随批R19 废止链删除退役）。
 //  ⑤ §8.6 不变量：TESTING 链上零 verdict 标准——每条 TESTING 链 standard ∈
 //    method 集合（40 条，草案机械生成内联钉锚）∪ 白名单（5 条，§8.3 + 批R2
 //    JGJ 107-2016 + 批R3 GB 13788-2024 双链）∪ 版本错位例外（GB/T 50082-2009，
@@ -38,7 +37,8 @@ const objectStandards = sharedSeeds("inspection_object_standards.json");
 const techReqs = sharedSeeds("inspection_technical_requirements.json");
 
 // 快照锚：REQ-2026-039 §4/§5 一轮 + §8 二轮执行后的预期 JUDGMENT 链集合
-// （104 对 + §8.2 翻转 2 = 106 对，按 object 再 standard 排序；
+// （104 对 + §8.2 翻转 2 = 106 对，按 object 再 standard 排序；批AG 归一 2
+// = 108 对；批R19 废止退役 6 部废止码 JUDGMENT 链删除 = 102 对；
 // 人批件锚定，改锚须回 REQ 走人批）。
 export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P1", "GB 175-2023"],
@@ -56,12 +56,10 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P10-防水卷材", "GB/T 326-2007"],
   ["OBJ-SP01-P10-防水卷材", "GB18242-2008"],
   ["OBJ-SP01-P10-防水卷材", "GB18243-2008"],
-  ["OBJ-SP01-P10-防水卷材", "JC/T 690-2008"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB 18173.4-2010"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.2-2014"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 18173.3-2014"],
   ["OBJ-SP01-P10-防水密封材料及其他防水材料", "GB/T 31061-2014"],
-  ["OBJ-SP01-P10-防水涂料", "JC/T 2428-2017"],
   ["OBJ-SP01-P10-防水涂料", "JC/T 408-2005"],
   ["OBJ-SP01-P10-防水涂料", "JC/T 864-2023"],
   ["OBJ-SP01-P13", "GB/T 50081-2019"],
@@ -75,8 +73,6 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P2", "JG/T 163-2013"],
   ["OBJ-SP01-P2", "JGJ 107-2016"],
   ["OBJ-SP01-P2", "JGJ 18-2012"],
-  ["OBJ-SP01-P2", "Q/ZTG 001-2025"],
-  ["OBJ-SP01-P2", "T/ZBTA 02-2024"],
   ["OBJ-SP01-P3-粗骨料", "GB 6566-2010"],
   ["OBJ-SP01-P3-粗骨料", "GB/T 14685-2022"],
   ["OBJ-SP01-P3-粗骨料", "JGJ 52-2006"],
@@ -100,7 +96,6 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P4", "GB/T 25779 - 2010"],
   ["OBJ-SP01-P4", "GB/T 26538-2011"],
   ["OBJ-SP01-P4", "GB/T 5101-2017"],
-  ["OBJ-SP01-P4", "JC 943-2004"],
   ["OBJ-SP01-P4", "NY/T 671-2025"],
   ["OBJ-SP01-P5", "GB 50119-2013"],
   ["OBJ-SP01-P5", "GB/T 50081-2019"],
@@ -117,7 +112,6 @@ export const EXPECTED_JUDGMENT_STANDARDS: Array<[string, string]> = [
   ["OBJ-SP01-P7", "GB/T 51003-2014"],
   ["OBJ-SP01-P7", "JTG F40-2004"],
   ["OBJ-SP01-P7", "TB∕T 3275-2018"],
-  ["OBJ-SP01-P8", "DB33/T 1095 -2013"],
   ["OBJ-SP01-P8", "GB/T 25181-2019"],
   ["OBJ-SP01-P9", "JTG 3430-2020"],
   ["OBJ-SP02-P1", "GB/T 50081-2019"],
@@ -188,8 +182,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     ).toEqual([]);
   });
 
-  it("JUDGMENT link set equals the post-clean snapshot anchor (108 pairs)", () => {
-    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(108);
+  it("JUDGMENT link set equals the post-clean snapshot anchor (102 pairs)", () => {
+    expect(EXPECTED_JUDGMENT_STANDARDS.length, "anchor size").toBe(102);
     const extra = judgmentPairs.filter(([o, s]) => !expectedSet.has(`${o}|${s}`));
     const missing = EXPECTED_JUDGMENT_STANDARDS.filter(
       ([o, s]) => !judgmentSet.has(`${o}|${s}`),
@@ -207,32 +201,23 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
     );
   });
 
-  it("five representative method standards carry zero JUDGMENT links across all objects", () => {
+  it("four representative method standards carry zero JUDGMENT links across all objects", () => {
     for (const std of [
       "GB/T 1346-2024",
       "GB/T 17671-2021",
       "JTG 3420-2020",
       "GB/T 228.1-2021",
-      "GBJ 82-85",
     ]) {
       const hits = judgmentPairs.filter(([, s]) => s === std);
       expect(hits, `${std} must have zero JUDGMENT links`).toEqual([]);
     }
   });
 
-  it("GBJ 82-85 at OBJ-SP01-P5: exactly 1 link, role flipped to TESTING; total link rows pinned 199", () => {
-    // 2026-11-18 批M：linkAdd=4 机械补链（SP07-P13/SP05-P1/P4/P5 × 70-2009
-    // TESTING——junction+std 双证齐全，dry-run 报告在案）→ 195→199
-    const links = objectStandards.filter(
-      (r) =>
-        r.inspection_object_code === "OBJ-SP01-P5" &&
-        r.inspection_standard_code === "GBJ 82-85",
-    );
-    expect(links.length, "GBJ 82-85 @ P5 link count").toBe(1);
-    expect(links[0]!.role, "GBJ 82-85 @ P5 flipped role").toBe("TESTING");
-    // 2026-11-19 批CE8：calc 管线 T3 补链（P7×GB/T 1596-2017 role=TESTING，
-    // JUDGMENT 行不动双 role 并存）→ 199→200
-    expect(objectStandards.length, "total object-standards rows").toBe(200);
+  it("total link rows pinned 192 (批R19 废止退役 200−8)", () => {
+    // 沿革：194 → 批R3 补链 1 → 195 → 批M 补链 4 → 199 → 批CE8 补链 1 → 200
+    // → 批R19（2026-11-26 人裁）8 部废止标准挂链行删除 → 192。
+    // 原 ④ 钉锚（GBJ 82-85 @ P5 恰 1 链 role=TESTING）随该废止链删除退役。
+    expect(objectStandards.length, "total object-standards rows").toBe(192);
   });
 
   it("invariant: every TESTING link's standard is a method standard or a whitelist dual-chain standard", () => {
@@ -271,7 +256,8 @@ describe("REQ-2026-039 T1: judgment link snapshot guard", () => {
 });
 
 // §8.6#2 防复发不变量的钉锚集合：
-// method 集合（40 条）——机械真源 _work/standard-kind-draft.md（草案 kind=method 行），
+// method 集合（38 条，批R19 废止退役 GB/T 531.1-2008 / GBJ 82-85 后）——
+// 机械真源 _work/standard-kind-draft.md（草案 kind=method 行），
 // 由 _work/compute-t1_5-deletions.py 机械生成内联。
 export const METHOD_TESTING_STANDARDS: ReadonlySet<string> = new Set([
   "GB/T 10294-2008",
@@ -305,9 +291,7 @@ export const METHOD_TESTING_STANDARDS: ReadonlySet<string> = new Set([
   "GB/T 50082-2024",
   "GB/T 50123-2019",
   "GB/T 528-2009",
-  "GB/T 531.1-2008",
   "GB/T 8074-2008",
-  "GBJ 82-85",
   "JGJ/T 27-2014",
   "JGJ/T 70-2009",
   "JTG 3420-2020",
