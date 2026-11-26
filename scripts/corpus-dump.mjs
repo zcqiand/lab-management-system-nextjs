@@ -10,7 +10,7 @@
 
 import { writeFileSync, mkdirSync } from "node:fs";
 import { resolve, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const FIELDS =
   "text context standard_no std_id block_type clause_id chapter page cites source_pdf corpus";
@@ -114,4 +114,8 @@ async function main() {
   console.log(`dumped: ${got.length} -> ${OUT}`);
 }
 
-main().catch((e) => fail(String(e)));
+// 仅 CLI 直跑时执行 main——测试 import 本模块时不触 env/网络（vitest 内
+// process.exit 会炸 unhandled rejection，task-4 首跑实锤）。
+const isMain =
+  process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
+if (isMain) main().catch((e) => fail(String(e)));
