@@ -246,10 +246,10 @@ describe("录入卡 → 报告模板 取数链路", () => {
           );
         expect(hasComputed, `${rn} / ${param} 无 computed（通用卡回退）`).toBe(true);
       }
-      // 级配卡绑定数据面挂账：SSOT param_interface_links 现只绑 RN-103-1
-      //（bundle 镜像时代 RN-103-2/3/4 也有 particle-gradation 绑定，parity 门退役后
-      // 不再对齐）——SSO 现实 = 碎（卵）石级配录入回退通用卡，待 standard-gen
-      // 单标准全链导入补录 link 后恢复三 RN 强断言。
+      // 批R24（2026-11-26「还有很多报告参数界面缺少，请补充」）：81 缺口参数挂全局
+      // default 兜底 link（260/260 引用对全解析），RN-103-2/3/4 / IP-0577 现解析到
+      // default 卡（generic 兜底）。石子专用筛孔级配卡（14685 筛孔矩阵按公称粒级分档）
+      // =新卡设计人批面，挂账另批——补卡后此处恢复 particle-gradation 强断言。
       const map1031 = resolveInterfaceByParam(interfaces, links, "RN-103-1");
       expect(map1031["IP-0577"], "RN-103-1 / IP-0577 未绑定级配卡").toBeDefined();
       const schema1031 = parseFormSchema(map1031["IP-0577"]!.config);
@@ -257,7 +257,13 @@ describe("录入卡 → 报告模板 取数链路", () => {
       expect(schema1031!.computed.length).toBeGreaterThan(0);
       for (const rn of ["RN-103-2", "RN-103-3", "RN-103-4"]) {
         const map = resolveInterfaceByParam(interfaces, links, rn);
-        expect(map["IP-0577"], `${rn} 意外绑定（补录后改强断言）`).toBeUndefined();
+        expect(
+          map["IP-0577"],
+          `${rn} / IP-0577 仍未绑定（R24 全局兜底后必绑定）`,
+        ).toBeDefined();
+        expect(map["IP-0577"]!.interfaceCode, `${rn} / IP-0577 应走 default 兜底`).toBe(
+          "default",
+        );
       }
     },
   );
