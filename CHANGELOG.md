@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **产线优化批 2（批 P2，spec 同批 P1，suite 仓承载）**——F 草稿生成 + orchestrator 铺轨（全部 TDD、零新 npm 依赖、写路径有且仅有 `_work/`）：
+  - 四 import CLI 统一发机读 summary（批 P2-F 前置，commit c3d2eb6）：`buildImportSummary`
+    按 tool 显式 switch 归一异构报告面 → `ImportSummary` 7 字段（`retiredCount` 承载
+    tech-req 退役计数——report.retired 实型 number 非 Row[]，plan 误记已裁；
+    specimen `medCount` 位=links.updated+dicts.updated.length+sortOrderFlags.length
+    需人过目面计数，语义注记在案）；缺字段 throw 不猜 0；四 CLI 各落
+    `_work/<tool>-import-summary.json`。
+  - `changelog:draft`（批 P2-F，commit 452a41d）：`renderChangelogDraft` 纯渲染聚合
+    summary → `_work/changelog-draft.md`——**CHANGELOG.md 正式件零触碰，人誊抄**；
+    空 summaries throw、零 summary 命中 fail、坏文件报文件名 fail（禁静默空转/禁猜 0）；
+    草稿含「人补语义描述」占位与 shared/contract-test 同步清单骨架行。
+  - `plan:dry-run`（批 P2 orchestrator 铺轨，commit e1018d3）：`BatchPlan` schema
+    （Phase 3 runner 消费同面），`validateBatchPlan` 全量错误收集（禁提前 return 短路），
+    `renderDryRun` 纯拼接；CLI `--plan` 必传、**零 child_process**——dry-run 只打印
+    不执行，执行面属 Phase 3 另批；示例 manifest 留 `_work/batch-plan-example.json`
+    （Step 2→6 八步序列）。
+  - 门：L0-L3+codegen 全绿；L4 恰 fixtures-token 4 红预存基线（红数不涨）。
+  - 同步清单：无 sibling 面（纯 nextjs 仓新增 CLI/纯函数/测试）。
+
 - feat(standard-gen): **产线优化批 1（批 P1，spec `docs/superpowers/specs/2026-11-26-standard-gen-pipeline-optimization-design.md`，suite 仓承载）**——四 CLI 落地（全部 TDD、零新 npm 依赖、npm scripts 走 `--env-file-if-exists=.env.local`）：
   - `counts:snapshot`——护栏计数快照化（批 P1-A）：`buildSeedCounts` 纯函数产
     `tests/seeds/seed-counts.snapshot.json`（确定性、无时间戳、键排序幂等），
