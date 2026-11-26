@@ -17,11 +17,12 @@ describe("buildSpawnPlan(批R20 Task 5)", () => {
   it("tech-req 两步:dry-run 无 --write,write 相带 --write + probeTable", () => {
     const plan = buildSpawnPlan(ITEM_TECH_REQ);
     expect(plan.length).toBe(2);
-    expect(plan[0].phase).toBe("dry-run");
-    expect(plan[0].npmArgs).not.toContain("--write");
-    expect(plan[1].phase).toBe("write");
-    expect(plan[1].npmArgs).toContain("--write");
-    expect(plan[1].npmArgs).toEqual([
+    const [dry, write] = plan as [(typeof plan)[number], (typeof plan)[number]];
+    expect(dry.phase).toBe("dry-run");
+    expect(dry.npmArgs).not.toContain("--write");
+    expect(write.phase).toBe("write");
+    expect(write.npmArgs).toContain("--write");
+    expect(write.npmArgs).toEqual([
       "run",
       "tech-req:import",
       "--",
@@ -30,10 +31,10 @@ describe("buildSpawnPlan(批R20 Task 5)", () => {
       "brick",
       "--write",
     ]);
-    expect(plan[1].probeTable).toBe("inspection_technical_requirements");
-    expect(plan[0].probeTable).toBeUndefined();
-    expect(plan[0].summaryPath).toBe(plan[1].summaryPath);
-    expect(plan[0].summaryPath).toBe("tech-req-import-summary.json");
+    expect(write.probeTable).toBe("inspection_technical_requirements");
+    expect(dry.probeTable).toBeUndefined();
+    expect(dry.summaryPath).toBe(write.summaryPath);
+    expect(dry.summaryPath).toBe("tech-req-import-summary.json");
   });
 
   it("calc-method 两跑都带 --regression", () => {
@@ -76,7 +77,7 @@ describe("buildSpawnPlan(批R20 Task 5)", () => {
     };
     const plan = buildSpawnPlan(item);
     expect(plan.length).toBe(2);
-    expect(plan[0].npmArgs).toEqual([
+    expect(plan[0]!.npmArgs).toEqual([
       "run",
       "interface-config:import",
       "--",
@@ -84,7 +85,7 @@ describe("buildSpawnPlan(批R20 Task 5)", () => {
       "--domain",
       "ce",
     ]);
-    expect(plan[1].probeTable).toBeUndefined();
+    expect(plan[1]!.probeTable).toBeUndefined();
   });
 });
 

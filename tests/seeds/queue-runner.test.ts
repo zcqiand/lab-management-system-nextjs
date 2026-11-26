@@ -38,8 +38,8 @@ describe("validateQueue(批R20 Task 3)", () => {
 
   it("item std/domain 非空串", () => {
     const q = minQueue() as Record<string, unknown>;
-    (q.items as Record<string, unknown>[])[0].std = "";
-    (q.items as Record<string, unknown>[])[0].domain = "";
+    (q.items as Record<string, unknown>[])[0]!.std = "";
+    (q.items as Record<string, unknown>[])[0]!.domain = "";
     const errs = validateQueue(q);
     expect(errs.some((e) => e.includes("std"))).toBe(true);
     expect(errs.some((e) => e.includes("domain"))).toBe(true);
@@ -47,14 +47,14 @@ describe("validateQueue(批R20 Task 3)", () => {
 
   it("candidates 非空数组", () => {
     const q = minQueue() as Record<string, unknown>;
-    (q.items as Record<string, unknown>[])[0].candidates = [];
+    (q.items as Record<string, unknown>[])[0]!.candidates = [];
     const errs = validateQueue(q);
     expect(errs.some((e) => e.includes("candidates"))).toBe(true);
   });
 
   it("tool 三值枚举,未知 tool 报错", () => {
     const q = minQueue() as Record<string, unknown>;
-    (q.items as Record<string, unknown>[])[0].candidates = [
+    (q.items as Record<string, unknown>[])[0]!.candidates = [
       { tool: "specimen-config", candidatesPath: "_work/c.json" },
     ];
     const errs = validateQueue(q);
@@ -63,7 +63,7 @@ describe("validateQueue(批R20 Task 3)", () => {
 
   it("calc-method 缺 regressionPath 报阻", () => {
     const q = minQueue() as Record<string, unknown>;
-    (q.items as Record<string, unknown>[])[0].candidates = [
+    (q.items as Record<string, unknown>[])[0]!.candidates = [
       { tool: "calc-method", candidatesPath: "_work/c.json" },
     ];
     const errs = validateQueue(q);
@@ -72,7 +72,7 @@ describe("validateQueue(批R20 Task 3)", () => {
 
   it("tech-req 带 regressionPath 冗余报错(防呆)", () => {
     const q = minQueue() as Record<string, unknown>;
-    (q.items as Record<string, unknown>[])[0].candidates = [
+    (q.items as Record<string, unknown>[])[0]!.candidates = [
       {
         tool: "tech-req",
         candidatesPath: "_work/c.json",
