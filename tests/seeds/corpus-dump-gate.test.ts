@@ -16,12 +16,8 @@ describe("corpus-dump 等值门（批R20 工具修）", () => {
 
   it("exactGate：全码命中单变体；spaced 真形经 normalize 命中", () => {
     const v = { "GB/T 13545 - 2014": 41, "GB/T 13544-2011": 39 };
-    expect(exactGate(v, "GB/T 13545 - 2014").exact).toEqual([
-      "GB/T 13545 - 2014",
-    ]);
-    expect(exactGate(v, "GB/T 13545-2014").exact).toEqual([
-      "GB/T 13545 - 2014",
-    ]);
+    expect(exactGate(v, "GB/T 13545 - 2014").exact).toEqual(["GB/T 13545 - 2014"]);
+    expect(exactGate(v, "GB/T 13545-2014").exact).toEqual(["GB/T 13545 - 2014"]);
   });
 
   it("exactGate：子串混部码零 exact、其余进 others（2653→26538 先例）", () => {
