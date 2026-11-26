@@ -14,12 +14,16 @@ import { CALC_SEED_PATH, IFACE_SEED_PATH, TECH_REQ_SEED_PATH } from "./seed-path
 const TABLE_MAP = {
   inspection_technical_requirements: {
     seedPath: TECH_REQ_SEED_PATH,
+    // 批 P1 终审 Critical 修正：该表无 testing_standard_code 列（真列=
+    // judgment_standard_code，双侧一致）；(obj,param,std) 非唯一（条件矩阵
+    // 变体行），+sort_order 成行唯一键（632/632 实测零重复）。
     keyFields: [
       "inspection_object_code",
       "inspection_parameter_code",
-      "testing_standard_code",
+      "judgment_standard_code",
+      "sort_order",
     ],
-    stdColumn: "testing_standard_code",
+    stdColumn: "judgment_standard_code",
   },
   inspection_calculation_methods: {
     seedPath: CALC_SEED_PATH,

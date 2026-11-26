@@ -18,6 +18,22 @@ export type CodeVerdict = {
 
 const CODE_RE = /^IP-(\d{3,4})$/;
 
+/**
+ * --codes 旗标后取词：遇下一个 -- 开头旗标停；形状坏令牌**原样透传**（交
+ * checkParamCodes 判 MALFORMED——CLI 曾在此正则预滤，MALFORMED 判定不可达、
+ * 潦草候选静默 exit 0，批 P1 终审 Important 3）。
+ */
+export function collectCodeArgs(argv: string[]): string[] {
+  const idx = argv.indexOf("--codes");
+  if (idx < 0) return [];
+  const out: string[] = [];
+  for (const a of argv.slice(idx + 1)) {
+    if (a.startsWith("--")) break;
+    out.push(a);
+  }
+  return out;
+}
+
 function parseNum(code: string): number | null {
   const m = CODE_RE.exec(code);
   return m ? Number(m[1]) : null;

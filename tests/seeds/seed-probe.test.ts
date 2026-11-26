@@ -7,6 +7,62 @@ import { probeTable } from "@/lib/standard-gen/seed-probe";
 
 const KEYS = ["obj", "param", "std"];
 
+describe("probeTable 对象列深比（jsonb 假阴性洞）", () => {
+  it("config {a:1} vs {a:2} → FIELD_MISMATCH（String() 化 '[object Object]' 恒等曾不可见）", () => {
+    const diffs = probeTable(
+      [{ code: "C1", config: { a: 1, nest: { x: [1, 2] } } }],
+      [{ code: "C1", config: { a: 2, nest: { x: [1, 2] } } }],
+      ["code"],
+    );
+    expect(diffs).toEqual([
+      {
+        key: "C1",
+        field: "config",
+        kind: "FIELD_MISMATCH",
+        seed: { a: 1, nest: { x: [1, 2] } },
+        db: { a: 2, nest: { x: [1, 2] } },
+      },
+    ]);
+  });
+  it("深等（键序异形）→ 零 diff", () => {
+    const diffs = probeTable(
+      [{ code: "C1", config: { b: 2, a: 1 } }],
+      [{ code: "C1", config: { a: 1, b: 2 } }],
+      ["code"],
+    );
+    expect(diffs).toEqual([]);
+  });
+});
+
+describe("probeTable 重复键护栏（静默折叠曾使缺行漂移不可见）", () => {
+  it("键在任一侧 >1 行 → 单条 DUPLICATE_KEY（双侧计数），该键不再逐字段配对", () => {
+    const diffs = probeTable(
+      [
+        { obj: "O1", param: "P1", std: "S1", min_value: 30 },
+        { obj: "O1", param: "P1", std: "S1", min_value: 35 },
+      ],
+      [{ obj: "O1", param: "P1", std: "S1", min_value: 30 }],
+      KEYS,
+    );
+    expect(diffs).toEqual([
+      { key: "O1|P1|S1", field: null, kind: "DUPLICATE_KEY", seed: 2, db: 1 },
+    ]);
+  });
+  it("DB 侧重复同样报 DUPLICATE_KEY，不误报/漏报 MISSING", () => {
+    const diffs = probeTable(
+      [{ obj: "O1", param: "P1", std: "S1" }],
+      [
+        { obj: "O1", param: "P1", std: "S1" },
+        { obj: "O1", param: "P1", std: "S1" },
+      ],
+      KEYS,
+    );
+    expect(diffs).toEqual([
+      { key: "O1|P1|S1", field: null, kind: "DUPLICATE_KEY", seed: 1, db: 2 },
+    ]);
+  });
+});
+
 describe("probeTable 逐字段比对归一语义", () => {
   it("DB numeric 字符串 '30.0' vs 种子 30 判等（零 diff）", () => {
     const diffs = probeTable(

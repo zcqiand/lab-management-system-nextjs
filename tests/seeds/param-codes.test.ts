@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   checkParamCodes,
+  collectCodeArgs,
   nextFreeParamCodes,
   type RetiredRange,
 } from "@/lib/standard-gen/param-codes";
@@ -63,6 +64,14 @@ describe("checkParamCodes 判定", () => {
     expect(
       checkParamCodes(["IP-0650"], [...existing, "IP-0650"], RETIRED)[0]!.verdict,
     ).toBe("COLLISION");
+  });
+});
+
+describe("collectCodeArgs——形状坏令牌必须透传（CLI 曾正则预滤吞掉 MALFORMED 判定 exit 0）", () => {
+  it("--codes 后取词，遇下一个 -- 旗标停；坏形状原样透传交 checkParamCodes 判 MALFORMED", () => {
+    expect(
+      collectCodeArgs(["--codes", "IP-0680", "IP680", "typo", "--next", "3"]),
+    ).toEqual(["IP-0680", "IP680", "typo"]);
   });
 });
 

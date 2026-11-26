@@ -11,6 +11,7 @@ import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import {
   checkParamCodes,
+  collectCodeArgs,
   nextFreeParamCodes,
   type RetiredRange,
 } from "../src/lib/standard-gen/param-codes";
@@ -49,11 +50,10 @@ const registry = JSON.parse(readFileSync(registryPath, "utf-8")) as {
 };
 
 if (codesArg !== undefined) {
-  const codes = process.argv
-    .slice(process.argv.indexOf("--codes") + 1)
-    .filter((a) => !a.startsWith("--"))
-    .filter((a) => /^IP-\d{3,4}$/.test(a));
-  if (codes.length === 0) fail("--codes 后未取到任何 IP-xxxx 码");
+  // 形状坏令牌不预滤——透传给 checkParamCodes 判 MALFORMED（exit 1）。
+  // CLI 曾正则预滤使 MALFORMED 不可达、潦草候选静默绿（批 P1 终审 Important 3）。
+  const codes = collectCodeArgs(process.argv);
+  if (codes.length === 0) fail("--codes 后未取到任何码");
   const verdicts = checkParamCodes(codes, existingCodes, registry.retired);
   for (const v of verdicts) console.log(`${v.code} ${v.verdict}`);
   process.exitCode = verdicts.every((v) => v.verdict === "FREE") ? 0 : 1;
