@@ -15,6 +15,7 @@ import {
   type InterfaceDiffEntry,
   type InterfaceSeedRow,
 } from "../src/lib/standard-gen/interface-config-gate";
+import { buildImportSummary } from "../src/lib/standard-gen/import-summary";
 import type {
   InterfaceCandidate,
   InterfaceGateOptions,
@@ -155,6 +156,12 @@ const reportMd = [
 
 mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "interface-config-import-report.md"), reportMd, "utf-8");
+// 批 P2-F：机读 summary 供 changelog:draft 聚合（_work 过程件）。
+writeFileSync(
+  resolve(workDir, "interface-config-import-summary.json"),
+  `${JSON.stringify(buildImportSummary("interface-config", report), null, 2)}\n`,
+  "utf-8",
+);
 
 console.log(reportMd);
 console.log(

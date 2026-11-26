@@ -18,6 +18,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { CALC_SEED_PATH, OBJECT_STANDARDS_LINK_SEED_PATH, STANDARDS_SEED_PATH } from "./seed-paths";
 import { runCalcMethodPipeline } from "../src/lib/standard-gen/calc-method-pipeline";
+import { buildImportSummary } from "../src/lib/standard-gen/import-summary";
 import {
   collectLinkPairs,
   ensureObjectStandardLinks,
@@ -271,6 +272,12 @@ writeFileSync(resolve(workDir, "calc-method-import-report.md"), reportMd, "utf-8
 writeFileSync(
   resolve(workDir, "calc-method-import-accepted.json"),
   `${JSON.stringify(result.rows.slice(currentRows.length), null, 2)}\n`,
+  "utf-8",
+);
+// 批 P2-F：机读 summary 供 changelog:draft 聚合（_work 过程件）。
+writeFileSync(
+  resolve(workDir, "calc-method-import-summary.json"),
+  `${JSON.stringify(buildImportSummary("calc-method", report), null, 2)}\n`,
   "utf-8",
 );
 

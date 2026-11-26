@@ -20,6 +20,7 @@ import {
   runTechReqPipeline,
   type StandardsSeedRow,
 } from "../src/lib/standard-gen/tech-req-pipeline";
+import { buildImportSummary } from "../src/lib/standard-gen/import-summary";
 import {
   collectLinkPairs,
   ensureObjectStandardLinks,
@@ -160,6 +161,12 @@ writeFileSync(resolve(workDir, "tech-req-import-report.md"), reportMd, "utf-8");
 writeFileSync(
   resolve(workDir, "tech-req-import-accepted.json"),
   `${JSON.stringify(accepted, null, 2)}\n`,
+  "utf-8",
+);
+// 批 P2-F：机读 summary 供 changelog:draft 聚合（_work 过程件）。
+writeFileSync(
+  resolve(workDir, "tech-req-import-summary.json"),
+  `${JSON.stringify(buildImportSummary("tech-req", report), null, 2)}\n`,
   "utf-8",
 );
 

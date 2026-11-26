@@ -20,6 +20,7 @@ import {
   writeBlockReason,
 } from "../src/lib/standard-gen/specimen-config-gate";
 import { runSpecimenConfigPipeline } from "../src/lib/standard-gen/specimen-config-pipeline";
+import { buildImportSummary } from "../src/lib/standard-gen/import-summary";
 import type {
   SpecimenDictSeedRow,
   SpecimenManifest,
@@ -193,6 +194,12 @@ if (report.dicts.sortOrderFlags.length > 0) {
 const reportMd = lines.join("\n");
 mkdirSync(workDir, { recursive: true });
 writeFileSync(resolve(workDir, "specimen-config-import-report.md"), reportMd, "utf-8");
+// 批 P2-F：机读 summary 供 changelog:draft 聚合（_work 过程件）。
+writeFileSync(
+  resolve(workDir, "specimen-config-import-summary.json"),
+  `${JSON.stringify(buildImportSummary("specimen-config", report), null, 2)}\n`,
+  "utf-8",
+);
 console.log(reportMd);
 console.log(
   `mode=${write ? "WRITE" : "DRY-RUN"} interfaces(append/skip/superseded)=${report.interfaces.acceptedNew}/${report.interfaces.skippedExisting}/${report.interfaces.superseded.length} links=${report.links.appended}/${report.links.skipped}/${report.links.updated} dicts=${report.dicts.appended}/${report.dicts.skipped}/${report.dicts.updated.length} flags=${report.dicts.sortOrderFlags.length} rejected=${gate.rejected.length}`,
