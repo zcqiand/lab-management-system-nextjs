@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- fix(standard-gen): 批R20a 终审清偿（fresh reviewer fable 终审批R20：Important 1 已随 0e0eb5a 修；本条清偿 5 minor + 1 防呆）——①validateQueue 同 item 重复 tool candidate 报错（防同工具双跑全流程）；②runSpawn 抽出：spawn 自身失败（npm 不可达/ENOENT）归 runner 故障 exit 1，不再折叠成 exit -1 误写「CLI 拒收」停点；③batch tail seed:check 红时 stdout 尾部 40 行接进报告（免人手动重跑看 26 表漂移明细）；④probe:seeds catch 按「双零假绿」分流——门 throw 原样透传不打「DB 查询失败」误导前缀；⑤assertStdSurface 参数类型笔误 `0 | number`→`number`（无行为）。tests/seeds 289 全绿，双门绿。IO 壳②③属粘合层直改（逻辑最小化豁免单测，验证靠类型门+整门）。
+
 - feat(standard-gen): 批R20 工具修三处 + queue runner（账 7 Phase 3 E）——①corpus:dump 等值门（fetch 仍 Like，落地前 normalizeStdCode 等值分组，exact 零 exit 1 列变体——2653→26538 混部防护；`--like` 显式逃生；safeDumpName 文件名消毒斜杠——corpus-JG/ 子目录事故防护；2000 截断警示；CLI 迁 .mjs→.tsx）；②probe:seeds --std 双零假绿门（assertStdSurface：种子/DB 双侧皆零 exit 1 指路 codes:check/corpus:dump——门在 queue runner 冒烟中首战实战拦截 std=GB/T 假绿）；③queue:run CLI（validateQueue/decideItem/buildSpawnPlan/isFresh 纯侧 + IO 壳：逐 item dry-run→summary mtime isFresh→四判据停点决策→write→probe:seeds→tail seed:check；exit 0/1/2=全过/故障/停点；`_work/queue-runner-<batch>-report.md` 停点清单分流①②③；seed:db --reset 破坏性不进自动面）；tests/seeds 287 全绿，双门绿，冒烟 A/B 零真实写入实证；SKILL.md runbook Step 1.5（suite 仓）。
 
 - chore(standard-gen): **批R19 废止标准种子退役随批（shared 七表删除见其 CHANGELOG；

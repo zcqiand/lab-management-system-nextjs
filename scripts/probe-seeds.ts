@@ -157,5 +157,9 @@ async function main(): Promise<void> {
 }
 
 main().catch((e) => {
-  fail(`DB 查询失败: ${String(e)}`);
+  const msg = e instanceof Error ? e.message : String(e);
+  // assertStdSurface 双零假绿门 throw 原样透传——打「DB 查询失败」前缀会误导
+  // 观察者去查连接（终审 minor#4）；门拦截本身就是真语义。
+  if (msg.includes("双零假绿")) fail(msg);
+  fail(`DB 查询失败: ${msg}`);
 });

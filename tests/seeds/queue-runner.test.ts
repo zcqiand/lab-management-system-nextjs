@@ -83,6 +83,16 @@ describe("validateQueue(批R20 Task 3)", () => {
     expect(errs.some((e) => e.includes("regressionPath"))).toBe(true);
   });
 
+  it("同 item 内重复 tool candidate 报错(终审 minor#7:防同工具双跑)", () => {
+    const q = minQueue() as Record<string, unknown>;
+    (q.items as Record<string, unknown>[])[0]!.candidates = [
+      { tool: "tech-req", candidatesPath: "_work/a.json" },
+      { tool: "tech-req", candidatesPath: "_work/b.json" },
+    ];
+    const errs = validateQueue(q);
+    expect(errs.some((e) => e.includes("重复 tool"))).toBe(true);
+  });
+
   it("多错误收集一次返回(>=2 条)", () => {
     const errs = validateQueue({ batch: "", items: [] });
     expect(errs.length).toBeGreaterThanOrEqual(2);

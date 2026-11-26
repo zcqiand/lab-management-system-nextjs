@@ -85,22 +85,38 @@ function mtimeOf(path: string): number {
   }
 }
 
-function runStep(step: SpawnPlanStep): number {
-  const res = spawnSync("npm", step.npmArgs.map(toShellArg), {
+/** spawn 自身失败(npm 不在 PATH/ENOENT)与 CLI nonzero exit 是两回事:
+ *  前者=runner 故障 exit 1(终审 minor#2,原 ?? -1 会被误写成「CLI 拒收」停点)。 */
+function runSpawn(
+  args: string[],
+  opts: { stdio: "inherit" | "pipe" },
+): {
+  ok: boolean;
+  status: number;
+  stdout: string;
+} {
+  const res = spawnSync("npm", args.map(toShellArg), {
     shell: true,
     cwd: ROOT,
-    stdio: "inherit",
+    stdio: opts.stdio,
+    ...(opts.stdio === "pipe" ? { encoding: "utf-8" } : {}),
   });
-  return res.status ?? -1;
+  if (res.error || res.status === null) {
+    fail(
+      `spawn 失败(npm 不可达?): ${String(res.error ?? "status null")} args=${args.join(" ")}`,
+    );
+  }
+  return { ok: res.status === 0, status: res.status, stdout: res.stdout ?? "" };
+}
+
+function runStep(step: SpawnPlanStep): number {
+  return runSpawn(step.npmArgs, { stdio: "inherit" }).status;
 }
 
 function runProbe(table: string, std: string): number {
-  const res = spawnSync(
-    "npm",
-    ["run", "probe:seeds", "--", "--table", table, "--std", std].map(toShellArg),
-    { shell: true, cwd: ROOT, stdio: "inherit" },
-  );
-  return res.status ?? -1;
+  return runSpawn(["run", "probe:seeds", "--", "--table", table, "--std", std], {
+    stdio: "inherit",
+  }).status;
 }
 
 function main() {
@@ -230,13 +246,12 @@ function main() {
   }
 
   // batch tail：seed:check 只读；红=重浇（seed:db --reset 破坏性）人裁。
-  const tailRes = spawnSync("npm", ["run", "seed:check"], {
-    shell: true,
-    cwd: ROOT,
-    stdio: "pipe",
-    encoding: "utf-8",
-  });
-  const tailOk = (tailRes.status ?? -1) === 0;
+  // 红时 stdout（26 表漂移明细）接进报告——免人手动重跑一轮（终审 minor#3）。
+  const tailRes = runSpawn(["run", "seed:check"], { stdio: "pipe" });
+  const tailOk = tailRes.ok;
+  const tailDetail = tailOk
+    ? ""
+    : (tailRes.stdout || "").trim().split("\n").slice(-40).join("\n");
   if (!tailOk) {
     stops.push("batch tail: seed:check 红——重浇（seed:db --reset 破坏性）人裁");
   }
@@ -258,7 +273,9 @@ function main() {
     stops.length === 0 ? "（无——全过）" : stops.map((s) => `- ${s}`).join("\n"),
     "",
     `## batch tail`,
-    tailOk ? "seed:check 绿" : "seed:check 红——见停点清单",
+    tailOk
+      ? "seed:check 绿"
+      : `seed:check 红——见停点清单；stdout 尾部：\n\`\`\`\n${tailDetail}\n\`\`\``,
     "",
   ].join("\n");
   mkdirSync(WORK, { recursive: true });

@@ -77,6 +77,19 @@ export function validateQueue(raw: unknown): string[] {
         errs.push(`${cat}.regressionPath: 仅 calc-method 允许带(防呆)`);
       }
     });
+    // 同 item 重复 tool candidate 报错(终审 minor#7)——buildSpawnPlan 按
+    // summaryPath 过滤会让同工具跑两轮全流程(幂等面无数据损害但报告同工具双行)。
+    const tools = it.candidates
+      .filter(isRecord)
+      .map((c) => c.tool)
+      .filter((t): t is string => typeof t === "string");
+    const seen = new Set<string>();
+    for (const t of tools) {
+      if (seen.has(t)) {
+        errs.push(`${at}.candidates: 重复 tool ${t}(同 item 一工具一候选)`);
+      }
+      seen.add(t);
+    }
   });
   return errs;
 }

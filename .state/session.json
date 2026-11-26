@@ -1,14 +1,18 @@
 {
-  "current_task": "负值守卫前端旗标下传收官（2026-11-24 人批② +①）",
+  "current_task": "批R20 收官——工具修三处（corpus:dump 等值门/双零假绿门）+ queue runner，终审干净",
   "done": [
-    "resultNonNegativeOf helper + basisStd 拾取 + 透传链，commit f318006",
-    "全套 1199 passed/1 skipped，门 exit 0",
-    "种子护栏 2 不变式 + cement 钉子翻面"
+    "六任务全交付：等值门+safeDumpName（e40e996）、双零门 assertStdSurface（c180f6f）、queue-runner 纯函数（9fa1883/0b1413b）、IO 壳+queue:run（1e78f28）、SKILL.md Step 1.5（suite 155b067）+HISTORY（1f433e8）、CHANGELOG（d582412）",
+    "终审（fresh reviewer fable）：Critical 0 / Important 1 / Minor 5；Important（toShellArg cmd 元字符缺口）已修——0e0eb5a，288/288 全绿，双门 exit 0",
+    "orphan red 顺修复波红窗解析（gate L4 取证 → phase --to green），.state/phase.json 已绿，无遗留 --force 待批",
+    "冒烟 A（MED 停点 exit 2 零写入）/ 冒烟 B（全 HIGH 现行行 exit 0）留证；双零门首战立功（spawn 拆参 bug 当场拦截）"
   ],
-  "next": "无——批已收官；push 待用户指令",
-  "open_questions": [],
+  "next": "零挂账收官。下批候选（均须另立批次人批，禁顺手做）：终审 5 条 deferred minors（见本仓 CHANGELOG 批R20 段与 .superpowers ledger 备份）、JG/T 494-2016 语料重导待人核、挂账 79-88 浮出面、大规范定性批",
+  "open_questions": [
+    "终审 5 条 deferred minors 是否排进下一工具修批（都是小修，可并入任一涉及 queue-runner 的批次）"
+  ],
   "dont": [
-    "旗标 false/undefined 带键（去重键抖）",
-    "前端独立拦负（守卫只在 rules 服务侧）"
+    "queue.json 手写时 candidatesPath 含 & | < > ^ % 空白的路径现在会被 toShellArg 引号包裹——不要再按旧结论「含元字符必炸」报阻",
+    "phase lock 修旧测试单独成批必卡 --force——搭同窗天然失败测试取证（gate --only L4）是已验证三次的通路",
+    "pre_bash_guard 拦命令文本里的 scripts/ 字面——gate/phase 走 PowerShell 绝对路径，写 scripts/ 走 Edit 工具"
   ]
 }
