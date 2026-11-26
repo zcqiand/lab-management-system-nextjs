@@ -80,3 +80,88 @@ export function validateQueue(raw: unknown): string[] {
   });
   return errs;
 }
+
+// ── 批R20 Task 4:停点决策纯函数 ──
+import type { ImportSummary } from "./import-summary";
+
+// 判据(任一命中即停,理由逐条入 stopReasons):
+//  rejectedCount>0      拒收=旗标面/公式翻向人裁①候选
+//  medCount>0           MED 旗标
+//  supersededCodes 非空 真实换版=人裁②
+//  retiredCount>0       退役翻转=语义变更面,保守停
+// 全零 -> proceed;空 summaries 防御性 proceed(validateQueue 已保证非空)。
+export type StopDecision =
+  | { proceed: true }
+  | { proceed: false; stopReasons: string[] };
+
+export function decideItem(summaries: ImportSummary[]): StopDecision {
+  const reasons: string[] = [];
+  for (const s of summaries) {
+    if (s.rejectedCount > 0)
+      reasons.push(`${s.tool}: rejectedCount=${s.rejectedCount}（停点语义）`);
+    if (s.medCount > 0)
+      reasons.push(`${s.tool}: medCount=${s.medCount}（停点语义）`);
+    if (s.supersededCodes.length > 0)
+      reasons.push(
+        `${s.tool}: supersededCodes=${s.supersededCodes.join(",")}（真实换版=人裁②）`,
+      );
+    if (s.retiredCount > 0)
+      reasons.push(`${s.tool}: retiredCount=${s.retiredCount}（退役翻转保守停）`);
+  }
+  return reasons.length === 0
+    ? { proceed: true }
+    : { proceed: false, stopReasons: reasons };
+}
+
+// ── 批R20 Task 5:spawn 计划构造(纯面) ──
+// TOOL_SCRIPT 映射 npm script 名;probeTable 仅 tech-req/calc 的 write 相带
+// (interface-config 无 --std 探针面);summaryPath 写相与 dry 相同文件。
+export const TOOL_SCRIPT: Record<QueueTool, string> = {
+  "tech-req": "tech-req:import",
+  "calc-method": "calc-method:import",
+  "interface-config": "interface-config:import",
+};
+
+export const TOOL_PROBE_TABLE: Partial<Record<QueueTool, string>> = {
+  "tech-req": "inspection_technical_requirements",
+  "calc-method": "inspection_calculation_methods",
+};
+
+export type SpawnPlanStep = {
+  phase: "dry-run" | "write";
+  npmArgs: string[];
+  summaryPath: string;
+  probeTable?: string;
+};
+
+export function buildSpawnPlan(item: QueueItem): SpawnPlanStep[] {
+  const steps: SpawnPlanStep[] = [];
+  for (const c of item.candidates) {
+    const base: string[] = [
+      "run",
+      TOOL_SCRIPT[c.tool],
+      "--",
+      c.candidatesPath,
+      "--domain",
+      item.domain,
+    ];
+    if (c.tool === "calc-method") {
+      base.push("--regression", c.regressionPath as string);
+    }
+    const probe = TOOL_PROBE_TABLE[c.tool];
+    const summaryPath = `${c.tool}-import-summary.json`;
+    steps.push({ phase: "dry-run", npmArgs: [...base], summaryPath });
+    steps.push({
+      phase: "write",
+      npmArgs: [...base, "--write"],
+      summaryPath,
+      ...(probe ? { probeTable: probe } : {}),
+    });
+  }
+  return steps;
+}
+
+/** summary mtime 新鲜度:after>before 才算本步产物(防读陈旧 summary 假绿)。 */
+export function isFresh(before: number, after: number): boolean {
+  return after > before;
+}

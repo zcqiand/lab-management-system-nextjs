@@ -88,3 +88,76 @@ describe("validateQueue(批R20 Task 3)", () => {
     expect(errs.length).toBeGreaterThanOrEqual(2);
   });
 });
+
+// 批R20 Task 4:停点决策纯函数 decideItem。
+// 判据(任一命中即停,理由逐条):rejectedCount>0 / medCount>0 /
+// supersededCodes.length>0 / retiredCount>0(保守停)。reason 格式
+// <tool>: <判据>=<值>(停点语义);空 summaries 防御性 proceed。
+import { decideItem } from "../../src/lib/standard-gen/queue-runner";
+import type { ImportSummary } from "../../src/lib/standard-gen/import-summary";
+
+function summary(over: Partial<ImportSummary>): ImportSummary {
+  return {
+    tool: "tech-req",
+    acceptedNew: 0,
+    skippedExisting: 0,
+    medCount: 0,
+    rejectedCount: 0,
+    retiredCount: 0,
+    supersededCodes: [],
+    ...over,
+  } as ImportSummary;
+}
+
+describe("decideItem(批R20 Task 4)", () => {
+  it("全零 summaries -> proceed", () => {
+    expect(decideItem([summary({})])).toEqual({ proceed: true });
+  });
+
+  it("空 summaries -> proceed(防御)", () => {
+    expect(decideItem([])).toEqual({ proceed: true });
+  });
+
+  it("rejectedCount>0 -> stop 且 reason 含 tool 名", () => {
+    const d = decideItem([summary({ tool: "tech-req", rejectedCount: 3 })]);
+    expect(d.proceed).toBe(false);
+    if (!d.proceed) {
+      expect(d.stopReasons.length).toBe(1);
+      expect(d.stopReasons[0]).toContain("tech-req");
+      expect(d.stopReasons[0]).toContain("rejectedCount=3");
+    }
+  });
+
+  it("medCount>0 -> stop", () => {
+    const d = decideItem([summary({ tool: "calc-method", medCount: 1 })]);
+    expect(d.proceed).toBe(false);
+    if (!d.proceed) expect(d.stopReasons[0]).toContain("medCount=1");
+  });
+
+  it("supersededCodes 非空 -> stop(真实换版=人裁②)", () => {
+    const d = decideItem([
+      summary({ tool: "interface-config", supersededCodes: ["ABC-001"] }),
+    ]);
+    expect(d.proceed).toBe(false);
+    if (!d.proceed) expect(d.stopReasons[0]).toContain("supersededCodes");
+  });
+
+  it("retiredCount>0 -> stop(退役翻转保守停)", () => {
+    const d = decideItem([summary({ retiredCount: 2 })]);
+    expect(d.proceed).toBe(false);
+    if (!d.proceed) expect(d.stopReasons[0]).toContain("retiredCount=2");
+  });
+
+  it("多判据叠加 -> 多条 reason 逐条列出", () => {
+    const d = decideItem([
+      summary({ tool: "tech-req", rejectedCount: 1, medCount: 2 }),
+      summary({
+        tool: "calc-method",
+        medCount: 1,
+        supersededCodes: ["X-1"],
+      }),
+    ]);
+    expect(d.proceed).toBe(false);
+    if (!d.proceed) expect(d.stopReasons.length).toBe(4);
+  });
+});
