@@ -4,6 +4,26 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **真实导入批 R16（GB/T 13545 - 2014 烧结多孔砖 + GB/T 26538-2011
+  烧结保温砖，tech-req 11 行全导；范围人裁 2026-11-26「11 行全导」）**——
+  13545 表3 强度×4（IP-0055，grade=MU 键，comparison=≥ 平均值列，remark 携 fk/fmin
+  列挂账证据）+ 26538 表3 强度×5（IP-0055，grade=MU 键，同形）+ 26538 表5 吸水率×2
+  （IP-0059，spec=原料分类维 `NB,YB,MB` / `FB,YNB,QGB`——人裁原料分类是产品真实分类
+  维非统计维不越 R5 裁定；行2 原文 `<24.0` 按表值归一纪律归一 `≤` + remark 记依据；
+  remark 携 4.1 全称对照与注1/注2 条件）。tech-req 632→643；P1/P2 新 CLI 首次真实
+  批次全用（corpus:dump/counts:snapshot/codes:check/probe:seeds/changelog:draft/
+  plan:dry-run），指纹收批入 suite HISTORY。护栏随批改钉：rebar-surface total 643
+  （快照基线 -230）+ stdCount 两码 4/7 + zero-drift filter 加两码；age-param test6
+  other 39→48；counts 快照重生成。
+  - **环境指纹（预存 4 红清零）**：批 P2 遗留的 fixtures-token 4 红定性=lab_test
+    违纪律浇库（只内联覆盖 DATABASE_URL，`.env.local` 的 `SAAS_TENANT_ID` 泄漏进
+    灌库 → SSO 租户镜像 samples 210 + test_records 150 行落 lab_test，违反「lab_test
+    重灌禁带 SAAS_TENANT_ID」在册纪律；fixtures-token「SSO 视图空」钉=纪律态正钉
+    不过时）。批R16 按纪律双键内联（显式 DATABASE_URL=lab_test + 空 SAAS_TENANT_ID）
+    `seed:db --reset` 重浇清零镜像行 → L4 全绿，超 P2「恰 4 红预存基线（红数不涨）」。
+  - 同步清单：shared（seeds +11 行，见其 CHANGELOG）；contract-test 零改动
+    （端点/DTO 零触碰）。
+
 - feat(standard-gen): **产线优化批 2（批 P2，spec 同批 P1，suite 仓承载）**——F 草稿生成 + orchestrator 铺轨（全部 TDD、零新 npm 依赖、写路径有且仅有 `_work/`）：
   - 四 import CLI 统一发机读 summary（批 P2-F 前置，commit c3d2eb6）：`buildImportSummary`
     按 tool 显式 switch 归一异构报告面 → `ImportSummary` 7 字段（`retiredCount` 承载

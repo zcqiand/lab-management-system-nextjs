@@ -2265,15 +2265,17 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
   const stdCount = (std: string) =>
     techReqs.filter((r) => r.judgment_standard_code === std).length;
 
-  it("total pinned 632; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20（负差=快照后净增 219）", () => {
+  it("total pinned 643; snapshot 413 − 8 hitchfix + 批AG 骨料单行 + 三部批 35 + CE7 1596×29 + 批21372×3 + 批R4 18046×5 + 批R5 13544×5 + 批R6 21144×8 + 批R7 50119×4 + 批R8 11945×5 + 批R9 25779×3 + 批R10 18243×3 + 批R11 864×6 + 批R12 25181×10 + 批R13 5101×5+11968×16 + 批R14 18242×38 + 批R15 13788×31 + MgO 批 IP-0678/0679×10 镜像×2=20 + 批R16 13545×4+26538×7（负差=快照后净增 230）", () => {
     expect(snapshot.length).toBe(413);
     expect(techReqs.length).toBe(seedCounts.technical_requirements.total);
-    expect(snapshot.length - techReqs.length).toBe(-219);
+    expect(snapshot.length - techReqs.length).toBe(-230);
     // 三部：旧 8/79/20 + 新 11/109/9 − 搭车删 0/8/0
     expect(stdCount("GB 1499.1-2024")).toBe(19);
     expect(stdCount("GB 1499.2-2024")).toBe(180);
     expect(stdCount("GB/T 20065-2016")).toBe(29);
     expect(stdCount("GB 13788-2024")).toBe(31); // 批R15：挂账 33 解锁，表2 整表解码 + 松弛/反复弯曲 web 独证
+    expect(stdCount("GB/T 13545 - 2014")).toBe(4); // 批R16：表3 四级平均值行（在册码带空格）
+    expect(stdCount("GB/T 26538-2011")).toBe(7); // 批R16：表3 五级平均值 + 表5 吸水率两行
     // 其余标准零触碰（对快照逐 std 对平；三部已单独钉死跳过；批AG 14685-2022
     // 触碰 +1（IP-0177 表观密度），单独钉死见 cement-surface-import 同名 pin）
     const rebarStds = new Set([
@@ -2281,6 +2283,8 @@ describe("rebar surface import T3: 129 new rows terminal facets", () => {
       "GB 1499.2-2024",
       "GB/T 20065-2016",
       "GB 13788-2024", // 批R15: 31 行新标单独钉死见 r15-13788-techreq.test.ts（新 test 文件另批建）
+      "GB/T 13545 - 2014", // 批R16: 4 行新标（表3 四级，在册码带空格；本批内已单独钉死）
+      "GB/T 26538-2011", // 批R16: 7 行新标（表3 五级 + 表5 吸水率；本批内已单独钉死）
       "GB/T 14685-2022",
       "TB 10424-2018",
       "TB∕T 3275-2018",
@@ -3099,7 +3103,9 @@ describe("rebar surface import T3: uniqueness + zero-touch surfaces", () => {
       r.judgment_standard_code === "GB/T 5101-2017" ||
       r.judgment_standard_code === "GB/T 11968-2020" ||
       r.judgment_standard_code === "GB/T 18242-2025" ||
-      r.judgment_standard_code === "GB 13788-2024"; // 批R15: 31 行滤出（挂账 33 解锁，表2 整表）
+      r.judgment_standard_code === "GB 13788-2024" || // 批R15: 31 行滤出（挂账 33 解锁，表2 整表）
+      r.judgment_standard_code === "GB/T 13545 - 2014" || // 批R16: 4 行滤出（在册码带空格）
+      r.judgment_standard_code === "GB/T 26538-2011"; // 批R16: 7 行滤出（表3 五级 + 表5 吸水率两行）
     const nowUntouched = techReqs.filter(
       (r) =>
         !isTouched(r) &&
