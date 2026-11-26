@@ -3,7 +3,7 @@
 // 不止行数）：DB numeric 串判等 / "0"≠null / 缺行两向 / remark 严格 /
 // 只比种子键集 / 键拼序与输出排序。
 import { describe, expect, it } from "vitest";
-import { probeTable } from "@/lib/standard-gen/seed-probe";
+import { probeTable, assertStdSurface } from "@/lib/standard-gen/seed-probe";
 
 const KEYS = ["obj", "param", "std"];
 
@@ -171,5 +171,20 @@ describe("probeTable 逐字段比对归一语义", () => {
       KEYS,
     );
     expect(diffs.map((d) => d.key)).toEqual(["O1|P1|S1", "O2|P1|S1"]);
+  });
+});
+
+// 批R20 Task 2：probe:seeds --std 双零假绿门（挂账转正，用户 2026-11-26 人裁）。
+describe("assertStdSurface 双零假绿门（批R20 工具修）", () => {
+  it("双零 throw，消息含 std 与 双零假绿 防护语", () => {
+    expect(() => assertStdSurface(0, 0, "不存在的码")).toThrowError(
+      /双零假绿[\s\S]*不存在的码/, // 消息序：防护语前缀 + std 逐字回显
+    );
+  });
+  it("seed=0 / db=3 不 throw（真 diff 交给 probeTable）", () => {
+    expect(() => assertStdSurface(0, 3, "S1")).not.toThrow();
+  });
+  it("seed=5 / db=0 不 throw", () => {
+    expect(() => assertStdSurface(5, 0, "S1")).not.toThrow();
   });
 });

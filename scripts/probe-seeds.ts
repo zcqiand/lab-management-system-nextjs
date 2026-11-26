@@ -8,7 +8,11 @@
 import { writeFileSync, mkdirSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
-import { probeTable, type Row } from "../src/lib/standard-gen/seed-probe";
+import {
+  probeTable,
+  assertStdSurface,
+  type Row,
+} from "../src/lib/standard-gen/seed-probe";
 import { CALC_SEED_PATH, IFACE_SEED_PATH, TECH_REQ_SEED_PATH } from "./seed-paths";
 
 const TABLE_MAP = {
@@ -103,6 +107,9 @@ async function main(): Promise<void> {
     const seedFiltered = stdFilter
       ? seedRows.filter((r) => r[spec.stdColumn as string] === std)
       : seedRows;
+    // 批R20 Task 2：双零假绿门——双侧皆零=码不在种子也不在 DB（查 spaced 变体/
+    // 码号真形），静默 exit 0 曾假绿；任一侧非零=真 diff 交给 probeTable。
+    assertStdSurface(seedFiltered.length, dbRows.length, std ?? "");
 
     const diffs = probeTable(seedFiltered, dbRows, [...spec.keyFields]);
 

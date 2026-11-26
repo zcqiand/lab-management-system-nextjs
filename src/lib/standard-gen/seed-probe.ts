@@ -148,3 +148,18 @@ export function probeTable(
       : a.key.localeCompare(b.key),
   );
 }
+
+// 批R20 Task 2：probe:seeds --std 双零假绿门（挂账转正，用户 2026-11-26 人裁）。
+// --std 过滤后 seed/db 双侧皆零 = 码不在种子也不在 DB——静默 exit 0 曾假绿
+// （spaced 变体 / 码号真形查证缺口）。任一侧非零 = 真 diff 面，交给 probeTable。
+export function assertStdSurface(
+  seedCount: number,
+  dbCount: 0 | number,
+  std: string,
+): void {
+  if (seedCount === 0 && dbCount === 0) {
+    throw new Error(
+      `双零假绿防护：std=${std} 在种子与 DB 均零行——查 spaced 变体/码号真形（codes:check / corpus:dump 实证）`,
+    );
+  }
+}
