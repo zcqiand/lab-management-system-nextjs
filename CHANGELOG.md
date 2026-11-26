@@ -4,6 +4,25 @@
 
 ## [Unreleased]
 
+- feat(standard-gen): **产线优化批 1（批 P1，spec `docs/superpowers/specs/2026-11-26-standard-gen-pipeline-optimization-design.md`，suite 仓承载）**——四 CLI 落地（全部 TDD、零新 npm 依赖、npm scripts 走 `--env-file-if-exists=.env.local`）：
+  - `counts:snapshot`——护栏计数快照化（批 P1-A）：`buildSeedCounts` 纯函数产
+    `tests/seeds/seed-counts.snapshot.json`（确定性、无时间戳、键排序幂等），
+    rebar/cement-surface 与 cement-176 的 649/929/558/632/90 全局计数钉改读快照；
+    种子变了不重生成快照即红（自洽测试）——批次回归锚（129/19/180/29/31/413/382/637）保持手写。
+  - `probe:seeds`——通用 seeds↔DB 逐字段探针（批 P1-B）：`probeTable` 纯函数
+    （keyFields 键比对、字段集=种子键集、null≈undefined≈缺列、数字串 Number 等值、
+    "0"≠null、时间戳 epoch 归一）；`--std` 双侧过滤；报告落 `_work/probe-<table>-report.md`；
+    live 验证 calc 25/25、interfaces 43/43 零 diff。
+  - `codes:check`——码号空闲查证（批 P1-C）：`checkParamCodes`/`nextFreeParamCodes`
+    纯函数（MALFORMED→COLLISION→RETIRED→GAP→FREE 判序；nextFree 跳退役段）+
+    `src/data/param-code-registry.json` 首版（唯一退役段 批F3 IP-0648~0676，回填 2026-11-26 人批）；
+    R15 撞段事故原值钉死（现役 max=IP-0647 + 退役段 → nextFree=IP-0677）。
+  - `corpus:dump`——语料盘点产线化（批 P1-D）：GraphQL where Like 按 standard_no
+    dump 全块 + block_type 分布，替代每域手写 `_work/dump-*.py`；三键缺失/0 块/graphql
+    错误 fail-fast；输出形状照 dump-r15-corpus.py 实况。
+  - 门：L0-L3 全绿；L4 恰 fixtures-token 4 红预存基线（红数不涨）。
+  - 同步清单：无 sibling 面（纯 nextjs 仓新增 CLI/纯函数/测试）。
+
 - test(seeds): **碱含量直录批 nextjs 侧（2026-11-26 人批指令，shared 同批）**——
   护栏改钉随批：calc-method-formula EXPECTED IP-0007 翻直录 formula；cement-176
   F3_FIELD_KEYS +3（r1/r2/m30 卡局部采集键，无 IP 码）+ F3_FORMULAS["IP-0007"]
