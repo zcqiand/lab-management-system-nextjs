@@ -12,11 +12,13 @@ import {
   reportNamesListReportNames,
   reportNamesUpdateReportName,
 } from "@/api/endpoints/report-names/report-names";
+import { paramInterfacesListParamInterfaceLinks } from "@/api/endpoints/param-interfaces/param-interfaces";
 import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type {
   CreateInspectionReportNameRequest,
   InspectionParameter,
   InspectionReportName,
+  ParamInterfaceLink,
   ReportNameParameterLink,
   ReportNameStandardLink,
   UpdateInspectionReportNameRequest,
@@ -92,6 +94,11 @@ export function ReportNameList() {
   const [stdByRn, setStdByRn] = useState<Record<string, string[]>>({});
   const [paramByRn, setParamByRn] = useState<Record<string, string[]>>({});
   const [paramNameByCode, setParamNameByCode] = useState<Record<string, string>>({});
+  // 批R23（2026-11-26 用户需求）：检测参数列参数界面配置数 X/Y——不开预览即见缺卡。
+  // 口径与 ReportNamePreviewModal 缺卡数一致（报告专属 link 优先、通用兜底）。
+  const [ifaceStatByRn, setIfaceStatByRn] = useState<
+    Record<string, { hit: number; total: number }>
+  >({});
   // 界面预览（2026-11-17：样品界面 + 参数界面两段堆叠，M06.F09.I02）
   const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
 
@@ -124,7 +131,9 @@ export function ReportNameList() {
       reportNamesListReportNameStandardLinks(),
       reportNamesListReportNameParameterLinks(),
       inspectionDictionaryListParameters({ page: 1, pageSize: BIG_PAGE }),
-    ]).then(([stdRes, paramRes, paramMasterRes]) => {
+      // 批R23：参数界面 link 全量（76 行量级），列内归并计数用
+      paramInterfacesListParamInterfaceLinks(),
+    ]).then(([stdRes, paramRes, paramMasterRes, piLinkRes]) => {
       const stdMap: Record<string, string[]> = {};
       for (const link of (stdRes?.items ?? []) as ReportNameStandardLink[]) {
         const arr = stdMap[link.reportNameCode] ?? [];
@@ -148,6 +157,22 @@ export function ReportNameList() {
       for (const p of (paramMasterRes?.items ?? []) as InspectionParameter[])
         nameMap[p.code] = p.name;
       setParamNameByCode(nameMap);
+
+      // 批R23：每报告的参数界面配置数（报告专属 link 优先、通用兜底——预览弹窗同款）
+      const piLinks = (piLinkRes?.items ?? []) as ParamInterfaceLink[];
+      const stat: Record<string, { hit: number; total: number }> = {};
+      for (const [rn, codes] of Object.entries(paramMap)) {
+        let hit = 0;
+        for (const pc of codes) {
+          const candidates = piLinks.filter((l) => l.inspectionParameterCode === pc);
+          const resolved =
+            candidates.find((l) => l.reportNameCode === rn) ??
+            candidates.find((l) => !l.reportNameCode);
+          if (resolved) hit++;
+        }
+        stat[rn] = { hit, total: codes.length };
+      }
+      setIfaceStatByRn(stat);
     });
   };
   useEffect(loadAssociations, []);
@@ -293,6 +318,20 @@ export function ReportNameList() {
                       </td>
                       <td className="px-4 py-2 text-xs text-gray-700">
                         <AggregateList items={params} emptyText="-" />
+                        {(() => {
+                          const stat = ifaceStatByRn[r.code];
+                          if (!stat || stat.total === 0) return null;
+                          const short = stat.hit < stat.total;
+                          return (
+                            <div
+                              className={
+                                short ? "mt-0.5 text-amber-600" : "mt-0.5 text-gray-400"
+                              }
+                            >
+                              参数界面 {stat.hit}/{stat.total}
+                            </div>
+                          );
+                        })()}
                       </td>
                       <td className="px-4 py-2 text-xs whitespace-nowrap">
                         <button
