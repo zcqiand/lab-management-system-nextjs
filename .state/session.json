@@ -1,18 +1,18 @@
 {
-  "current_task": "批R22 收官——建设用砂 13 参数界面补挂（零新卡 13 link）+ 报告名称聚合列「等 N 项」徽标独立元素；批R21 台账文书随批落",
+  "current_task": "批R22b 收官——建设用砂余 4 参数界面（报告参数面 IP-0173/0174/0442/0561）+ JGJ 52 junction IP-0176 补挂；5 参数→全局 default link，links 71→76",
   "done": [
-    "批R22 报①：14684 junction 13 参数 link 脱节修复——12 单值参数→全局 default link + IP-0170→particle-gradation（RN-103-1 作用域，IP-0577 同款），links 58→71；生成器 _work/import-batch22-links.py 幂等落库；junction 护栏 sand-14684-interface-links.test.ts append 前必红",
-    "批R22 报②：AggregateList「等 N 项」徽标拆独立元素（shrink-0+whitespace-nowrap）修长清单吞徽标；守卫钉在 reportNameListAggregation.dom.test.tsx；旧断言爬最近 title 元素",
-    "验证链：守卫红窗（gate L4 取证→phase --to green）→tests/seeds 293 全绿→seed:db --reset+seed:check clean→DB 探针 13/13→隔离 vitest 180/180（L4 负载假红定性）→整门绿",
-    "批R21 台账：队列 5 部定性标注（挂账 90-94）+ 494 转语料已有（缺口清零）+ HISTORY 批R21/R22 段 + 挂账 89-95 新条目",
-    "双门 exit 0（shared + nextjs）；CHANGELOG shared/nextjs 双仓"
+    "批R22b 诊断：预览取数走 report_name_parameters（≠ junction）——批R22 只修了 14684 junction 面；IP-0176 碱活性为 JGJ 52-2006 junction 同类缺口随批补齐（预览不显）",
+    "实现：_work/import-batch22b-links.py 幂等落库 71→76；守卫扩面（sand 测试批R22b describe：报告参数 15 全集 + 四参数 default 形状钉 + JGJ 52 junction 17 全覆盖）",
+    "红窗重取：批R22b 守卫初版 links 作用域缺陷 ReferenceError 假红——stash link 撤实现→gate L4 真断言红（23:20:57）→phase --to green→stash pop；tests/seeds 296 全绿",
+    "验证链：seed:db --reset + seed:check clean → DB 探针（76 links / RN-103-1 15/15 / JGJ 52 17/17 / 5 行 default 形状）→ 双门 exit 0",
+    "CHANGELOG shared/nextjs + HISTORY 批R22b 段（取数源对数指纹/假红指纹/探针指纹三件在册）"
   ],
-  "next": "零挂账。R21 人裁单 8 点待人裁（suite HISTORY 批R21 段：域归属三裁/494+JGJ107 导面批立项/8076 缓批/51003 重叠/55030 一表族/NY-T 671 三选一/15762 规程面）。ParamInterfaceList/SpecimenInterfaceList 的 AggregateList 同构副本同吞徽标缺陷未动——另批候选。",
+  "next": "零挂账。R21 人裁单 8 点待人裁（suite HISTORY 批R21 段）。ParamInterfaceList/SpecimenInterfaceList 的 AggregateList 同构副本同吞徽标缺陷未动——另批候选。",
   "open_questions": [],
   "dont": [
-    "AggregateList 有三份同构副本（ReportNameList/ParamInterfaceList/SpecimenInterfaceList）——本批只修了 ReportNameList，别误以为三处都已修",
-    "gate.py -p 一次只吃一个项目名，多项目要分次跑",
-    "phase lock 修旧测试+新守卫同窗取证（gate --only L4→phase --to green）是已验证四次的通路",
-    "pre_bash_guard 拦命令文本里的 scripts/ 字面——gate/phase 走 PowerShell 绝对路径"
+    "修数据面缺口须对「取数源」逐一对数（junction ∪ / report_name_parameters / 报告∩junction），不能只修被报的那个面",
+    "「测试红」先分清断言红还是错误红——ReferenceError 假红不算数；真红取法=stash 实现撤下跑 L4",
+    "探针 junction 面挂接判定=存在任意挂接（别复刻运行时作用域解析，IP-0170 报告作用域会被误判）",
+    "gate.py -p 一次只吃一个项目名，多项目分次跑；pre_bash_guard 拦 scripts/ 字面——走 PowerShell 绝对路径"
   ]
 }

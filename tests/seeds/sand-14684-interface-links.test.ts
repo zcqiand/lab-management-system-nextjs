@@ -74,3 +74,50 @@ describe("建设用砂 GB/T 14684-2022 参数界面挂卡（批R22）", () => {
     expect(all[0]!.inspection_standard_code).toBeNull();
   });
 });
+
+// 批R22b（2026-11-26 用户二报：建设用砂余 4 参数未配置界面）：报告名称预览
+// 取数走 report_name_parameters（≠ junction），RN-103-1 的 15 参数引用中
+// IP-0173 压碎值指标 / IP-0174 针片状颗粒含量 / IP-0442 亚甲蓝值 / IP-0561
+// 石粉含量 四参数无 link（批R22 只补了 14684 junction 面）。修复同形状：
+// 全局 default link。IP-0176 碱活性在 JGJ 52-2006 junction 面缺挂（预览不显
+// 但同类缺口），随批补齐并钉 junction 全覆盖。
+describe("建设用砂报告参数面 + JGJ 52 junction 挂卡（批R22b）", () => {
+  const links = readSeed("inspection_param_interface_links.json");
+  const rnParams = readSeed("inspection_report_name_parameters.json").filter(
+    (r) => r.report_name_code === REPORT,
+  );
+  const jgj52 = readSeed("inspection_standard_parameters.json").filter(
+    (r) => r.inspection_standard_code === "JGJ 52-2006",
+  );
+
+  it("RN-103-1 报告参数引用全集各 ≥1 挂接（append 前必红）", () => {
+    expect(rnParams.length, "RN-103-1 参数引用数").toBe(15);
+    const withLink = new Set(links.map((l) => l.inspection_parameter_code));
+    const missing = rnParams
+      .map((r) => r.inspection_parameter_code as string)
+      .filter((c) => !withLink.has(c));
+    expect(missing, "报告参数引用无挂接").toEqual([]);
+  });
+
+  it("批R22b 四参数 → 全局 default（恰好一条，无任何作用域）", () => {
+    for (const p of ["IP-0173", "IP-0174", "IP-0442", "IP-0561"]) {
+      const all = links.filter((l) => l.inspection_parameter_code === p);
+      expect(all.length, `${p} link 行数`).toBe(1);
+      expect(all[0]!.param_interface_code, `${p} 挂卡`).toBe("default");
+      expect(all[0]!.report_name_code, `${p} 应无报告作用域`).toBeNull();
+      expect(all[0]!.inspection_standard_code, `${p} 应无标准作用域`).toBeNull();
+    }
+  });
+
+  it("JGJ 52-2006 junction 全集各 ≥1 挂接（IP-0176 碱活性随批补齐）", () => {
+    expect(
+      jgj52.map((r) => r.inspection_parameter_code).sort(),
+      "JGJ 52 junction 面数",
+    ).toHaveLength(17);
+    const withLink = new Set(links.map((l) => l.inspection_parameter_code));
+    const missing = jgj52
+      .map((r) => r.inspection_parameter_code as string)
+      .filter((c) => !withLink.has(c));
+    expect(missing, "JGJ 52 junction 无挂接").toEqual([]);
+  });
+});
