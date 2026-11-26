@@ -5,10 +5,7 @@
 // interface-config-gate.ts / specimen-config-pipeline.ts 各 report 块。
 
 export type ImportTool =
-  | "tech-req"
-  | "calc-method"
-  | "interface-config"
-  | "specimen-config";
+  "tech-req" | "calc-method" | "interface-config" | "specimen-config";
 
 export type ImportSummary = {
   tool: ImportTool;
@@ -48,11 +45,7 @@ function reqSection(report: Report, field: string): Report {
 }
 
 function codesFrom(rows: unknown[], field: string): string[] {
-  return [
-    ...new Set(
-      rows.map((r) => String((r as Report)[field])),
-    ),
-  ];
+  return [...new Set(rows.map((r) => String((r as Report)[field])))];
 }
 
 export function buildImportSummary(tool: ImportTool, report: Report): ImportSummary {

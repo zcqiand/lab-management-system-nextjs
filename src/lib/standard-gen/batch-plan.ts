@@ -28,10 +28,14 @@ export function validateBatchPlan(raw: unknown): string[] {
     return [`batch-plan: 根必须是对象（实得 ${raw === null ? "null" : typeof raw}）`];
   }
   const o = raw as Record<string, unknown>;
-  if (!isStr(o.batch)) errs.push(`batch-plan: batch 必须是非空字符串（实得 ${JSON.stringify(o.batch)}）`);
-  if (!isStr(o.domain)) errs.push(`batch-plan: domain 必须是非空字符串（实得 ${JSON.stringify(o.domain)}）`);
+  if (!isStr(o.batch))
+    errs.push(`batch-plan: batch 必须是非空字符串（实得 ${JSON.stringify(o.batch)}）`);
+  if (!isStr(o.domain))
+    errs.push(`batch-plan: domain 必须是非空字符串（实得 ${JSON.stringify(o.domain)}）`);
   if (!Array.isArray(o.standards) || o.standards.length === 0) {
-    errs.push(`batch-plan: standards 必须是非空数组（实得 ${JSON.stringify(o.standards)}）`);
+    errs.push(
+      `batch-plan: standards 必须是非空数组（实得 ${JSON.stringify(o.standards)}）`,
+    );
   } else if (!o.standards.every((s) => isStr(s))) {
     errs.push("batch-plan: standards 每项必须是非空字符串");
   }
@@ -58,12 +62,7 @@ export function validateBatchPlan(raw: unknown): string[] {
 export function renderDryRun(plan: BatchPlan): string {
   const lines: string[] = ["batch-plan dry-run（不执行）"];
   for (const s of plan.steps) {
-    lines.push(
-      `Step ${s.step} ${s.name}`,
-      `cmd: ${s.cmd}`,
-      `expect: ${s.expect}`,
-      "",
-    );
+    lines.push(`Step ${s.step} ${s.name}`, `cmd: ${s.cmd}`, `expect: ${s.expect}`, "");
   }
   lines.push(`共 ${plan.steps.length} steps`);
   return lines.join("\n");
