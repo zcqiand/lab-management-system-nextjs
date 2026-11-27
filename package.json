@@ -21,18 +21,7 @@
     "pull:schema": "bash scripts/pull-schema.sh",
     "fix:schema": "node scripts/fix-pulled-schema.mjs",
     "seed:db": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-db.mjs",
-    "seed:check": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-drift-check.mjs",
-    "tech-req:import": "tsx --env-file-if-exists=.env scripts/tech-req-pipeline.ts",
-    "calc-method:import": "tsx --env-file-if-exists=.env scripts/calc-method-import.ts",
-    "interface-config:import": "tsx --env-file-if-exists=.env scripts/interface-config-import.ts",
-    "specimen-config:import": "tsx --env-file-if-exists=.env scripts/specimen-config-import.ts",
-    "counts:snapshot": "tsx --env-file-if-exists=.env.local scripts/counts-snapshot.ts",
-    "probe:seeds": "tsx --env-file-if-exists=.env.local scripts/probe-seeds.ts",
-    "codes:check": "tsx --env-file-if-exists=.env.local scripts/param-codes-check.ts",
-    "changelog:draft": "tsx --env-file-if-exists=.env.local scripts/changelog-draft.ts",
-    "plan:dry-run": "tsx --env-file-if-exists=.env.local scripts/batch-plan-dry-run.ts",
-    "corpus:dump": "tsx --env-file-if-exists=.env.local scripts/corpus-dump.ts",
-    "queue:run": "tsx --env-file-if-exists=.env.local scripts/queue-runner.ts"
+    "seed:check": "node --env-file-if-exists=.env.local ../lab-management-system-shared/scripts/seed-drift-check.mjs"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.3.1",
