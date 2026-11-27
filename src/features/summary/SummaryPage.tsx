@@ -6,6 +6,7 @@
 //   GET /api/summary/stats          仪表盘核心指标 + 任务漏斗 + 见证取样跟踪
 //
 // UI 顺序：仪表盘容器(I02) → 核心指标(I03) → 任务漏斗(I04) → 见证跟踪(I05) → 报告类别筛选 + 汇总表(I01)
+// I03/I04 展示段抽到 DashboardOverview 共享（landing `/` 复用同面板，2026-11-27）
 import { useEffect, useState } from "react";
 import type {
   DashboardStats,
@@ -19,36 +20,12 @@ import {
   summaryGetReportSummary,
 } from "@/api/endpoints/summary/summary";
 import { PageLoading } from "@/components/app/page-loading";
+import { DashboardOverview, pct } from "@/features/summary/DashboardOverview";
 import type { WitnessStats } from "@/lib/summary-witness";
 
 // B 通道（2026-11-07 人裁）：witnessStats 在 shared DashboardStats 契约之外，
 // BFF 路由层扩展字段——生成物类型不手改，用交集投影读取；shared 批后转正删除。
 type StatsWithWitness = DashboardStats & { witnessStats?: WitnessStats };
-
-const FUNNEL_LABELS: Array<{
-  key: keyof DashboardStats["funnelByStage"];
-  label: string;
-}> = [
-  { key: "pending_collect", label: "待取样" },
-  { key: "received", label: "已收样" },
-  { key: "testing", label: "试验中" },
-  { key: "reporting", label: "报告编制" },
-  { key: "reviewing", label: "待审核" },
-  { key: "issued", label: "已签发" },
-];
-
-const MATERIAL_LABELS: Array<{
-  key: keyof DashboardStats["qualifiedRateByMaterial"];
-  label: string;
-}> = [
-  { key: "concrete", label: "混凝土" },
-  { key: "rebar", label: "钢筋" },
-  { key: "sand", label: "砂石" },
-];
-
-function pct(n: number): string {
-  return `${(n * 100).toFixed(1)}%`;
-}
 
 export function SummaryPage() {
   const [reportNames, setReportNames] = useState<InspectionReportName[]>([]);
@@ -147,83 +124,8 @@ export function SummaryPage() {
         <PageLoading />
       ) : (
         <>
-          {/* —— M05.F01.I03 核心指标卡 —— */}
-          <section
-            data-fn="M05.F01.I03"
-            data-testid="dashboard-metrics"
-            className="space-y-3"
-          >
-            <h2 className="text-base font-semibold">核心指标</h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-              <MetricCard
-                testid="metric-today-tests"
-                label="今日试验总数"
-                value={stats?.todayTestCount ?? "—"}
-                unit="项"
-              />
-              <MetricCard
-                testid="metric-output"
-                label="报告产出量"
-                customValue={
-                  stats ? (
-                    <div className="text-sm" data-testid="metric-output-detail">
-                      <div>
-                        已生成：<b>{stats.reportOutputByStatus.generated}</b>
-                      </div>
-                      <div>
-                        待审核：<b>{stats.reportOutputByStatus.pending}</b>
-                      </div>
-                      <div>
-                        已签发：<b>{stats.reportOutputByStatus.issued}</b>
-                      </div>
-                    </div>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-              <MetricCard
-                testid="metric-qualified-rate"
-                label="检测合格率"
-                customValue={
-                  stats ? (
-                    <ul
-                      className="text-sm space-y-1"
-                      data-testid="metric-qualified-detail"
-                    >
-                      {MATERIAL_LABELS.map((m) => {
-                        const e = stats.qualifiedRateByMaterial[m.key];
-                        return (
-                          <li key={m.key}>
-                            {m.label}：<b>{pct(e.rate)}</b>
-                            <span className="text-xs text-slate-500 ml-1">
-                              ({e.pass}/{e.total})
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-                  ) : (
-                    "—"
-                  )
-                }
-              />
-            </div>
-          </section>
-
-          {/* —— M05.F01.I04 任务状态漏斗 —— */}
-          <section
-            data-fn="M05.F01.I04"
-            data-testid="dashboard-funnel"
-            className="space-y-3"
-          >
-            <h2 className="text-base font-semibold">试验任务状态</h2>
-            {stats ? (
-              <FunnelChart counts={stats.funnelByStage} />
-            ) : (
-              <div className="text-sm text-slate-500">载入中…</div>
-            )}
-          </section>
+          {/* —— M05.F01.I03 核心指标 + M05.F01.I04 任务漏斗（展示段共享自 DashboardOverview） —— */}
+          <DashboardOverview stats={stats} />
 
           {/* —— M05.F01.I05 见证取样跟踪 —— */}
           <section
@@ -384,81 +286,6 @@ export function SummaryPage() {
           </section>
         </>
       )}
-    </div>
-  );
-}
-
-// ——— MetricCard 子组件 ———
-function MetricCard({
-  label,
-  value,
-  unit,
-  customValue,
-  testid,
-}: {
-  label: string;
-  value?: string | number;
-  unit?: string;
-  customValue?: React.ReactNode;
-  testid: string;
-}) {
-  return (
-    <div data-testid={testid} className="border rounded bg-white p-4 shadow-sm">
-      <div className="text-xs text-slate-500 uppercase tracking-wider">{label}</div>
-      <div className="mt-2">
-        {customValue ?? (
-          <span className="text-2xl font-semibold tabular-nums">
-            {value}
-            {unit ? <span className="text-sm text-slate-500 ml-1">{unit}</span> : null}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
-// ——— FunnelChart 子组件（水平条形 + 累计计数）———
-function FunnelChart({ counts }: { counts: DashboardStats["funnelByStage"] }) {
-  const total = FUNNEL_LABELS.reduce((acc, s) => acc + counts[s.key], 0);
-  if (total === 0) {
-    return (
-      <div
-        data-testid="funnel-empty"
-        className="text-sm text-slate-500 border rounded p-4 bg-white"
-      >
-        当前无任务
-      </div>
-    );
-  }
-  // 漏斗视觉：按段比例画水平条，宽度逐段递减
-  const stageCount = FUNNEL_LABELS.length;
-  return (
-    <div data-testid="funnel-bars" className="border rounded bg-white p-4 space-y-2">
-      {FUNNEL_LABELS.map((s, i) => {
-        const count = counts[s.key];
-        // 漏斗宽度：从 100% 线性递减到 50%（视觉漏斗感）
-        const widthPct = 100 - (i * 50) / (stageCount - 1);
-        const ratio = count / total;
-        return (
-          <div
-            key={s.key}
-            data-testid={`funnel-stage-${s.key}`}
-            className="flex items-center gap-3"
-          >
-            <div className="w-20 text-xs text-slate-600 shrink-0">{s.label}</div>
-            <div className="flex-1 h-7 bg-slate-100 rounded relative overflow-hidden">
-              <div
-                className="h-full bg-blue-500 transition-all"
-                style={{ width: `${(ratio * widthPct).toFixed(2)}%` }}
-              />
-              <div className="absolute inset-0 flex items-center justify-end pr-2 text-xs tabular-nums">
-                {count} 项
-              </div>
-            </div>
-          </div>
-        );
-      })}
-      <div className="text-xs text-slate-500 pt-1">合计 {total} 项</div>
     </div>
   );
 }

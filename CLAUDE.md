@@ -41,7 +41,7 @@ Next.js 15 App Router + TS 5.7 + Tailwind v4 + Drizzle PG + pg + jose + orval(ax
 - SSOT（DB） → `../lab-management-system-shared/src/db/schema.ts`（本仓 pull + commit）；
   契约（API） → 同仓 `generated/openapi/`
 - 家族兄弟 → react / vue / msw / springboot / aspnetcore
-- 决策 → `docs/adr/`；细则 → `docs/conventions/`；待办 → `PLAN.md`；版本 → `CHANGELOG.md`
+- 决策 → `docs/adr/`；细则 → `docs/conventions/`（UI 设计克制原则 → `docs/conventions/ui-design.md`，2026-11-28 用户定）；待办 → `PLAN.md`；版本 → `CHANGELOG.md`
 
 ## 6. 工作循环
 
