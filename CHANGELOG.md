@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R32 同步——counts 快照随批更新（JGJ 107-2016 表3.0.7 Agt/高应力/
+  大变形 11 行导面，批R26 翻案三面）**——tests/seeds/seed-counts.snapshot.json 与
+  rules 仓同构对平后字节拷贝（tech_req total 771→782、JGJ 107-2016 6→17，余键零变；
+  批R30 漏改批R31 补钉指纹的预防性闭环——消费仓快照随批同步自此照办）。seeds 组
+  25/25 绿。种子真源=shared（tech-req +11）；护栏 R32-107-techreq.test.ts 在 rules
+  仓。同步清单见 shared/rules CHANGELOG 批R32 段。
+
 - refactor(standard-gen): **批M 产线整体迁出（落 rules 5081b9a/8f0c269/35982fa/
   12c3ce1；纯搬家零行为变化）**——src/lib/standard-gen/ 19 件 + src/data/ 资产 4 件 +
   scripts/ CLI 11 件 + tests/seeds/ 产线面 38 件 + tests/lib/standard-gen/ 13 件迁出；
