@@ -29,7 +29,7 @@ describe("DialogHeaderActions", () => {
     cleanup();
   });
 
-  it("三图标同 16px（2026-11-27 用户裁定：14px 试过偏小，X 回 16 与刷新/最大化一致）", () => {
+  it("刷新/最大化 16px、关闭 X 18px（2026-11-27 用户裁定：X 字形留白多，16 视觉仍偏小，试 18）", () => {
     render(
       <DialogHeaderActions
         onClose={() => {}}
@@ -38,13 +38,18 @@ describe("DialogHeaderActions", () => {
         onRefresh={() => {}}
       />,
     );
-    for (const name of ["刷新数据", "最大化", "关闭"]) {
+    for (const name of ["刷新数据", "最大化"]) {
       const svg = screen
         .getByRole("button", { name })
         .querySelector("svg") as SVGSVGElement;
       expect(svg.getAttribute("width")).toBe("16");
       expect(svg.getAttribute("height")).toBe("16");
     }
+    const closeSvg = screen
+      .getByRole("button", { name: "关闭" })
+      .querySelector("svg") as SVGSVGElement;
+    expect(closeSvg.getAttribute("width")).toBe("18");
+    expect(closeSvg.getAttribute("height")).toBe("18");
     cleanup();
   });
 
