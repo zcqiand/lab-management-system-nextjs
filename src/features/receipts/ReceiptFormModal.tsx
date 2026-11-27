@@ -23,6 +23,8 @@ import {
   reportNamesListReportNames,
 } from "@/api/endpoints/report-names/report-names";
 import { RETEST_MODE_LABELS } from "./retestMode";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 /** 接样表单提交值。categoryCode = 报告名称 code（FK→InspectionReportName.code）。 */
 export interface ReceiptFormValues {
@@ -84,6 +86,8 @@ export function ReceiptFormModal({
   // REQ-2026-040 T5：弹窗体数据区来源（报告名称/标准/参数）加载中——初始 true，
   // 三源落定（含各自 catch→空数组）才 false；标题与关闭/取消按钮不受门控。
   const [sourcesLoading, setSourcesLoading] = useState(true);
+  // 最大化/恢复（2026-11-27 用户需求：所有对话框标题栏加最大化钮）
+  const { maximized, toggleMaximize } = useDialogMaximize();
   const [contractId, setContractId] = useState("");
   const [categoryCode, setCategoryCode] = useState("");
   const [commissionCode, setCommissionCode] = useState("");
@@ -330,17 +334,24 @@ export function ReceiptFormModal({
 
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-40 p-4">
-      <div className="bg-white rounded-lg shadow-xl max-w-3xl w-full max-h-[94vh] flex flex-col">
+      <div
+        className={`bg-white shadow-xl w-full flex flex-col ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : "rounded-lg max-w-3xl max-h-[94vh]"
+        }`}
+      >
         <header className="flex items-center justify-between px-5 py-3 border-b">
           <h2 className="text-base font-semibold">
             {mode === "create" ? "新建接样单" : "编辑接样单"}
           </h2>
-          <button
-            onClick={onCancel}
-            className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-          >
-            ×
-          </button>
+          {/* 纯表单弹窗（三源字典加载后不可安全重拉——会冲掉编辑中输入），
+              只上最大化/恢复 + 关闭，不配刷新（2026-11-27 统一对话框头） */}
+          <DialogHeaderActions
+            onClose={onCancel}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+          />
         </header>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
           <div className="p-5 space-y-4 overflow-y-auto">

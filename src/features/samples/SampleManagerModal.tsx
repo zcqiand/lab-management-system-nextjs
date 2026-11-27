@@ -18,6 +18,8 @@ import {
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 interface Props {
   receipt: SampleReceipt;
@@ -103,10 +105,16 @@ const emptyForm = {
 export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props) {
   const [category, setCategory] = useState<InspectionReportName | null>(null);
   // 标题栏拖拽（2026-11-18 用户需求）——外层主弹窗 + 内层新建/编辑样品弹窗各一份；
-  // inline 嵌入形态不参与拖拽
-  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
-  const { panelStyle: formPanelStyle, onHeaderPointerDown: formHeaderPointerDown } =
+  // inline 嵌入形态不参与拖拽。最大化/恢复（2026-11-27 用户需求）两弹窗独立状态。
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
+  const { panelStyle: formDragStyle, onHeaderPointerDown: formHeaderPointerDown } =
     useDialogDrag();
+  const {
+    maximized: formMaximized,
+    toggleMaximize: toggleFormMaximize,
+    panelStyle: formPanelStyle,
+  } = useDialogMaximize(formDragStyle);
   const [dicts, setDicts] = useState<DictOptions>({
     models: [],
     specifications: [],
@@ -293,12 +301,14 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
         className={
           inline
             ? "w-full"
-            : "bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[92vh] overflow-y-auto"
+            : maximized
+              ? "bg-white shadow-xl w-full h-full max-h-full max-w-none flex flex-col"
+              : "bg-white rounded-lg shadow-xl w-full max-w-4xl max-h-[92vh] flex flex-col"
         }
       >
         <div
           onPointerDown={inline ? undefined : onHeaderPointerDown}
-          className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
+          className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none shrink-0"
         >
           <div>
             <h3 className="text-base font-semibold">
@@ -319,18 +329,16 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
               </button>
             )}
             {!inline && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none ml-2"
-              >
-                ×
-              </button>
+              <DialogHeaderActions
+                onClose={onClose}
+                maximized={maximized}
+                onToggleMaximize={toggleMaximize}
+              />
             )}
           </div>
         </div>
 
-        <div className="p-5 space-y-3 text-sm">
+        <div className="p-5 space-y-3 text-sm flex-1 min-h-0 overflow-y-auto">
           {error && (
             <div role="alert" className="text-red-600 bg-red-50 p-2 rounded">
               {error}
@@ -409,7 +417,11 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
           >
             <div
               style={formPanelStyle}
-              className="bg-white rounded-lg shadow-xl w-full max-w-2xl max-h-[90vh] overflow-y-auto"
+              className={`bg-white shadow-xl w-full overflow-y-auto ${
+                formMaximized
+                  ? "h-full max-h-full max-w-none rounded-none"
+                  : "rounded-lg max-w-2xl max-h-[90vh]"
+              }`}
             >
               <div
                 onPointerDown={formHeaderPointerDown}
@@ -418,13 +430,11 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 <h3 className="text-lg font-semibold">
                   {editing ? "编辑样品" : "新建样品"}
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setFormOpen(false)}
-                  className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-                >
-                  ×
-                </button>
+                <DialogHeaderActions
+                  onClose={() => setFormOpen(false)}
+                  maximized={formMaximized}
+                  onToggleMaximize={toggleFormMaximize}
+                />
               </div>
               <div className="p-5 space-y-3 text-sm">
                 <div className="grid grid-cols-2 gap-3">

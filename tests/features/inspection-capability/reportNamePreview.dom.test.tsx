@@ -105,4 +105,43 @@ describe("报告名称预览弹窗（RN 预览）", () => {
       expect(panel.style.transform).toContain("30px");
     },
   );
+
+  fnTest(
+    ["M06.F09.I02"],
+    "标题栏最大化/恢复切换（2026-11-27 用户需求：所有对话框 X 左侧最大化钮；最大化清拖拽位移）",
+    async () => {
+      render(<ReportNamePreviewModal code="RN-101" name="水泥" onClose={() => {}} />);
+      await waitFor(
+        () => {
+          expect(screen.getByText(/3 天抗折强度/)).toBeTruthy();
+        },
+        { timeout: 5000 },
+      );
+      const panelOf = () => screen.getByRole("dialog").firstElementChild as HTMLElement;
+      // 初始：非最大化（保持 max-w 框），标题栏含「最大化」钮
+      expect(panelOf().className).not.toContain("max-w-none");
+      expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
+      // 先拖走再最大化：位移被清（满屏面板带 translate 无意义）
+      const header = screen.getByRole("heading", {
+        name: "预览 — 水泥（RN-101）",
+      }).parentElement as HTMLElement;
+      fireEvent.pointerDown(header, { clientX: 100, clientY: 100, button: 0 });
+      fireEvent.pointerMove(window, { clientX: 140, clientY: 130 });
+      fireEvent.pointerUp(window, { clientX: 140, y: 130 } as never);
+      expect(panelOf().style.transform).toContain("translate(40px");
+      fireEvent.click(screen.getByRole("button", { name: "最大化" }));
+      expect(panelOf().className).toContain("max-w-none");
+      expect(panelOf().style.transform).toBe("");
+      expect(screen.getByRole("button", { name: "恢复" })).toBeTruthy();
+      // 恢复：回常规框
+      fireEvent.click(screen.getByRole("button", { name: "恢复" }));
+      expect(panelOf().className).not.toContain("max-w-none");
+      // 关闭钮统一 lucide 图标，可访问名=「关闭」（不再用 × 字符）；
+      // 标题栏作用域断言（底部另有文字「关闭」钮，不能全局撞名）
+      const headerBar = screen.getByRole("heading", {
+        name: "预览 — 水泥（RN-101）",
+      }).parentElement as HTMLElement;
+      expect(within(headerBar).getByRole("button", { name: "关闭" })).toBeTruthy();
+    },
+  );
 });

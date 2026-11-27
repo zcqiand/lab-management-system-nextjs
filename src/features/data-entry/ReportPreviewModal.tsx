@@ -17,6 +17,8 @@ import {
   templatePathFor,
 } from "./reportTemplateData";
 import { SampleExtFieldsModal, type ExtFieldDefLike } from "./SampleExtFieldsModal";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 /** 报告编号(RN) → 模板文件名 → public/templates 下的模板 URL。
  *  B1 Phase3 9b：RN 主数据（templatePath）改经 initReportTemplateData（SDK 取数）装载，
@@ -40,6 +42,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   // REQ-2026-040 T6：初始即加载中（首帧不闪空 A4 壳；弹窗未开时本组件渲染 null，无代价）
   const [loading, setLoading] = useState(true);
+  // 最大化/恢复（2026-11-27 用户需求：所有对话框标题栏加最大化钮）
+  const { maximized, toggleMaximize } = useDialogMaximize();
   const [error, setError] = useState<string | null>(null);
   const [noTemplate, setNoTemplate] = useState(false);
   const [offsetX, setOffsetX] = useState(0);
@@ -251,16 +255,20 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         .report-overlay td,
         .report-overlay th { border-color: transparent !important; }
       `}</style>
-      <div className="bg-white rounded-lg shadow-xl w-full max-w-5xl max-h-[94vh] flex flex-col">
+      <div
+        className={`bg-white shadow-xl w-full flex flex-col ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : "rounded-lg max-w-5xl max-h-[94vh]"
+        }`}
+      >
         <header className="flex items-center justify-between px-5 py-3 border-b">
           <h2 className="text-base font-semibold">报告预览</h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-          >
-            ×
-          </button>
+          <DialogHeaderActions
+            onClose={onClose}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+          />
         </header>
 
         {noTemplate ? (

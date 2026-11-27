@@ -10,7 +10,14 @@
 // 网络全 mock（msw node server），不连真后端。
 import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { http, HttpResponse, delay } from "msw";
-import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
+import {
+  render,
+  screen,
+  waitFor,
+  cleanup,
+  fireEvent,
+  within,
+} from "@testing-library/react";
 import { server } from "../../setup.dom";
 import { installShapeAdapters } from "../../helpers/seed";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
@@ -101,10 +108,16 @@ describe("ReportPreviewModal A4 预览数据区门控（REQ-2026-040 T6）", () 
     });
     expect(document.getElementById("report-print-wrap")).toBeNull();
 
-    // 外壳/工具栏/关闭钮不动：标题、偏移工具栏、× 保持可交互（加载中弹窗仍可关闭）
+    // 外壳/工具栏/关闭钮不动：标题、偏移工具栏保持可交互（加载中弹窗仍可关闭）；
+    // 2026-11-27 统一对话框头：× 字符钮退役换共享按钮组（关闭=lucide X + 左侧最大化钮）；
+    // 底部另有文字「关闭」钮，标题栏作用域断言防撞名（reportNamePreview 同款）
     expect(screen.getByText("报告预览", { exact: true })).toBeInTheDocument();
     expect(screen.getByText("X 偏移(mm)")).toBeInTheDocument();
-    fireEvent.click(screen.getByRole("button", { name: "×" }));
+    const headerBar = screen.getByText("报告预览", {
+      exact: true,
+    }).parentElement as HTMLElement;
+    expect(within(headerBar).getByRole("button", { name: "最大化" })).toBeTruthy();
+    fireEvent.click(within(headerBar).getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 

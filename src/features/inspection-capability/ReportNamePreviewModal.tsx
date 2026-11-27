@@ -22,7 +22,9 @@ import {
 import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
 import type { ParamInterface } from "@/api/endpoints/model";
 import { InlineLoading } from "@/components/app/inline-loading";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 type InterfaceRow = PreviewInterfaceRow & { code: string };
 
@@ -127,8 +129,9 @@ export function ReportNamePreviewModal({
   }, [code]);
 
   const missing = paramEntries.filter((e) => !e.iface).length;
-  // 标题栏拖拽（2026-11-18 用户需求）
-  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
+  // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复（2026-11-27 用户需求）
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
 
   return (
     <div
@@ -140,88 +143,92 @@ export function ReportNamePreviewModal({
     >
       <div
         style={panelStyle}
-        className="bg-white rounded-lg shadow-xl w-full max-w-4xl p-5 space-y-4 max-h-[85vh] overflow-y-auto"
+        className={`bg-white shadow-xl w-full p-5 flex flex-col space-y-4 ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : "rounded-lg max-w-4xl max-h-[85vh]"
+        }`}
       >
         <div
           onPointerDown={onHeaderPointerDown}
-          className="flex items-center justify-between cursor-move select-none"
+          className="flex items-center justify-between cursor-move select-none shrink-0"
         >
           <h3 className="text-lg font-semibold">
             {/* 2026-11-18 用户裁定：名称与码分离（「钢筋力学性能RN-102-1」连排不合规） */}
             {`预览 — ${name ?? code}（${code}）`}
           </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭"
-            className="text-gray-400 hover:text-gray-700 text-xl"
-          >
-            ×
-          </button>
+          <DialogHeaderActions
+            onClose={onClose}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+          />
         </div>
-        <p className="text-xs text-gray-500">
-          只读预览（mock 单样品 + 示例技术要求）；实际录入以数据录入页为准。
-        </p>
-        {error && (
-          <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-            {error}
-          </div>
-        )}
-        {loading ? (
-          <div className="py-4">
-            <InlineLoading />
-          </div>
-        ) : (
-          <>
-            {/* 样品界面段 */}
-            <section aria-label="样品界面">
-              <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
-                样品界面
-              </h4>
-              {specimenRows.length === 0 ? (
-                <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
-              ) : (
-                specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
-              )}
-            </section>
-            {/* 参数界面段 */}
-            <section aria-label="参数界面">
-              <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
-                参数界面
-              </h4>
-              {paramEntries.length === 0 ? (
-                <div className="text-xs text-gray-400 py-2">未关联检测参数</div>
-              ) : (
-                <>
-                  {paramEntries
-                    .filter((e) => e.iface)
-                    .map((e, i) => (
-                      <InterfaceCard
-                        key={e.paramCode}
-                        seq={i + 1}
-                        row={{
-                          code: e.iface!.code,
-                          name: e.iface!.name ?? undefined,
-                          parameterName: e.paramName,
-                          version: e.iface!.version,
-                          config: (e.iface!.config ?? null) as Record<
-                            string,
-                            unknown
-                          > | null,
-                        }}
-                      />
-                    ))}
-                  {missing > 0 && (
-                    <div className="text-xs text-gray-400 py-2">
-                      {missing} 个参数未配置参数界面
-                    </div>
-                  )}
-                </>
-              )}
-            </section>
-          </>
-        )}
-        <div className="flex justify-end pt-1">
+        {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-4">
+          <p className="text-xs text-gray-500">
+            只读预览（mock 单样品 + 示例技术要求）；实际录入以数据录入页为准。
+          </p>
+          {error && (
+            <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+              {error}
+            </div>
+          )}
+          {loading ? (
+            <div className="py-4">
+              <InlineLoading />
+            </div>
+          ) : (
+            <>
+              {/* 样品界面段 */}
+              <section aria-label="样品界面">
+                <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
+                  样品界面
+                </h4>
+                {specimenRows.length === 0 ? (
+                  <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
+                ) : (
+                  specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
+                )}
+              </section>
+              {/* 参数界面段 */}
+              <section aria-label="参数界面">
+                <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
+                  参数界面
+                </h4>
+                {paramEntries.length === 0 ? (
+                  <div className="text-xs text-gray-400 py-2">未关联检测参数</div>
+                ) : (
+                  <>
+                    {paramEntries
+                      .filter((e) => e.iface)
+                      .map((e, i) => (
+                        <InterfaceCard
+                          key={e.paramCode}
+                          seq={i + 1}
+                          row={{
+                            code: e.iface!.code,
+                            name: e.iface!.name ?? undefined,
+                            parameterName: e.paramName,
+                            version: e.iface!.version,
+                            config: (e.iface!.config ?? null) as Record<
+                              string,
+                              unknown
+                            > | null,
+                          }}
+                        />
+                      ))}
+                    {missing > 0 && (
+                      <div className="text-xs text-gray-400 py-2">
+                        {missing} 个参数未配置参数界面
+                      </div>
+                    )}
+                  </>
+                )}
+              </section>
+            </>
+          )}
+        </div>
+        <div className="flex justify-end pt-1 shrink-0">
           <button
             type="button"
             onClick={onClose}

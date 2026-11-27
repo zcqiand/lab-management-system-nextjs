@@ -43,7 +43,8 @@ import { parseFormSchema } from "./models/schema";
 import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
 import { buildFormulaCrossValues, type CardConfig } from "./models/formula-sources";
 import type { FormulaInput } from "./models/types";
-import { RefreshCw } from "lucide-react";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
  * 列表用 FlowStagePage；点「录入结果」打开双栏弹窗：左样品 / 右该样品全部检测参数平铺。
@@ -109,6 +110,8 @@ export function EntryModal({
   // 首屏加载门（2026-11-10 用户反馈）：打开弹窗先显示加载动画，
   // 全部数据（样品/记录/参数/依据/界面）拉完才渲染内容。
   const [loading, setLoading] = useState(true);
+  // 最大化/恢复（2026-11-27 用户需求：所有对话框标题栏加最大化钮）
+  const { maximized, toggleMaximize } = useDialogMaximize();
 
   const load = useCallback(async () => {
     setError(null);
@@ -469,31 +472,27 @@ export function EntryModal({
   return (
     <>
       <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-40 p-4">
-        <div className="bg-white rounded-lg shadow-xl max-w-7xl w-full max-h-[94vh] flex flex-col">
+        <div
+          className={`bg-white shadow-xl w-full flex flex-col ${
+            maximized
+              ? "h-full max-h-full max-w-none rounded-none"
+              : "rounded-lg max-w-7xl max-h-[94vh]"
+          }`}
+        >
           <header className="flex items-center justify-between px-5 py-3 border-b">
             <h2 className="text-base font-semibold">
               录入检测结果 — {receipt.commissionCode}
             </h2>
-            <div className="flex items-center gap-3">
-              {/* 刷新工作区数据（2026-11-24 WS-2026-F0003）：重跑 load() 九端点
-                  周期——样品/记录/字典/界面配置全量重拉；加载中禁用防连点。 */}
-              <button
-                onClick={() => void load()}
-                disabled={loading}
-                aria-label="刷新数据"
-                title="刷新数据"
-                data-fn="M03.F03.I06"
-                className="text-gray-400 hover:text-gray-600 disabled:opacity-40 disabled:hover:text-gray-400"
-              >
-                <RefreshCw size={16} aria-hidden="true" />
-              </button>
-              <button
-                onClick={onClose}
-                className="text-gray-400 hover:text-gray-600 text-xl leading-none"
-              >
-                ×
-              </button>
-            </div>
+            {/* 统一对话框头按钮组（2026-11-27）：刷新（沿用 WS-2026-F0003
+                load() 九端点周期、加载中禁用防连点）+ 最大化/恢复 + 关闭 */}
+            <DialogHeaderActions
+              onClose={onClose}
+              maximized={maximized}
+              onToggleMaximize={toggleMaximize}
+              onRefresh={() => void load()}
+              refreshDisabled={loading}
+              refreshFnId="M03.F03.I06"
+            />
           </header>
 
           {error && (

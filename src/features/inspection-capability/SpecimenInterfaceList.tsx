@@ -21,6 +21,8 @@ import type {
 import { AssociationManager } from "./AssociationManager";
 import { ParamInterfacePreviewModal } from "./ParamInterfacePreviewModal";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 const PAGE_SIZE = 50;
 /** 拉全量关联用的大页。 */
@@ -62,8 +64,9 @@ export function SpecimenInterfaceList() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [formOpen, setFormOpen] = useState(false);
-  // 编辑弹窗标题栏拖拽（2026-11-18 用户需求）
-  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
+  // 编辑弹窗标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复（2026-11-27 用户需求）
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
   const [editId, setEditId] = useState<string | null>(null);
   const [savedCode, setSavedCode] = useState<string | null>(null); // 用于关联页签
   const [activeTab, setActiveTab] = useState<TabKey>("basic");
@@ -336,135 +339,139 @@ export function SpecimenInterfaceList() {
         >
           <div
             style={panelStyle}
-            className="bg-white rounded-lg shadow-xl w-full max-w-3xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+            className={`bg-white shadow-xl w-full p-5 flex flex-col space-y-3 ${
+              maximized
+                ? "h-full max-h-full max-w-none rounded-none"
+                : "rounded-lg max-w-3xl max-h-[85vh]"
+            }`}
           >
             <div
               onPointerDown={onHeaderPointerDown}
-              className="flex items-center justify-between cursor-move select-none"
+              className="flex items-center justify-between cursor-move select-none shrink-0"
             >
               <h3 className="text-lg font-semibold">
                 {editId ? `编辑样品界面 — ${savedCode}` : "新建样品界面"}
               </h3>
-              <button
-                type="button"
-                onClick={closeForm}
-                className="text-gray-400 hover:text-gray-700 text-xl"
-                aria-label="关闭"
-              >
-                ×
-              </button>
+              <DialogHeaderActions
+                onClose={closeForm}
+                maximized={maximized}
+                onToggleMaximize={toggleMaximize}
+              />
             </div>
 
-            {/* 页签 */}
-            <div role="tablist" className="flex border-b text-sm">
-              {TAB_ORDER.map((k) => {
-                const disabled = k !== "basic" && !canAssociate;
-                return (
-                  <button
-                    key={k}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === k}
-                    aria-controls={`tab-panel-${k}`}
-                    disabled={disabled}
-                    onClick={() => !disabled && setActiveTab(k)}
-                    // @entry M06.F09.I06 关联报告名称（样品界面编辑弹窗的「关联报告名称」页签）
-                    data-fn={k === "basic" ? "M06.F09.I03" : "M06.F09.I06"}
-                    className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
-                  >
-                    {TAB_LABELS[k]}
-                  </button>
-                );
-              })}
-            </div>
-
-            {error && (
-              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {error}
+            {/* 内容区自滚，标题栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
+              {/* 页签 */}
+              <div role="tablist" className="flex border-b text-sm">
+                {TAB_ORDER.map((k) => {
+                  const disabled = k !== "basic" && !canAssociate;
+                  return (
+                    <button
+                      key={k}
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === k}
+                      aria-controls={`tab-panel-${k}`}
+                      disabled={disabled}
+                      onClick={() => !disabled && setActiveTab(k)}
+                      // @entry M06.F09.I06 关联报告名称（样品界面编辑弹窗的「关联报告名称」页签）
+                      data-fn={k === "basic" ? "M06.F09.I03" : "M06.F09.I06"}
+                      className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
+                    >
+                      {TAB_LABELS[k]}
+                    </button>
+                  );
+                })}
               </div>
-            )}
 
-            {activeTab === "basic" && (
-              <div id="tab-panel-basic" role="tabpanel" className="space-y-3">
-                <label className="block text-sm">
-                  <span className="text-xs text-gray-600">编码</span>
-                  <input
-                    aria-label="编码"
-                    value={form.code}
-                    disabled={!!editId}
-                    onChange={(e) => setForm({ ...form, code: e.target.value })}
-                    className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-xs text-gray-600">界面名称</span>
-                  <input
-                    aria-label="界面名称"
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    className="mt-1 w-full border rounded px-2 py-1.5"
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-xs text-gray-600">config（JSON，空合法）</span>
-                  <textarea
-                    aria-label="config"
-                    value={form.config}
-                    onChange={(e) => setForm({ ...form, config: e.target.value })}
-                    className="mt-1 w-full border rounded px-2 py-1.5 font-mono text-xs"
-                    rows={6}
-                  />
-                </label>
-                <label className="block text-sm">
-                  <span className="text-xs text-gray-600">描述（可选）</span>
-                  <input
-                    aria-label="描述"
-                    value={form.description}
-                    onChange={(e) => setForm({ ...form, description: e.target.value })}
-                    className="mt-1 w-full border rounded px-2 py-1.5"
-                  />
-                </label>
-                <div className="flex justify-between gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={closeForm}
-                    className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
-                  >
-                    关闭
-                  </button>
-                  <button
-                    type="button"
-                    onClick={save}
-                    className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
-                  >
-                    保存
-                  </button>
+              {error && (
+                <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+                  {error}
                 </div>
-              </div>
-            )}
+              )}
 
-            {activeTab === "reportNames" && savedCode && (
-              <div id="tab-panel-reportNames" role="tabpanel" className="space-y-3">
-                <AssociationManager
-                  ariaLabel={`${savedCode} 关联报告名称`}
-                  endpoint="/inspection-report-name-interfaces"
-                  parentParam="reportNameInterfaceCode"
-                  parentCode={savedCode}
-                  targetLabel="报告名称"
-                  targetEndpoint="/report-names"
-                  targetParam="reportNameCode"
-                  targetValueKey="code"
-                  targetTextKey="name"
-                  fnId="M06.F09.I06"
-                />
-              </div>
-            )}
+              {activeTab === "basic" && (
+                <div id="tab-panel-basic" role="tabpanel" className="space-y-3">
+                  <label className="block text-sm">
+                    <span className="text-xs text-gray-600">编码</span>
+                    <input
+                      aria-label="编码"
+                      value={form.code}
+                      disabled={!!editId}
+                      onChange={(e) => setForm({ ...form, code: e.target.value })}
+                      className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="text-xs text-gray-600">界面名称</span>
+                    <input
+                      aria-label="界面名称"
+                      value={form.name}
+                      onChange={(e) => setForm({ ...form, name: e.target.value })}
+                      className="mt-1 w-full border rounded px-2 py-1.5"
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="text-xs text-gray-600">config（JSON，空合法）</span>
+                    <textarea
+                      aria-label="config"
+                      value={form.config}
+                      onChange={(e) => setForm({ ...form, config: e.target.value })}
+                      className="mt-1 w-full border rounded px-2 py-1.5 font-mono text-xs"
+                      rows={6}
+                    />
+                  </label>
+                  <label className="block text-sm">
+                    <span className="text-xs text-gray-600">描述（可选）</span>
+                    <input
+                      aria-label="描述"
+                      value={form.description}
+                      onChange={(e) => setForm({ ...form, description: e.target.value })}
+                      className="mt-1 w-full border rounded px-2 py-1.5"
+                    />
+                  </label>
+                  <div className="flex justify-between gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={closeForm}
+                      className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
+                    >
+                      关闭
+                    </button>
+                    <button
+                      type="button"
+                      onClick={save}
+                      className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                    >
+                      保存
+                    </button>
+                  </div>
+                </div>
+              )}
 
-            {activeTab !== "basic" && !savedCode && (
-              <div className="text-sm text-gray-400 py-8 text-center">
-                请先在「基础信息」页签保存后再设置关联。
-              </div>
-            )}
+              {activeTab === "reportNames" && savedCode && (
+                <div id="tab-panel-reportNames" role="tabpanel" className="space-y-3">
+                  <AssociationManager
+                    ariaLabel={`${savedCode} 关联报告名称`}
+                    endpoint="/inspection-report-name-interfaces"
+                    parentParam="reportNameInterfaceCode"
+                    parentCode={savedCode}
+                    targetLabel="报告名称"
+                    targetEndpoint="/report-names"
+                    targetParam="reportNameCode"
+                    targetValueKey="code"
+                    targetTextKey="name"
+                    fnId="M06.F09.I06"
+                  />
+                </div>
+              )}
+
+              {activeTab !== "basic" && !savedCode && (
+                <div className="text-sm text-gray-400 py-8 text-center">
+                  请先在「基础信息」页签保存后再设置关联。
+                </div>
+              )}
+            </div>
           </div>
         </div>
       )}
