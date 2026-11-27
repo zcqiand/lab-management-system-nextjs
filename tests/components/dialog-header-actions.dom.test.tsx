@@ -29,6 +29,25 @@ describe("DialogHeaderActions", () => {
     cleanup();
   });
 
+  it("三图标同 16px（2026-11-27 用户裁定：14px 试过偏小，X 回 16 与刷新/最大化一致）", () => {
+    render(
+      <DialogHeaderActions
+        onClose={() => {}}
+        maximized={false}
+        onToggleMaximize={() => {}}
+        onRefresh={() => {}}
+      />,
+    );
+    for (const name of ["刷新数据", "最大化", "关闭"]) {
+      const svg = screen
+        .getByRole("button", { name })
+        .querySelector("svg") as SVGSVGElement;
+      expect(svg.getAttribute("width")).toBe("16");
+      expect(svg.getAttribute("height")).toBe("16");
+    }
+    cleanup();
+  });
+
   it("不带 onRefresh 时无刷新钮；maximized 翻转可访问名（最大化↔恢复）", () => {
     function Host() {
       const [max, setMax] = useState(false);
