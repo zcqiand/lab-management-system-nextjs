@@ -1,14 +1,15 @@
-// M05.F01 fnTest — SummaryPage 仪表盘 + 汇总表
+// M05.F01 fnTest — SummaryPage 仪表盘（/summary 与 /dashboard 共用页）
 //
 // 验证 SummaryPage：
 //   I02 仪表盘容器锚点
 //   I03 核心指标卡（3 个 metric card + 各 detail）
 //   I04 任务状态漏斗（6 段）
-//   I05 见证取样跟踪（见证率 + 到位明细，server.use 注入固定载荷）
-//   I01 汇总表（原行为：默认 ALL + 切换 categoryCode）
-import { describe, expect } from "vitest";
+//   I05 见证取样跟踪 / I01 试验报告汇总表 UI 退役（2026-11-28 用户指令：仪表盘
+//     只留 I03+I04）——退役断言为 plain it() 工程设施测试（fn.ts 纪律：absence
+//     不得挂 fn ID）；功能树废弃走 tree-change 人批。
+import { describe, expect, it } from "vitest";
 import { http, HttpResponse } from "msw";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { render, screen, waitFor } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SummaryPage } from "@/features/summary/SummaryPage";
 import { fnTest } from "../../fn";
@@ -54,7 +55,7 @@ function mount() {
 describe("M05.F01 试验报告汇总表 + 仪表盘", () => {
   fnTest(
     ["M05.F01.I02"],
-    "data-fn=M05.F01.I02 锚点存在（仪表盘容器，包裹 I03/I04/I01 三区块）",
+    "data-fn=M05.F01.I02 锚点存在（仪表盘容器，包裹 I03/I04 两区块）",
     async () => {
       const { container } = mount();
       // B6 加载态：整页 PageLoading 门控后，锚点随数据一起出现 → waitFor 断言
@@ -141,123 +142,28 @@ describe("M05.F01 试验报告汇总表 + 仪表盘", () => {
     expect(funnelEl.textContent).toContain("已签发");
   });
 
-  fnTest(
-    ["M05.F01.I05"],
-    "data-fn=M05.F01.I05 锚点 + 见证取样跟踪（见证率 + 到位明细表）",
-    async () => {
-      // stats handler 注入固定 witnessStats 载荷（语义真源在 BFF route，dom 层只认渲染）
-      server.use(
-        http.get("*/api/summary/stats", () =>
-          HttpResponse.json(
-            fullStats({
-              witnessStats: {
-                requireWitness: 2,
-                witnessed: 1,
-                witnessRate: 0.5,
-                details: [
-                  {
-                    commissionCode: "WT-001",
-                    projectName: "项目甲",
-                    witnessUnit: "监理甲",
-                    witness: "王见证",
-                    witnessed: true,
-                  },
-                  {
-                    commissionCode: "WT-002",
-                    projectName: "项目乙",
-                    witnessUnit: "监理乙",
-                    witness: "赵见证",
-                    witnessed: false,
-                  },
-                ],
-              },
-            }),
-          ),
-        ),
-      );
-      mount();
-      const section = await waitFor(() => {
-        const el = document.querySelector('[data-fn="M05.F01.I05"]');
-        expect(el).not.toBeNull();
-        return el as HTMLElement;
-      });
-      expect(section.textContent).toContain("见证取样");
-      // 等 stats 拉回后明细区出现
-      await waitFor(() => {
-        expect(screen.getByTestId("witness-tracking-body")).toBeInTheDocument();
-      });
-      // 见证率 50.0%（witnessRate=0.5）
-      expect(screen.getByTestId("witness-rate").textContent).toContain("50.0%");
-      // 到位明细：需见证 2 行
-      const rows = section.querySelectorAll('[data-testid="witness-details"] tbody tr');
-      expect(rows.length).toBe(2);
-    },
-  );
-
-  fnTest(["M05.F01.I01"], "data-fn=M05.F01.I01 锚点 + 默认 ALL 拉表格有行", async () => {
+  it("见证取样跟踪（I05）UI 退役：标题与区块不得渲染（2026-11-28 用户指令）", async () => {
+    // 退役断言不挂 fn ID（fn.ts 纪律：absence 不得挂锚）；树废弃走 tree-change 人批
     const { container } = mount();
-    // B6 加载态：整页 PageLoading 门控后，锚点随数据一起出现 → waitFor 断言
+    // 等页面内容出现（I02 锚随门控一起出现），再断言两块退役
     await waitFor(() => {
-      const root = container.querySelector('[data-fn="M05.F01.I01"]');
+      const root = container.querySelector('[data-fn="M05.F01.I02"]');
       expect(root).not.toBeNull();
     });
-    // 等 /api/summary 拉回
-    await waitFor(() => {
-      expect(screen.getByTestId("summary-table")).toBeInTheDocument();
-    });
-    const table = screen.getByTestId("summary-table");
-    // 表格应至少有一行（种子数据有 sampleReceipts）
-    const rows = table.querySelectorAll("tbody tr");
-    expect(rows.length).toBeGreaterThan(0);
+    expect(screen.queryByText("见证取样跟踪")).toBeNull();
+    expect(screen.queryByTestId("witness-tracking")).toBeNull();
   });
 
-  fnTest(
-    ["M05.F01.I01"],
-    "切换 categoryCode=RN-101 → 表格重新渲染（MSW 返回水泥行）",
-    async () => {
-      // B1 后 vendor canned 无种子面：下拉选项与汇总行都走 per-test 注入
-      // （不依赖退役镜像）。
-      server.use(
-        http.get("*/api/report-names", () =>
-          HttpResponse.json({
-            items: [
-              {
-                id: "RN-101",
-                code: "RN-101",
-                name: "水泥",
-                summaryName: "水泥试验报告汇总表",
-              },
-            ],
-            total: 1,
-            page: 1,
-            pageSize: 200,
-          }),
-        ),
-        http.get("*/api/summary", () =>
-          HttpResponse.json({
-            summaryName: "水泥试验报告汇总表",
-            columns: [{ key: "code", label: "编码" }],
-            rows: [{ code: "S-2026-001" }],
-          }),
-        ),
-      );
-      mount();
-      // 等下拉填充完毕
-      const select = await waitFor(
-        () => {
-          const s = screen.getByTestId("summary-category-select") as HTMLSelectElement;
-          const opts = Array.from(s.querySelectorAll("option")).map((o) => o.value);
-          expect(opts).toContain("RN-101");
-          return s;
-        },
-        { timeout: 3000 },
-      );
-      fireEvent.change(select, { target: { value: "RN-101" } });
-      // 等 summary 拉回 — backend 返回水泥行 + summaryName「水泥试验报告汇总表」
-      await waitFor(() => {
-        const headers = screen.getAllByText(/水泥试验报告汇总表/);
-        expect(headers.length).toBeGreaterThan(0);
-      });
-    },
-  );
+  it("试验报告汇总表（I01）UI 退役：标题/类别筛选/表格不得渲染（2026-11-28 用户指令）", async () => {
+    // 退役断言不挂 fn ID（fn.ts 纪律：absence 不得挂锚）；树废弃走 tree-change 人批
+    const { container } = mount();
+    await waitFor(() => {
+      const root = container.querySelector('[data-fn="M05.F01.I02"]');
+      expect(root).not.toBeNull();
+    });
+    expect(screen.queryByText("试验报告汇总表")).toBeNull();
+    expect(screen.queryByTestId("summary-table-section")).toBeNull();
+    expect(screen.queryByTestId("summary-category-select")).toBeNull();
+    expect(screen.queryByTestId("summary-table")).toBeNull();
+  });
 });

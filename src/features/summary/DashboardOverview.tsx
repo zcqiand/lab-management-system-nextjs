@@ -1,7 +1,7 @@
 // 仪表盘概览面板（2026-11-27 用户需求：landing 换仪表盘）——
 // 核心指标（M05.F01.I03）+ 任务状态（M05.F01.I04）两块的可复用面板。
-// 「见证取样跟踪」（I05）与「试验报告汇总表」（I01）不进本面板（用户截图圈除，
-// 仍留在 SummaryPage /summary 完整视图里）。
+// 「见证取样跟踪」（I05）与「试验报告汇总表」（I01）UI 已全量退役
+// （2026-11-28 用户指令：SummaryPage 一并摘除，仪表盘只留 I03+I04）。
 //
 // 数据源：GET /api/summary/stats（面板自拉 = DashboardOverviewPanel；
 // SummaryPage 复用展示段 = <DashboardOverview stats={stats} />）。
