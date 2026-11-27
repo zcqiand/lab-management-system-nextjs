@@ -268,4 +268,27 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
       await waitFor(() => expect(sampleFetches).toBeGreaterThanOrEqual(2));
     },
   );
+
+  fnTest(
+    ["M03.F03.I06"],
+    "标题栏可拖拽（点住移动，2026-11-27 用户需求：录入检测结果弹窗补拖动）",
+    async () => {
+      const { container } = render(
+        <EntryModal receipt={MOCK_RECEIPT} onClose={() => {}} />,
+      );
+      await waitFor(() => expect(screen.getAllByText("S-001").length).toBeGreaterThan(0));
+      const header = screen.getByRole("heading", {
+        name: /录入检测结果/,
+      }).parentElement as HTMLElement;
+      const panel = header.parentElement as HTMLElement;
+      // 初始无拖拽位移
+      expect(panel.style.transform).toBe("");
+      fireEvent.pointerDown(header, { clientX: 100, clientY: 100, button: 0 });
+      fireEvent.pointerMove(window, { clientX: 140, clientY: 130 });
+      fireEvent.pointerUp(window, { clientX: 140, clientY: 130 });
+      expect(panel.style.transform).toContain("translate(40px");
+      expect(panel.style.transform).toContain("30px");
+      expect(container).toBeTruthy();
+    },
+  );
 });

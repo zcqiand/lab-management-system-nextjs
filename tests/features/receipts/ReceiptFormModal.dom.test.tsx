@@ -59,6 +59,13 @@ describe("接样表单：复验方式", () => {
     expect(opts).toEqual(["none", "double", "original"]);
   });
 
+  it("对话框头三钮齐全（刷新/最大化/关闭，2026-11-27 统一对话框头全量覆盖）", async () => {
+    makeModal();
+    expect(await screen.findByRole("button", { name: "刷新数据" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "关闭" })).toBeTruthy();
+  });
+
   it("选 双倍复验 后提交，onSubmit values.retestMode = double", async () => {
     // B1 后 report-names 无默认种子面 → per-test 注入一条，供 fillRequired 选类别
     server.use(

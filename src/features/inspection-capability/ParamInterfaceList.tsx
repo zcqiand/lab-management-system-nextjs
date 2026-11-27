@@ -426,6 +426,7 @@ export function ParamInterfaceList() {
                 onClose={closeForm}
                 maximized={maximized}
                 onToggleMaximize={toggleMaximize}
+                onRefresh={() => load()}
               />
             </div>
 

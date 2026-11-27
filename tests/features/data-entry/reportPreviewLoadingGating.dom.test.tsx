@@ -116,6 +116,7 @@ describe("ReportPreviewModal A4 预览数据区门控（REQ-2026-040 T6）", () 
     const headerBar = screen.getByText("报告预览", {
       exact: true,
     }).parentElement as HTMLElement;
+    expect(within(headerBar).getByRole("button", { name: "刷新数据" })).toBeTruthy();
     expect(within(headerBar).getByRole("button", { name: "最大化" })).toBeTruthy();
     fireEvent.click(within(headerBar).getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledTimes(1);

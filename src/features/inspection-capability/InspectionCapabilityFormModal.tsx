@@ -6,6 +6,8 @@ import { useEffect, useState } from "react";
 import { apiClient, API_ROUTES } from "@/api/legacy-client";
 import { AssociationManager } from "./AssociationManager";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 
 type Resource = "specialties" | "objects" | "parameters" | "standards";
 
@@ -145,8 +147,11 @@ export function InspectionCapabilityFormModal({
   const [error, setError] = useState<string | null>(null);
   const [internalOpen, setInternalOpen] = useState(open);
   const [tab, setTab] = useState<TabKey>("basic");
-  // 标题栏拖拽（2026-11-18 用户需求）——本弹窗无独立 header 容器，handler 挂 h3
-  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
+  // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复 + 刷新（2026-11-27 统一对话框头
+  // 三钮全量覆盖；刷新=重跑 init effect 把表单重置回初始值）
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
+  const [formResetTick, setFormResetTick] = useState(0);
 
   useEffect(() => {
     if (open) {
@@ -169,7 +174,7 @@ export function InspectionCapabilityFormModal({
       setInternalOpen(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, resource, editing]);
+  }, [open, resource, editing, formResetTick]);
 
   if (!internalOpen) return null;
 
@@ -238,197 +243,213 @@ export function InspectionCapabilityFormModal({
       <form
         onSubmit={handleSubmit}
         style={panelStyle}
-        className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+        className={`bg-white shadow-xl w-full max-w-2xl p-5 flex flex-col ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : "rounded-lg max-h-[85vh]"
+        }`}
       >
-        <h3
-          onPointerDown={onHeaderPointerDown}
-          className="text-lg font-semibold cursor-move select-none"
-        >
-          {editing ? EDIT_TITLES[resource] : TITLES[resource]}
-        </h3>
-        {error && (
-          <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-            {error}
-          </div>
-        )}
-        {editing && (
-          <div className="flex gap-2 border-b" role="tablist">
-            {ASSOC_TABS[resource].map((t) => (
-              <button
-                key={t.key}
-                type="button"
-                aria-label={t.label}
-                onClick={() => setTab(t.key)}
-                className={`px-3 py-1.5 text-sm ${
-                  tab === t.key
-                    ? "border-b-2 border-blue-600 text-blue-600"
-                    : "text-gray-500"
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
-          </div>
-        )}
-        {(!editing || tab === "basic") && (
-          <div className="space-y-3">
-            {fields.map((f) => {
-              const ftype = f.type ?? "text";
-              if (ftype === "checkbox") {
-                return (
-                  <label key={f.name} className="text-sm flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      aria-label={f.label}
-                      checked={values[f.name] === "true"}
-                      onChange={(e) =>
-                        setValues({
-                          ...values,
-                          [f.name]: e.target.checked ? "true" : "false",
-                        })
-                      }
-                      disabled={!!editing && f.name === "code"}
-                    />
-                    <span className="text-xs font-medium text-gray-600">{f.label}</span>
-                  </label>
-                );
-              }
-              if (ftype === "select") {
+        <div className="flex items-center justify-between shrink-0">
+          <h3
+            onPointerDown={onHeaderPointerDown}
+            className="text-lg font-semibold cursor-move select-none"
+          >
+            {editing ? EDIT_TITLES[resource] : TITLES[resource]}
+          </h3>
+          <DialogHeaderActions
+            onClose={onClose}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+            onRefresh={() => setFormResetTick((t) => t + 1)}
+          />
+        </div>
+        <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
+          {error && (
+            <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
+              {error}
+            </div>
+          )}
+          {editing && (
+            <div className="flex gap-2 border-b" role="tablist">
+              {ASSOC_TABS[resource].map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-label={t.label}
+                  onClick={() => setTab(t.key)}
+                  className={`px-3 py-1.5 text-sm ${
+                    tab === t.key
+                      ? "border-b-2 border-blue-600 text-blue-600"
+                      : "text-gray-500"
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          )}
+          {(!editing || tab === "basic") && (
+            <div className="space-y-3">
+              {fields.map((f) => {
+                const ftype = f.type ?? "text";
+                if (ftype === "checkbox") {
+                  return (
+                    <label key={f.name} className="text-sm flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        aria-label={f.label}
+                        checked={values[f.name] === "true"}
+                        onChange={(e) =>
+                          setValues({
+                            ...values,
+                            [f.name]: e.target.checked ? "true" : "false",
+                          })
+                        }
+                        disabled={!!editing && f.name === "code"}
+                      />
+                      <span className="text-xs font-medium text-gray-600">{f.label}</span>
+                    </label>
+                  );
+                }
+                if (ftype === "select") {
+                  return (
+                    <label key={f.name} className="block text-sm">
+                      <span className="text-xs font-medium text-gray-600">{f.label}</span>
+                      <select
+                        aria-label={f.label}
+                        value={values[f.name] ?? ""}
+                        onChange={(e) =>
+                          setValues({ ...values, [f.name]: e.target.value })
+                        }
+                        className="mt-1 w-full border rounded px-2 py-1.5"
+                      >
+                        {(f.options ?? []).map((o) => (
+                          <option key={o} value={o}>
+                            {o}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  );
+                }
+                // text / aliases 共用 input
                 return (
                   <label key={f.name} className="block text-sm">
-                    <span className="text-xs font-medium text-gray-600">{f.label}</span>
-                    <select
+                    <span className="text-xs font-medium text-gray-600">
+                      {f.label}
+                      {f.required ? " *" : ""}
+                    </span>
+                    <input
                       aria-label={f.label}
+                      type={f.type === "number" ? "number" : "text"}
                       value={values[f.name] ?? ""}
                       onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
+                      placeholder={f.placeholder}
                       className="mt-1 w-full border rounded px-2 py-1.5"
-                    >
-                      {(f.options ?? []).map((o) => (
-                        <option key={o} value={o}>
-                          {o}
-                        </option>
-                      ))}
-                    </select>
+                      required={f.required}
+                      disabled={!!editing && f.name === "code"}
+                    />
                   </label>
                 );
-              }
-              // text / aliases 共用 input
-              return (
-                <label key={f.name} className="block text-sm">
-                  <span className="text-xs font-medium text-gray-600">
-                    {f.label}
-                    {f.required ? " *" : ""}
-                  </span>
-                  <input
-                    aria-label={f.label}
-                    type={f.type === "number" ? "number" : "text"}
-                    value={values[f.name] ?? ""}
-                    onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
-                    placeholder={f.placeholder}
-                    className="mt-1 w-full border rounded px-2 py-1.5"
-                    required={f.required}
-                    disabled={!!editing && f.name === "code"}
-                  />
-                </label>
-              );
-            })}
-          </div>
-        )}
-        {editing && tab === "assocObject" && resource === "specialties" && (
-          // @entry M06.F02.I05 关联检测专项（专项↔项目多对多）
-          <AssociationManager
-            ariaLabel="关联检测项目"
-            endpoint="/inspection-specialty-objects"
-            parentParam="inspectionSpecialtyCode"
-            parentCode={String((editing as Record<string, unknown>).code ?? "")}
-            targetLabel="检测项目"
-            targetEndpoint="/inspection-objects"
-            targetParam="inspectionObjectCode"
-            targetValueKey="code"
-            targetTextKey="name"
-            fnId="M06.F02.I05"
-          />
-        )}
-        {editing && tab === "assocStandard" && resource === "objects" && (
-          // @entry M06.F01.I05 关联检测依据(role=TESTING) / 关联判定依据(role=JUDGMENT)
-          <AssociationManager
-            ariaLabel="关联检测标准"
-            endpoint="/inspection-object-standards"
-            parentParam="inspectionObjectCode"
-            parentCode={String((editing as Record<string, unknown>).code ?? "")}
-            targetLabel="检测标准"
-            targetEndpoint="/inspection-standards"
-            targetParam="inspectionStandardCode"
-            targetValueKey="code"
-            targetTextKey="name"
-            targetExtraTextKey="code" // 显示 name · code（「通用硅酸盐水泥 · GB 175-2023」）
-            extraFields={[
-              {
-                name: "role",
-                label: "标准性质",
-                type: "select",
-                options: ["TESTING", "JUDGMENT"],
-                valueLabels: { TESTING: "检测依据", JUDGMENT: "判定依据" },
-                groupBy: true, // 按 role 分组显示（"检测依据" / "判定依据" 各自一段）
-              },
-            ]}
-            fnId="M06.F01.I05"
-          />
-        )}
-        {editing && tab === "assocParameter" && resource === "objects" && (
-          // @entry M06.F02.I07 关联检测参数（项目↔参数多对多，含资质级别）
-          // prefilter 设计：项目上下文天然按 inspectionObjectCode 过滤参数列表，与"先选检测项目→过滤参数"等效；
-          // 故未启用组件层 prefilter。详见 REQ-2026-011 §「没把握的地方」#5。
-          <AssociationManager
-            ariaLabel="关联检测参数"
-            endpoint="/inspection-object-parameters"
-            parentParam="inspectionObjectCode"
-            parentCode={String((editing as Record<string, unknown>).code ?? "")}
-            targetLabel="检测参数"
-            targetEndpoint="/inspection-parameters"
-            targetParam="inspectionParameterCode"
-            targetValueKey="code"
-            targetTextKey="name"
-            targetExtraTextKey="unit" // 显示 name · unit（「凝结时间 · min」）
-            extraFields={[
-              {
-                name: "qualificationLevel",
-                label: "资质级别",
-                type: "select",
-                options: ["QUALIFIED", "RESTRICTED"],
-                valueLabels: { QUALIFIED: "必备", RESTRICTED: "可选" },
-                rowPrefix: { QUALIFIED: "*", RESTRICTED: "" },
-              },
-            ]}
-            fnId="M06.F02.I07"
-          />
-        )}
-        {editing && tab === "assocParameter" && resource === "standards" && (
-          // @entry M06.F04.I04 检测标准-检测参数关联（prefilter：先选检测项目→过滤参数，UX 见 REQ-2026-011）
-          <AssociationManager
-            ariaLabel="关联检测参数"
-            endpoint="/inspection-standard-parameters"
-            parentParam="inspectionStandardCode"
-            parentCode={String((editing as Record<string, unknown>).code ?? "")}
-            targetLabel="检测参数"
-            targetEndpoint="/inspection-parameters"
-            targetParam="inspectionParameterCode"
-            targetValueKey="code"
-            targetTextKey="name"
-            targetExtraTextKey="unit" // 显示 name · unit
-            prefilter={{
-              label: "检测项目",
-              endpoint: "/inspection-objects",
-              valueKey: "code",
-              textKey: "name",
-              filterEndpoint: "/inspection-object-parameters",
-              filterParamKey: "inspectionObjectCode",
-              filterResultKey: "inspectionParameterCode",
-            }}
-            fnId="M06.F04.I04"
-          />
-        )}
-        <div className="flex justify-end gap-2 pt-2">
+              })}
+            </div>
+          )}
+          {editing && tab === "assocObject" && resource === "specialties" && (
+            // @entry M06.F02.I05 关联检测专项（专项↔项目多对多）
+            <AssociationManager
+              ariaLabel="关联检测项目"
+              endpoint="/inspection-specialty-objects"
+              parentParam="inspectionSpecialtyCode"
+              parentCode={String((editing as Record<string, unknown>).code ?? "")}
+              targetLabel="检测项目"
+              targetEndpoint="/inspection-objects"
+              targetParam="inspectionObjectCode"
+              targetValueKey="code"
+              targetTextKey="name"
+              fnId="M06.F02.I05"
+            />
+          )}
+          {editing && tab === "assocStandard" && resource === "objects" && (
+            // @entry M06.F01.I05 关联检测依据(role=TESTING) / 关联判定依据(role=JUDGMENT)
+            <AssociationManager
+              ariaLabel="关联检测标准"
+              endpoint="/inspection-object-standards"
+              parentParam="inspectionObjectCode"
+              parentCode={String((editing as Record<string, unknown>).code ?? "")}
+              targetLabel="检测标准"
+              targetEndpoint="/inspection-standards"
+              targetParam="inspectionStandardCode"
+              targetValueKey="code"
+              targetTextKey="name"
+              targetExtraTextKey="code" // 显示 name · code（「通用硅酸盐水泥 · GB 175-2023」）
+              extraFields={[
+                {
+                  name: "role",
+                  label: "标准性质",
+                  type: "select",
+                  options: ["TESTING", "JUDGMENT"],
+                  valueLabels: { TESTING: "检测依据", JUDGMENT: "判定依据" },
+                  groupBy: true, // 按 role 分组显示（"检测依据" / "判定依据" 各自一段）
+                },
+              ]}
+              fnId="M06.F01.I05"
+            />
+          )}
+          {editing && tab === "assocParameter" && resource === "objects" && (
+            // @entry M06.F02.I07 关联检测参数（项目↔参数多对多，含资质级别）
+            // prefilter 设计：项目上下文天然按 inspectionObjectCode 过滤参数列表，与"先选检测项目→过滤参数"等效；
+            // 故未启用组件层 prefilter。详见 REQ-2026-011 §「没把握的地方」#5。
+            <AssociationManager
+              ariaLabel="关联检测参数"
+              endpoint="/inspection-object-parameters"
+              parentParam="inspectionObjectCode"
+              parentCode={String((editing as Record<string, unknown>).code ?? "")}
+              targetLabel="检测参数"
+              targetEndpoint="/inspection-parameters"
+              targetParam="inspectionParameterCode"
+              targetValueKey="code"
+              targetTextKey="name"
+              targetExtraTextKey="unit" // 显示 name · unit（「凝结时间 · min」）
+              extraFields={[
+                {
+                  name: "qualificationLevel",
+                  label: "资质级别",
+                  type: "select",
+                  options: ["QUALIFIED", "RESTRICTED"],
+                  valueLabels: { QUALIFIED: "必备", RESTRICTED: "可选" },
+                  rowPrefix: { QUALIFIED: "*", RESTRICTED: "" },
+                },
+              ]}
+              fnId="M06.F02.I07"
+            />
+          )}
+          {editing && tab === "assocParameter" && resource === "standards" && (
+            // @entry M06.F04.I04 检测标准-检测参数关联（prefilter：先选检测项目→过滤参数，UX 见 REQ-2026-011）
+            <AssociationManager
+              ariaLabel="关联检测参数"
+              endpoint="/inspection-standard-parameters"
+              parentParam="inspectionStandardCode"
+              parentCode={String((editing as Record<string, unknown>).code ?? "")}
+              targetLabel="检测参数"
+              targetEndpoint="/inspection-parameters"
+              targetParam="inspectionParameterCode"
+              targetValueKey="code"
+              targetTextKey="name"
+              targetExtraTextKey="unit" // 显示 name · unit
+              prefilter={{
+                label: "检测项目",
+                endpoint: "/inspection-objects",
+                valueKey: "code",
+                textKey: "name",
+                filterEndpoint: "/inspection-object-parameters",
+                filterParamKey: "inspectionObjectCode",
+                filterResultKey: "inspectionParameterCode",
+              }}
+              fnId="M06.F04.I04"
+            />
+          )}
+        </div>
+        <div className="flex justify-end gap-2 pt-2 shrink-0">
           <button
             type="button"
             onClick={onClose}

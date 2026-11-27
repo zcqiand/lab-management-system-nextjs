@@ -56,6 +56,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const [extDraftSample, setExtDraftSample] = useState<Sample | null>(null);
   // 扩展字段定义来自报告名称界面 schema（ext_fields 已退役，2026-11-10）
   const [extDraftFields, setExtDraftFields] = useState<ExtFieldDefLike[]>([]);
+  // 刷新钮（2026-11-27 统一对话框头）：bump 重跑预览渲染 effect
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     if (!open) return;
@@ -125,7 +127,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
     return () => {
       cancelled = true;
     };
-  }, [open, receipt]);
+  }, [open, receipt, reloadTick]);
 
   async function renderPreview({
     templateUrl,
@@ -268,6 +270,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
+            onRefresh={() => setReloadTick((t) => t + 1)}
           />
         </header>
 

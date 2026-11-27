@@ -131,9 +131,13 @@ export function ReceiptFormModal({
   // REQ-2026-040 T7 R5：三源任一失败置合并错误态——role=alert 错误条提示来源缺失，
   // 表单仍可用（错误不阻塞表单，也不停在加载态）
   const [sourcesError, setSourcesError] = useState<string | null>(null);
+  // 刷新钮（2026-11-27 统一对话框头三钮全量覆盖）：bump 重拉三源字典。
+  // 字段值全在 React state，重拉只回填下拉选项不冲掉编辑中输入。
+  const [sourcesTick, setSourcesTick] = useState(0);
   useEffect(() => {
     let alive = true;
     setSourcesLoading(true);
+    setSourcesError(null);
     let failed = false;
     const markFail = () => {
       failed = true;
@@ -165,7 +169,7 @@ export function ReceiptFormModal({
     return () => {
       alive = false;
     };
-  }, []);
+  }, [sourcesTick]);
 
   // 按报告名称加载关联标准（role=JUDGMENT / TESTING）
   useEffect(() => {
@@ -345,12 +349,14 @@ export function ReceiptFormModal({
           <h2 className="text-base font-semibold">
             {mode === "create" ? "新建接样单" : "编辑接样单"}
           </h2>
-          {/* 纯表单弹窗（三源字典加载后不可安全重拉——会冲掉编辑中输入），
-              只上最大化/恢复 + 关闭，不配刷新（2026-11-27 统一对话框头） */}
+          {/* 刷新钮：重拉报告名称/标准/参数三源字典（只回填下拉选项，
+              表单输入值全在 state 不受影响；加载期间禁用防连点） */}
           <DialogHeaderActions
             onClose={onCancel}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
+            onRefresh={() => setSourcesTick((t) => t + 1)}
+            refreshDisabled={sourcesLoading}
           />
         </header>
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">

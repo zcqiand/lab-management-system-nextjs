@@ -118,8 +118,15 @@ describe("报告名称预览弹窗（RN 预览）", () => {
         { timeout: 5000 },
       );
       const panelOf = () => screen.getByRole("dialog").firstElementChild as HTMLElement;
-      // 初始：非最大化（保持 max-w 框），标题栏含「最大化」钮
+      const headerBarOf = () =>
+        screen.getByRole("heading", {
+          name: "预览 — 水泥（RN-101）",
+        }).parentElement as HTMLElement;
+      // 初始：非最大化（保持 max-w 框），标题栏三钮齐全（刷新/最大化/关闭）
       expect(panelOf().className).not.toContain("max-w-none");
+      expect(
+        within(headerBarOf()).getByRole("button", { name: "刷新数据" }),
+      ).toBeTruthy();
       expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
       // 先拖走再最大化：位移被清（满屏面板带 translate 无意义）
       const header = screen.getByRole("heading", {

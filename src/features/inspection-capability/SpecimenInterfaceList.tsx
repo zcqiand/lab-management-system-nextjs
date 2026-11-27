@@ -356,6 +356,7 @@ export function SpecimenInterfaceList() {
                 onClose={closeForm}
                 maximized={maximized}
                 onToggleMaximize={toggleMaximize}
+                onRefresh={() => load()}
               />
             </div>
 

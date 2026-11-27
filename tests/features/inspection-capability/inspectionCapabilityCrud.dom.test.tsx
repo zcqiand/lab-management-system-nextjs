@@ -100,6 +100,11 @@ describe("InspectionCapabilityPage M06 CRUD 入口", () => {
     await user.click(button);
     const dialog = await screen.findByRole("heading", { name: "新建检测项目", level: 3 });
     expect(dialog).toBeTruthy();
+    // 对话框头三钮（2026-11-27 统一对话框头全量覆盖；表单底部另有文字按钮，作用域限标题栏）
+    const headerBar = dialog.parentElement as HTMLElement;
+    expect(within(headerBar).getByRole("button", { name: "刷新数据" })).toBeTruthy();
+    expect(within(headerBar).getByRole("button", { name: "最大化" })).toBeTruthy();
+    expect(within(headerBar).getByRole("button", { name: "关闭" })).toBeTruthy();
   });
 
   fnTest(["M06.F03.I02"], "检测参数页打开“新建参数”弹窗", async () => {

@@ -217,6 +217,9 @@ describe("M06.F07 报告名称维护面", () => {
       await user.click(screen.getByRole("button", { name: "新建报告名称" }));
       // 弹窗 h3 标题（与头部按钮同文案，取 heading role 区分）
       expect(await screen.findByRole("heading", { name: "新建报告名称" })).toBeTruthy();
+      // 对话框头三钮（2026-11-27 统一对话框头全量覆盖）
+      expect(screen.getByRole("button", { name: "刷新数据" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
       expect(screen.getByLabelText("编码")).toBeTruthy();
       expect(screen.getByLabelText("简称")).toBeTruthy();
       expect(screen.getByLabelText("全称")).toBeTruthy();
@@ -303,6 +306,9 @@ describe("M06.F08 参数界面维护面", () => {
       await user.click(screen.getByRole("button", { name: "新建参数界面" }));
       // 弹窗 h3 标题（与头部按钮同文案，取 heading role 区分）
       expect(await screen.findByRole("heading", { name: "新建参数界面" })).toBeTruthy();
+      // 对话框头三钮（2026-11-27 统一对话框头全量覆盖）
+      expect(screen.getByRole("button", { name: "刷新数据" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
       expect(screen.getByLabelText("编码")).toBeTruthy();
       expect(screen.getByLabelText("界面名称")).toBeTruthy();
     },

@@ -194,8 +194,8 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
     });
     expect(screen.queryByText("LD-S-001")).toBeNull(); // 旧样品行不可见（现状红：旧行随 loading 并存）
     // 标题与关闭按钮保持可交互（加载中弹窗仍可关闭）；
-    // 2026-11-27 统一对话框头：× 字符钮退役换共享按钮组（关闭=lucide X，
-    // 左侧新增最大化/恢复钮，加载中同样可点）
+    // 2026-11-27 统一对话框头：三钮齐全（刷新/最大化/关闭），加载中同样可点
+    expect(screen.getByRole("button", { name: "刷新数据" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "关闭" }));
     expect(onClose).toHaveBeenCalledTimes(1);

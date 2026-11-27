@@ -51,6 +51,8 @@ export function ReportNamePreviewModal({
   const [error, setError] = useState<string | null>(null);
   const [specimenRows, setSpecimenRows] = useState<InterfaceRow[]>([]);
   const [paramEntries, setParamEntries] = useState<ParamEntry[]>([]);
+  // 刷新钮（2026-11-27 统一对话框头）：bump 重跑六端点预览装载 effect
+  const [reloadTick, setReloadTick] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
@@ -126,7 +128,7 @@ export function ReportNamePreviewModal({
     return () => {
       cancelled = true;
     };
-  }, [code]);
+  }, [code, reloadTick]);
 
   const missing = paramEntries.filter((e) => !e.iface).length;
   // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复（2026-11-27 用户需求）
@@ -161,6 +163,7 @@ export function ReportNamePreviewModal({
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
+            onRefresh={() => setReloadTick((t) => t + 1)}
           />
         </div>
         {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}

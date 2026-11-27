@@ -2,6 +2,8 @@ import { useEffect, useMemo, useState, type FormEvent, type ReactElement } from 
 import type { Sample } from "@/api/endpoints/model";
 import { type ExtFieldDefLike } from "./models/reportNameInterface";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 
 export type { ExtFieldDefLike };
 
@@ -40,8 +42,11 @@ export function SampleExtFieldsModal({
 }: SampleExtFieldsModalProps) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
-  // 标题栏拖拽（2026-11-18 用户需求）
-  const { panelStyle, onHeaderPointerDown } = useDialogDrag();
+  // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复 + 刷新（2026-11-27 统一对话框头
+  // 三钮全量覆盖；刷新=重跑 draft init effect 把补录表单重置回 initialExt）
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
+  const [draftResetTick, setDraftResetTick] = useState(0);
 
   // 打开时用 initialExt 同步；extFields 列表变化时也重置，避免陈旧 key 残留。
   useEffect(() => {
@@ -50,7 +55,7 @@ export function SampleExtFieldsModal({
     for (const f of extFields) next[f.key] = initialExt?.[f.key] ?? "";
     setDraft(next);
     setErrors({});
-  }, [open, extFields, initialExt]);
+  }, [open, extFields, initialExt, draftResetTick]);
 
   const title = useMemo(() => {
     if (extFields.length === 0) return "类别参数补录";
@@ -115,16 +120,28 @@ export function SampleExtFieldsModal({
       <form
         onSubmit={handleSubmit}
         style={panelStyle}
-        className="bg-white rounded-lg shadow-xl w-md max-w-[92vw] max-h-[85vh] flex flex-col"
+        className={`bg-white shadow-xl w-md max-w-[92vw] flex flex-col ${
+          maximized
+            ? "h-full max-h-full max-w-none rounded-none"
+            : "rounded-lg max-h-[85vh]"
+        }`}
       >
         <div
           onPointerDown={onHeaderPointerDown}
-          className="px-6 py-4 border-b border-gray-200 cursor-move select-none"
+          className="px-6 py-4 border-b border-gray-200 cursor-move select-none flex items-start justify-between gap-2 shrink-0"
         >
-          <h3 className="text-lg font-semibold">{title}</h3>
-          <p className="text-xs text-gray-500 mt-1">
-            补录结果会持久化到当前样品的扩展属性，下次预览自动带入。
-          </p>
+          <div>
+            <h3 className="text-lg font-semibold">{title}</h3>
+            <p className="text-xs text-gray-500 mt-1">
+              补录结果会持久化到当前样品的扩展属性，下次预览自动带入。
+            </p>
+          </div>
+          <DialogHeaderActions
+            onClose={onCancel}
+            maximized={maximized}
+            onToggleMaximize={toggleMaximize}
+            onRefresh={() => setDraftResetTick((t) => t + 1)}
+          />
         </div>
 
         <div className="px-6 py-4 space-y-3 overflow-y-auto flex-1">

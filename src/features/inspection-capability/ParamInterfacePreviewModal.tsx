@@ -1,5 +1,6 @@
 "use client";
 // REF 同名组件移植（ADR-0056：registry/componentPath 退役，预览改为渲染 DynamicFormRenderer 只读视图）。
+import { useState } from "react";
 import { DynamicFormRenderer } from "@/features/data-entry/DynamicFormRenderer";
 import { buildPreviewProps, type PreviewInterfaceRow } from "./previewSampleMock";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
@@ -29,6 +30,8 @@ export function ParamInterfacePreviewModal({
   // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复（2026-11-27 用户需求）
   const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
   const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
+  // 刷新钮（2026-11-27 统一对话框头）：key bump 重挂渲染器——静态 mock 预览回到初始形状
+  const [renderTick, setRenderTick] = useState(0);
   return (
     <div
       role="dialog"
@@ -59,6 +62,7 @@ export function ParamInterfacePreviewModal({
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
+            onRefresh={() => setRenderTick((t) => t + 1)}
           />
         </div>
         {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
@@ -66,7 +70,7 @@ export function ParamInterfacePreviewModal({
           <p className="text-xs text-gray-500">
             只读预览（mock 单样品 + 示例技术要求）；实际录入以数据录入页为准。
           </p>
-          <div className="pointer-events-none">
+          <div className="pointer-events-none" key={renderTick}>
             <DynamicFormRenderer {...props} />
           </div>
         </div>

@@ -44,6 +44,7 @@ import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calcul
 import { buildFormulaCrossValues, type CardConfig } from "./models/formula-sources";
 import type { FormulaInput } from "./models/types";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
@@ -110,8 +111,11 @@ export function EntryModal({
   // 首屏加载门（2026-11-10 用户反馈）：打开弹窗先显示加载动画，
   // 全部数据（样品/记录/参数/依据/界面）拉完才渲染内容。
   const [loading, setLoading] = useState(true);
-  // 最大化/恢复（2026-11-27 用户需求：所有对话框标题栏加最大化钮）
-  const { maximized, toggleMaximize } = useDialogMaximize();
+  // 最大化/恢复（2026-11-27 用户需求：所有对话框标题栏加最大化钮）；
+  // 拖拽（2026-11-27 用户需求：录入检测结果弹窗补拖动）——dragStyle 进
+  // useDialogMaximize，最大化时位移被丢弃
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
 
   const load = useCallback(async () => {
     setError(null);
@@ -473,13 +477,17 @@ export function EntryModal({
     <>
       <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-40 p-4">
         <div
+          style={panelStyle}
           className={`bg-white shadow-xl w-full flex flex-col ${
             maximized
               ? "h-full max-h-full max-w-none rounded-none"
               : "rounded-lg max-w-7xl max-h-[94vh]"
           }`}
         >
-          <header className="flex items-center justify-between px-5 py-3 border-b">
+          <header
+            onPointerDown={onHeaderPointerDown}
+            className="flex items-center justify-between px-5 py-3 border-b cursor-move"
+          >
             <h2 className="text-base font-semibold">
               录入检测结果 — {receipt.commissionCode}
             </h2>

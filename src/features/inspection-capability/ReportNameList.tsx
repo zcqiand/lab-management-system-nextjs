@@ -424,6 +424,7 @@ export function ReportNameList() {
                 onClose={closeForm}
                 maximized={maximized}
                 onToggleMaximize={toggleMaximize}
+                onRefresh={() => load()}
               />
             </div>
 

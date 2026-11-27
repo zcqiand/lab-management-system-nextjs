@@ -136,6 +136,9 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
   const [saving, setSaving] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Sample | null>(null);
   const [deleting, setDeleting] = useState(false);
+  // 刷新钮（2026-11-27 统一对话框头三钮全量覆盖）：主弹窗 bump 重拉样品+类别+四码表；
+  // 内层表单刷新=按当前 openCreate/openEdit 重新初始化（重置表单值）
+  const [mainReloadTick, setMainReloadTick] = useState(0);
 
   const fetchSamples = useCallback(async () => {
     setLoading(true);
@@ -207,7 +210,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
     return () => {
       alive = false;
     };
-  }, [fetchSamples, receipt.categoryCode]);
+  }, [fetchSamples, receipt.categoryCode, mainReloadTick]);
 
   const openCreate = () => {
     setEditing(null);
@@ -333,6 +336,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 onClose={onClose}
                 maximized={maximized}
                 onToggleMaximize={toggleMaximize}
+                onRefresh={() => setMainReloadTick((t) => t + 1)}
               />
             )}
           </div>
@@ -434,6 +438,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   onClose={() => setFormOpen(false)}
                   maximized={formMaximized}
                   onToggleMaximize={toggleFormMaximize}
+                  onRefresh={() => (editing ? openEdit(editing) : openCreate())}
                 />
               </div>
               <div className="p-5 space-y-3 text-sm">
