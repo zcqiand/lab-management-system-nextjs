@@ -4,6 +4,18 @@
 
 ## [Unreleased]
 
+- refactor(standard-gen): **批M 产线整体迁出（落 rules 5081b9a/8f0c269/35982fa/
+  12c3ce1；纯搬家零行为变化）**——src/lib/standard-gen/ 19 件 + src/data/ 资产 4 件 +
+  scripts/ CLI 11 件 + tests/seeds/ 产线面 38 件 + tests/lib/standard-gen/ 13 件迁出；
+  package.json 移 11 alias 留 seed:db/seed:check/gen:shared/borrow:pg/pull:schema 等。
+  混部留守/适配三层裁定：seed-paths/shared-seeds 双仓并存复制件；cement-176/
+  formula-calc-wiring 留守+新增 tests/helpers/formula-engine-check.ts（nextjs 自带
+  parser 复刻 rules walkCheck 语义，头注释钉「改语义须双边同步」）；param-dimension-deps
+  与 ip-0554-merge 留守；rebar 快照 `_work/` 读面随产线迁 rules 并**转正
+  tests/fixtures/**（2026-11-27 人裁「过程件通用须转正」首例）。验证：tsc 零错误 +
+  vitest 133 files/863 passed|1 skipped 全绿 + 门 exit 0。同步清单：rules（CHANGELOG
+  同批）/ suite（SKILL.md + HISTORY 批M 段 + gitlink）。
+
 - feat(standard-gen): **批R25 JG/T 494-2016 净化海砂 tech-req 导面（挂账 89 收口；shared 同批）**——tech-req +34（级配 18 区间行 + prose Ⅱ 4.75mm≤0 + 表2 含泥量 Ⅰ/Ⅱ+泥块Ⅰ + 表3 有机物 eq「合格」+云母 Ⅰ/Ⅱ（IP-0680 新码）+轻物质/硫化物/氯化物 Ⅰ/Ⅱ/贝壳 + 表4 质量损失 + 表5 三行 grade=""）；字典 +1（IP-0680）+ P3-细骨料 junction +1。五项人裁：域=骨料族 concrete / 表1 随批展开 / 表5 纳入 / 泥块只导 Ⅰ类（Ⅱ类 OCR 缺失禁按记忆补——单值行纪律首例，轻物质/硫化物/贝壳/质量损失同判）/ 云母立码。锚三证+表值归一全程；表1 列序 2区|筛孔|1区|3区 实证；表3 列序 Ⅰ|Ⅱ 严值在前互证。dry-run→--write 零拒收零旗标，机械自洽核对全绿免人看。守卫：r25-494-techreq.test.ts 6 用例先红后绿 + rebar-surface-import 钉数 643→677/字典 649→650/R25 滤出条件 + cement-176 649→650 + counts 重生成。seed:db --reset 双库（lab_dev+lab_test）+ seed:check clean + DB 探针全对；双门 exit 0。同步清单：shared（种子三文件+CHANGELOG 同批）/ suite（HISTORY+gitlink）。
 - feat(inspection-capability): **批R24 全表面参数界面缺口收口 81 参数（2026-11-26 用户三报「还有很多报告参数界面缺少，请补充」）+ 批R23 检测参数列参数界面徽标（「检测参数列增加参数界面数量」）**——R23：ReportNameList 检测参数列新增「参数界面 X/Y」徽标（缺卡 amber 告警/全配灰显），计数口径与 ReportNamePreviewModal 缺卡数一致（报告专属 link 优先、全局兜底），dom 守卫 `reportNameListInterfaceCount.dom.test.tsx`；R24：缺口调研（`_work/iface-gap-survey.cjs`，预览归并口径逐 (rn,param) 对判定）出 260 引用对中 111 对不可解析、涉 81 参数（79 个零 link + IP-0577/IP-0226 仅有他报告 scoped link），全挂全局 default link（零新卡；scoped 解析优先级高不串卡），links 76→157，260/260 全解析、amber 全消。守卫三件：全表面护栏 `tests/seeds/report-name-interface-coverage.test.ts`（PAIR_TOTAL=260 钉面 + 全解析零缺口 + 批R24 81 参数硬编码清单回归锚）+ 生成器 `_work/import-batch24-links.py`（幂等：clean 只清本批参数**全局**行——scoped link 是先前批次正解面禁清，首版误清 IP-0577@RN-103-1/IP-0226@RN-109-1 两条已回滚重来）+ DB 探针 `_work/probe-batch24.py`（157/260-260/81×default/scoped 完好全过）。连带面三处探针失效随批修：interfaceCount RN-110-1 期望 0/12→12/12 且 amber 用例改钉「全页零告警行」（种子面收口后 amber 分支不可达）、entryToReportChain IP-0577 断言翻强（RN-103-1 particle-gradation 保留 + RN-103-2/3/4 走 default 兜底；**IP-0577 石子专用筛孔级配卡=新卡设计人批面挂账另批，补卡后恢复强断言**）、dataEntryModelDispatch 通用卡探针 IP-0005→IP-0036（批R24 后仍零 link 且 unit=%，原 IP-0016 unit=MPa 不合 `(%)` 断言口径）。工序：红窗取证（gate L4 三真红）→种子落库幂等回放→tests/seeds 299 全绿→seed:db+seed:check clean→DB 探针→整门绿。
 - fix(inspection-capability): **批R22b 建设用砂余 4 参数界面 + JGJ 52 junction 补挂（2026-11-26 用户二报「建设用砂 4 个参数未配置参数界面」）**——根因=报告名称预览取数走 report_name_parameters（≠ junction，批R22 只修了 14684 junction 面）：RN-103-1 的 15 参数引用中 IP-0173 压碎值指标 / IP-0174 针片状颗粒含量 / IP-0442 亚甲蓝值 / IP-0561 石粉含量 无 link；IP-0176 碱活性为 JGJ 52-2006 junction 同类缺口（预览不显），随批补齐。修复同形状零新卡：5 参数→全局 default link，links 71→76。守卫扩面（sand-14684-interface-links.test.ts 增批R22b describe：报告参数引用全集 15 各 ≥1 挂接 + 四参数 default 形状钉 + JGJ 52 junction 17 全覆盖）+ 生成器 `_work/import-batch22b-links.py` + DB 探针 `_work/probe-batch22b.py`（76/15-15/17-17 全过）。工序指纹：批R22b 守卫初版三 its 因 `links` 作用域缺陷 ReferenceError 假红——junction/报告面双 describe 各自带 `links` 声明，红证据以 stash link 后真断言红重取（L4 exit 1 → phase --to green 23:20:57）。tests/seeds 296 全绿→seed:db --reset+seed:check clean→DB 探针→双门绿。
