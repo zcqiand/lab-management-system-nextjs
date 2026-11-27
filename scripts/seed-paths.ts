@@ -5,6 +5,9 @@
 //
 // 本模块必须保持无副作用：被 vitest 测试（tests/lib/standard-gen/write-targets）
 // 与 CLI 脚本共同 import；CLI 脚本顶层直落不可 import，故路径常量抽到这里。
+// 批M（2026-11-27）产线整体迁移：本件与 rules 仓 scripts/seed-paths.ts 孪生并存
+// （复制非搬）——两仓守卫面各锚同一 shared 快照，**改动任一侧须双边同步**，
+// 否则两仓测试静默漂移（rules 侧同款案底注释在册）。
 import { dirname, resolve } from "node:path";
 
 const scriptsDir = dirname(import.meta.url.replace(/^file:\/\/\//, ""));

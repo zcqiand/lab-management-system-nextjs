@@ -4,6 +4,8 @@
 //  - loadSharedSeedCamel(name)：深度 snake→camel 键转换（替换 vendor fixtures
 //    camel 数组供数用——fixtures 随 B1 Phase4 退役）
 // 无副作用：同步 readFileSync；路径锚 scripts/seed-paths 的 SHARED_ROOT。
+// 批M（2026-11-27）：本件与 rules 仓 tests/helpers/shared-seeds.ts 孪生并存
+// （复制非搬）——**改动任一侧须双边同步**（rules 侧同款案底注释在册）。
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { SHARED_ROOT } from "../../scripts/seed-paths";
