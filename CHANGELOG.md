@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- feat(calc-engine): **批R33 同步——ENGINE_FUNCTIONS 增 avg（函数库只增不改）**——
+  shared 种子批R33 桶A 新增 IP-0646（GB/T 18242-2025 涂层厚度三试件均值）formula
+  带 `avg(...)`，nextjs 引擎原「rules 另有 avg」注记失效：cement-176-formula-batch
+  用例⑤红目击（unknown function avg，解析期 validateCall 拒）后镜像 rules 同形状
+  补齐（`args.reduce((a,b)=>a+b,0)/args.length`，空参 NaN 由求值器 non-finite→null
+  兜）。另 tests/seeds/seed-counts.snapshot.json 随批字节拷贝同步（calc total
+  102→118）。验证：红目击 → 全组转绿 → 门 exit 0。种子真源=shared（calc +16）；
+  护栏 R33-b1-calc-backfill 在 rules 仓。同步清单见 shared/rules CHANGELOG 批R33 段。
+
 - chore(seeds): **批R32 同步——counts 快照随批更新（JGJ 107-2016 表3.0.7 Agt/高应力/
   大变形 11 行导面，批R26 翻案三面）**——tests/seeds/seed-counts.snapshot.json 与
   rules 仓同构对平后字节拷贝（tech_req total 771→782、JGJ 107-2016 6→17，余键零变；
