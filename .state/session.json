@@ -1,18 +1,17 @@
 {
-  "current_task": "批R22b 收官——建设用砂余 4 参数界面（报告参数面 IP-0173/0174/0442/0561）+ JGJ 52 junction IP-0176 补挂；5 参数→全局 default link，links 71→76",
+  "current_task": "批R25 JG/T 494-2016 净化海砂 tech-req 导面批收官（挂账 89 收口）+ 同日用户实报 value.toFixed 报告预览崩溃修复（rules）",
   "done": [
-    "批R22b 诊断：预览取数走 report_name_parameters（≠ junction）——批R22 只修了 14684 junction 面；IP-0176 碱活性为 JGJ 52-2006 junction 同类缺口随批补齐（预览不显）",
-    "实现：_work/import-batch22b-links.py 幂等落库 71→76；守卫扩面（sand 测试批R22b describe：报告参数 15 全集 + 四参数 default 形状钉 + JGJ 52 junction 17 全覆盖）",
-    "红窗重取：批R22b 守卫初版 links 作用域缺陷 ReferenceError 假红——stash link 撤实现→gate L4 真断言红（23:20:57）→phase --to green→stash pop；tests/seeds 296 全绿",
-    "验证链：seed:db --reset + seed:check clean → DB 探针（76 links / RN-103-1 15/15 / JGJ 52 17/17 / 5 行 default 形状）→ 双门 exit 0",
-    "CHANGELOG shared/nextjs + HISTORY 批R22b 段（取数源对数指纹/假红指纹/探针指纹三件在册）"
+    "批R25：tech-req +34（级配区间 18+prose Ⅱ+表2/3/4/5）+ 字典 IP-0680 + junction；五项人裁全程在案；锚三证+表值归一；dry-run→--write 零拒收；护栏 r25-494-techreq.test.ts 6 用例先红后绿；counts 643→677/649→650；seed:db 双库+seed:check+DB 探针全对；双门 exit 0",
+    "rules 伴生修复：toDto numeric 列 Number 归一（报告预览 toFixed 崩溃收口，全 5 端点）+ calc.test 自建数据链两缺陷收口（-sso 镜像 id + OBJ_A 泄漏行依赖）；CT 同 commit 线格式 pin；rules 门 exit 0",
+    "提交五笔：shared 9d22aae / nextjs 781c301 / suite a1e0e1c（HISTORY 批R25 段+gitlink）/ rules 54ddb37 / contract-test 188eb13（均本地未推）"
   ],
-  "next": "零挂账。R21 人裁单 8 点待人裁（suite HISTORY 批R21 段）。ParamInterfaceList/SpecimenInterfaceList 的 AggregateList 同构副本同吞徽标缺陷未动——另批候选。",
+  "next": "零挂账待办。挂账候选（禁顺手做）：①碱骨料总碱量/膨胀率缺码候选（494 表3）②聚合条款（表2 表注 Ⅰ类可放宽）③放射性引用型行④IP-0178/0179×细骨料 junction 候选⑤IP-0577 石子专用筛孔级配卡（14685，批R24 旧账）⑥AggregateList 同构副本吞徽标⑦R21 人裁单 8 点待人裁⑧rules 仓 push 待用户指令。契约质量候选：minValue/maxValue 声明 integer 与小数限值（0.003）矛盾。",
   "open_questions": [],
   "dont": [
-    "修数据面缺口须对「取数源」逐一对数（junction ∪ / report_name_parameters / 报告∩junction），不能只修被报的那个面",
-    "「测试红」先分清断言红还是错误红——ReferenceError 假红不算数；真红取法=stash 实现撤下跑 L4",
-    "探针 junction 面挂接判定=存在任意挂接（别复刻运行时作用域解析，IP-0170 报告作用域会被误判）",
-    "gate.py -p 一次只吃一个项目名，多项目分次跑；pre_bash_guard 拦 scripts/ 字面——走 PowerShell 绝对路径"
+    "IP-0177 junction 批AG 已在（P3-细骨料），缺席断言只适用 IP-0178/0179——断言面收窄前先查 junction 现状",
+    "云母行 OCR 怪形半角右括号「云母（按质量计)/%」——锚逐字面对照实文，禁照抄邻行全角形状",
+    "rules 全量 L4 负载假红指纹：health/cors/auth 三文件并行 20s 超时=隔离复跑定性（calc 已修复后本次整门绿）",
+    "lab_test 重灌禁带 SAAS_TENANT_ID：bash inline + 显式 DATABASE_URL 双键缺一不可（seed-db.mjs 经 nextjs 薄壳路径）",
+    "gate.py -p 一次一个项目名；pre_bash_guard 拦 scripts/ 字面——走 PowerShell 绝对路径"
   ]
 }

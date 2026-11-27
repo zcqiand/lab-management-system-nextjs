@@ -235,7 +235,7 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:1977 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:1331 (annot)",
         "output\\lab-management-system-contract-test\\tests\\technical-requirements-write.test.ts:6211 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:3190 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\technical-requirements.test.ts:4142 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:1037 (annot)",
         "output\\lab-management-system-contract-test\\tests\\test-records.test.ts:2104 (annot)"
       ],
@@ -732,8 +732,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/task-assignment/TaskAssignmentCancel.dom.test.tsx::任务安排页 3 锚点存在",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/seeds/report-name-judgment-basis.test.ts::每个报告名称 role=JUDGMENT 的挂链标准 ≤ 1"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/task-assignment/TaskAssignmentCancel.dom.test.tsx::任务安排页 3 锚点存在"
       ],
       "entry": [
         "src/features/task-assignment/TaskAssignmentPage.tsx"
@@ -2527,7 +2526,11 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::RN-101 行聚合显示其检测标准编码与检测参数名",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::「等 N 项」徽标独立于截断区（长清单不得吞徽标，批R22）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/操作"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/操作",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::全配置行不告警（RN-102-1 9/9 灰显，无 amber）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::批R24 全表面收口：全页零 amber 告警行（260/260 引用对全解析）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::批R24 收口后 RN-110-1 全配置 12/12（原 0/12 全缺卡面已收口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::检测参数列显示参数界面配置数 X/Y（RN-103-1 全配置 15/15）"
       ],
       "entry": [
         "src/features/inspection-capability/ReportNameList.tsx"
