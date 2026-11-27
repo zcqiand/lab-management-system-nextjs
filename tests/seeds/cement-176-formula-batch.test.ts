@@ -12,9 +12,17 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { loadSharedSeedRaw } from "../helpers/shared-seeds";
 import { formulaIdents } from "@/lib/calc-engine/parser";
-import { checkFormulaEngine } from "@/lib/standard-gen/calc-method-gate";
+import { checkFormulaEngine } from "../helpers/formula-engine-check";
 import { buildCalcEvaluateRequest } from "@/features/data-entry/models/calc-request";
-import type { SeedCounts } from "@/lib/standard-gen/seed-counts";
+// 批M 迁移适配：SeedCounts 真源已迁 rules（src/lib/standard-gen/seed-counts.ts），
+// 本测试只读 total 计数——形状内联（改形须双边同步）。
+type SeedCounts = {
+  parameters: { total: number };
+  object_parameters: { total: number };
+  standard_parameters: { total: number };
+  technical_requirements: { total: number; by_standard: Record<string, number> };
+  calculation_methods: { total: number; by_standard: Record<string, number> };
+};
 
 type Row = Record<string, unknown>;
 
