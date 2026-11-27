@@ -84,6 +84,20 @@ describe("函数与常量", () => {
     expect(out.strengths).toEqual([Math.PI]);
   });
 
+  it("max 多实参取最大（批R31 坚固性 14684-2011 7.13.1.4.3 判定面，引擎镜像 rules 同款）", () => {
+    const out = evaluateFormula({
+      formula: "max(P1, P2, P3, P4)",
+      contexts: [{ P1: 3.2, P2: 5.7, P3: 4.1, P4: 2.8 }],
+    });
+    expect(out.strengths).toEqual([5.7]);
+    expect(out.mean).toBe(5.7);
+  });
+
+  it("max 实参 <2 解析期报错（validateCall arity）", () => {
+    const err = captureError(() => parseFormula("max(P1)"));
+    expect(isFormulaSyntaxError(err)).toBe(true);
+  });
+
   it("ROUND 内嵌组合", () => {
     const out = evaluateFormula({
       formula: "ROUND_HALF_EVEN(ROUND_HALF_EVEN(1.125, 2) + 0.1, 2)",

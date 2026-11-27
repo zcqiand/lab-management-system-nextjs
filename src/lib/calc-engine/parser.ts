@@ -223,6 +223,8 @@ export function validateCall(name: string, argCount: number, position: number): 
   if (name === "PI" && argCount !== 0) throw syntaxErr("PI() takes 0 args", position);
   if (name === "ROUND_HALF_EVEN" && argCount !== 2)
     throw syntaxErr("ROUND_HALF_EVEN takes 2 args", position);
+  // 批R31：max 多实参（坚固性四粒级）；单实参无意义，解析期拒
+  if (name === "max" && argCount < 2) throw syntaxErr("max takes >= 2 args", position);
 }
 
 function checkRoundDigitsLiteral(arg: AstNode, position: number): void {

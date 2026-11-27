@@ -265,7 +265,9 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     // 2026-11-25 批R15：+1（IP-0677 反复弯曲次数，初立 IP-0648 撞本批退役段改号）→ 646→647
     // 2026-11-25 MgO 三参数三卡批：+2（IP-0678/0679 三法立码，IP-0006 改名带方法名）→ 647→649
     // 2026-11-27 批R25：+1（IP-0680 云母含量 %，JG/T 494-2016 表3，人裁⑤立码）→ 649→650
-    expect(params.length, "字典总数 675→646→647→649→650").toBe(650);
+    // 2026-11-27 批R30：+1（IP-0685 吸铵值新码，GB/T 51003-2014 表4.1.7 沸石粉，
+    // shared 1c805da「counts 771/655/949」）→ 650→655（本钉面批R30 漏改，批R31 补钉）
+    expect(params.length, "字典总数 675→646→647→649→650→655").toBe(655);
     const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
     expect(leaked, "中间量残留字典").toEqual([]);
   });
@@ -280,7 +282,7 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     }
     expect(
       junctions.length,
-      "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）；923→929（MgO 批 IP-0678/0679 ×3 对象镜像）",
+      "junction 总数 950→921→923（批R15 P2×IP-0100/P2×IP-0677）；923→929（MgO 批 IP-0678/0679 ×3 对象镜像）；929→949（批R28 +12 批R30 +1，shared 1c805da）",
     ).toBe(snapshot.object_parameters.total);
     expect(
       stdBinds.length,
@@ -461,8 +463,20 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
 
   it("⑧翻型十参数 link 归并唯一——default 旧卡 link 不得残留（resolveInterfaceByParam pool[0] 先落库先赢，残留=真卡被旧卡遮蔽）", () => {
     const bad: string[] = [];
+    // 批R31（2026-11-27 人批裁④）：IP-0004 双 link（IP-0577 先例）——本卡
+    // cement-chem-chloride 全局之外另挂海砂面 sea-sand-chloride @ RN-103-1
+    // （作用域不同不遮蔽：RN-103-1 报告名下唯一命中），本卡挂卡仍断言在册。
     for (const [param, cardCode] of Object.entries(CARDS)) {
       const ls = interfaceLinks.filter((r) => r.inspection_parameter_code === param);
+      if (param === "IP-0004") {
+        if (ls.length !== 2) {
+          bad.push(`${param} link 行数=${ls.length}（应 2：本卡+海砂卡）`);
+          continue;
+        }
+        if (!ls.some((l) => l.param_interface_code === cardCode))
+          bad.push(`${param} 缺本卡挂卡 ${cardCode}`);
+        continue;
+      }
       if (ls.length !== 1) {
         bad.push(`${param} link 行数=${ls.length}（应恰 1）`);
         continue;
