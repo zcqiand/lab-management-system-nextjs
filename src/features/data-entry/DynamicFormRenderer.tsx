@@ -1070,37 +1070,142 @@ function SchemaForm({
                   {f.required ? <span className="text-red-500"> *</span> : null}
                 </div>
               )}
-              <table className="w-full text-xs border-collapse">
-                <thead className="text-gray-500">
-                  <tr>
-                    <th className="border border-gray-300 px-2 py-1 text-center">序号</th>
-                    {sCols.map((c) => (
-                      <th
-                        key={c.field}
-                        className="border border-gray-300 px-2 py-1 text-center whitespace-nowrap"
-                      >
-                        {colHeaderLabel(c.label)}
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs border-collapse">
+                  <thead className="text-gray-500">
+                    <tr>
+                      <th className="border border-gray-300 px-2 py-1 text-center">
+                        序号
                       </th>
-                    ))}
-                  </tr>
-                </thead>
-                <tbody>
-                  {Array.from({ length: rows }, (_, ri) => (
-                    <tr key={ri}>
-                      <td className="border border-gray-300 px-2 py-1 text-center font-medium">
-                        {ri + 1}
-                      </td>
-                      {sCols.map((c) => {
-                        if (c.mode === "static")
-                          return (
-                            <td
-                              key={c.field}
-                              className="border border-gray-300 px-2 py-1 text-center text-gray-700"
-                            >
-                              {c.text ?? ""}
-                            </td>
-                          );
-                        if (c.mode === "readonly")
+                      {sCols.map((c) => (
+                        <th
+                          key={c.field}
+                          className="border border-gray-300 px-2 py-1 text-center max-w-[10rem]"
+                        >
+                          {colHeaderLabel(c.label)}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {Array.from({ length: rows }, (_, ri) => (
+                      <tr key={ri}>
+                        <td className="border border-gray-300 px-2 py-1 text-center font-medium">
+                          {ri + 1}
+                        </td>
+                        {sCols.map((c) => {
+                          if (c.mode === "static")
+                            return (
+                              <td
+                                key={c.field}
+                                className="border border-gray-300 px-2 py-1 text-center text-gray-700"
+                              >
+                                {c.text ?? ""}
+                              </td>
+                            );
+                          if (c.mode === "readonly")
+                            return (
+                              <td
+                                key={c.field}
+                                className="border border-gray-300 px-1 py-1 text-center"
+                              >
+                                <input
+                                  type="number"
+                                  step="0.1"
+                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  value={numToInput(numAt(c.field, ri))}
+                                  readOnly
+                                  className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
+                                />
+                              </td>
+                            );
+                          // input_text 列（2026-11-18 表格化批）：行内文本输入，
+                          // 值存 string[]；mode 命名天然排除 computed 逐行喂入
+                          if (c.mode === "input_text")
+                            return (
+                              <td
+                                key={c.field}
+                                className="border border-gray-300 px-1 py-1 text-center"
+                              >
+                                <input
+                                  type="text"
+                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  value={
+                                    typeof bag[c.field]?.[ri] === "string"
+                                      ? (bag[c.field]?.[ri] as string)
+                                      : ""
+                                  }
+                                  onChange={(e) => {
+                                    if (readOnly) return;
+                                    setStructuredCellStr(c.field, ri, e.target.value);
+                                  }}
+                                  disabled={readOnly}
+                                  className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
+                                />
+                              </td>
+                            );
+                          // select 列（2026-11-11 弯曲卡）：行内 select，值存 string[]
+                          if (c.mode === "select")
+                            return (
+                              <td
+                                key={c.field}
+                                className="border border-gray-300 px-1 py-1 text-center"
+                              >
+                                <select
+                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  value={
+                                    typeof bag[c.field]?.[ri] === "string"
+                                      ? (bag[c.field]?.[ri] as string)
+                                      : ""
+                                  }
+                                  onChange={(e) => {
+                                    if (readOnly) return;
+                                    setStructuredCellStr(c.field, ri, e.target.value);
+                                  }}
+                                  disabled={readOnly}
+                                  className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
+                                >
+                                  <option value="">——</option>
+                                  {(c.options ?? []).map((opt) => (
+                                    <option key={opt} value={opt}>
+                                      {opt}
+                                    </option>
+                                  ))}
+                                </select>
+                              </td>
+                            );
+                          if (c.mode === "req_select")
+                            // 下拉退役（2026-11-24 查找式裁定 3）：判定参照全服务端
+                            // 选行——格内只读回显 attribution 镜像行（2026-11-25 人裁：
+                            // 硬编码「—」占位把判定参照藏掉 = 「要求 — 但评定不合格」
+                            // 观感矛盾）；真无参照行时「—」（评定同帧亦「——」不评定）
+                            return (
+                              <td
+                                key={c.field}
+                                className={`border border-gray-300 px-1 py-1 text-center ${
+                                  attrReq ? "text-gray-700" : "text-gray-400"
+                                }`}
+                              >
+                                {attrReq
+                                  ? requirementEchoLabel(attrReq, reqMultiStd)
+                                  : "—"}
+                              </td>
+                            );
+                          if (c.mode === "computed") {
+                            const v = numAt(c.field, ri);
+                            return (
+                              <td
+                                key={c.field}
+                                className={`border border-gray-300 px-2 py-1 text-center ${
+                                  hlFail(c.field, v)
+                                    ? "text-red-600 font-medium"
+                                    : "text-gray-700"
+                                }`}
+                              >
+                                {v > 0 ? v.toFixed(c.decimals ?? 1) : "-"}
+                              </td>
+                            );
+                          }
                           return (
                             <td
                               key={c.field}
@@ -1111,123 +1216,24 @@ function SchemaForm({
                                 step="0.1"
                                 aria-label={`第 ${ri + 1} 行 ${c.label}`}
                                 value={numToInput(numAt(c.field, ri))}
-                                readOnly
+                                onChange={(e) =>
+                                  setStructuredCell(
+                                    c.field,
+                                    ri,
+                                    e.target.value === "" ? 0 : Number(e.target.value),
+                                  )
+                                }
+                                readOnly={readOnly}
                                 className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
                               />
                             </td>
                           );
-                        // input_text 列（2026-11-18 表格化批）：行内文本输入，
-                        // 值存 string[]；mode 命名天然排除 computed 逐行喂入
-                        if (c.mode === "input_text")
-                          return (
-                            <td
-                              key={c.field}
-                              className="border border-gray-300 px-1 py-1 text-center"
-                            >
-                              <input
-                                type="text"
-                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                                value={
-                                  typeof bag[c.field]?.[ri] === "string"
-                                    ? (bag[c.field]?.[ri] as string)
-                                    : ""
-                                }
-                                onChange={(e) => {
-                                  if (readOnly) return;
-                                  setStructuredCellStr(c.field, ri, e.target.value);
-                                }}
-                                disabled={readOnly}
-                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
-                              />
-                            </td>
-                          );
-                        // select 列（2026-11-11 弯曲卡）：行内 select，值存 string[]
-                        if (c.mode === "select")
-                          return (
-                            <td
-                              key={c.field}
-                              className="border border-gray-300 px-1 py-1 text-center"
-                            >
-                              <select
-                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                                value={
-                                  typeof bag[c.field]?.[ri] === "string"
-                                    ? (bag[c.field]?.[ri] as string)
-                                    : ""
-                                }
-                                onChange={(e) => {
-                                  if (readOnly) return;
-                                  setStructuredCellStr(c.field, ri, e.target.value);
-                                }}
-                                disabled={readOnly}
-                                className="w-24 border rounded px-1 py-0.5 text-center disabled:bg-gray-50 disabled:text-gray-500"
-                              >
-                                <option value="">——</option>
-                                {(c.options ?? []).map((opt) => (
-                                  <option key={opt} value={opt}>
-                                    {opt}
-                                  </option>
-                                ))}
-                              </select>
-                            </td>
-                          );
-                        if (c.mode === "req_select")
-                          // 下拉退役（2026-11-24 查找式裁定 3）：判定参照全服务端
-                          // 选行——格内只读回显 attribution 镜像行（2026-11-25 人裁：
-                          // 硬编码「—」占位把判定参照藏掉 = 「要求 — 但评定不合格」
-                          // 观感矛盾）；真无参照行时「—」（评定同帧亦「——」不评定）
-                          return (
-                            <td
-                              key={c.field}
-                              className={`border border-gray-300 px-1 py-1 text-center ${
-                                attrReq ? "text-gray-700" : "text-gray-400"
-                              }`}
-                            >
-                              {attrReq ? requirementEchoLabel(attrReq, reqMultiStd) : "—"}
-                            </td>
-                          );
-                        if (c.mode === "computed") {
-                          const v = numAt(c.field, ri);
-                          return (
-                            <td
-                              key={c.field}
-                              className={`border border-gray-300 px-2 py-1 text-center ${
-                                hlFail(c.field, v)
-                                  ? "text-red-600 font-medium"
-                                  : "text-gray-700"
-                              }`}
-                            >
-                              {v > 0 ? v.toFixed(c.decimals ?? 1) : "-"}
-                            </td>
-                          );
-                        }
-                        return (
-                          <td
-                            key={c.field}
-                            className="border border-gray-300 px-1 py-1 text-center"
-                          >
-                            <input
-                              type="number"
-                              step="0.1"
-                              aria-label={`第 ${ri + 1} 行 ${c.label}`}
-                              value={numToInput(numAt(c.field, ri))}
-                              onChange={(e) =>
-                                setStructuredCell(
-                                  c.field,
-                                  ri,
-                                  e.target.value === "" ? 0 : Number(e.target.value),
-                                )
-                              }
-                              readOnly={readOnly}
-                              className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
-                            />
-                          </td>
-                        );
-                      })}
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </div>
           );
         }
@@ -1237,84 +1243,86 @@ function SchemaForm({
         return (
           <div key={f.field} className="text-xs space-y-2">
             <div className="text-gray-500">{f.label}</div>
-            <table className="w-full text-xs border-collapse">
-              <thead className="text-gray-500">
-                <tr>
-                  <th className="border border-gray-300 px-2 py-1 text-left">序号</th>
-                  {cols.map((c) => (
-                    <th
-                      key={c}
-                      className="border border-gray-300 px-2 py-1 text-center whitespace-nowrap"
-                    >
-                      {c}
-                    </th>
-                  ))}
-                  {extras.map((ex) => (
-                    <th
-                      key={ex.field}
-                      className="border border-gray-300 px-2 py-1 text-left whitespace-nowrap"
-                    >
-                      {ex.label}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, ri) => (
-                  <tr key={ri}>
-                    <td className="border border-gray-300 px-2 py-1 text-center font-medium">
-                      {ri + 1}
-                    </td>
-                    {cols.map((c, ci) => (
-                      <td
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs border-collapse">
+                <thead className="text-gray-500">
+                  <tr>
+                    <th className="border border-gray-300 px-2 py-1 text-left">序号</th>
+                    {cols.map((c) => (
+                      <th
                         key={c}
-                        className="border border-gray-300 px-1 py-1 text-center"
+                        className="border border-gray-300 px-2 py-1 text-center max-w-[10rem]"
                       >
-                        <input
-                          type="number"
-                          step="0.1"
-                          aria-label={`第 ${ri + 1} 行 ${c}`}
-                          value={numToInput(row.cells[ci] ?? 0)}
-                          onChange={(e) => {
-                            const cells = [...row.cells];
-                            cells[ci] =
-                              e.target.value === "" ? 0 : Number(e.target.value);
-                            updateTableRow(f.field, ri, { ...row, cells });
-                          }}
-                          onBlur={() => emitWith(valuesRef.current)}
-                          readOnly={readOnly}
-                          className="w-16 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
-                        />
-                      </td>
+                        {c}
+                      </th>
                     ))}
                     {extras.map((ex) => (
-                      <td
+                      <th
                         key={ex.field}
-                        className="border border-gray-300 px-1 py-1 text-center"
+                        className="border border-gray-300 px-2 py-1 text-left max-w-[10rem]"
                       >
-                        <input
-                          type="number"
-                          step="1"
-                          aria-label={`第 ${ri + 1} 行 ${ex.label}`}
-                          value={numToInput(row.extras[ex.field] ?? 0)}
-                          onChange={(e) => {
-                            const nextExtras = {
-                              ...row.extras,
-                              [ex.field]:
-                                e.target.value === "" ? 0 : Number(e.target.value),
-                            };
-                            updateTableRow(f.field, ri, { ...row, extras: nextExtras });
-                          }}
-                          onBlur={() => emitWith(valuesRef.current)}
-                          readOnly={readOnly}
-                          className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
-                        />
-                      </td>
+                        {ex.label}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row, ri) => (
+                    <tr key={ri}>
+                      <td className="border border-gray-300 px-2 py-1 text-center font-medium">
+                        {ri + 1}
+                      </td>
+                      {cols.map((c, ci) => (
+                        <td
+                          key={c}
+                          className="border border-gray-300 px-1 py-1 text-center"
+                        >
+                          <input
+                            type="number"
+                            step="0.1"
+                            aria-label={`第 ${ri + 1} 行 ${c}`}
+                            value={numToInput(row.cells[ci] ?? 0)}
+                            onChange={(e) => {
+                              const cells = [...row.cells];
+                              cells[ci] =
+                                e.target.value === "" ? 0 : Number(e.target.value);
+                              updateTableRow(f.field, ri, { ...row, cells });
+                            }}
+                            onBlur={() => emitWith(valuesRef.current)}
+                            readOnly={readOnly}
+                            className="w-16 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
+                          />
+                        </td>
+                      ))}
+                      {extras.map((ex) => (
+                        <td
+                          key={ex.field}
+                          className="border border-gray-300 px-1 py-1 text-center"
+                        >
+                          <input
+                            type="number"
+                            step="1"
+                            aria-label={`第 ${ri + 1} 行 ${ex.label}`}
+                            value={numToInput(row.extras[ex.field] ?? 0)}
+                            onChange={(e) => {
+                              const nextExtras = {
+                                ...row.extras,
+                                [ex.field]:
+                                  e.target.value === "" ? 0 : Number(e.target.value),
+                              };
+                              updateTableRow(f.field, ri, { ...row, extras: nextExtras });
+                            }}
+                            onBlur={() => emitWith(valuesRef.current)}
+                            readOnly={readOnly}
+                            className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
+                          />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         );
       }
