@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "approved": false,
+  "base_sha": "",
+  "summary": "仪表盘 UI 退役两块（2026-11-28 用户指令）：见证取样跟踪（I05）与试验报告汇总表（I01）从 SummaryPage（/summary 与 /dashboard 共用页）整体摘除，仪表盘只留 I03 核心指标 + I04 任务状态。实现随 nextjs 仓 9577089 落地；BFF /api/summary 路由与 lib/summary-witness 内核暂保留（数据面废弃另裁）。本提案提请人批两行废弃。",
+  "changes": [
+    {
+      "id": "M05.F01.I05",
+      "action": "废弃",
+      "name": "见证取样跟踪",
+      "reason": "2026-11-28 用户指令：仪表盘不需要此块（landing 圈除后 /summary /dashboard 共用页一并摘除）。UI 已退役（nextjs 9577089，absence 断言守卫）；BFF /api/summary/stats witnessStats 扩展字段与 lib/summary-witness 内核暂保留，数据面是否随废弃回收另裁。"
+    },
+    {
+      "id": "M05.F01.I01",
+      "action": "废弃",
+      "name": "试验报告汇总表",
+      "reason": "2026-11-28 用户指令：同上，仪表盘只留核心指标+任务状态。UI 已退役（nextjs 9577089）；BFF /api/summary 路由暂保留，数据面是否随废弃回收另裁。"
+    }
+  ],
+  "sync_files": ["docs/design/design-function-map.md"]
+}
