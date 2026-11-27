@@ -922,11 +922,10 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::header 刷新按钮（图标）挂 M03.F03.I06 + 点击重拉工作区数据",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/DataEntryActions.dom.test.tsx::标题栏可拖拽（点住移动，2026-11-27 用户需求：录入检测结果弹窗补拖动）",
         "output\\lab-management-system-contract-test\\tests\\test-records-write.test.ts:119 (annot)"
       ],
-      "entry": [
-        "src/features/data-entry/DataEntryPage.tsx"
-      ]
+      "entry": []
     },
     "M03.F03.I07": {
       "name": "检测记录详情",
@@ -1779,20 +1778,13 @@
     },
     "M05.F01.I01": {
       "name": "报告汇总",
-      "status": "规划",
+      "status": "已废弃",
       "type": "查询",
       "requirements": [],
       "flows": [],
-      "designs": [
-        "docs\\design\\design-function-map.md"
-      ],
-      "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/summary/summary.dom.test.tsx::data-fn=M05.F01.I01 锚点 + 默认 ALL 拉表格有行",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/summary/summary.dom.test.tsx::切换 categoryCode=RN-101 → 表格重新渲染（MSW 返回水泥行）"
-      ],
-      "entry": [
-        "src/features/summary/SummaryPage.tsx"
-      ]
+      "designs": [],
+      "tests": [],
+      "entry": []
     },
     "M05.F01.I02": {
       "name": "仪表盘容器",
@@ -1804,7 +1796,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/summary/summary.dom.test.tsx::data-fn=M05.F01.I02 锚点存在（仪表盘容器，包裹 I03/I04/I01 三区块）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/summary/summary.dom.test.tsx::data-fn=M05.F01.I02 锚点存在（仪表盘容器，包裹 I03/I04 两区块）"
       ],
       "entry": [
         "src/features/summary/SummaryPage.tsx"
@@ -1826,7 +1818,7 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:3725 (annot)"
       ],
       "entry": [
-        "src/features/summary/SummaryPage.tsx"
+        "src/features/summary/DashboardOverview.tsx"
       ]
     },
     "M05.F01.I04": {
@@ -1844,22 +1836,18 @@
         "output\\lab-management-system-contract-test\\tests\\summary.test.ts:4435 (annot)"
       ],
       "entry": [
-        "src/features/summary/SummaryPage.tsx"
+        "src/features/summary/DashboardOverview.tsx"
       ]
     },
     "M05.F01.I05": {
       "name": "见证取样跟踪",
-      "status": "规划",
+      "status": "已废弃",
       "type": "报表",
       "requirements": [],
       "flows": [],
       "designs": [],
-      "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/summary/summary.dom.test.tsx::data-fn=M05.F01.I05 锚点 + 见证取样跟踪（见证率 + 到位明细表）"
-      ],
-      "entry": [
-        "src/features/summary/SummaryPage.tsx"
-      ]
+      "tests": [],
+      "entry": []
     },
     "M05.F01.I06": {
       "name": "仪表盘统计基础端点",
@@ -2768,6 +2756,7 @@
       "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::序号只挂参数界面段（2026-11-19 用户裁定：样品界面段无序号；参数段自 1 连续编号）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::标题栏最大化/恢复切换（2026-11-27 用户需求：所有对话框 X 左侧最大化钮；最大化清拖拽位移）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::水泥 RN-101：3 天/28 天抗折同界面两卡各带真实参数名（不是两个一模一样的卡）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNamePreview.dom.test.tsx::预览弹窗标题栏可拖拽（点住移动，2026-11-18 用户需求）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specimenInterfaceList.dom.test.tsx::行详情按钮开只读预览弹窗（挂 I02 data-fn）",
