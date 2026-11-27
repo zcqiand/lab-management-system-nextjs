@@ -67,9 +67,6 @@ export function ParamInterfacePreviewModal({
         </div>
         {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
-          <p className="text-xs text-gray-500">
-            只读预览（mock 单样品 + 示例技术要求）；实际录入以数据录入页为准。
-          </p>
           <div className="pointer-events-none" key={renderTick}>
             <DynamicFormRenderer {...props} />
           </div>

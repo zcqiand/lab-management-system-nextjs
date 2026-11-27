@@ -341,6 +341,8 @@ describe("M06.F08 参数界面维护面", () => {
         const modal = document.querySelector('[data-fn="M06.F08.I06"]');
         expect(modal).not.toBeNull();
       });
+      // 设计克制原则 1（零废话文案）：说明行退役（2026-11-28 用户点名）
+      expect(screen.queryByText(/实际录入以数据录入页为准/)).toBeNull();
     },
   );
 });

@@ -128,14 +128,9 @@ export function SampleExtFieldsModal({
       >
         <div
           onPointerDown={onHeaderPointerDown}
-          className="px-6 py-4 border-b border-gray-200 cursor-move select-none flex items-start justify-between gap-2 shrink-0"
+          className="px-6 py-4 border-b border-gray-200 cursor-move select-none flex items-center justify-between gap-2 shrink-0"
         >
-          <div>
-            <h3 className="text-lg font-semibold">{title}</h3>
-            <p className="text-xs text-gray-500 mt-1">
-              补录结果会持久化到当前样品的扩展属性，下次预览自动带入。
-            </p>
-          </div>
+          <h3 className="text-lg font-semibold">{title}</h3>
           <DialogHeaderActions
             onClose={onCancel}
             maximized={maximized}

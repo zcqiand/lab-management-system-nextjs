@@ -55,6 +55,8 @@ describe("SampleExtFieldsModal（M03.F01.I07 类别参数补录）", () => {
     expect(screen.getByText("浇筑时间")).toBeTruthy();
     expect(screen.getByText("混凝土方量（m³）")).toBeTruthy();
     expect(screen.getByText("成型方法")).toBeTruthy();
+    // 设计克制原则 1（零废话文案）：说明行退役（2026-11-28 用户点名）
+    expect(screen.queryByText(/补录结果会持久化/)).toBeNull();
     // 对话框头三钮（2026-11-27 统一对话框头全量覆盖）
     expect(screen.getByRole("button", { name: "刷新数据" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
