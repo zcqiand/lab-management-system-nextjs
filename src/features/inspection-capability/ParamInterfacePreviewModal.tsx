@@ -36,7 +36,7 @@ export function ParamInterfacePreviewModal({
     >
       <div
         style={panelStyle}
-        className="bg-white rounded-lg shadow-xl w-full max-w-2xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
+        className="bg-white rounded-lg shadow-xl w-full max-w-4xl p-5 space-y-3 max-h-[85vh] overflow-y-auto"
       >
         <div
           onPointerDown={onHeaderPointerDown}
