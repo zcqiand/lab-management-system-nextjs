@@ -29,7 +29,7 @@ describe("DialogHeaderActions", () => {
     cleanup();
   });
 
-  it("刷新/最大化 16px、关闭 X 18px（2026-11-27 用户裁定：X 字形留白多，16 视觉仍偏小，试 18）", () => {
+  it("刷新/最大化 14px、关闭 X 18px（2026-11-27 用户裁定终值：刷新/最大化字形留白多走 14，X 占满走 18）", () => {
     render(
       <DialogHeaderActions
         onClose={() => {}}
@@ -42,8 +42,8 @@ describe("DialogHeaderActions", () => {
       const svg = screen
         .getByRole("button", { name })
         .querySelector("svg") as SVGSVGElement;
-      expect(svg.getAttribute("width")).toBe("16");
-      expect(svg.getAttribute("height")).toBe("16");
+      expect(svg.getAttribute("width")).toBe("14");
+      expect(svg.getAttribute("height")).toBe("14");
     }
     const closeSvg = screen
       .getByRole("button", { name: "关闭" })

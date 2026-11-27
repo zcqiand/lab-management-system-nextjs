@@ -2,8 +2,8 @@
 // 对话框标题栏右侧按钮组（2026-11-27 用户需求）：刷新（可选）+ 最大化/恢复 + 关闭。
 // 图标统一 lucide——此前 DataEntryPage 刷新是 lucide 16px、关闭是文本
 // ×（text-xl），两种实现并排尺寸不齐（2026-11-27 用户报「刷新图标明显比 X 大」）。
-// 命中盒统一 h-6 w-6 居中；刷新/最大化 16px，关闭 X 18px（X 字形留白多——14/16
-// 用户看都偏小，2026-11-27 逐级试到 18）。
+// 命中盒统一 h-6 w-6 居中；刷新/最大化 14px、关闭 X 18px（2026-11-27 用户裁定终值：
+// 刷新/最大化字形留白多走 14，X 字形占满走 18——14/16 全同 px、全 16、16+18 三档试出）。
 import { Maximize2, Minimize2, RefreshCw, X } from "lucide-react";
 
 const BTN =
@@ -38,7 +38,7 @@ export function DialogHeaderActions({
           data-fn={refreshFnId}
           className={`${BTN} disabled:opacity-40 disabled:hover:text-gray-400`}
         >
-          <RefreshCw size={16} aria-hidden="true" />
+          <RefreshCw size={14} aria-hidden="true" />
         </button>
       )}
       <button
@@ -49,9 +49,9 @@ export function DialogHeaderActions({
         className={BTN}
       >
         {maximized ? (
-          <Minimize2 size={16} aria-hidden="true" />
+          <Minimize2 size={14} aria-hidden="true" />
         ) : (
-          <Maximize2 size={16} aria-hidden="true" />
+          <Maximize2 size={14} aria-hidden="true" />
         )}
       </button>
       <button
