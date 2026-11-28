@@ -267,7 +267,8 @@ describe("批F3：formula 卡采集字段化 + 中间量撤码种子护栏", () 
     // 2026-11-27 批R25：+1（IP-0680 云母含量 %，JG/T 494-2016 表3，人裁⑤立码）→ 649→650
     // 2026-11-27 批R30：+1（IP-0685 吸铵值新码，GB/T 51003-2014 表4.1.7 沸石粉，
     // shared 1c805da「counts 771/655/949」）→ 650→655（本钉面批R30 漏改，批R31 补钉）
-    expect(params.length, "字典总数 675→646→647→649→650→655").toBe(655);
+    // 2026-11-28 批R34：IP-0686~0689 wp 域 4 参（GB 12952-2011 表2，随批立码）→ 655→659
+    expect(params.length, "字典总数 675→646→647→649→650→655→659").toBe(659);
     const leaked = Object.keys(F3_FIELD_KEYS).filter((c) => codeSet.has(c));
     expect(leaked, "中间量残留字典").toEqual([]);
   });

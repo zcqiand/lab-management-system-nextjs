@@ -4,6 +4,15 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R34 同步——counts 快照随批更新 + cement-176 字典总数 655→659
+  （防水族批1 GB 12952-2011 导面 9 行）**——tests/seeds/seed-counts.snapshot.json
+  与 rules 仓同构对平后字节拷贝（params 655→659 / object_parameters 949→953 /
+  tech_req 782→791 / by_standard 增 "GB 12952-2011": 9，余键零变）；tests/seeds/
+  cement-176-formula-batch.test.ts 字典总数断言 655→659（注记 IP-0686~0689
+  wp 域 4 参随批立码）。seeds 组 25/25 绿。种子真源=shared（五件：std/os/
+  params/junctions/TR +9）；护栏 `批R34-12952-techreq.test.ts` 在 rules 仓。
+  验证：全组绿 → 门 exit 0。同步清单见 shared/rules CHANGELOG 批R34 段。
+
 - feat(calc-engine): **批R33 同步——ENGINE_FUNCTIONS 增 avg（函数库只增不改）**——
   shared 种子批R33 桶A 新增 IP-0646（GB/T 18242-2025 涂层厚度三试件均值）formula
   带 `avg(...)`，nextjs 引擎原「rules 另有 avg」注记失效：cement-176-formula-batch
