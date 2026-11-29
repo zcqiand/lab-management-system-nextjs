@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(report-names): **RN-109 干密度摘除批——完成度钉值改钉（2026-11-30 用户裁定，shared 种子手术同批）**：shared 摘 RN-109-1/2/3 × IP-0189（干密度）参数挂链 + orphan 卡绑定（详见 shared CHANGELOG RN-109 干密度摘除批段）后，完成度列——RN-109-2 翻「已完成」（缺专属卡的正是干密度）；RN-109-3 缺专属卡 2→1（剩 IP-0226 最大干密度，soil-compaction 卡被 RN-109-1 作用域行占 PK 双键塌缩挂账）；RN-109-1 维持已完成。压实度/击实模板取数不受影响（干密度列=IP-0456 degreeTable.dryDensity）。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 全量 874 passed+1 skip → 门 exit 0。
+
 - test(report-names): **完成度列种子实况锚随缺专属卡补绑批改钉（2026-11-30）**：shared 补绑批（见其 CHANGELOG）+7 绑定 −5 default（挂真卡摘 default 先例）后，完成度列种子面翻新——RN-101/RN-109-1 翻已完成（+RN-102-2/RN-108-2/RN-105-1/105-2/RN-102-1）；RN-103-3 缺专属卡 9（吸水率无卡+颗粒级配批R24 挂账+PK 双键塌缩挂账）；RN-109-2 缺专属卡 1 / RN-109-3 缺专属卡 2（PK 双键塌缩挂账）；RN-103-5 缺导入 4+缺专属卡 6 不变（轻集料域无现役卡挂账）。全量 874 passed+1 skip → 门 exit 0。
 - feat(report-names): **完成度列口径 v3——通用行指向具体卡算配置完成 + 「参数界面 X/Y」徽标退役（2026-11-30 用户裁定）**：起因=用户看 RN-105-1 误报「缺专属卡 1」质疑判定。探针（`_work/rn105-v3-probe.py`）定性：`param_interface_links` 通用行（`report_name_code` 空）实分两类——115 行指向 `default` 兜底卡（口径 v2「不算完成」真打击面）vs **29 行指向具体卡**（IP-0055→concrete-compress 等，明确配置的绑定非兜底），v2 一刀切把后者也报缺。人批口径 v3：`classifyParam` 增 `hasGenericSpecificCard` 信号（reportNameCode 空 + paramInterfaceCode≠default → `generic-card` 齐）；「缺专属卡」收窄为「无专属行且无通用具体绑定且落 default 兜底」。影响面：RN-105-1/105-2/RN-102-1 翻已完成，RN-101 缺专属卡 11→5，RN-103-5 钉值不变；全配置报告 2→6。同批退役批R23「参数界面 X/Y」徽标（用户：「不要了，没有意义」——两口径信号打架根源即解析面 vs 专属面，v3 收口后徽标冗余）：ifaceStatByRn state 与 stat 计算摘除，批R23 测试文件 reportNameListInterfaceCount.dom.test.tsx git rm；ReportNamePreviewModal 缺卡口径未动。TDD：测试钉值改钉+新用例（RN-105-1 绿）红 3/6→L4 红灯取证→phase green→实现；全量 874 passed+1 skip → 门 L0-L5 exit 0。镜像挂账同前条（vue 另批；react 并入 rules-直连同步批）。
 
