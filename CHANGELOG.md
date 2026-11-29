@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(report-names): **RN-109 含水率绑卡批——完成度钉值零动确认（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）——IP-0156 判定 calc-not-needed→specific，三份报告完成度均为已完成（钉值零动）；inspection-capability 20 件 + entryToReportChain 136 测试全绿确认分辨率面与完成度列零回归。
+
 - test(report-names): **RN-109-3 最大干密度绑卡批——完成度钉值改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3（环刀法卡 maxDryDensity 字段，PK 空闲无塌缩）+ 摘 IP-0226 default（引用面全被作用域卡覆盖，IP-0568 先例）后，RN-109-3 缺专属卡 1→0 翻「已完成」——RN-109 全族三份全绿。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 门 exit 0。
 
 - test(report-names): **RN-109 干密度摘除批——完成度钉值改钉（2026-11-30 用户裁定，shared 种子手术同批）**：shared 摘 RN-109-1/2/3 × IP-0189（干密度）参数挂链 + orphan 卡绑定（详见 shared CHANGELOG RN-109 干密度摘除批段）后，完成度列——RN-109-2 翻「已完成」（缺专属卡的正是干密度）；RN-109-3 缺专属卡 2→1（剩 IP-0226 最大干密度，soil-compaction 卡被 RN-109-1 作用域行占 PK 双键塌缩挂账）；RN-109-1 维持已完成。压实度/击实模板取数不受影响（干密度列=IP-0456 degreeTable.dryDensity）。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 全量 874 passed+1 skip → 门 exit 0。
