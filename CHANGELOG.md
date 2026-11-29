@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R34批12 同步——counts 快照随批更新（TR 1196→1202，op 1050→1051）**：骨料族批12 GB/T 14685-2022 表8/表9 可判面 6 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1196→1202，object_parameters 1050→1051，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批12-14685-techreq.test.ts（9 断言）在 rules 仓；种子真源=shared（TR/junction 单件推进）；详见 rules CHANGELOG 批R34批12 段
+
 - chore(seeds): **批R34批11 同步——counts 快照随批更新（TR 1194→1196）**。水泥族批11 GB 175-2023 §7.4.4 细度面 2 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（tech_req 1194→1196，by_standard GB 175-2023 74→76，余键零变）；seeds 组 25/25 全绿 → 门 exit 0；护栏 批R34-批11-175-fineness-techreq.test.ts（5 断言）在 rules 仓；种子真源=shared（TR 单件推进）；详见 rules CHANGELOG 批R34批11 段。
 
 - chore(seeds): **批R34批10 同步——counts 快照随批更新 + cement-176 字典 716→718**。防水族批10 GB/T 18173.3-2014《遇水膨胀橡胶》表2/表3 可自洽面 11 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（params 716→718 / object_parameters 1048→1050 / standard_parameters 536→540 / tech_req 1183→1194 / by_standard 增 GB/T 18173.3-2014: 11，余键零变）；cement-176-formula-batch.test.ts 字典总数断言 716→718（注记 IP-0747/0748 wp 域 2 参随批立码）；seeds 组 25/25 全绿 → 门 exit 0；护栏 批R34-批10-18173-techreq.test.ts（14 断言）在 rules 仓；种子真源=shared（四件同批推进）；详见 rules CHANGELOG 批R34批10 段。
