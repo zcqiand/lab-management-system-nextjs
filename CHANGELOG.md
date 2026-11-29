@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R34批13 同步——counts 快照随批更新（TR 1202→1213，std_params 540→541）**：掺合料族批13 GB/T 18046-2017 表1 可判面 11 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批13-18046-techreq.test.ts（14 断言）在 rules 仓；详见 rules CHANGELOG 批R34批13 段
+
 - chore(seeds): **批R34批12 同步——counts 快照随批更新（TR 1196→1202，op 1050→1051）**：骨料族批12 GB/T 14685-2022 表8/表9 可判面 6 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1196→1202，object_parameters 1050→1051，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批12-14685-techreq.test.ts（9 断言）在 rules 仓；种子真源=shared（TR/junction 单件推进）；详见 rules CHANGELOG 批R34批12 段
 
 - chore(seeds): **批R34批11 同步——counts 快照随批更新（TR 1194→1196）**。水泥族批11 GB 175-2023 §7.4.4 细度面 2 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（tech_req 1194→1196，by_standard GB 175-2023 74→76，余键零变）；seeds 组 25/25 全绿 → 门 exit 0；护栏 批R34-批11-175-fineness-techreq.test.ts（5 断言）在 rules 仓；种子真源=shared（TR 单件推进）；详见 rules CHANGELOG 批R34批11 段。
