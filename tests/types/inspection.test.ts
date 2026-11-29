@@ -61,28 +61,20 @@ describe("types/inspection M06 检测能力领域", () => {
     },
   );
 
-  fnTest(
-    ["M06.F03.I01"],
-    "InspectionParameter 保存 rawName/canonicalName/methodText/aliases",
-    () => {
-      const param: InspectionParameter = {
-        id: "ip-001",
-        code: "IP-STE001",
-        name: "下屈服强度 ReL",
-        rawName: "下屈服强度 ReL",
-        canonicalName: "下屈服强度",
-        methodText: "拉伸试验法",
-        aliases: ["屈服强度", "屈服点"],
-        unit: "MPa",
-        sourceType: "official",
-        sortOrder: 1,
-        createdAt: "2026-07-22T00:00:00Z",
-        updatedAt: "2026-07-22T00:00:00Z",
-      };
-      expect(param.aliases).toContain("屈服强度");
-      expect(param.unit).toBe("MPa");
-    },
-  );
+  fnTest(["M06.F03.I01"], "InspectionParameter 保存 name/unit/sourceType", () => {
+    const param: InspectionParameter = {
+      id: "ip-001",
+      code: "IP-STE001",
+      name: "下屈服强度 ReL",
+      unit: "MPa",
+      sourceType: "official",
+      sortOrder: 1,
+      createdAt: "2026-07-22T00:00:00Z",
+      updatedAt: "2026-07-22T00:00:00Z",
+    };
+    expect(param.name).toBe("下屈服强度 ReL");
+    expect(param.unit).toBe("MPa");
+  });
 
   fnTest(["M06.F04.I01"], "InspectionStandard 含 version/status/sourceDocumentId", () => {
     const std: InspectionStandard = {

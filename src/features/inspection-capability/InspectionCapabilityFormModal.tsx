@@ -33,7 +33,7 @@ const ROUTES: Record<Resource, string> = {
   standards: API_ROUTES["/inspection-standards"],
 };
 
-type FieldType = "text" | "number" | "select" | "checkbox" | "aliases";
+type FieldType = "text" | "number" | "select" | "checkbox";
 interface Field {
   name: string;
   label: string;
@@ -72,10 +72,6 @@ const FIELDS: Record<Resource, Field[]> = {
   parameters: [
     { name: "code", label: "编码", required: true, placeholder: "IP-CUSTOM-1" },
     { name: "name", label: "名称", required: true },
-    { name: "rawName", label: "原始名" },
-    { name: "canonicalName", label: "规范名" },
-    { name: "methodText", label: "试验方法" },
-    { name: "aliases", label: "别名（逗号分隔）", type: "aliases" },
     { name: "unit", label: "单位", placeholder: "MPa" },
     {
       name: "sourceType",
@@ -162,9 +158,7 @@ export function InspectionCapabilityFormModal({
           // 编辑态取现值；新建态取字段默认值（缺省 false）
           if (editing) init[f.name] = v === true || v === "true" ? "true" : "false";
           else init[f.name] = f.default ? "true" : "false";
-        } else if (f.type === "aliases")
-          init[f.name] = Array.isArray(v) ? (v as string[]).join(", ") : "";
-        else init[f.name] = v == null ? "" : String(v);
+        } else init[f.name] = v == null ? "" : String(v);
       }
       setValues(init);
       setError(null);
@@ -188,11 +182,6 @@ export function InspectionCapabilityFormModal({
       if (f.type === "checkbox") payload[f.name] = v === "true";
       else if (f.type === "number")
         payload[f.name] = v === "" || v == null ? undefined : Number(v);
-      else if (f.type === "aliases")
-        payload[f.name] = v
-          .split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
       else payload[f.name] = v;
     }
     // 保留原有 resource 专属默认值逻辑（objects/specialties/parameters/standards 的 isOfficial/enabled/sourceType/status 等）
@@ -204,10 +193,6 @@ export function InspectionCapabilityFormModal({
       payload.isOfficial = payload.isOfficial ?? false;
       payload.enabled = payload.enabled ?? true;
     } else if (resource === "parameters") {
-      payload.rawName =
-        (payload.rawName as string) ||
-        (payload.name as string) ||
-        (payload.canonicalName as string);
       payload.sourceType = payload.sourceType ?? "custom";
     } else if (resource === "standards") {
       payload.status = payload.status ?? "active";
@@ -332,7 +317,7 @@ export function InspectionCapabilityFormModal({
                     </label>
                   );
                 }
-                // text / aliases 共用 input
+                // text 型共用 input
                 return (
                   <label key={f.name} className="block text-sm">
                     <span className="text-xs font-medium text-gray-600">

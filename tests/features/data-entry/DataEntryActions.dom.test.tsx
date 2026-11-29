@@ -107,8 +107,8 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
         http.get("*/api/inspection/parameters*", () =>
           HttpResponse.json({
             items: [
-              { code: "IP-0086", name: "屈服强度", canonicalName: "屈服强度" },
-              { code: "IP-0087", name: "抗拉强度", canonicalName: "抗拉强度" },
+              { code: "IP-0086", name: "屈服强度" },
+              { code: "IP-0087", name: "抗拉强度" },
             ],
             total: 2,
           }),
@@ -172,7 +172,7 @@ describe("EntryModal 数据录入 3 锚点（M03.F03.I02/I04/I06）", () => {
         ),
         http.get("*/api/inspection/parameters*", () =>
           HttpResponse.json({
-            items: [{ code: "IP-0086", name: "屈服强度", canonicalName: "屈服强度" }],
+            items: [{ code: "IP-0086", name: "屈服强度" }],
             total: 1,
           }),
         ),

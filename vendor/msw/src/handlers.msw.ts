@@ -14,6 +14,8 @@ import type {
   AssignTaskRequest,
   AuthLogoutBody,
   AuthSsoAuthorizeParams,
+  CalcEvaluateRequest,
+  CalcEvaluationResult,
   CalculationMethod,
   CalculationMethodsListCalculationMethodsParams,
   CatalogListBrands200,
@@ -249,6 +251,23 @@ export const authSwitchTenant = <TData = AxiosResponse<LoginResponse>>(
     return axios.post(
       `/api/auth/switch-tenant`,
       switchTenantRequest,options
+    );
+  }
+
+export const calcEvaluateCalc = <TData = AxiosResponse<CalcEvaluationResult>>(
+    calcEvaluateRequest: CalcEvaluateRequest, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.post(
+      `/api/calc/evaluate`,
+      calcEvaluateRequest,options
+    );
+  }
+
+export const calcGetCalcRecord = <TData = AxiosResponse<CalcEvaluationResult>>(
+    recordId: string, options?: AxiosRequestConfig
+ ): Promise<TData> => {
+    return axios.get(
+      `/api/calc/records/${recordId}`,options
     );
   }
 
@@ -1389,6 +1408,8 @@ export type AuthRefreshResult = AxiosResponse<LoginResponse>
 export type AuthSsoAuthorizeResult = AxiosResponse<SsoRedirect>
 export type AuthSsoCallbackResult = AxiosResponse<LoginResponse>
 export type AuthSwitchTenantResult = AxiosResponse<LoginResponse>
+export type CalcEvaluateCalcResult = AxiosResponse<CalcEvaluationResult>
+export type CalcGetCalcRecordResult = AxiosResponse<CalcEvaluationResult>
 export type CalculationMethodsListCalculationMethodsResult = AxiosResponse<CalculationMethod[]>
 export type CalculationMethodsCreateCalculationMethodResult = AxiosResponse<CalculationMethod>
 export type CalculationMethodsGetCalculationMethodResult = AxiosResponse<CalculationMethod>

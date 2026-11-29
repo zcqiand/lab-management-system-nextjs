@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- feat(schema-sync): **批R34人裁1 工序一——inspection_parameters 删 raw_name/canonicalName/methodText/aliases 四列同步（2026-11-29 人裁，shared 契约同批）**：gen-shared 重生成 api-types/endpoints model；src/types/inspection/inspection-parameter.ts 重写（接口删 4 字段）；DynamicFormRenderer.tsx 两处回退链 `{p.canonicalName || p.name}`→`{p.name}`（name NOT NULL 有值）+ ReceiptFormModal.tsx 一处同款；InspectionCapabilityFormModal.tsx 字段表删 4 行/FieldType 删 aliases/init effect 删 aliases 分支/handleSubmit 删 aliases split 与 rawName 兜底段；previewSampleMock.ts 删 3 键；vendor/msw 四件（db schema 删 4 列 + generated_ts_shim 接口删 4 字段 + handlers/schema orval 重生成 0 命中）；tests 清理 9 文件（fixture 删键 ×6 + types/inspection.test.ts 用例改钉 name/unit/sourceType + inspectionCapabilityCrud 标题与别名断言删 + rebarWelding PARAM/BEND_PARAM 删键）。**file: 陈旧副本指纹三度命中自证：vendor 改后未刷 node_modules/@lab/management-system-msw 即 install 不刷新——rm -rf 后重装再灌库**。验证链：seed:db --reset + seed:check clean（26 tables mirror=on）→ 门 L0-L5 exit 0（red 期两次真实红灯取证：L1 格式 + L4 别名断言残留，均修复后绿）。
+
 - chore(seeds): **批R34批15 同步——counts 快照随批更新（TR 1225→1228，std_params 541→542）**：砖族批15 GB/T 21144-2023 表5 吸水率可判面 3 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1225→1228，standard_parameters 541→542，by_standard GB/T 21144-2023 8→11，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批15-21144-techreq.test.ts（6 断言）在 rules 仓；种子真源=shared（TR/bind 单件推进）；详见 rules CHANGELOG 批R34批15 段
 
 - chore(seeds): **批R34批14 同步——counts 快照随批更新（TR 1213→1225）**：砂浆族批14 GB/T 25181-2019 表5/表10 保水率可判面 12 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1213→1225，by_standard GB/T 25181-2019 10→22，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批14-25181-techreq.test.ts（15 断言）在 rules 仓；种子真源=shared（TR 单件推进）；详见 rules CHANGELOG 批R34批14 段

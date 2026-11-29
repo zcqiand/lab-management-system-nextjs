@@ -109,7 +109,7 @@ function GenericParamCard({
     <div className="border rounded p-3 space-y-2">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">
-          {p.canonicalName || p.name}
+          {p.name}
           {p.unit ? `（${p.unit}）` : ""}
         </span>
         <span className="text-xs">{passLabel()}</span>
@@ -1372,7 +1372,7 @@ function SchemaForm({
     <div className="border rounded p-3 space-y-3">
       <div className="flex items-center justify-between">
         <span className="text-sm font-medium">
-          {p.canonicalName || p.name}
+          {p.name}
           {p.unit ? `（${p.unit}）` : ""}
         </span>
         {/* 参照派生卡判定未出（含服务端空集）⇒ 显「——」不评定（2026-11-24

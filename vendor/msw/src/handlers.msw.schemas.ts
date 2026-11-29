@@ -193,6 +193,64 @@ export interface BackendRegistry {
   available: BackendConfig[];
 }
 
+export type CalcErrorCode = typeof CalcErrorCode[keyof typeof CalcErrorCode];
+
+
+// eslint-disable-next-line @typescript-eslint/no-redeclare
+export const CalcErrorCode = {
+  FORMULA_PARSE_ERROR: 'FORMULA_PARSE_ERROR',
+  CONTEXT_KEY_MISSING: 'CONTEXT_KEY_MISSING',
+  DIVIDE_BY_ZERO: 'DIVIDE_BY_ZERO',
+  NEGATIVE_RESULT: 'NEGATIVE_RESULT',
+} as const;
+
+export interface CalcError {
+  code: CalcErrorCode;
+  /** 语法错位置（FORMULA_PARSE_ERROR 专用） */
+  position?: number;
+  message: string;
+  /** 试件组序（逐组错误专用） */
+  group?: number;
+}
+
+export type CalcEvaluateRequestContextsItem = {[key: string]: number};
+
+export interface CalcEvaluateRequest {
+  /** 检测参数码（calc_methods.inspection_parameter_code，服务端选行键之一） */
+  parameterCode: string;
+  /** 判定依据标准码（tech_req.judgment_standard_code 选行键；2026-11-25 人裁：判定依据必填，缺省 400） */
+  judgmentStandardCode: string;
+  /** 检测依据标准码（calc_methods.testing_standard_code 选行键；2026-11-25 人裁：可空——空时服务端按参数选行，obj 升序首个） */
+  testingStandardCode?: string;
+  /** 每组试件一个上下文（实测值键值集） */
+  contexts: CalcEvaluateRequestContextsItem[];
+  /** 样品属性上下文（裁定 3：techReq 行属性过滤）；缺省=零过滤 */
+  sample?: CalcSampleContext;
+}
+
+export interface CalcEvaluationResult {
+  /** 逐组结果；无效组 = null（非 0，不兜 0） */
+  strengths: (number | null)[];
+  /**
+   * 有效组全精度均值；无有效组 = null（引擎不修约，展示口径归调用侧）
+   * @nullable
+   */
+  mean: number | null;
+  errors: CalcError[];
+  /** "合格" | "不合格" | ""（mean null / techReq 缺失 / comparison 不命中 → ""） */
+  verdict: string;
+}
+
+/**
+ * 样品属性上下文（techReq 过滤维度；键缺失/空=该维度不过滤）
+ */
+export interface CalcSampleContext {
+  brand?: string;
+  grade?: string;
+  spec?: string;
+  model?: string;
+}
+
 export type CalculationAlgorithmType = typeof CalculationAlgorithmType[keyof typeof CalculationAlgorithmType];
 
 
@@ -211,7 +269,6 @@ export interface CalculationMethod {
   inspectionObjectCode: string;
   inspectionParameterCode: string;
   testingStandardCode?: string;
-  reportNameCode?: string;
   algorithmType: CalculationAlgorithmType;
   formula?: string;
   conditions?: string;
@@ -259,7 +316,6 @@ export interface CreateCalculationMethodRequest {
   inspectionObjectCode: string;
   inspectionParameterCode: string;
   testingStandardCode?: string;
-  reportNameCode?: string;
   algorithmType?: CalculationAlgorithmType;
   formula?: string;
   conditions?: string;
@@ -311,10 +367,6 @@ export interface CreateInspectionObjectRequest {
 export interface CreateInspectionParameterRequest {
   code: string;
   name: string;
-  rawName: string;
-  canonicalName: string;
-  methodText?: string;
-  aliases?: string[];
   unit?: string;
   sourceType?: InspectionParameterSourceType;
   sortOrder?: number;
@@ -628,10 +680,6 @@ export interface InspectionObject {
 export interface InspectionParameter {
   code: string;
   name: string;
-  rawName: string;
-  canonicalName: string;
-  methodText?: string;
-  aliases: string[];
   unit?: string;
   sourceType: InspectionParameterSourceType;
   sortOrder: number;
@@ -1040,7 +1088,6 @@ export interface SwitchTenantRequest {
 }
 
 export interface TechnicalRequirement {
-  tenantId: string;
   inspectionObjectCode: string;
   inspectionParameterCode: string;
   judgmentStandardCode: string;
@@ -1148,7 +1195,6 @@ export interface TokenStorageKeys {
 
 export interface UpdateCalculationMethodRequest {
   testingStandardCode?: string;
-  reportNameCode?: string;
   algorithmType?: CalculationAlgorithmType;
   formula?: string;
   conditions?: string;
@@ -1197,10 +1243,6 @@ export interface UpdateInspectionObjectRequest {
 
 export interface UpdateInspectionParameterRequest {
   name?: string;
-  rawName?: string;
-  canonicalName?: string;
-  methodText?: string;
-  aliases?: string[];
   unit?: string;
   sourceType?: InspectionParameterSourceType;
   sortOrder?: number;

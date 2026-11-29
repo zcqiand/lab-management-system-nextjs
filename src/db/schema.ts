@@ -828,10 +828,6 @@ export const inspectionParameters = pgTable(
   {
     code: text().primaryKey().notNull(),
     name: text().notNull(),
-    rawName: text("raw_name").notNull(),
-    canonicalName: text("canonical_name").notNull(),
-    methodText: text("method_text"),
-    aliases: jsonb().default([]).notNull(),
     unit: text(),
     sourceType: text("source_type").default("official").notNull(),
     sortOrder: integer("sort_order").default(0).notNull(),
@@ -855,18 +851,6 @@ export const inspectionParameters = pgTable(
       inspectionParametersNameNotNull: check(
         "inspection_parameters_name_not_null",
         sql`NOT NULL name`,
-      ),
-      inspectionParametersRawNameNotNull: check(
-        "inspection_parameters_raw_name_not_null",
-        sql`NOT NULL raw_name`,
-      ),
-      inspectionParametersCanonicalNameNotNull: check(
-        "inspection_parameters_canonical_name_not_null",
-        sql`NOT NULL canonical_name`,
-      ),
-      inspectionParametersAliasesNotNull: check(
-        "inspection_parameters_aliases_not_null",
-        sql`NOT NULL aliases`,
       ),
       inspectionParametersSourceTypeNotNull: check(
         "inspection_parameters_source_type_not_null",

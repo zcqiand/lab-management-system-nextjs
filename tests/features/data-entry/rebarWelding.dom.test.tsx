@@ -25,9 +25,6 @@ import type { TechnicalRequirementRow as InspectionTechnicalRequirement } from "
 const PARAM: InspectionParameter = {
   code: "IP-0087",
   name: "抗拉强度",
-  rawName: "抗拉强度",
-  canonicalName: "抗拉强度",
-  aliases: [],
   sourceType: "official",
   sortOrder: 0,
   unit: "MPa",
@@ -55,7 +52,6 @@ const BEND_PARAM: InspectionParameter = {
   ...PARAM,
   code: "IP-0155",
   name: "弯曲性能",
-  canonicalName: "弯曲性能",
 };
 
 function makeProps(over: Partial<ParamModelProps> = {}): ParamModelProps {

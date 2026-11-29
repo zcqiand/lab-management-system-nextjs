@@ -623,7 +623,7 @@ export function ReceiptFormModal({
                           }
                         />
                         <span>
-                          {p.canonicalName || p.name}
+                          {p.name}
                           {p.unit ? `（${p.unit}）` : ""}
                         </span>
                       </label>

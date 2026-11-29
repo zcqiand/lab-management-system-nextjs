@@ -184,10 +184,6 @@ export const inspectionReportNameInterfaceLinks = pgTable("inspection_report_nam
 export const inspectionParameters = pgTable("inspection_parameters", {
 	code: text().primaryKey().notNull(),
 	name: text().notNull(),
-	rawName: text("raw_name").notNull(),
-	canonicalName: text("canonical_name").notNull(),
-	methodText: text("method_text"),
-	aliases: jsonb().default([]).notNull(),
 	unit: text(),
 	sourceType: text("source_type").default('official').notNull(),
 	sortOrder: integer("sort_order").default(0).notNull(),
