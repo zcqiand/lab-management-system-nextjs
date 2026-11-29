@@ -59,8 +59,8 @@ async function cleanupTestRows(s: ReturnType<typeof postgres>) {
 
 async function seedFixture(s: ReturnType<typeof postgres>) {
   await cleanupTestRows(s);
-  await s`insert into inspection_parameters (code, name, raw_name, canonical_name, sort_order, created_at, updated_at)
-    values (${IP}, ${"iface测试参数"}, ${"A"}, ${"A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
+  await s`insert into inspection_parameters (code, name, sort_order, created_at, updated_at)
+    values (${IP}, ${"iface测试参数"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await s`insert into inspection_standards (code, name, sort_order, created_at, updated_at)
     values (${STD}, ${"iface测试标准"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await s`insert into inspection_report_names (code, name, template_path, sort_order, created_at, updated_at)

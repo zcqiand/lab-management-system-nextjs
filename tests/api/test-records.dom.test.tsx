@@ -48,8 +48,8 @@ beforeAll(async () => {
     values (${MARK + "CAT"}, ${"dom测试类别"}, ${"templates/tr-dom"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await pgsql`insert into sample_receipts (id, contract_id, commission_code, commission_date, category_code, received_by, sample_source, test_category, retest_mode, ext, flow_status, flow_history, created_at, updated_at, tenant_id)
     values (${MARK + "R"}, ${MARK + "C"}, ${"WT-TR-DOM"}, ${"2026-11-14"}, ${MARK + "CAT"}, ${"收样人"}, ${"委托送检"}, ${"常规"}, ${"none"}, ${"{}"}, ${"receiving"}, ${"[]"}, ${NOW_STAMP}, ${NOW_STAMP}, ${"acme"})`;
-  await pgsql`insert into inspection_parameters (code, name, raw_name, canonical_name, sort_order, created_at, updated_at)
-    values (${MARK + "IP"}, ${"dom测试参数"}, ${"A"}, ${"A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
+  await pgsql`insert into inspection_parameters (code, name, sort_order, created_at, updated_at)
+    values (${MARK + "IP"}, ${"dom测试参数"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   const insSample = (id: string) =>
     pgsql!`insert into samples (id, receipt_id, sample_code, sample_name, ext, created_at, updated_at, tenant_id)
       values (${id}, ${MARK + "R"}, ${id}, ${"dom样品"}, ${"{}"}, ${NOW_STAMP}, ${NOW_STAMP}, ${"acme"})`;

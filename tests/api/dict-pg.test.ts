@@ -75,10 +75,10 @@ async function seedFixture(s: ReturnType<typeof postgres>) {
   // 2026-11-09 shared 六裁定 #5：objects 直挂列退役——专项归属只走 junction
   await s`insert into inspection_objects (code, source_project_no, source_project_name, name, sort_order, created_at, updated_at)
     values (${OBJ}, ${"T"}, ${"PG字典测试项目"}, ${"PG字典测试对象"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
-  await s`insert into inspection_parameters (code, name, raw_name, canonical_name, sort_order, created_at, updated_at)
-    values (${IP_A}, ${"PG字典测试参数A"}, ${"A"}, ${"A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
-           (${IP_B}, ${"PG字典测试参数B"}, ${"B"}, ${"B"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
-           (${IP_C}, ${"PG字典测试参数C"}, ${"C"}, ${"C"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
+  await s`insert into inspection_parameters (code, name, sort_order, created_at, updated_at)
+    values (${IP_A}, ${"PG字典测试参数A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
+           (${IP_B}, ${"PG字典测试参数B"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
+           (${IP_C}, ${"PG字典测试参数C"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await s`insert into inspection_standards (code, name, sort_order, created_at, updated_at)
     values (${STD}, ${"PG字典测试标准"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   // junction（插入序 = 聚合列 join 序：A 先 B 后）

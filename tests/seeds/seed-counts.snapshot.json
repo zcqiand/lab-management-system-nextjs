@@ -1,15 +1,15 @@
 {
   "parameters": {
-    "total": 718
+    "total": 720
   },
   "object_parameters": {
-    "total": 1051
+    "total": 1053
   },
   "standard_parameters": {
-    "total": 542
+    "total": 544
   },
   "technical_requirements": {
-    "total": 1228,
+    "total": 1232,
     "by_standard": {
       "GB 12952-2011": 9,
       "GB 13788-2024": 31,
@@ -26,8 +26,8 @@
       "GB/T 11968-2020": 16,
       "GB/T 13544-2011": 5,
       "GB/T 13545 - 2014": 4,
-      "GB/T 14684-2022": 11,
-      "GB/T 14685-2022": 8,
+      "GB/T 14684-2022": 12,
+      "GB/T 14685-2022": 11,
       "GB/T 1596-2017": 29,
       "GB/T 18046-2017": 16,
       "GB/T 18173.2-2014": 10,

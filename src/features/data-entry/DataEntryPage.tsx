@@ -165,7 +165,7 @@ export function EntryModal({
       const REBAR_ENTRY_ORDER = [
         "IP-0086",
         "IP-0087",
-        "IP-0097",
+        "IP-0151",
         "IP-0150",
         "IP-0559",
         "IP-0560",

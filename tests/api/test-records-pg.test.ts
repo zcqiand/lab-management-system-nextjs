@@ -66,8 +66,8 @@ describe("test-records db-queries（pg, lab_test）", { timeout: 90_000 }, () =>
       values (${MARK + "CAT"}, ${"tr测试类别"}, ${"templates/tr"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
     await s`insert into sample_receipts (id, contract_id, commission_code, commission_date, category_code, received_by, sample_source, test_category, retest_mode, ext, flow_status, flow_history, created_at, updated_at, tenant_id)
       values (${RCP}, ${MARK + "C"}, ${"WT-TR-PG"}, ${"2026-11-14"}, ${MARK + "CAT"}, ${"收样人"}, ${"委托送检"}, ${"常规"}, ${"none"}, ${"{}"}, ${"receiving"}, ${"[]"}, ${NOW_STAMP}, ${NOW_STAMP}, ${TENANT})`;
-    await s`insert into inspection_parameters (code, name, raw_name, canonical_name, sort_order, created_at, updated_at)
-      values (${MARK + "IP"}, ${"tr测试参数"}, ${"A"}, ${"A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
+    await s`insert into inspection_parameters (code, name, sort_order, created_at, updated_at)
+      values (${MARK + "IP"}, ${"tr测试参数"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
     await insertSample(s, MARK + "S1", TENANT);
     await insertSample(s, MARK + "S2", TENANT);
     await insertSample(s, MARK + "S3", OTHER_TENANT);

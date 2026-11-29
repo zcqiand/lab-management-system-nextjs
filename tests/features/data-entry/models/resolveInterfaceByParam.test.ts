@@ -224,15 +224,17 @@ describe("真种子：RN-102-1 三新卡解析（2026-11-11 用户裁定批回�
 });
 
 /**
- * 真种子回归（2026-11-12 用户裁定「同批清理」）：2026-11-10 拆卡波只加了新卡链
- * 没删旧占位链，同 IP-0152 模式——同层先登记者胜出，旧链抢走解析：
+ * 真种子回归（2026-11-12 用户裁定「同批清理」；2026-11-29 批R34人裁1 合一改锚）：
+ * 2026-11-10 拆卡波只加了新卡链没删旧占位链，同 IP-0152 模式——同层先登记者胜出，
+ * 旧链抢走解析：
  *  - IP-0560 超强比：旧链 →rebar-mech-yield-ratio（2026-01-01，错绑强屈比卡）
  *    遮蔽新链 →rebar-mech-super-ratio（2026-11-10）；
- *  - IP-0097 最大力总延伸率：旧链 →rebar-mech-elongation（错绑断后伸长率卡）
- *    遮蔽新链 →rebar-mech-agt。
- * 裁定：旧占位链退役，两参数各归各的新卡。
+ *  - Agt 卡（最大力总伸长率）：2026-11-29 人裁⑨c IP-0097 删码合一 IP-0151，
+ *    RN-102-1 作用域 link →rebar-mech-agt（机械连接域通用 link
+ *    →rebar-mech-connection-agt 不受影响，外报告作用域不作兜底）。
+ * 裁定：旧占位链退役；Agt 卡经 RN-102-1 作用域解析。
  */
-describe("真种子：拆卡旧占位链清理（IP-0560/IP-0097，2026-11-12 回归锚）", () => {
+describe("真种子：拆卡旧占位链清理（IP-0560；Agt=IP-0151 作用域，2026-11-29 回归锚）", () => {
   const ifaces = (
     seedInterfaces as { code: string; version: number; config: unknown }[]
   ).map((r) => ({ code: r.code, version: r.version, config: r.config })) as never[];
@@ -247,9 +249,13 @@ describe("真种子：拆卡旧占位链清理（IP-0560/IP-0097，2026-11-12 �
     const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
     expect(r["IP-0560"]!.interfaceCode).toBe("rebar-mech-super-ratio");
   });
-  it("IP-0097 最大力总延伸率 → rebar-mech-agt（旧占位链 rebar-mech-elongation 不再遮蔽）", () => {
+  it("IP-0151 最大力下总延伸率 @RN-102-1 → rebar-mech-agt（作用域优先于机械连接通用链）", () => {
     const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");
-    expect(r["IP-0097"]!.interfaceCode).toBe("rebar-mech-agt");
+    expect(r["IP-0151"]!.interfaceCode).toBe("rebar-mech-agt");
+  });
+  it("IP-0151 无报告作用域 → 通用 rebar-mech-connection-agt（机械连接域不受 102 合一影响）", () => {
+    const r = resolveInterfaceByParam(ifaces, links, "RN-102-2");
+    expect(r["IP-0151"]!.interfaceCode).toBe("rebar-mech-connection-agt");
   });
   it("IP-0559 强屈比不受影响 → 仍 rebar-mech-yield-ratio", () => {
     const r = resolveInterfaceByParam(ifaces, links, "RN-102-1");

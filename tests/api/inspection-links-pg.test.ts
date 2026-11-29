@@ -58,9 +58,9 @@ async function seedFixture(s: ReturnType<typeof postgres>) {
     values (${SP}, ${MARKER + "off"}, ${"links测试专项"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await s`insert into inspection_objects (code, source_project_no, source_project_name, name, sort_order, created_at, updated_at)
     values (${OBJ}, ${"T"}, ${"links测试项目"}, ${"links测试对象"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
-  await s`insert into inspection_parameters (code, name, raw_name, canonical_name, sort_order, created_at, updated_at)
-    values (${IP}, ${"links测试参数"}, ${"A"}, ${"A"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
-           (${IP_OTHER}, ${"links测试对照参数"}, ${"B"}, ${"B"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
+  await s`insert into inspection_parameters (code, name, sort_order, created_at, updated_at)
+    values (${IP}, ${"links测试参数"}, 9999, ${NOW_STAMP}, ${NOW_STAMP}),
+           (${IP_OTHER}, ${"links测试对照参数"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
   await s`insert into inspection_standards (code, name, sort_order, created_at, updated_at)
     values (${STD}, ${"links测试标准"}, 9999, ${NOW_STAMP}, ${NOW_STAMP})`;
 }
