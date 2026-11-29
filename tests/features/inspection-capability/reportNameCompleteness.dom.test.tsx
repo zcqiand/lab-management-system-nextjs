@@ -1,12 +1,16 @@
-// 报告名称列表「完成度」列（2026-11-29 人批 + 同日口径二修）。
-// 口径 v2（用户裁定）：参数挂链 >0 且模板路径非空，且逐参数满足——
+// 报告名称列表「完成度」列（2026-11-29 人批 + 2026-11-30 口径二修/三修）。
+// 口径 v3（2026-11-30 用户裁定，起因=RN-105-1 误报「缺专属卡 1」）：参数挂链 >0
+// 且模板路径非空，且逐参数满足——
 // ①专属卡（report 级 param_interface_link）→ 齐；
-// ②无专属卡但有计算方法 → 仍用默认卡，「缺专属卡」；
-// ③无专属卡无计算方法但标准导入过（standard_parameters ∪ tech_requirements 有行）
+// ②通用行指向具体卡（reportNameCode 空 + paramInterfaceCode≠default）→ 齐
+//   （配置过的通用卡绑定，如 IP-0055→concrete-compress）；
+// ③无①②但有计算方法 → 运行时落 default 兜底卡，「缺专属卡」；
+// ④无卡无计算方法但标准导入过（standard_parameters ∪ tech_requirements 有行）
 //   → 判定真不需要计算方法，齐；
-// ④无任何导入痕迹 → 「缺导入」。
-// 种子实况锚：RN-102-2/RN-108-2 全配置=已完成；RN-103-5 缺导入 4（IP-0186/0187/
-// 0578/0579）；RN-101 缺专属卡 11；RN-102-1 缺专属卡 1（IP-0560）。
+// ⑤无任何导入痕迹 → 「缺导入」。
+// 种子实况锚（v3 探针 _work/rn105-v3-probe.py）：RN-102-2/RN-108-2/RN-105-1/
+// RN-105-2/RN-102-1 全配置=已完成；RN-103-5 缺导入 4（IP-0186/0187/0578/0579）
+// +缺专属卡 6；RN-101 缺专属卡 5。
 import { describe, expect, beforeEach, afterEach } from "vitest";
 import { http, HttpResponse } from "msw";
 import { server } from "../../setup.dom";
@@ -19,7 +23,7 @@ import {
 } from "../../helpers/seed";
 import { ReportNameList } from "@/features/inspection-capability/ReportNameList";
 
-describe("ReportNameList 配置完成度列（口径 v2：专属卡/缺导入）", () => {
+describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体卡/缺导入）", () => {
   beforeEach(() => {
     cleanup();
     resetFixtures();
@@ -61,7 +65,21 @@ describe("ReportNameList 配置完成度列（口径 v2：专属卡/缺导入）
 
   fnTest(
     ["M06.F07.I01"],
-    "有专属卡有计算但缺模板 → 「缺专属卡 1、缺模板」（RN-102-1 模板置空 override）",
+    "通用行指向具体卡算配置完成（口径 v3，2026-11-30 人裁：RN-105-1 绿）",
+    async () => {
+      // IP-0055 仅有一条通用行（reportNameCode 空 → concrete-compress≠default），
+      // v2 一刀切报「缺专属卡 1」是误报——具体卡绑定是配置过的，不是 default 兜底。
+      render(<ReportNameList />);
+      await flushAll();
+
+      const cell = within(rowOf("RN-105-1")).getByText("已完成");
+      expect(cell.className).toContain("green");
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
+    "有卡（通用具体卡）有计算但缺模板 → 「缺模板」（RN-102-1 模板置空 override）",
     async () => {
       const payload = await fetchReportNamesPayload();
       const items = payload.items.map((r) =>
@@ -74,7 +92,7 @@ describe("ReportNameList 配置完成度列（口径 v2：专属卡/缺导入）
       await flushAll();
 
       const cell = within(rowOf("RN-102-1")).getByText(/缺模板/);
-      expect(cell.textContent).toBe("缺专属卡 1、缺模板");
+      expect(cell.textContent).toBe("缺模板");
       expect(cell.className).toContain("amber");
     },
   );
@@ -94,7 +112,7 @@ describe("ReportNameList 配置完成度列（口径 v2：专属卡/缺导入）
 
   fnTest(
     ["M06.F07.I01"],
-    "种子面钉实值：RN-103-5「缺导入 4、缺专属卡 6」/ RN-101「缺专属卡 11」/ RN-102-1「缺专属卡 1」",
+    "种子面钉实值：RN-103-5「缺导入 4、缺专属卡 6」/ RN-101「缺专属卡 5」",
     async () => {
       render(<ReportNameList />);
       await flushAll();
@@ -103,11 +121,19 @@ describe("ReportNameList 配置完成度列（口径 v2：专属卡/缺导入）
         "缺导入 4、缺专属卡 6",
       );
       expect(within(rowOf("RN-101")).getByText(/缺专属卡/).textContent).toBe(
-        "缺专属卡 11",
+        "缺专属卡 5",
       );
-      expect(within(rowOf("RN-102-1")).getByText(/缺专属卡/).textContent).toBe(
-        "缺专属卡 1",
-      );
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
+    "「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
+    async () => {
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(screen.queryAllByText(/^参数界面 \d+\/\d+$/)).toEqual([]);
     },
   );
 });

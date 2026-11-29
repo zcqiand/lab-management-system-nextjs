@@ -63,28 +63,33 @@ const TAB_LABELS: Record<TabKey, string> = {
 
 const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
 
-/** 逐参数配置判定（2026-11-29 人批口径 v2）：
+/** 逐参数配置判定（2026-11-29 人批口径 v2；2026-11-30 口径 v3 三修——通用行指向
+ * 具体卡算配置完成，起因=RN-105-1 误报「缺专属卡 1」）：
  * ①专属卡（report 级 param_interface_link）→ 齐；
- * ②无专属卡但有计算方法 → 仍用默认卡，「缺专属卡」；
- * ③无专属卡无计算方法但标准导入过（standard_parameters ∪ tech_requirements 有行）
+ * ②通用行指向具体卡（reportNameCode 空 + paramInterfaceCode≠default）→ 齐
+ *   （配置过的通用卡绑定，非 default 兜底）；
+ * ③无①②但有计算方法 → 运行时落 default 兜底卡，「缺专属卡」；
+ * ④无卡无计算方法但标准导入过（standard_parameters ∪ tech_requirements 有行）
  *   → 判定真不需要计算方法，齐；
- * ④无任何导入痕迹 → 「缺导入」。 */
+ * ⑤无任何导入痕迹 → 「缺导入」。 */
 export type ParamCardVerdict =
-  "specific" | "default-card" | "calc-not-needed" | "not-imported";
+  "specific" | "generic-card" | "default-card" | "calc-not-needed" | "not-imported";
 export function classifyParam(
   hasSpecificCard: boolean,
+  hasGenericSpecificCard: boolean,
   hasCalcMethod: boolean,
   hasImportTrace: boolean,
 ): ParamCardVerdict {
   if (hasSpecificCard) return "specific";
+  if (hasGenericSpecificCard) return "generic-card";
   if (hasCalcMethod) return "default-card";
   if (hasImportTrace) return "calc-not-needed";
   return "not-imported";
 }
 
 /** 报告级完成度：参数挂链 >0、无「缺导入」/「缺专属卡」参数、模板路径非空。
- * loaded=false 表示关联数据未载入，返回等待态。缺卡 X/Y 徽标（批R23）保留在
- * 检测参数列内，不进本口径——本口径用更严的专属卡面。 */
+ * loaded=false 表示关联数据未载入，返回等待态。
+ * （批R23「参数界面 X/Y」徽标 2026-11-30 退役，用户裁定「不要了，没有意义」。） */
 export function completenessOf(
   params: string[],
   verdicts: ParamCardVerdict[],
@@ -144,11 +149,6 @@ export function ReportNameList() {
   const [stdByRn, setStdByRn] = useState<Record<string, string[]>>({});
   const [paramByRn, setParamByRn] = useState<Record<string, string[]>>({});
   const [paramNameByCode, setParamNameByCode] = useState<Record<string, string>>({});
-  // 批R23（2026-11-26 用户需求）：检测参数列参数界面配置数 X/Y——不开预览即见缺卡。
-  // 口径与 ReportNamePreviewModal 缺卡数一致（报告专属 link 优先、通用兜底）。
-  const [ifaceStatByRn, setIfaceStatByRn] = useState<
-    Record<string, { hit: number; total: number }>
-  >({});
   // 界面预览（2026-11-17：样品界面 + 参数界面两段堆叠，M06.F09.I02）
   const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
   // 完成度列等待态门控：关联数据载入完成（含空结果）后才判缺面，否则显示「…」
@@ -156,8 +156,9 @@ export function ReportNameList() {
   // 口径 v2 数据面：有计算方法的参数集 / 标准导入过的参数集（标准参数链∪技术要求）
   const [calcParams, setCalcParams] = useState<Set<string>>(new Set());
   const [importedParams, setImportedParams] = useState<Set<string>>(new Set());
-  // 报告专属卡 (reportNameCode|parameterCode) 对
+  // 报告专属卡 (reportNameCode|parameterCode) 对 + 通用具体卡参数集（口径 v3）
   const [specificCardPairs, setSpecificCardPairs] = useState<Set<string>>(new Set());
+  const [genericCardParams, setGenericCardParams] = useState<Set<string>>(new Set());
 
   // rules 契约不切片（page/pageSize 仅回显、items 全量，家族语义「lab 不切片」）：
   // 取数一次拉全量（page:1+BIG_PAGE），翻页在客户端切片渲染，total=items.length。
@@ -219,29 +220,19 @@ export function ReportNameList() {
         nameMap[p.code] = p.name;
       setParamNameByCode(nameMap);
 
-      // 批R23：每报告的参数界面配置数（报告专属 link 优先、通用兜底——预览弹窗同款）
+      // 口径 v3：专属卡对 / 通用具体卡参数集 / 计算方法参数集 / 导入痕迹参数集
+      //（标准参数链∪技术要求；批R23「参数界面 X/Y」徽标 2026-11-30 退役）
       const piLinks = (piLinkRes?.items ?? []) as ParamInterfaceLink[];
-      const stat: Record<string, { hit: number; total: number }> = {};
-      for (const [rn, codes] of Object.entries(paramMap)) {
-        let hit = 0;
-        for (const pc of codes) {
-          const candidates = piLinks.filter((l) => l.inspectionParameterCode === pc);
-          const resolved =
-            candidates.find((l) => l.reportNameCode === rn) ??
-            candidates.find((l) => !l.reportNameCode);
-          if (resolved) hit++;
-        }
-        stat[rn] = { hit, total: codes.length };
-      }
-      setIfaceStatByRn(stat);
-
-      // 口径 v2：专属卡对 / 计算方法参数集 / 导入痕迹参数集（标准参数链∪技术要求）
       const pairs = new Set<string>();
+      const genericCards = new Set<string>();
       for (const l of piLinks) {
         if (l.reportNameCode)
           pairs.add(`${l.reportNameCode}|${l.inspectionParameterCode}`);
+        else if (l.paramInterfaceCode && l.paramInterfaceCode !== "default")
+          genericCards.add(l.inspectionParameterCode);
       }
       setSpecificCardPairs(pairs);
+      setGenericCardParams(genericCards);
       setCalcParams(
         new Set(
           ((calcRes ?? []) as CalculationMethod[]).map((m) => m.inspectionParameterCode),
@@ -400,20 +391,6 @@ export function ReportNameList() {
                       </td>
                       <td className="px-4 py-2 text-xs text-gray-700">
                         <AggregateList items={params} emptyText="-" />
-                        {(() => {
-                          const stat = ifaceStatByRn[r.code];
-                          if (!stat || stat.total === 0) return null;
-                          const short = stat.hit < stat.total;
-                          return (
-                            <div
-                              className={
-                                short ? "mt-0.5 text-amber-600" : "mt-0.5 text-gray-400"
-                              }
-                            >
-                              参数界面 {stat.hit}/{stat.total}
-                            </div>
-                          );
-                        })()}
                       </td>
                       <td className="px-4 py-2 text-xs whitespace-nowrap">
                         {(() => {
@@ -422,6 +399,7 @@ export function ReportNameList() {
                             ? codes.map((pc) =>
                                 classifyParam(
                                   specificCardPairs.has(`${r.code}|${pc}`),
+                                  genericCardParams.has(pc),
                                   calcParams.has(pc),
                                   importedParams.has(pc),
                                 ),
