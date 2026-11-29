@@ -13,14 +13,22 @@ import {
   reportNamesUpdateReportName,
 } from "@/api/endpoints/report-names/report-names";
 import { paramInterfacesListParamInterfaceLinks } from "@/api/endpoints/param-interfaces/param-interfaces";
-import { inspectionDictionaryListParameters } from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import {
+  inspectionDictionaryListParameters,
+  inspectionDictionaryListStandardParameterLinks,
+} from "@/api/endpoints/inspection-dictionary/inspection-dictionary";
+import { calculationMethodsListCalculationMethods } from "@/api/endpoints/calculation-methods/calculation-methods";
+import { technicalRequirementsListTechnicalRequirements } from "@/api/endpoints/technical-requirements/technical-requirements";
 import type {
+  CalculationMethod,
   CreateInspectionReportNameRequest,
   InspectionParameter,
   InspectionReportName,
   ParamInterfaceLink,
   ReportNameParameterLink,
   ReportNameStandardLink,
+  StandardParameterLink,
+  TechnicalRequirement,
   UpdateInspectionReportNameRequest,
 } from "@/api/endpoints/model";
 import { AssociationManager } from "./AssociationManager";
@@ -55,19 +63,41 @@ const TAB_LABELS: Record<TabKey, string> = {
 
 const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
 
-/** 配置完成度分类（2026-11-29 人批「一眼看完成」）：参数挂链 >0 且界面卡全可解
- * （批R23 口径：报告专属 link 优先+通用兜底）且模板路径非空。标准链不进口径
- * （列表已有独立标准列）。stat=undefined 表示关联数据未载入，返回等待态。 */
+/** 逐参数配置判定（2026-11-29 人批口径 v2）：
+ * ①专属卡（report 级 param_interface_link）→ 齐；
+ * ②无专属卡但有计算方法 → 仍用默认卡，「缺专属卡」；
+ * ③无专属卡无计算方法但标准导入过（standard_parameters ∪ tech_requirements 有行）
+ *   → 判定真不需要计算方法，齐；
+ * ④无任何导入痕迹 → 「缺导入」。 */
+export type ParamCardVerdict =
+  "specific" | "default-card" | "calc-not-needed" | "not-imported";
+export function classifyParam(
+  hasSpecificCard: boolean,
+  hasCalcMethod: boolean,
+  hasImportTrace: boolean,
+): ParamCardVerdict {
+  if (hasSpecificCard) return "specific";
+  if (hasCalcMethod) return "default-card";
+  if (hasImportTrace) return "calc-not-needed";
+  return "not-imported";
+}
+
+/** 报告级完成度：参数挂链 >0、无「缺导入」/「缺专属卡」参数、模板路径非空。
+ * loaded=false 表示关联数据未载入，返回等待态。缺卡 X/Y 徽标（批R23）保留在
+ * 检测参数列内，不进本口径——本口径用更严的专属卡面。 */
 export function completenessOf(
   params: string[],
-  stat: { hit: number; total: number } | undefined,
+  verdicts: ParamCardVerdict[],
   templatePath: string | null | undefined,
+  loaded: boolean,
 ): { complete: boolean; missing: string[]; pending: boolean } {
-  if (!stat) return { complete: false, missing: [], pending: true };
+  if (!loaded) return { complete: false, missing: [], pending: true };
+  const notImported = verdicts.filter((v) => v === "not-imported").length;
+  const defaultCard = verdicts.filter((v) => v === "default-card").length;
   const missing: string[] = [];
   if (params.length === 0) missing.push("缺参数");
-  if (stat.total > 0 && stat.hit < stat.total)
-    missing.push(`缺卡 ${stat.hit}/${stat.total}`);
+  if (notImported > 0) missing.push(`缺导入 ${notImported}`);
+  if (defaultCard > 0) missing.push(`缺专属卡 ${defaultCard}`);
   if (!templatePath) missing.push("缺模板");
   return { complete: missing.length === 0, missing, pending: false };
 }
@@ -123,6 +153,11 @@ export function ReportNameList() {
   const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
   // 完成度列等待态门控：关联数据载入完成（含空结果）后才判缺面，否则显示「…」
   const [assocLoaded, setAssocLoaded] = useState(false);
+  // 口径 v2 数据面：有计算方法的参数集 / 标准导入过的参数集（标准参数链∪技术要求）
+  const [calcParams, setCalcParams] = useState<Set<string>>(new Set());
+  const [importedParams, setImportedParams] = useState<Set<string>>(new Set());
+  // 报告专属卡 (reportNameCode|parameterCode) 对
+  const [specificCardPairs, setSpecificCardPairs] = useState<Set<string>>(new Set());
 
   // rules 契约不切片（page/pageSize 仅回显、items 全量，家族语义「lab 不切片」）：
   // 取数一次拉全量（page:1+BIG_PAGE），翻页在客户端切片渲染，total=items.length。
@@ -155,7 +190,11 @@ export function ReportNameList() {
       inspectionDictionaryListParameters({ page: 1, pageSize: BIG_PAGE }),
       // 批R23：参数界面 link 全量（76 行量级），列内归并计数用
       paramInterfacesListParamInterfaceLinks(),
-    ]).then(([stdRes, paramRes, paramMasterRes, piLinkRes]) => {
+      // 口径 v2：计算方法 / 标准参数链 / 技术要求（导入痕迹判定用）
+      calculationMethodsListCalculationMethods(),
+      inspectionDictionaryListStandardParameterLinks(),
+      technicalRequirementsListTechnicalRequirements(),
+    ]).then(([stdRes, paramRes, paramMasterRes, piLinkRes, calcRes, spRes, trRes]) => {
       const stdMap: Record<string, string[]> = {};
       for (const link of (stdRes?.items ?? []) as ReportNameStandardLink[]) {
         const arr = stdMap[link.reportNameCode] ?? [];
@@ -195,6 +234,25 @@ export function ReportNameList() {
         stat[rn] = { hit, total: codes.length };
       }
       setIfaceStatByRn(stat);
+
+      // 口径 v2：专属卡对 / 计算方法参数集 / 导入痕迹参数集（标准参数链∪技术要求）
+      const pairs = new Set<string>();
+      for (const l of piLinks) {
+        if (l.reportNameCode)
+          pairs.add(`${l.reportNameCode}|${l.inspectionParameterCode}`);
+      }
+      setSpecificCardPairs(pairs);
+      setCalcParams(
+        new Set(
+          ((calcRes ?? []) as CalculationMethod[]).map((m) => m.inspectionParameterCode),
+        ),
+      );
+      const imported = new Set<string>();
+      for (const l of (spRes?.items ?? []) as StandardParameterLink[])
+        imported.add(l.inspectionParameterCode);
+      for (const tr of (trRes ?? []) as TechnicalRequirement[])
+        imported.add(tr.inspectionParameterCode);
+      setImportedParams(imported);
       setAssocLoaded(true);
     });
   };
@@ -359,12 +417,21 @@ export function ReportNameList() {
                       </td>
                       <td className="px-4 py-2 text-xs whitespace-nowrap">
                         {(() => {
+                          const codes = paramByRn[r.code] ?? [];
+                          const verdicts = assocLoaded
+                            ? codes.map((pc) =>
+                                classifyParam(
+                                  specificCardPairs.has(`${r.code}|${pc}`),
+                                  calcParams.has(pc),
+                                  importedParams.has(pc),
+                                ),
+                              )
+                            : [];
                           const verdict = completenessOf(
-                            paramByRn[r.code] ?? [],
-                            assocLoaded
-                              ? (ifaceStatByRn[r.code] ?? { hit: 0, total: 0 })
-                              : undefined,
+                            codes,
+                            verdicts,
                             r.templatePath,
+                            assocLoaded,
                           );
                           if (verdict.pending)
                             return <span className="text-gray-400">…</span>;
