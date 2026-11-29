@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R34批14 同步——counts 快照随批更新（TR 1213→1225）**：砂浆族批14 GB/T 25181-2019 表5/表10 保水率可判面 12 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1213→1225，by_standard GB/T 25181-2019 10→22，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批14-25181-techreq.test.ts（15 断言）在 rules 仓；种子真源=shared（TR 单件推进）；详见 rules CHANGELOG 批R34批14 段
+
 - chore(seeds): **批R34批13 同步——counts 快照随批更新（TR 1202→1213，std_params 540→541）**：掺合料族批13 GB/T 18046-2017 表1 可判面 11 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批13-18046-techreq.test.ts（14 断言）在 rules 仓；详见 rules CHANGELOG 批R34批13 段
 
 - chore(seeds): **批R34批12 同步——counts 快照随批更新（TR 1196→1202，op 1050→1051）**：骨料族批12 GB/T 14685-2022 表8/表9 可判面 6 行导面同步：seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（technical_requirements 1196→1202，object_parameters 1050→1051，余键零变）；seeds 组 25/25 全绿→门 exit 0；护栏 批R34-批12-14685-techreq.test.ts（9 断言）在 rules 仓；种子真源=shared（TR/junction 单件推进）；详见 rules CHANGELOG 批R34批12 段
