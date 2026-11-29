@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(report-names): **RN-109-3 最大干密度绑卡批——完成度钉值改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3（环刀法卡 maxDryDensity 字段，PK 空闲无塌缩）+ 摘 IP-0226 default（引用面全被作用域卡覆盖，IP-0568 先例）后，RN-109-3 缺专属卡 1→0 翻「已完成」——RN-109 全族三份全绿。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 门 exit 0。
+
 - test(report-names): **RN-109 干密度摘除批——完成度钉值改钉（2026-11-30 用户裁定，shared 种子手术同批）**：shared 摘 RN-109-1/2/3 × IP-0189（干密度）参数挂链 + orphan 卡绑定（详见 shared CHANGELOG RN-109 干密度摘除批段）后，完成度列——RN-109-2 翻「已完成」（缺专属卡的正是干密度）；RN-109-3 缺专属卡 2→1（剩 IP-0226 最大干密度，soil-compaction 卡被 RN-109-1 作用域行占 PK 双键塌缩挂账）；RN-109-1 维持已完成。压实度/击实模板取数不受影响（干密度列=IP-0456 degreeTable.dryDensity）。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 全量 874 passed+1 skip → 门 exit 0。
 
 - test(report-names): **完成度列种子实况锚随缺专属卡补绑批改钉（2026-11-30）**：shared 补绑批（见其 CHANGELOG）+7 绑定 −5 default（挂真卡摘 default 先例）后，完成度列种子面翻新——RN-101/RN-109-1 翻已完成（+RN-102-2/RN-108-2/RN-105-1/105-2/RN-102-1）；RN-103-3 缺专属卡 9（吸水率无卡+颗粒级配批R24 挂账+PK 双键塌缩挂账）；RN-109-2 缺专属卡 1 / RN-109-3 缺专属卡 2（PK 双键塌缩挂账）；RN-103-5 缺导入 4+缺专属卡 6 不变（轻集料域无现役卡挂账）。全量 874 passed+1 skip → 门 exit 0。
