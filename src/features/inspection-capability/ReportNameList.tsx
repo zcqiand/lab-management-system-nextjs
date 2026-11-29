@@ -55,6 +55,23 @@ const TAB_LABELS: Record<TabKey, string> = {
 
 const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
 
+/** 配置完成度分类（2026-11-29 人批「一眼看完成」）：参数挂链 >0 且界面卡全可解
+ * （批R23 口径：报告专属 link 优先+通用兜底）且模板路径非空。标准链不进口径
+ * （列表已有独立标准列）。stat=undefined 表示关联数据未载入，返回等待态。 */
+export function completenessOf(
+  params: string[],
+  stat: { hit: number; total: number } | undefined,
+  templatePath: string | null | undefined,
+): { complete: boolean; missing: string[]; pending: boolean } {
+  if (!stat) return { complete: false, missing: [], pending: true };
+  const missing: string[] = [];
+  if (params.length === 0) missing.push("缺参数");
+  if (stat.total > 0 && stat.hit < stat.total)
+    missing.push(`缺卡 ${stat.hit}/${stat.total}`);
+  if (!templatePath) missing.push("缺模板");
+  return { complete: missing.length === 0, missing, pending: false };
+}
+
 /** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断，完整清单放 title。
  * 批R22（2026-11-26 用户报告）：「等 N 项」徽标独立元素（shrink-0 不收缩 +
  * whitespace-nowrap），截断只作用于清单本体——旧实现徽标拼进截断文本自身，
@@ -104,6 +121,8 @@ export function ReportNameList() {
   >({});
   // 界面预览（2026-11-17：样品界面 + 参数界面两段堆叠，M06.F09.I02）
   const [previewRow, setPreviewRow] = useState<ReportName | null>(null);
+  // 完成度列等待态门控：关联数据载入完成（含空结果）后才判缺面，否则显示「…」
+  const [assocLoaded, setAssocLoaded] = useState(false);
 
   // rules 契约不切片（page/pageSize 仅回显、items 全量，家族语义「lab 不切片」）：
   // 取数一次拉全量（page:1+BIG_PAGE），翻页在客户端切片渲染，total=items.length。
@@ -176,6 +195,7 @@ export function ReportNameList() {
         stat[rn] = { hit, total: codes.length };
       }
       setIfaceStatByRn(stat);
+      setAssocLoaded(true);
     });
   };
   useEffect(loadAssociations, []);
@@ -296,13 +316,14 @@ export function ReportNameList() {
                   <th className="px-4 py-2 text-left">简称</th>
                   <th className="px-4 py-2 text-left">检测标准</th>
                   <th className="px-4 py-2 text-left">检测参数</th>
+                  <th className="px-4 py-2 text-left">完成度</th>
                   <th className="px-4 py-2 text-left">操作</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
+                    <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
                       暂无数据
                     </td>
                   </tr>
@@ -333,6 +354,30 @@ export function ReportNameList() {
                             >
                               参数界面 {stat.hit}/{stat.total}
                             </div>
+                          );
+                        })()}
+                      </td>
+                      <td className="px-4 py-2 text-xs whitespace-nowrap">
+                        {(() => {
+                          const verdict = completenessOf(
+                            paramByRn[r.code] ?? [],
+                            assocLoaded
+                              ? (ifaceStatByRn[r.code] ?? { hit: 0, total: 0 })
+                              : undefined,
+                            r.templatePath,
+                          );
+                          if (verdict.pending)
+                            return <span className="text-gray-400">…</span>;
+                          if (verdict.complete)
+                            return (
+                              <span className="text-green-600 whitespace-nowrap">
+                                已完成
+                              </span>
+                            );
+                          return (
+                            <span className="text-amber-600 whitespace-nowrap">
+                              {verdict.missing.join("、")}
+                            </span>
                           );
                         })()}
                       </td>

@@ -33,13 +33,14 @@ describe("ReportNameList 聚合列", () => {
 
   fnTest(
     ["M06.F07.I01"],
-    "列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/操作",
+    "列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/完成度/操作",
     async () => {
       render(<ReportNameList />);
       await flush();
 
       const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
-      expect(headers).toEqual(["编码", "简称", "检测标准", "检测参数", "操作"]);
+      // 2026-11-29 人批：新增「完成度」列（参数挂链/界面卡/模板路径三面一眼判定）
+      expect(headers).toEqual(["编码", "简称", "检测标准", "检测参数", "完成度", "操作"]);
       // 旧列已下线（扩展属性 2026-11-10 退役 → inspection_report_name_interfaces）
       expect(screen.queryByText("全称")).toBeNull();
       expect(screen.queryByText("模板路径")).toBeNull();
