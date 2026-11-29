@@ -4,6 +4,16 @@
 
 ## [Unreleased]
 
+- chore(seeds): **批R34批7 同步——counts 快照随批更新 + cement-176 字典总数
+  700→705（防水族批7 JC/T 984-2011 导面 30 行）**——seed-counts.snapshot.json
+  与 rules 仓同构对平后字节拷贝（params 700→705 / object_parameters 1022→1035 /
+  tech_req 1110→1140 / by_standard 增 JC/T 984-2011: 30，余键零变）；
+  cement-176-formula-batch.test.ts 字典总数断言 700→705（注记 IP-0731~0735
+  wp 域 5 参随批立码，JC/T 984-2011 表1）；seeds 组 25/25 全绿 → 门 exit 0；
+  种子真源=shared（五件 std/os/params/object_parameters/TR 同批推进，JUDGMENT
+  兜底绑定），护栏 批R34-批7-984-techreq.test.ts 在 rules 仓（33 断言）；详见
+  rules CHANGELOG 批R34批7 段。
+
 - chore(seeds): **批R34批6 同步——counts 快照随批更新 + cement-176 字典总数
   688→700（防水族批6 GB/T 23457 双版导面 73+54=127 行）**——
   seed-counts.snapshot.json 与 rules 仓同构对平后字节拷贝（params 688→700 /

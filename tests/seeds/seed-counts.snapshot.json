@@ -1,15 +1,15 @@
 {
   "parameters": {
-    "total": 700
+    "total": 705
   },
   "object_parameters": {
-    "total": 1022
+    "total": 1035
   },
   "standard_parameters": {
     "total": 532
   },
   "technical_requirements": {
-    "total": 1110,
+    "total": 1140,
     "by_standard": {
       "GB 12952-2011": 9,
       "GB 13788-2024": 31,
@@ -50,6 +50,7 @@
       "GB18243-2008": 3,
       "JC/T 600-2010": 25,
       "JC/T 864-2023": 6,
+      "JC/T 984-2011": 30,
       "JG/T 494-2016": 34,
       "JGJ 107-2016": 17,
       "JGJ 52": 1,
