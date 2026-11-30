@@ -172,6 +172,22 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
 
   fnTest(
     ["M06.F07.I01"],
+    "钉值：RN-105-3 已完成（批R43 直录卡批；防水域缺导入 11 参数语料挂账不钉）",
+    async () => {
+      // 批R43（2026-11-30 人裁 A 案）：IP-0003 胶砂强度/cement-mortar-strength-ratio
+      // 直录卡（恰 1 input 列「28d 抗压强度比 (%)」，autoVerdict 对 req_select
+      // 「≥90%」直判）+ 通用行挂真卡摘 default（r39/r41/r42b 先例）。JGJ 63-2006
+      // 强度比试验：待检水/对照水两组胶砂 28d 抗压各 3 块平均后作比，比值由试验员
+      // 在卡外算好录入；对照组不建模。
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(within(rowOf("RN-105-3")).getByText("已完成")).toBeTruthy();
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
     "「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
     async () => {
       render(<ReportNameList />);

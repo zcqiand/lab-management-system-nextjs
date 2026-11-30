@@ -3,6 +3,7 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- test(inspection-capability): **批R43 胶砂强度 dom 钉值（shared 人裁 A 案直录卡同批）**：`reportNameCompleteness.dom.test.tsx` 加钉 RN-105-3「已完成」（TDD 红目击 1 failed|8 passed→落种子 9/9 绿）。IP-0003=cement-mortar-strength-ratio 直录卡「28d 抗压强度比 (%)」（人裁 A 案：比值试验员卡外算好录入，对照组不建模；JGJ 63-2006 强度比试验 ≥90% 直判）。真源=shared CHANGELOG 批R43 段。
 - test(inspection-capability): **批R42 防水域 dom 钉值（shared 四直录卡同批）**：`reportNameCompleteness.dom.test.tsx` 加钉 RN-110-1「已完成」（TDD 红目击→落种子 8/8 绿）；RN-110-4 不钉=缺导入 3 语料挂账（RN-110-2/110-3 同款挂账）。真源=shared CHANGELOG 批R42 段。
 - feat(pdf-report): **T12/T13 收官——内核 /CA /CV 对齐 + 拍平悬空引用修复 + 105 标定全绿（v2 AcroForm 翻案批闭环）**：
   ①内核 cell 模式对齐语义落全：widget `/CellM /CA /CV`（PDFBool，true 居中/false 左·顶，缺省=居中）——水平居中=(格宽−行宽)/2、垂直=值块 ink 格内居中、左·顶格 x 钉 PAD/首行贴格顶；测试增「左对齐+顶对齐格」用例，16/16 绿。
