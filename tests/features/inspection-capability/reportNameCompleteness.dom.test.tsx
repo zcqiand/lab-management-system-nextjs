@@ -141,6 +141,21 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
 
   fnTest(
     ["M06.F07.I01"],
+    "钉值：RN-104-4/RN-104-5 已完成（新卡批三卡+绑定；RN-105-3 不钉=IP-0003 胶砂强度缺专属卡挂账另批）",
+    async () => {
+      // 新卡批（2026-11-30）：IP-0056 抗折/flexural-strength、IP-0189 干密度/
+      // dry-density、IP-0195 抗冻/frost-resistance 三张直录卡（恰 1 input 列）+
+      // 通用行挂真卡摘 default（r39 先例防 pool[0] 遮蔽）。
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(within(rowOf("RN-104-4")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-104-5")).getByText("已完成")).toBeTruthy();
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
     "「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
     async () => {
       render(<ReportNameList />);
