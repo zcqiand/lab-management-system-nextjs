@@ -247,23 +247,33 @@ describe("录入卡 → 报告模板 取数链路", () => {
         expect(hasComputed, `${rn} / ${param} 无 computed（通用卡回退）`).toBe(true);
       }
       // 批R24（2026-11-26「还有很多报告参数界面缺少，请补充」）：81 缺口参数挂全局
-      // default 兜底 link（260/260 引用对全解析），RN-103-2/3/4 / IP-0577 现解析到
-      // default 卡（generic 兜底）。石子专用筛孔级配卡（14685 筛孔矩阵按公称粒级分档）
-      // =新卡设计人批面，挂账另批——补卡后此处恢复 particle-gradation 强断言。
+      // default 兜底 link（251/251 引用对全解析）。2026-11-30 缺专属卡修复批
+      // （人批扩 pi_links PK 四列作用域唯一）：RN-103-2/4 解析到石子专用级配卡
+      // gravel-particle-gradation、RN-103-3 复用 particle-gradation——挂账③收口，
+      // default 兜底仅为无作用域报告面保留。
       const map1031 = resolveInterfaceByParam(interfaces, links, "RN-103-1");
       expect(map1031["IP-0577"], "RN-103-1 / IP-0577 未绑定级配卡").toBeDefined();
       const schema1031 = parseFormSchema(map1031["IP-0577"]!.config);
       expect(schema1031, "RN-103-1 schema 不可解析").not.toBeNull();
       expect(schema1031!.computed.length).toBeGreaterThan(0);
-      for (const rn of ["RN-103-2", "RN-103-3", "RN-103-4"]) {
+      expect(map1031["IP-0577"]!.interfaceCode, "RN-103-1 级配卡").toBe(
+        "particle-gradation",
+      );
+      const gradationByReport: Record<string, string> = {
+        "RN-103-2": "gravel-particle-gradation",
+        "RN-103-4": "gravel-particle-gradation",
+        "RN-103-3": "particle-gradation",
+      };
+      for (const [rn, wantCard] of Object.entries(gradationByReport)) {
         const map = resolveInterfaceByParam(interfaces, links, rn);
         expect(
           map["IP-0577"],
-          `${rn} / IP-0577 仍未绑定（R24 全局兜底后必绑定）`,
+          `${rn} / IP-0577 未绑定级配卡（修复批后应为专属卡）`,
         ).toBeDefined();
-        expect(map["IP-0577"]!.interfaceCode, `${rn} / IP-0577 应走 default 兜底`).toBe(
-          "default",
-        );
+        expect(map["IP-0577"]!.interfaceCode, `${rn} / IP-0577 级配卡`).toBe(wantCard);
+        const schema = parseFormSchema(map["IP-0577"]!.config);
+        expect(schema, `${rn} 级配卡 schema 不可解析`).not.toBeNull();
+        expect(schema!.computed.length).toBeGreaterThan(0);
       }
     },
   );

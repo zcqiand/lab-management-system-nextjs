@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- fix(tests): **RN-103/107 缺专属卡修复批钉值翻面**（shared 扩 PK+新卡批同批）：reportNameCompleteness dom 钉值——RN-101/RN-109-1/2/3/RN-103-1/2/3/4/RN-107-2 全「已完成」（RN-103-3 复用 sand-* 八卡+RN-103-2/4 石子域 gravel-* 新卡+RN-103-1 亚甲蓝/吸水率+RN-107-2 掺合料域三卡），RN-103-5 不变（缺导入 4、缺专属卡 6）；entryToReportChain IP-0577 级配卡形状强断言——RN-103-2/4→gravel-particle-gradation、RN-103-3/RN-103-1→particle-gradation，各 schema parse+computed>0。
+
 - test(report-names): **RN-109 含水率绑卡批——完成度钉值零动确认（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）——IP-0156 判定 calc-not-needed→specific，三份报告完成度均为已完成（钉值零动）；inspection-capability 20 件 + entryToReportChain 136 测试全绿确认分辨率面与完成度列零回归。
 
 - test(report-names): **RN-109-3 最大干密度绑卡批——完成度钉值改钉（2026-11-30，shared 种子手术同批）**：shared 绑定 IP-0226→soil-compaction-degree-ring @ RN-109-3（环刀法卡 maxDryDensity 字段，PK 空闲无塌缩）+ 摘 IP-0226 default（引用面全被作用域卡覆盖，IP-0568 先例）后，RN-109-3 缺专属卡 1→0 翻「已完成」——RN-109 全族三份全绿。TDD：dom 钉值改钉前红灯取证（1 failed）→ 改钉 6/6 绿 → 门 exit 0。
@@ -480,23 +482,23 @@
   终审（`.superpowers/sdd/2026-11-23-rules-domain-direct-connection/final-review.md`
   Critical 2）发现迁移集审计漏了第四消费端：InspectionCapabilityPage 的
   standards/parameters 两页经 legacy apiClient 消费 `/api/inspection/standards|
-  parameters`（T6 后直连 rules），而 rules 实现无 junction 反查过滤/无聚合列/
+parameters`（T6 后直连 rules），而 rules 实现无 junction 反查过滤/无聚合列/
   不切片——四症状：筛选静默失效、翻页重复行、聚合列恒 '-'、标准下拉过滤失效。
   修复走 controller 裁定路径 (b) 客户端适配（spec §6 人批①同款模式；路径 (a)
   rules 补 junction 反查涉 shared 契约 ADR-0029 人批，禁做、parked 另批）：
   全量拉取（page:1+BIG_PAGE）+ 借留驻 links 端点（specialty-object /
   object-standard / object-parameter 落 5201；standard-parameter 随前缀表直连
   rules）客户端过滤（专项两跳/项目·标准一跳值反查）+ 客户端切片（跨页不相交）
-  + 聚合列客户端拼装（link 行序去重 + name 缺失回落 code + 全角逗号 join，老
-  wrapDict fillAggregates 语义逐字对齐）；parameters 页标准下拉改 object-standard
-  links 一跳反查客户端收窄。specialties/objects 两页（留驻 5201）行为不变。
-  翻页零请求（page 出 effect 依赖）；筛选/搜索仍 refetch（links/名称映射同刷）。
-  测试：新 `inspectionRulesDictClientAdapt.dom.test.tsx` 5 it（mock 按 rules 语义
-  忽略切片与 junction 参数、links 可辨集合）先红后绿；旧两 cascade it 适配
-  （请求带 junction 参数断言 → 「请求不带参数 + fixture 行为收窄」双锚，fixture
-  链 SP01→OBJ-SP01-P1→GB 175-2023 = 16 标准/17 参数）。全套 1188 passed。
-  兄弟仓同步：contract-test 迁移域 target 剔 nextjs（见其 CHANGELOG 终审修3 条）；
-  rules 仓 deploy 脚本补 LAB_JWT_SECRET 双源检查注记（终审修4）。
+  - 聚合列客户端拼装（link 行序去重 + name 缺失回落 code + 全角逗号 join，老
+    wrapDict fillAggregates 语义逐字对齐）；parameters 页标准下拉改 object-standard
+    links 一跳反查客户端收窄。specialties/objects 两页（留驻 5201）行为不变。
+    翻页零请求（page 出 effect 依赖）；筛选/搜索仍 refetch（links/名称映射同刷）。
+    测试：新 `inspectionRulesDictClientAdapt.dom.test.tsx` 5 it（mock 按 rules 语义
+    忽略切片与 junction 参数、links 可辨集合）先红后绿；旧两 cascade it 适配
+    （请求带 junction 参数断言 → 「请求不带参数 + fixture 行为收窄」双锚，fixture
+    链 SP01→OBJ-SP01-P1→GB 175-2023 = 16 标准/17 参数）。全套 1188 passed。
+    兄弟仓同步：contract-test 迁移域 target 剔 nextjs（见其 CHANGELOG 终审修3 条）；
+    rules 仓 deploy 脚本补 LAB_JWT_SECRET 双源检查注记（终审修4）。
 - fix(deploy): **发版前置检查：nextjs lab.env 与 rules env-file 的 LAB_JWT_SECRET 须同值（终审修复波修4，2026-11-24）**——
   双源自举不同源：nextjs deploy 脚本缺键时地自生成 `openssl rand -hex 32` 永不
   覆盖；rules env-file 的值来自 GitHub secret `LAB_JWT_SECRET` 转发 fail-fast。
@@ -673,7 +675,7 @@
   22+文字 16）/表1 厚度·可溶物面/表2·表3 拉力·延伸率面（APP 低柔 -7℃ OCR
   负温号损形归一 remark 断言）/表2续·表3续 热老化六面/表4 五面（剥离变体挂
   账+搭接缝三条件并 1 行断言）/6.4 总铅面/eq 文字面 16 行 string+manual 形钉
-  死/立码核证（IP-0640~0647 字典 8 行 sort_order 640~647+P10 junction 27+std-bind
+  死/立码核证（IP-0640~~0647 字典 8 行 sort_order 640~~647+P10 junction 27+std-bind
   2025=20）/GB18242-2008 退役核证（status=superseded+名下 tech-req 0 行）/
   8 键唯一+source_hash 恰七组。
   旧钉改钉 7 处：cement dictionary 638→646+bindings 540→552+tech-req total
@@ -704,8 +706,8 @@
   ×2+std-bind +1+CHANGELOG）。
 - test(seeds): **批R12——GB/T 25181-2019 预拌砂浆 tech-req 守卫入库+旧钉改钉（共随 shared 批R12，mortar 域续作）**——
   新守卫 tests/seeds/mortar-25181-techreq.test.ts 6 it：恰 10 行钉死
-  （IP-0055/IP-0569 两码，表6×7+表7×3）+grade/min_value 面（M5~M30 七档
-  5.0..30.0 + P6/P8/P10 三档 0.6~1.0）+逐行形状（clause=表6/表7 pg10，
+  （IP-0055/IP-0569 两码，表6×7+表7×3）+grade/min_value 面（M5~~M30 七档
+  5.0..30.0 + P6/P8/P10 三档 0.6~~1.0）+逐行形状（clause=表6/表7 pg10，
   grade 哨兵面，remark 含 HIGH 直锚记）+**人批补绑定核证**（IP-0569 junction
   P8+std-bind 25181 两行在——绑定变更人批过闸）+8 键唯一+source_hash 恰
   两组。旧钉改钉 ×6 处：cement-surface-import 总钉 512→522+绑定总钉
@@ -904,9 +906,9 @@
 - test(seeds): **批60③——FM 样品三维守卫（账 60③，2026-11-19 人批队列）**——
   fm-sample-dimensions.test.ts 新建 2 it：7 样品三维逐样品钉值（表1 拌制用 F/C×
   Ⅰ/Ⅱ/Ⅲ 矩阵 6 样品 + 表2 混合材用 F类/grade 空通配 1 样品；禁「标准试样」回归）
-  + EntryModal 过滤口径复算（行维度非空即须与样品一致，逐样品 ≥1 条 1596 可挂）。
-  守卫红（红证据 19:40:25 levels=[L4]）→出红→shared 种子改 7 行→seeds 组 107/107 →
-  seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
+  - EntryModal 过滤口径复算（行维度非空即须与样品一致，逐样品 ≥1 条 1596 可挂）。
+    守卫红（红证据 19:40:25 levels=[L4]）→出红→shared 种子改 7 行→seeds 组 107/107 →
+    seed:db --reset + seed:check clean → DB 探针 → 双门全绿。
 
 - feat(seeds): **批60①——粉煤灰 8 + 水泥 7 参数界面补卡守卫（账 60①，2026-11-19 人批队列）**——
   flat-card-table-form.test.ts 批60① describe 2 it：15 卡 v1 形状钉（table rows=1 +
@@ -972,12 +974,12 @@
   inspection_technical_requirements.json +29（441→470）。
 - test(seeds): **批CE6 守卫随批——1596 链面批钉值（挂账 55 人批四裁定全推荐项）**——
   cement-surface-import.test.ts：字典 635→636、挂链 530→537（1596 档 8→15）
-  + CE6 describe 三用例（IP-0637 半水亚硫酸钙形状钉值 method_text「按 GB/T 5484」/
-  1596×7 码挂链各恰一次+档 15 哨兵/P7×5 新码 QUALIFIED + IP-0008/IP-0221
-  先行存在 append-only 断言）；rebar-surface-import.test.ts：635→636（sort_order
-  全字典零例外口径）、530→537（rebar 档不变）。red-first：守卫先行 7 用例断言
-  真红（evidence 13:15:33）→ shared 种子三面落库（shared 同批提交）→ 全量
-  995 过、双门全绿（L1 prettier 折行追平一轮）。
+  - CE6 describe 三用例（IP-0637 半水亚硫酸钙形状钉值 method_text「按 GB/T 5484」/
+    1596×7 码挂链各恰一次+档 15 哨兵/P7×5 新码 QUALIFIED + IP-0008/IP-0221
+    先行存在 append-only 断言）；rebar-surface-import.test.ts：635→636（sort_order
+    全字典零例外口径）、530→537（rebar 档不变）。red-first：守卫先行 7 用例断言
+    真红（evidence 13:15:33）→ shared 种子三面落库（shared 同批提交）→ 全量
+    995 过、双门全绿（L1 prettier 折行追平一轮）。
 
 - test(seeds): **批CE5 守卫随批——176 化学分析 16 新码形状+挂链+junction 钉值（挂账 53③ 人批）**——
   cement-surface-import.test.ts：字典总数 619→635（594+2+23+16）、挂链 514→530
@@ -1224,7 +1226,7 @@
 
 - fix(inspection-capability): **预览弹窗标题名称与码分离 + 参数界面段按检测参数排序（2026-11-18 用户裁定）**——
   标题「预览 — 钢筋力学性能RN-102-1」名称与码连排不合规 → `预览 —
-  {name}（{code}）` 分离形状（删原 ml-2 font-mono 码 span）；参数界面段
+{name}（{code}）` 分离形状（删原 ml-2 font-mono 码 span）；参数界面段
   排序乱根因=hub msw 回显序不可控（链接原始序 ≠ 渲染序）→ 运行时显式
   排序：新拉参数字典 inspectionDictionaryListParameters（排序真源），
   paramCodes 按 sort_order 升序、码 localeCompare 兜底（MAX_SAFE_INTEGER
@@ -1232,7 +1234,7 @@
   9 卡序 compareDocumentPosition 断言（期望序列=种子 join 实况 86/87/97/
   150/152/153/155/559/560）——真红撞 noUncheckedIndexedAccess TS2532/
   TS2345（L3）null-guard 修复后已绿红证据不可再生 → `phase --to green
-  --force` 出红区（ADR-0044，**用户已批**）。全门 exit 0。
+--force` 出红区（ADR-0044，**用户已批**）。全门 exit 0。
 - fix(ui): **加载态统一补 spinner（2026-11-17 用户需求：很多页面加载中只有文字，没有图片）**——
   新建 InlineLoading 行内加载组件（src/components/app/inline-loading.tsx）：
   PageLoading 同款 lucide Loader2 animate-spin + role=status + 「加载中...」
@@ -1305,7 +1307,7 @@
   AlgorithmContext 删 specimenCount 字段（y.length/crossRecord 数组恒先命中，死路径）；
   initValuesFromSchema 删第 4 参 calcSpecimenCount（fieldCount = f.count ?? 2 直落缺省）；
   ParamModelProps 删 calcRule prop；DynamicFormRenderer 三处 n 链 `f.count ?? calcRule?.
-  specimenCount ?? 2` → `f.count ?? 2` + 两处 ctx feed/deps 摘除；DataEntryPage 删
+specimenCount ?? 2` → `f.count ?? 2` + 两处 ctx feed/deps 摘除；DataEntryPage 删
   calcRules state / calcRuleByParam map / calcList fetch（少拉一张表）/ calcRule prop 传递；
   previewSampleMock 删 calcRule 构造与 specimenCount 推导。零行为变化（27+12 挂卡参数
   count/rows 全配齐由 Phase 1 护栏 T3 钉死）。TDD：新签名锚测试
@@ -1395,14 +1397,14 @@
   I02 预览=详情语义/I03 新建/I04 编辑/I05 删除/I06 关联报告名称页签/Associa­tionManager
   内移除=I07 语义）+ 路由 `src/app/(console)/specimen-interfaces/page.tsx`；②
   `AssociationManager` 两处注册表扩面（JUNCTION_API `/inspection-report-name-interfaces`
-  + MASTER_LIST `/report-names`）——样品界面「关联报告名称」页签 target 下拉供货；
-  ③`ParamInterfacePreviewModal` 泛化可选 fnId/label（缺省=原 F08 形状，既有调用方
-  零变化）；④dom 测试 hub：tests/helpers/seed.ts 加 report-name-interfaces 两张表
-  （GET wrapDict+薄 CRUD+links dup 400/linkDelete；vendor canned 数组为空，hub 直读
-  shared/seeds sri-*/RN-102-*）。TDD：先红（组件缺失 import 失败 → phase lock 正门
-  L3 取证 → phase.py --to green 出红区）后绿（6/6）。菜单面（saas 种子 028 行 +
-  基础数据组九项 sortOrder 重排 + 021 path 修正）见 saas shared CHANGELOG 同日条；
-  码表清洗（删 25 改名 13）见 lab shared CHANGELOG 同日条。
+  - MASTER_LIST `/report-names`）——样品界面「关联报告名称」页签 target 下拉供货；
+    ③`ParamInterfacePreviewModal` 泛化可选 fnId/label（缺省=原 F08 形状，既有调用方
+    零变化）；④dom 测试 hub：tests/helpers/seed.ts 加 report-name-interfaces 两张表
+    （GET wrapDict+薄 CRUD+links dup 400/linkDelete；vendor canned 数组为空，hub 直读
+    shared/seeds sri-_/RN-102-_）。TDD：先红（组件缺失 import 失败 → phase lock 正门
+    L3 取证 → phase.py --to green 出红区）后绿（6/6）。菜单面（saas 种子 028 行 +
+    基础数据组九项 sortOrder 重排 + 021 path 修正）见 saas shared CHANGELOG 同日条；
+    码表清洗（删 25 改名 13）见 lab shared CHANGELOG 同日条。
 
 - chore(db): **REQ-2026-041 报告名称挂链洗链消费面收官（T-3，零代码零测试改动）**——
   shared 洗链详单见 shared CHANGELOG 同日条（终态 92 行 T64/J28；shared
@@ -1454,30 +1456,30 @@
   ②计算方法页判定依据（TESTING）树过滤（14a0889，用户四裁）；③T3 导入管线挂链维护
   （b5ea5cb）——`tech-req:import` 落库补缺 JUDGMENT 链 / `calc-method:import` 补
   TESTING 链（append-only 三键幂等；src/lib/standard-gen/object-standards-links.ts
-  + 单测 254 行先红后绿）；④搭车修1 JUNCTION_API 第 7 键
-  /inspection-standard-parameters（3c4805e——编辑检测标准→关联检测参数 live 红条
-  「未知关联端点」修复，M06.F04.I04）；⑤搭车修2 检测专项/项目页删数据源调试横幅 +
-  SP-SMK-001 smoke 种子清除护栏（73225d4；种子侧 shared f29abdb）。护栏
-  tests/seeds/judgment-link-snapshot.test.ts 六断言全绿（106 对锚
-  EXPECTED_JUDGMENT_STANDARDS 同源导出供 T4 探针消费）+ smoke-seed-cleanup 绿。
-  DB 收口：`seed:db -- --reset` 全量重浇 lab_dev（二轮含删行，常规浇不删孤儿链）
-  → seed:check clean（calc 面 dropped 2 = PK 粒度常态 warn）；psycopg 探针 7 项全过
-  failures=0（①总行 189 ②GBJ 82-85@P5 恰 1 行 TESTING ③REQ §4 17 假链零 JUDGMENT
-  残留 ④GB 175-2023@P1 仅 JUDGMENT ⑤2 补链在 DB ⑥DB JUDGMENT 集合=锚 106 对逐位
-  等价 ⑦specialties 零 SP-SMK* 且总行 9；报告 `_work/req039-probe-report.txt`）。
-  双门绿（shared+nextjs gate exit 0）。挂账：react/vue 树过滤镜像与其余后端栈字典
-  消费面另批（standard-gen HISTORY 账 20）；JGJ 52 / GB/T 50082 / GB/T 28900 版本
-  错位归一另批（账 21）。**兄弟仓同步清单**：react——技术要求页树 JUDGMENT 过滤 +
-  计算方法页 TESTING 过滤镜像（账 20）；vue——同 react（账 20）；其余后端栈
-  （springboot/aspnetcore/fastapi/rails/kotlin/laravel/go/django）——
-  inspection_object_standards 字典消费面 role 语义另批核对（账 20）；shared——零待
-  回放（种子面已随本批落地）。
+  - 单测 254 行先红后绿）；④搭车修1 JUNCTION_API 第 7 键
+    /inspection-standard-parameters（3c4805e——编辑检测标准→关联检测参数 live 红条
+    「未知关联端点」修复，M06.F04.I04）；⑤搭车修2 检测专项/项目页删数据源调试横幅 +
+    SP-SMK-001 smoke 种子清除护栏（73225d4；种子侧 shared f29abdb）。护栏
+    tests/seeds/judgment-link-snapshot.test.ts 六断言全绿（106 对锚
+    EXPECTED_JUDGMENT_STANDARDS 同源导出供 T4 探针消费）+ smoke-seed-cleanup 绿。
+    DB 收口：`seed:db -- --reset` 全量重浇 lab_dev（二轮含删行，常规浇不删孤儿链）
+    → seed:check clean（calc 面 dropped 2 = PK 粒度常态 warn）；psycopg 探针 7 项全过
+    failures=0（①总行 189 ②GBJ 82-85@P5 恰 1 行 TESTING ③REQ §4 17 假链零 JUDGMENT
+    残留 ④GB 175-2023@P1 仅 JUDGMENT ⑤2 补链在 DB ⑥DB JUDGMENT 集合=锚 106 对逐位
+    等价 ⑦specialties 零 SP-SMK* 且总行 9；报告 `_work/req039-probe-report.txt`）。
+    双门绿（shared+nextjs gate exit 0）。挂账：react/vue 树过滤镜像与其余后端栈字典
+    消费面另批（standard-gen HISTORY 账 20）；JGJ 52 / GB/T 50082 / GB/T 28900 版本
+    错位归一另批（账 21）。**兄弟仓同步清单**：react——技术要求页树 JUDGMENT 过滤 +
+    计算方法页 TESTING 过滤镜像（账 20）；vue——同 react（账 20）；其余后端栈
+    （springboot/aspnetcore/fastapi/rails/kotlin/laravel/go/django）——
+    inspection_object_standards 字典消费面 role 语义另批核对（账 20）；shared——零待
+    回放（种子面已随本批落地）。
 
 - fix(standard-gen): **钢筋组导面批（护栏+DB 消费侧）**——shared 侧详单见 shared CHANGELOG
   同日条（四批规划第二批，三裁纪律同批水泥导面；plan `docs/superpowers/plans/2026-11-16-rebar-domain-surface-import.md`）。
   本仓消费面：护栏 `tests/seeds/rebar-surface-import.test.ts` **19 用例**（9cfffe8 T1
   字典 23 新码先红、b88ad32 T3 扩终态：129 新行逐键锚表 14 字段元组+12 关键行全值锚
-  deep-equal+HF-1~5 终态逐项+绑定面 511 零触碰+全库 405 行 8 键唯一+非搭车 384 行
+  deep-equal+HF-1~~5 终态逐项+绑定面 511 零触碰+全库 405 行 8 键唯一+非搭车 384 行
   对 pre-hitchfix 快照 canonical 多重集深等；全组 tests/seeds **9 文件 59 用例绿**）；
   本批 T4 收口加跑 prettier --write（L1 格式门拦 T3 提交件——锚表行宽重排 2471+/548−，
   纯格式零值动；T3 刻意留门给 T4 收）。DB 收口：`seed:db -- --reset` 全量重浇
@@ -1485,7 +1487,7 @@
   → seed:check clean（calc 面 dropped 2 = PK 粒度常态 warn）；lab_dev 探针 12 项
   （psycopg UTF-8 落盘 `_work/rebar-t4-probe-report.txt`）：总面 405、三部 19/180/29、
   DB↔种子 23 字段多重集深等、IP-0151 9 行 7.5/9.0 零 null、IP-0152 表7/page 11/D=5d、
-  IP-0153 Φ6~12 表4/page 9/-5.5/5.5 唯一行、搭车删行零残留、HF-4/5 remark 逐字在册、
+  IP-0153 Φ6~~12 表4/page 9/-5.5/5.5 唯一行、搭车删行零残留、HF-4/5 remark 逐字在册、
   疲劳 string/manual+195 MPa、IP-0605 enrich ×3、字典 619+23 新码在册、绑定 511
   （per-std 6/7/0）、8 键全库唯一——**12/12 全过 failures=0**。
   计数链：DB tech_req 278（1499.1=8/1499.2=73/20065=20）→ reset 后 405

@@ -115,25 +115,25 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
 
   fnTest(
     ["M06.F07.I01"],
-    "钉值：RN-101/RN-109-1/RN-109-2/RN-109-3 已完成 / RN-103-3 缺专属卡 9 / RN-103-5 不变",
+    "钉值：RN-101/RN-109/RN-103-1/2/3/4/RN-107-2 已完成（缺专属卡修复批）/ RN-103-5 不变",
     async () => {
       render(<ReportNameList />);
       await flushAll();
 
-      // 2026-11-30 三批链：缺专属卡补绑批（RN-101 水泥 5 行 + RN-109-1
-      // IP-0227→soil-compaction）→ 干密度摘除批（用户裁定「不要关联干密度，
-      // 只保留最大干密度」：RN-109-1/2/3 × IP-0189 摘除）→ 环刀法最大干密度
-      // 绑卡批（IP-0226→soil-compaction-degree-ring @ RN-109-3，同批摘
-      // IP-0226 default——引用面 RN-109-1/3 双双有作用域卡，摘除无失卡面
-      // IP-0568 先例）——RN-109 三份全绿。压实度报告干密度列取数不受影响
+      // 2026-11-30 批次链：缺专属卡补绑批 → 干密度摘除批 → 环刀法绑卡批 →
+      // 含水率绑卡批（RN-109 三份全绿）→ 缺专属卡修复批（人批扩 pi_links PK：
+      // RN-103-3 复用 sand-* 八卡 + RN-103-2/4 石子域新卡 + RN-103-1 亚甲蓝/
+      // 吸水率 + RN-107-2 掺合料域三卡）。压实度报告干密度列取数不受影响
       // （来自 IP-0456 degreeTable.dryDensity，模板不引 IP-0189）。
       expect(within(rowOf("RN-101")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-109-1")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-109-2")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-109-3")).getByText("已完成")).toBeTruthy();
-      expect(within(rowOf("RN-103-3")).getByText(/缺专属卡/).textContent).toBe(
-        "缺专属卡 9",
-      );
+      expect(within(rowOf("RN-103-1")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-103-2")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-103-3")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-103-4")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-107-2")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-103-5")).getByText(/缺导入/).textContent).toBe(
         "缺导入 4、缺专属卡 6",
       );
