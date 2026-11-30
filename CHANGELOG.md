@@ -3,6 +3,11 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(seeds): **批R39 配置人裁批（2026-11-30 用户拍板「按推荐处理」三合一批：跨标委托拍板+绑定错配改绑+缺专属卡界面配置管线）**：
+  ①跨标委托导面——TR 1294→**1295**：IP-0587 抗压强度损失率平均值 @P4×GB/T 11968-2020 表5 ≤20%（RN-104-1 墙板缺导入面；委托依据=GB/T 15762-2020 语料 6.5/8.2.3.3 判定按 11968 执行；表5 原文「\20」=OCR 丢 ≤ 符按上限值语义归一（单证旗标）；跨强度级别同值→grade 留空塌缩行先例；junction 手术先行 op 1074→**1075** IP-0587@P4 QUALIFIED；extract existingRowsOk 增量批声明——批R30 首例形状）。IP-0584 冻后外观=描述性挂 verdict 扩枚举批（批R40，禁硬凑）；15762 四参数（抗冲击/抗弯破坏荷载/吊挂力/面密度）语料全域零判定面（grep 实锤）挂账等补灌。
+  ②绑定错配改绑——`inspection_standards` 108→**109** 新行 **JC/T 746-2007 混凝土瓦**（sort_order 82）+ obj-std 207→**208**（P4×JC/T 746 JUDGMENT）+ `inspection_report_name_standards` RN-104-2 JUDGMENT 误挂 GB/T 21144-2023（混凝土实心砖）→ JC/T 746-2007（remark 记纠正依据；21144 行保留=实心砖自身有效标准）。IP-0090 承载力 JC/T 746 语料缺挂补灌。
+  ③缺专属卡补绑 pi_links 203→**214** +11（report 级行四键，2026-11-30 补绑批先例形状）：RN-103-5 轻集料 ×6（IP-0059→aggregate-water-absorption + IP-0171/0172/0177/0178/0179→gravel-* 五卡镜像复用，同 RN-103-3 复用先例；0175 坚固性不在轻集料面不铺）+ RN-104-1..5 ×IP-0059→aggregate-water-absorption ×5。**挂账新卡批**：IP-0056 抗折/IP-0189 干密度/IP-0195 抗冻=现役卡域无近似卡（禁硬凑 cement-flexural 等）。
+  验证链：manifest 锚唯一性预检全过 → dry-run 零拒收零旗标 → --write acceptedNew=1 行数自洽 → 快照重产 724/1075/556/1295 → seeds 1022/1022（改钉六处：brick-r13 ×3 / judgment-link 锚 117→118+obj-std 207→208 / sand-14684 IP-0059 十一面+gravel 分参 / sand-494 分参 / rebar 负差 −882）→ seed:db --reset 双库 + seed:check clean → DB 探针五点 ALL-GREEN。RN-103-5 完成度：缺专属卡 6→0，仅剩缺导入 1（IP-0186 语料挂账）。消费仓同步：rules（护栏 r39 + 改钉六处）、nextjs（快照字节拷贝 + dom 钉值 RN-103-5 缺导入 1）。
 
 - test(seeds): **批R38 完成度钉值改钉（shared RN 缺口队列导面 7 行同批）**：`reportNameCompleteness.dom.test.tsx` RN-103-5 钉值 `缺导入 4、缺专属卡 6` → **`缺导入 1、缺专属卡 6`**——批R38 导入后 IP-0187/0578 已有 17431.1 TR 面（口径④齐）、IP-0579 原有他标痕迹（口径④齐），余 IP-0186 筒压（表3/4 矩阵 OCR 塌缩挂账）唯一缺导入；缺专属卡 6 不变（本批无新卡）。改钉前红灯目击（钉 4 vs 实算 1，TDD RED 取证）→ 改钉 → 6/6 绿。counts 快照字节拷贝（`tests/seeds/seed-counts.snapshot.json`，sha256 前缀 5fb4f1e8141a318b 与 rules 仓一致）；nextjs 门 exit 0。
 

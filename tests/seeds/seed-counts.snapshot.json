@@ -3,13 +3,13 @@
     "total": 724
   },
   "object_parameters": {
-    "total": 1074
+    "total": 1075
   },
   "standard_parameters": {
     "total": 556
   },
   "technical_requirements": {
-    "total": 1294,
+    "total": 1295,
     "by_standard": {
       "GB 12952-2011": 9,
       "GB 13788-2024": 31,
@@ -23,7 +23,7 @@
       "GB 55030-2022": 9,
       "GB 8076-2008": 8,
       "GB/T 11945-2019": 5,
-      "GB/T 11968-2020": 26,
+      "GB/T 11968-2020": 27,
       "GB/T 13544-2011": 5,
       "GB/T 13545 - 2014": 4,
       "GB/T 14684-2022": 12,
