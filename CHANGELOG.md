@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R35 缺导入修复批——counts 快照字节拷贝 + 零代码改动确认（shared 批R35 五标准 34 行同批）**：seed-counts.snapshot.json TR 1232→1266 字节拷贝 rules 同路径（批R34 先例正门消费）；nextjs 无代码改动——seeds 组 25/25 绿 + 门 874/874 绿确认零回归。
+
 - fix(tests): **RN-103/107 缺专属卡修复批钉值翻面**（shared 扩 PK+新卡批同批）：reportNameCompleteness dom 钉值——RN-101/RN-109-1/2/3/RN-103-1/2/3/4/RN-107-2 全「已完成」（RN-103-3 复用 sand-* 八卡+RN-103-2/4 石子域 gravel-* 新卡+RN-103-1 亚甲蓝/吸水率+RN-107-2 掺合料域三卡），RN-103-5 不变（缺导入 4、缺专属卡 6）；entryToReportChain IP-0577 级配卡形状强断言——RN-103-2/4→gravel-particle-gradation、RN-103-3/RN-103-1→particle-gradation，各 schema parse+computed>0。
 
 - test(report-names): **RN-109 含水率绑卡批——完成度钉值零动确认（2026-11-30，shared 种子手术同批）**：shared +3 行 IP-0156→土工域作用域卡（详见 shared CHANGELOG RN-109 含水率绑卡批段）——IP-0156 判定 calc-not-needed→specific，三份报告完成度均为已完成（钉值零动）；inspection-capability 20 件 + entryToReportChain 136 测试全绿确认分辨率面与完成度列零回归。
