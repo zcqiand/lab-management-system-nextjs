@@ -156,6 +156,22 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
 
   fnTest(
     ["M06.F07.I01"],
+    "钉值：RN-110-1 已完成（批R42b 四直录卡批；RN-110-4 不钉=缺导入 3 语料挂账）",
+    async () => {
+      // 批R42b（2026-11-30）：IP-0010 拉力/tensile-force、IP-0011 延伸率/
+      // tensile-elongation、IP-0034 拉伸强度/tensile-strength、IP-0045 固体含量/
+      // solid-content 四张直录卡（恰 1 input 列，manual calc 行驱动）+
+      // 通用行挂真卡摘 default（r39/r41 先例）。RN-110-2/110-3/110-4 缺导入面
+      // （11 参数）=18173.2/18173.3/16777 等七标语料零块，等用户补灌挂账。
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(within(rowOf("RN-110-1")).getByText("已完成")).toBeTruthy();
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
     "「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
     async () => {
       render(<ReportNameList />);

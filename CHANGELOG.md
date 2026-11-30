@@ -3,6 +3,14 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- test(inspection-capability): **批R42 防水域 dom 钉值（shared 四直录卡同批）**：`reportNameCompleteness.dom.test.tsx` 加钉 RN-110-1「已完成」（TDD 红目击→落种子 8/8 绿）；RN-110-4 不钉=缺导入 3 语料挂账（RN-110-2/110-3 同款挂账）。真源=shared CHANGELOG 批R42 段。
+- feat(pdf-report): **T12/T13 收官——内核 /CA /CV 对齐 + 拍平悬空引用修复 + 105 标定全绿（v2 AcroForm 翻案批闭环）**：
+  ①内核 cell 模式对齐语义落全：widget `/CellM /CA /CV`（PDFBool，true 居中/false 左·顶，缺省=居中）——水平居中=(格宽−行宽)/2、垂直=值块 ink 格内居中、左·顶格 x 钉 PAD/首行贴格顶；测试增「左对齐+顶对齐格」用例，16/16 绿。
+  ②**真内核拍平缺陷修复（探针实证）**：pdf-lib 1.17.1 `flatten` 只烘 AP 进页内容+清空 AcroForm /Fields，**不清页 /Annots**——widget 对象已删而注释引用悬空，MuPDF/pypdf 等严格解析器报 cannot find object in xref（归档件不可接受）。内核拍平后手工清各页 /Annots+摘除 AcroForm（TDD 红灯取证 L4 → 修 → 16/16 绿，回归红线用例 `拍平产物无悬空引用` 禁删）。
+  ③105 模板标定收官（金标实测裁决）：**Word COM Information(6) 系统性谎报**（右列纯值格整行上移 20.7pt / Alignment 样式继承读 0 / Cell.Height 合并格只报首行）→ 域几何真源改 PDF 栅格线（build 期内容流解码提取）+ docx XML（w:jc/w:vAlign/w:vMerge 拓扑），marker 坐标降级为窗口 seed；**「kyqd 列下移一格」系误诊**——金标 PyMuPDF 实测 33.2/35.8/34.6/34.5 四值与当前构建 Rect 全部吻合（表头标签带=[529.46,577.28]，非 [508.76,529.46]），内核三公式与 Word 金标偏差 ≤0.6pt（垂直居中 0.6 / baseline 0.44 / 水平居中 0.06pt）。定量核验：62 填值 57 直检全过（余 5 为提取器同 y 相邻 CJK 段合并伪影，逐项手验内核数学逐分吻合）、零骑线零越格。
+  ④`build-template-fields.mjs` 重写（cell 模式栅格线窗口 + colCellIdx 映射 + /CellM /CA /CV 烘进 widget）、`export-template-pdf.ps1` 重写（XML pass e + 单字符 marker 方案，删 COM 对齐/边界读取）；coords.json 升级为建库期中间件（不分发运行时，域即 SSOT）。
+  ⑤手簿改写 `docs/conventions/report-template-pdf.md`（v2 三步链 + COM 不可信指纹 + 金标相对几何纪律 + 拍平对冲）。
+  验证链：kernel 16/16 → data-entry 全量 337/337 → 门禁 L0-L5 全绿（exit 0）。无兄弟仓消费面（模板/内核均为 nextjs 仓内私有）。探针与核对器过程件在 `_work/`（不入库）。
 - test(inspection-capability): **批R41 新卡批 dom 钉值（shared 三直录卡+挂真卡摘 default 同批）**：`reportNameCompleteness.dom.test.tsx` 加钉 RN-104-4/RN-104-5「已完成」（TDD 红目击：种子落卡前缺专属卡 3 真红 → 落种子 7/7 绿）；**RN-105-3 不钉**=IP-0003 胶砂强度（抗折+抗压双值，直录卡恰 1 input 列装不下）缺专属卡挂账另批。**批R40 勘误**：mock 数据源=shared/seeds 直读（`tests/helpers/shared-seeds.ts` loadSharedSeedCamel，B1 Phase3 改造），非「msw 仓独立副本不受 shared 种子影响」——批R40 dom 绿真实原因=RN-104-3 不在断言面（指纹改录：**dom 测试消费 shared 种子，shared 种子变更立即传导 dom 断言面**）。nextjs L1 残余红=并行 PDF 模板批工作区（105 coords.json 等 untracked），零触碰。真源=shared CHANGELOG 批R41 段。
 - test(seeds): **批R40 描述性行导面批同步（shared 种子 1295→1299 同批）**：`tests/seeds/seed-counts.snapshot.json` 字节拷贝（sha256 前缀 87f2076ac1df4c45 与 rules 仓一致，TR 1295→**1299**：11968=28、21149=6）。dom 测试零动——RN-104-3 完成度不在 `reportNameCompleteness.dom.test.tsx` 断言面，且~~mock 数据源=msw 仓独立副本不受 shared 种子影响~~（**批R41 勘误：mock=shared/seeds 直读（loadSharedSeedCamel），dom 绿真实原因=RN-104-3 不在断言面**；~~指纹在册：dom 测试消费 msw 仓 seeds 副本，shared 种子变更不自动传导~~）。nextjs L1 残余红=并行 PDF 模板批工作区（105 coords.json 等 untracked），零触碰。真源=shared CHANGELOG 批R40 段。
 
