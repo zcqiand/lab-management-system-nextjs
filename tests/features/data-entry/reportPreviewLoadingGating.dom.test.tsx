@@ -108,14 +108,16 @@ describe("ReportPreviewModal A4 预览数据区门控（REQ-2026-040 T6）", () 
     });
     expect(document.getElementById("report-print-wrap")).toBeNull();
 
-    // 外壳/工具栏/关闭钮不动：标题、偏移工具栏保持可交互（加载中弹窗仍可关闭）；
-    // 2026-11-27 统一对话框头：× 字符钮退役换共享按钮组（关闭=lucide X + 左侧最大化钮）；
-    // 底部另有文字「关闭」钮，标题栏作用域断言防撞名（reportNamePreview 同款）
+    // 外壳/标题栏不动：标题、打印/最大化/关闭钮保持可交互（加载中弹窗仍可关闭）；
+    // 2026-11-27 统一对话框头：× 字符钮退役换共享按钮组；
+    // 2026-11-30 用户反馈：v1 叠印遗留的 X/Y 偏移/套打工具栏与底部 关闭/打印 footer
+    // 整体退役——打印钮入共享标题栏组，关闭走标题栏
     expect(screen.getByText("报告预览", { exact: true })).toBeInTheDocument();
-    expect(screen.getByText("X 偏移(mm)")).toBeInTheDocument();
+    expect(screen.queryByText("X 偏移(mm)")).toBeNull();
     const headerBar = screen.getByText("报告预览", {
       exact: true,
     }).parentElement as HTMLElement;
+    expect(within(headerBar).getByRole("button", { name: "打印" })).toBeTruthy();
     expect(within(headerBar).getByRole("button", { name: "刷新数据" })).toBeTruthy();
     expect(within(headerBar).getByRole("button", { name: "最大化" })).toBeTruthy();
     fireEvent.click(within(headerBar).getByRole("button", { name: "关闭" }));

@@ -746,7 +746,9 @@ export function EntryModal({
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
+                      // @entry M03.F09.I03 报告预览（EntryModal footer，与 ReceiptDetailPage 标题栏按钮同 ID）
                       onClick={() => setPreviewOpen(true)}
+                      data-fn="M03.F09.I03"
                       className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
                       报告预览
