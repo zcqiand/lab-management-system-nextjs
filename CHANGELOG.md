@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R36 治理批——counts 快照字节拷贝 + 字典总数钉改（shared 批R36 治理批种子手术同批）**：seed-counts.snapshot.json 重产后字节拷贝 rules 同路径（params 720→722 / object_parameters 1053→1064 / TR 1266→1275，哈希核验一致，批R34 先例正门消费）+ cement-176 字典总数钉 720→722（+IP-0753/0754 JGJ63 子项立码随批）。seeds 组 25/25 绿 + 三门 exit 0 确认零回归。
+
 - test(seeds): **批R35 缺导入修复批——counts 快照字节拷贝 + 零代码改动确认（shared 批R35 五标准 34 行同批）**：seed-counts.snapshot.json TR 1232→1266 字节拷贝 rules 同路径（批R34 先例正门消费）；nextjs 无代码改动——seeds 组 25/25 绿 + 门 874/874 绿确认零回归。
 
 - fix(tests): **RN-103/107 缺专属卡修复批钉值翻面**（shared 扩 PK+新卡批同批）：reportNameCompleteness dom 钉值——RN-101/RN-109-1/2/3/RN-103-1/2/3/4/RN-107-2 全「已完成」（RN-103-3 复用 sand-* 八卡+RN-103-2/4 石子域 gravel-* 新卡+RN-103-1 亚甲蓝/吸水率+RN-107-2 掺合料域三卡），RN-103-5 不变（缺导入 4、缺专属卡 6）；entryToReportChain IP-0577 级配卡形状强断言——RN-103-2/4→gravel-particle-gradation、RN-103-3/RN-103-1→particle-gradation，各 schema parse+computed>0。
