@@ -392,7 +392,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         className={`bg-white shadow-xl w-full flex flex-col ${
           maximized
             ? "h-full max-h-full max-w-none rounded-none"
-            : "rounded-lg max-w-5xl max-h-[94vh]"
+            : // 2026-11-30 用户反馈：打开即有最小高度——默认内容驱动高度在加载态被压扁
+              "rounded-lg max-w-5xl max-h-[94vh] min-h-[70vh]"
         }`}
       >
         <header

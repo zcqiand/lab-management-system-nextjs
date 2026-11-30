@@ -266,6 +266,24 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     },
   );
 
+  fnTest(
+    ["M03.F09.I03"],
+    "打开即有最小高度：面板 min-h-[70vh]（2026-11-30 用户反馈：默认高度太小——加载态内容矮把弹窗压扁）",
+    async () => {
+      mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+      mockPdfAssets();
+      render(
+        <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
+      );
+      const panel = (await waitFor(() => {
+        const heading = document.querySelector("h2");
+        expect(heading?.textContent).toBe("报告预览");
+        return heading!.parentElement!.parentElement!;
+      })) as HTMLElement;
+      expect(panel.className, "面板须挂最小高度（打开即不矮）").toContain("min-h-[70vh]");
+    },
+  );
+
   fnTest(["M03.F09.I03"], "关闭弹窗后 blob URL 被 revoke（防泄漏）", async () => {
     mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
     mockPdfAssets();
