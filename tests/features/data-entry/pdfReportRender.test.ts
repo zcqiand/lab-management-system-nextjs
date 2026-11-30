@@ -180,17 +180,26 @@ describe("renderPdfReport — 填域拍平（标准 Helvetica，无 fontBytes）
     expect(segments.join("")).toBe(value);
   });
 
-  it("ASCII 连续段不拆：短值最少行适配缩字排进单行（不切成 2026-0 / 7-26）", async () => {
-    // "abc 2026-07-26" 整串 ≈75pt：width 60（avail 58）单行需 ≈7.7pt ≥ 下限 5.5
-    // → L=1 整值单行；即便 L≥2 也不许中段切日期（token 边界纪律，CJK 值的
-    // token 纪律由真字体段覆盖）
+  it("ASCII 连续段不拆：DA 字号软断点两行排（不切成 2026-0 / 7-26 中段碎片，整值 @10 统一字号）", async () => {
+    // "abc 2026-07-26" ≈70pt：width 60（avail 58）贴 DA 软断点 → "abc 2026- / 07-26"
+    // 两行 @10（CellM 格 maxLines 4 容得下，不触发缩字路径）
     const pdfBytes = await fieldedTemplatePdf([
-      { tag: "syrq", x: 72, y: 700, width: 60, fontSize: 10 },
+      {
+        tag: "syrq",
+        x: 72,
+        y: 700,
+        width: 60,
+        fontSize: 10,
+        cellH: 62.1,
+      },
     ]);
     const out = await renderPdfReport({ pdfBytes, flat: { syrq: "abc 2026-07-26" } });
-    const segments = allStreamTextSegments(await PDFDocument.load(out));
-    // 最少行适配：短值整值单行（日期不被切碎——单行拼串含完整日期）
-    expect(segments.join("")).toContain("2026-07-26");
+    const doc = await PDFDocument.load(out);
+    expect(allStreamTextSegments(doc)).toEqual(["abc 2026-", "07-26"]);
+    const ops = streamTextOps(doc);
+    for (const op of ops) {
+      expect(op.size).toBe(10);
+    }
   });
 
   it("窄格长编号最少行适配：单行放不下且低于可读下限 → 缩到两行软断点对齐（YP-2026- / F0101-01），不 4pt 微缩、不中段碎片（2026-11-30 用户截图反馈 + 模板原版参考件确认：窄格=可读字号换行，非缩字）", async () => {
@@ -216,20 +225,38 @@ describe("renderPdfReport — 填域拍平（标准 Helvetica，无 fontBytes）
     expect(segments).toEqual([value]);
   });
 
-  it("日期窄格最少行适配：缩字排进单行（2026-0/7-26 中段碎片与多行断点件都不如单行，模板原版窄列占位符亦两行、真值以可读单行为准）", async () => {
+  it("日期窄格统一字号：DA 字号放得下就贴 DA 两行排（2026-07-26 → 2026- / 07-26 @10.5，不缩字——2026-11-30 用户反馈：字号要跟书签标题一致，不许有大有小）", async () => {
+    // 真模板 105 的 p*_cxrq 即此几何（33.85 宽 × 62.1 高 CellM 格，maxLines 4）
     const pdfBytes = await fieldedTemplatePdf([
-      { tag: "cxrq", x: 72, y: 700, width: 33.85, fontSize: 10.5 },
+      {
+        tag: "cxrq",
+        x: 72,
+        y: 700,
+        width: 33.85,
+        fontSize: 10.5,
+        cellH: 62.1,
+      },
     ]);
     const out = await renderPdfReport({ pdfBytes, flat: { cxrq: "2026-07-26" } });
-    const segments = allStreamTextSegments(await PDFDocument.load(out));
-    expect(segments).toEqual(["2026-07-26"]);
+    const doc = await PDFDocument.load(out);
+    expect(allStreamTextSegments(doc)).toEqual(["2026-", "07-26"]);
+    const ops = streamTextOps(doc);
+    expect(ops.map((o) => o.size)).toEqual([10.5, 10.5]);
   });
 
-  it("短 CJK 值最少行适配：养护条件「自然养护」缩字排进单行（不「自然养/护」两行断字）", async () => {
-    // 4 字 @10.5 ≈ 42pt：width 34.6（avail 32.6）单行需 ≈8.2pt ≥ 下限 5.5 → L=1
-    // 真字体路径（CJK 值）；CID 编码不解码，断 Tj 段数=1 即单行
+  it("短 CJK 值统一字号：DA 字号两行排满不缩字（自然养护 → 两行 @10.5——2026-11-30 用户反馈：统一书签标题字号优先于少行数）", async () => {
+    // 真模板 105 的 p*_yhtj 即此几何（34.6 宽 × 62.1 高 CellM 格，maxLines 4）；
+    // 4 字 @10.5 = 42pt：avail 32.6 贴 DA 逐字断行 → 3 字 + 1 字两行；
+    // 真字体路径（CJK 值）；CID 编码不解码，只断段数与字号
     const pdfBytes = await fieldedTemplatePdf([
-      { tag: "yhtj", x: 72, y: 700, width: 34.6, fontSize: 10.5 },
+      {
+        tag: "yhtj",
+        x: 72,
+        y: 700,
+        width: 34.6,
+        fontSize: 10.5,
+        cellH: 62.1,
+      },
     ]);
     const out = await renderPdfReport({
       pdfBytes,
@@ -237,7 +264,10 @@ describe("renderPdfReport — 填域拍平（标准 Helvetica，无 fontBytes）
       fontBytes: readFileSync(CJK_TTF),
     });
     const ops = streamTextOps(await PDFDocument.load(out));
-    expect(ops).toHaveLength(1);
+    expect(ops).toHaveLength(2);
+    for (const op of ops) {
+      expect(op.size).toBe(10.5);
+    }
   });
 
   it("超 maxLines 的值：末行截断加「…」，总行数不超域容量", async () => {
@@ -312,15 +342,14 @@ function streamTextOps(doc: PDFDocument): Array<{
   return ops;
 }
 
-/** CellM 居中公式（与内核同式）：值块 ink 在格内垂直居中 → 首行 in-box baseline。 */
-function cellFirstBaselineInBox(cellH: number, fs: number, lines: number): number {
-  const ink = (ASCENT + DESCENT) * fs + (lines - 1) * LINE_HEIGHT * fs;
-  const topGap = (cellH - ink) / 2;
-  return cellH - topGap - ASCENT * fs;
+/** CellM 底部对齐公式（内核同式）：末行 ink 贴格底 → 首行 in-box baseline。
+ *  cellH 只作容量语境（断言末行不探出格底由用例内红线另担），公式不消费。 */
+function cellFirstBaselineInBox(_cellH: number, fs: number, lines: number): number {
+  return DESCENT * fs + (lines - 1) * LINE_HEIGHT * fs;
 }
 
-describe("renderPdfReport — CellM 格内居中（任务 12 标定）", () => {
-  it("单行值：水平居中（x = (格宽−值宽)/2）+ 垂直居中（骑格线回归红线）", async () => {
+describe("renderPdfReport — CellM 格内水平居中+底部对齐（2026-11-30 用户反馈）", () => {
+  it("单行值：水平居中（x = (格宽−值宽)/2）+ 底部对齐（末行 ink 贴格底，骑格线回归红线不探出格顶）", async () => {
     // 105 骨架实测格几何：kyqd0 格 [438.9, 488.06] 45.1×20.7，值 "33.2"
     const cellX = 438.9;
     const cellBottom = 488.06;
@@ -344,7 +373,7 @@ describe("renderPdfReport — CellM 格内居中（任务 12 标定）", () => {
     expect(ops[0]!.y + ASCENT * fs).toBeLessThanOrEqual(cellH + 0.01);
   });
 
-  it("多行值块：整体垂直居中（首末行 baseline 对称于格中心）、逐行水平居中", async () => {
+  it("多行值块：整体底部对齐（末行贴格底）+ 逐行水平居中", async () => {
     // 3 行高格（62.1）里塞长值：块居中后首末行对称。最少行适配下行数与字号
     // 由内核定（L 取最小可行）——居中公式断言读内核实际 fs（ops[0].size），
     // 规则无关。
@@ -367,7 +396,7 @@ describe("renderPdfReport — CellM 格内居中（任务 12 标定）", () => {
     // Tm 已是盒内坐标，直接用
     const firstInBox = first.y;
     const lastInBox = last.y;
-    // 块居中：首行 in-box baseline = 公式值；行间 = LH·fs；末行不探出格底
+    // 底部对齐：首行 in-box baseline = 公式值；行间 = LH·fs；末行 ink 不探出格底
     const expectedFirst = cellFirstBaselineInBox(cellH, actualFs, ops.length);
     expect(Math.abs(firstInBox - expectedFirst)).toBeLessThan(CENTER_TOL);
     expect(
@@ -410,6 +439,39 @@ describe("renderPdfReport — CellM 格内居中（任务 12 标定）", () => {
     expect(
       Math.abs(ops[1]!.y - (cellH - ASCENT * actualFs - LINE_HEIGHT * actualFs)),
     ).toBeLessThan(CENTER_TOL);
+  });
+});
+
+// —— 标题域页面居中（2026-11-30 用户反馈：检测公司名称/报告名称应在页面居中）——
+// jgmc/bgmc 建库 Rect 横向定位遗留超页宽（jgmc [301.2,751.2]——起点 301.2 已在
+// 页面中心右侧），PAD 起画整体左偏、直接盒内负 x 会被 BBox 裁剪——内核把这两个
+// 标题域的 Rect 归一化为整页宽带后按「行宽在页宽内居中」落画。
+
+describe("renderPdfReport — 标题域页面居中（jgmc/bgmc）", () => {
+  it("标题域行中心 = 页面中心：Rect 归一化整页宽带（起点 0），x 盒内偏移 = (页宽−行宽)/2", async () => {
+    const jgmcRectX = 301.2;
+    const bgmcRectX = 299.15;
+    const pdfBytes = await fieldedTemplatePdf([
+      { tag: "jgmc", x: jgmcRectX, y: 780, width: 450, fontSize: 12 },
+      { tag: "bgmc", x: bgmcRectX, y: 740, width: 450, fontSize: 16 },
+    ]);
+    const jgmc = "Test Construction Co.";
+    const bgmc = "Concrete Compressive Test Report";
+    const out = await renderPdfReport({ pdfBytes, flat: { jgmc, bgmc } });
+    const doc = await PDFDocument.load(out);
+    const ops = streamTextOps(doc);
+    expect(ops).toHaveLength(2);
+    const helv = await (await PDFDocument.create()).embedFont(StandardFonts.Helvetica);
+    const pageW = 595.28;
+    // 表头域走 wrapFit 二分（fs 回 DA−ε 非 DA 原值）——字号用容差取行
+    const jgmcOp = ops.find((o) => Math.abs(o.size - 12) < 0.01);
+    const bgmcOp = ops.find((o) => Math.abs(o.size - 16) < 0.01);
+    expect(jgmcOp).toBeDefined();
+    expect(bgmcOp).toBeDefined();
+    const jgmcExpectedX = (pageW - helv.widthOfTextAtSize(jgmc, 12)) / 2;
+    expect(Math.abs(jgmcOp!.x - jgmcExpectedX)).toBeLessThan(0.15);
+    const bgmcExpectedX = (pageW - helv.widthOfTextAtSize(bgmc, 16)) / 2;
+    expect(Math.abs(bgmcOp!.x - bgmcExpectedX)).toBeLessThan(0.15);
   });
 });
 

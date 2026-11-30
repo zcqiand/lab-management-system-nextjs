@@ -50,6 +50,10 @@ const DESCENT = 0.3;
 const ASCENT = 0.88;
 /** 域内左右留白（pt）：文字起画 x = PAD。 */
 const PAD = 1;
+/** 页面级居中的标题域（2026-11-30 用户反馈：检测公司名称/报告名称应在页面居中）
+ *  ——建库 Rect 横向定位遗留超页宽（jgmc [301.2,751.2] > 页宽 595.28），PAD 起画
+ *  整体左偏；这两个域改按「行宽在页宽内居中」落画，不受 Rect 横向位置影响。 */
+const PAGE_CENTER_TAGS = new Set(["jgmc", "bgmc"]);
 
 /** renderPdfReport 输入：单件模板 PDF（含域）+ 扁平数据（+ 可选自定义字体 bytes）。 */
 export interface RenderPdfReportInput {
@@ -283,7 +287,11 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
     }
   }
 
-  // 逐域：几何反推容量 → 换行 → 自绘 AP.N（禁内置外观，探针纪律）
+  // 字号统一（2026-11-30 用户反馈「字体要跟书签标题一样大，不许有大有小」）：
+  // 格内域先按 DA 字号（=建库期钉的书签标题字号）贪心换行——行数 ≤ 容量即贴 DA
+  // 排（全表统一大字）；放不下才退最少行适配缩字。表头/表外域保持最少行适配
+  // （单行优先：第 2 行会压进下一行域带=串行根因，2026-11-30 探针实证）。
+  const pageW = pdfDoc.getPage(0).getWidth();
   for (const field of fields) {
     const tag = field.getName();
     const acro = field.acroField;
@@ -298,7 +306,7 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
     const nums = rectArr
       .asArray()
       .map((n) => (n instanceof PDFNumber ? n.asNumber() : NaN));
-    const w = nums[2]! - nums[0]!;
+    let w = nums[2]! - nums[0]!;
     const h = nums[3]! - nums[1]!;
     // 容量反推（build 脚本几何：h = (DESCENT + LINE_HEIGHT·maxLines)·fontSize）
     const maxLines = Math.max(1, Math.round((h / fontSize - DESCENT) / LINE_HEIGHT));
@@ -313,12 +321,33 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
     const cvFlag = widget.lookupMaybe(PDFName.of("CV"), PDFBool);
     const cellCenterX = cellMode && (caFlag == null || caFlag.asBoolean() !== false);
     const cellTopAlign = cellMode && cvFlag != null && cvFlag.asBoolean() === false;
+    // 标题域（jgmc/bgmc）Rect 横向归一化（页面居中前置，2026-11-30 用户反馈）：
+    // 建库遗留 Rect 超页宽（jgmc [301.2,751.2]——起点 301.2 已在页面中心右侧，
+    // 盒内负 x 会被 AP BBox 裁剪、clamp 则假居中），横向拉齐整页宽带 [0, pageW]
+    // 后居中落画恒在盒内。纵向几何不动。
+    if (PAGE_CENTER_TAGS.has(tag) && !cellMode) {
+      nums[0] = 0;
+      nums[2] = pageW;
+      w = pageW;
+      widget.set(PDFName.of("Rect"), pdfDoc.context.obj([0, nums[1], pageW, nums[3]]));
+    }
     const availW = w - 2 * PAD;
     const value = values.get(tag)!;
-    // 最少行适配（详见 wrapFit 注释，2026-11-30 用户截图反馈 + 模板原版参考件）：
-    // 字号随行数 L 一起定——短值缩字排单行、窄格长编号两行软断点对齐、表头长值
-    // 单行不换行；极端长文回退下限字号+末行截断。
-    const { fontSize: fs, lines } = wrapFit(font, fontSize, availW, maxLines, value);
+    // 字号统一（2026-11-30 用户反馈「字体要跟书签标题一样大，不许有大有小」）：
+    // 格内域先按 DA 字号（=建库期钉的书签标题字号）贪心换行——行数 ≤ 容量即贴 DA
+    // 排（全表统一大字，容量由 CellM 整格 Rect 反推，105 真格 62.1 高可容 4 行）；
+    // 放不下才退最少行适配缩字。表头/表外域直接最少行适配（单行优先：第 2 行
+    // 会压进下一行域带=串行根因，2026-11-30 探针实证）。
+    // 字号统一（2026-11-30 用户反馈「字体要跟书签标题一样大，不许有大有小」）：
+    // 格内域先按 DA 字号（=建库期钉的书签标题字号）贪心换行——行数 ≤ 容量即贴 DA
+    // 排（全表统一大字，容量由 CellM 整格 Rect 反推，105 真格 62.1 高可容 4 行）；
+    // 放不下才退最少行适配缩字。表头/表外域直接最少行适配（单行优先：第 2 行
+    // 会压进下一行域带=串行根因，2026-11-30 探针实证）。
+    const daLines = greedyWrap(font, fontSize, availW, segmentize(value));
+    const { fontSize: fs, lines } =
+      cellMode && daLines.length <= maxLines
+        ? { fontSize, lines: daLines }
+        : wrapFit(font, fontSize, availW, maxLines, value);
     let ops = "";
     lines.forEach((line, i) => {
       const lineWidth = font.widthOfTextAtSize(line, fs);
@@ -329,17 +358,16 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
           // 顶对齐：首行贴格顶（ASCENT·fs 下移），逐行下移——与 Word 顶对齐一致
           baselineInBox = h - ASCENT * fs - i * LINE_HEIGHT * fs;
         } else {
-          // 值块 ink = (ASCENT+DESCENT)·fs + (n−1)·LH·fs，在格内垂直居中：
-          // 顶部留白 (h−ink)/2，首行 baseline = h − topGap − ASCENT·fs，逐行 −LH·fs
-          const ink = (ASCENT + DESCENT) * fs + (lines.length - 1) * LINE_HEIGHT * fs;
-          const topGap = Math.max(0, (h - ink) / 2);
-          baselineInBox = h - topGap - ASCENT * fs - i * LINE_HEIGHT * fs;
+          // 底部对齐（2026-11-30 用户反馈「文字应该底部对齐，目前感觉位置往上」）：
+          // 末行 ink 贴格底（baseline = DESCENT·fs），逐行向上 LH·fs
+          baselineInBox = DESCENT * fs + (lines.length - 1 - i) * LINE_HEIGHT * fs;
         }
         xInBox = cellCenterX ? Math.max(0, (w - lineWidth) / 2) : PAD;
       } else {
         // 首行 baseline 钉域顶几何（build 期首行 y + (maxLines-1)·LH·fs），后续行下移
         baselineInBox = DESCENT * fs + (maxLines - 1 - i) * LINE_HEIGHT * fs;
-        xInBox = PAD;
+        // 标题域（jgmc/bgmc，Rect 已归一化整页宽带）：行宽在页宽内居中
+        xInBox = PAGE_CENTER_TAGS.has(tag) ? (pageW - lineWidth) / 2 : PAD;
       }
       const hex = Buffer.from(encodedBytes(font, line)).toString("hex").toUpperCase();
       ops += `BT 0 0 0 rg /F1 ${fs} Tf 1 0 0 1 ${xInBox.toFixed(2)} ${baselineInBox.toFixed(2)} Tm <${hex}> Tj ET\n`;
