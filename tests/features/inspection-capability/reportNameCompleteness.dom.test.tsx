@@ -12,7 +12,8 @@
 // 环刀法最大干密度绑卡批后）：RN-102-2/RN-108-2/RN-105-1/RN-105-2/RN-102-1/
 // RN-101/RN-109-1/RN-109-2/RN-109-3 全配置=已完成；RN-103-3 缺专属卡 9
 //（吸水率无卡 + 颗粒级配批R24 挂账 + 7 张 sand-* 镜像行被 pi_links PK 双键
-// 塌缩挂账）；RN-103-5 缺导入 4（IP-0186/0187/0578/0579）+缺专属卡 6（轻集料
+// 塌缩挂账）；RN-103-5 缺导入 1（批R38 后仅 IP-0186 筒压=表3/4 矩阵塌缩挂账；
+// IP-0187/0578 已导 17431.1 面、IP-0579 原有他标痕迹）+缺专属卡 6（轻集料
 // 域无现役卡，挂账新卡批）。
 import { describe, expect, beforeEach, afterEach } from "vitest";
 import { http, HttpResponse } from "msw";
@@ -135,7 +136,7 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
       expect(within(rowOf("RN-103-4")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-107-2")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-103-5")).getByText(/缺导入/).textContent).toBe(
-        "缺导入 4、缺专属卡 6",
+        "缺导入 1、缺专属卡 6",
       );
     },
   );
