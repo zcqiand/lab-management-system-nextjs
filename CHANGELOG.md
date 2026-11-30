@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- test(seeds): **批R37b 钉随批（shared RN-106-2 膨胀剂 tech-req 判定面 11 行同批）**：字典总数钉 722→**724**（cement-176-formula-batch：IP-0755/IP-0756 固化条件轴立码，GB/T 23439-2017 表1(续)）+ seed-counts.snapshot.json 字节拷贝（rules 重产 724/1071/551/1286，哈希核验一致）。seeds 全组 25/25 绿。其余零触碰（B1 后无种子镜像）。
+
+- feat(pdf-report): **T4 真中文字体嵌入——embedCjkFont + subset:true 生产路径（M03.F09.I03 试点）**：字体真源 Noto Serif SC Regular（思源宋体，TrueType 14.8MB）入库 `src/assets/fonts/`（OFL-1.1，来源 devDep `@expo-google-fonts/noto-serif-sc@0.4.4` 拷贝，许可随件）；`embedCjkFont(pdfDoc, fontBytes)` = registerFontkit + subset:true（T3 的 subset:false 测试妥协翻转，全量嵌入实测每份 +8.3MB，子集 +5.7KB，省 99.93%；ToUnicode CMap 随附，T5 文本提取走 CMap 反查非 glyph id）；测试 3 新用例（FontFile2+ToUnicode 存在 / subset 体积护栏 / embedCjkFont 直测）红→绿，T3 既有 21 用例零改零回归（24 passed）+ 门 L3 绿。fontkit TTC（SimSun 路线）未走——OFL TTF 正门免许可人裁。
+
 - test(seeds): **批R36 治理批——counts 快照字节拷贝 + 字典总数钉改（shared 批R36 治理批种子手术同批）**：seed-counts.snapshot.json 重产后字节拷贝 rules 同路径（params 720→722 / object_parameters 1053→1064 / TR 1266→1275，哈希核验一致，批R34 先例正门消费）+ cement-176 字典总数钉 720→722（+IP-0753/0754 JGJ63 子项立码随批）。seeds 组 25/25 绿 + 三门 exit 0 确认零回归。
 
 - test(seeds): **批R35 缺导入修复批——counts 快照字节拷贝 + 零代码改动确认（shared 批R35 五标准 34 行同批）**：seed-counts.snapshot.json TR 1232→1266 字节拷贝 rules 同路径（批R34 先例正门消费）；nextjs 无代码改动——seeds 组 25/25 绿 + 门 874/874 绿确认零回归。
