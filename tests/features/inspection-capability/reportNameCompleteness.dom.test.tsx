@@ -135,7 +135,27 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
       expect(within(rowOf("RN-103-3")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-103-4")).getByText("已完成")).toBeTruthy();
       expect(within(rowOf("RN-107-2")).getByText("已完成")).toBeTruthy();
-      expect(within(rowOf("RN-103-5")).getByText(/缺导入/).textContent).toBe("缺导入 1");
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
+    "钉值：RN-103-5/RN-106-1/RN-107-1 已完成（批R44 缺导面对账导入批；RN-106-2 不钉=IP-0387 junction 疑错配挂账人裁）",
+    async () => {
+      // 批R44（2026-11-30）：①IP-0186 筒压强度（GB/T 17431.1-2010 表3 矩阵 21 行，
+      // 种类×密度等级双轴）②IP-0751/IP-0752 经时变化量（GB 8076-2008 表1 五行，
+      // 品种轴 HPWR-S/HPWR-R/PA/AEWR/AE——表1 语料双块（pg=7 正块+pg=2 误挂副本）
+      // 致行串全语料唯一审计不可达，走手写 candidates 先例面）③IP-0582 氯离子
+      // （GB/T 18046-2017 表1 三档同值 grade 塌缩 1 行，批R39 先例）+ 参数名勘误
+      // 氧离子→氯离子。RN-107-1 IP-0565 含水量缺专属卡=flyash-oven-moisture 报告级
+      // RN-107-2 行转通用行摘 default（②通用具体卡口径；掺合料语义覆盖矿粉，
+      // 烘干法同语义 r39 复用先例）。
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(within(rowOf("RN-103-5")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-106-1")).getByText("已完成")).toBeTruthy();
+      expect(within(rowOf("RN-107-1")).getByText("已完成")).toBeTruthy();
     },
   );
 
