@@ -30,6 +30,7 @@ import {
   PDFBool,
   PDFDocument,
   PDFDict,
+  PDFField,
   PDFHexString,
   PDFName,
   PDFNumber,
@@ -48,6 +49,9 @@ const LINE_HEIGHT = 1.4;
 const DESCENT = 0.3;
 /** ascent 占字号比例（CJK 字形顶在首行 baseline 上方）。CellM 居中用。 */
 const ASCENT = 0.88;
+/** CJK 字形实墨底边占字号比例（baseline 下方）。垂直居中按「实墨」算，
+ *  不用 DESCENT（0.3 是域 Rect 余量，拿它居中会让字视觉偏低）。 */
+const INK_DESCENT = 0.12;
 /** 域内左右留白（pt）：文字起画 x = PAD。 */
 const PAD = 1;
 /** 页面级居中的标题域（2026-11-30 用户反馈：检测公司名称/报告名称应在页面居中）
@@ -251,6 +255,43 @@ function daFontSize(widget: PDFDict, fieldDict: PDFDict, tag: string): number {
   return size;
 }
 
+/** 取域的 widget 与 acroField。 */
+function resolveWidget(
+  pdfDoc: PDFDocument,
+  field: PDFField,
+): { acro: PDFField["acroField"]; widget: PDFDict } {
+  const acro = field.acroField;
+  const kids = acro.Kids();
+  const widget = pdfDoc.context.lookup(
+    kids && kids.size() > 0 ? kids.get(0) : acro.dict,
+  ) as PDFDict;
+  return { acro, widget };
+}
+
+/** 统一字号（2026-12-01 用户反馈：表格单元字号 = 非表格字号）：
+ *  取「非表格、非页面标题」域的 DA 字号众数（并列取小）。无此类域 → null
+ *  （表内域各用自己的 DA，不兜底造数）。 */
+function unifiedBodyFontSize(pdfDoc: PDFDocument, fields: PDFField[]): number | null {
+  const count = new Map<number, number>();
+  for (const field of fields) {
+    const tag = field.getName();
+    if (PAGE_CENTER_TAGS.has(tag)) continue;
+    const { acro, widget } = resolveWidget(pdfDoc, field);
+    if (widget.get(PDFName.of("CellM")) != null) continue;
+    const size = daFontSize(widget, acro.dict, tag);
+    count.set(size, (count.get(size) ?? 0) + 1);
+  }
+  let best: number | null = null;
+  let bestN = 0;
+  for (const [size, n] of count) {
+    if (n > bestN || (n === bestN && best != null && size < best)) {
+      best = size;
+      bestN = n;
+    }
+  }
+  return best;
+}
+
 /** 填域渲染：加载单件模板 → 逐域填值 + 自绘外观 → 拍平 → bytes。 */
 export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint8Array> {
   const pdfDoc = await PDFDocument.load(input.pdfBytes);
@@ -292,14 +333,16 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
   // 排（全表统一大字）；放不下才退最少行适配缩字。表头/表外域保持最少行适配
   // （单行优先：第 2 行会压进下一行域带=串行根因，2026-11-30 探针实证）。
   const pageW = pdfDoc.getPage(0).getWidth();
+  const bodyFontSize = unifiedBodyFontSize(pdfDoc, fields);
   for (const field of fields) {
     const tag = field.getName();
-    const acro = field.acroField;
-    const kids = acro.Kids();
-    const widget = pdfDoc.context.lookup(
-      kids && kids.size() > 0 ? kids.get(0) : acro.dict,
-    ) as PDFDict;
-    const fontSize = daFontSize(widget, acro.dict, tag);
+    const { acro, widget } = resolveWidget(pdfDoc, field);
+    const cellMode = widget.get(PDFName.of("CellM")) != null;
+    // 表内域字号 = 非表格字号（统一字号）；表外域用自己的 DA
+    const fontSize =
+      cellMode && bodyFontSize != null
+        ? bodyFontSize
+        : daFontSize(widget, acro.dict, tag);
 
     // 域几何：Rect = [x1 y1 x2 y2]（build 脚本 addToPage 落下的矩形）
     const rectArr = widget.lookup(PDFName.of("Rect"), PDFArray);
@@ -309,14 +352,18 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
     let w = nums[2]! - nums[0]!;
     const h = nums[3]! - nums[1]!;
     // 容量反推（build 脚本几何：h = (DESCENT + LINE_HEIGHT·maxLines)·fontSize）
-    const maxLines = Math.max(1, Math.round((h / fontSize - DESCENT) / LINE_HEIGHT));
+    // 表内域 Rect=整格，几何与字号无关 → 按实际字号 floor 反推容量。
+    const rawCap = (h / fontSize - DESCENT) / LINE_HEIGHT;
+    const maxLines = Math.max(
+      1,
+      cellMode ? Math.floor(rawCap + 1e-6) : Math.round(rawCap),
+    );
 
     // CellM 格内模式（任务 12 标定）：build 期 Rect=整格 + /CellM 标记的表内域，
     // 按 Word 单元格对齐语义绘制。/CA（horizontal Center Align）/CV（vertical）
     // = PDFBool：true 居中 / false 左·顶；缺省=居中（105 表内数据格的常态）。
     // 左上格（备注/结论）：x 钉 PAD、首行 baseline = h − ASCENT·fs（格顶下移）。
     // 否则（表外/表头域）：baseline 模式，首行 baseline 钉 Rect 顶几何、左起 PAD。
-    const cellMode = widget.get(PDFName.of("CellM")) != null;
     const caFlag = widget.lookupMaybe(PDFName.of("CA"), PDFBool);
     const cvFlag = widget.lookupMaybe(PDFName.of("CV"), PDFBool);
     const cellCenterX = cellMode && (caFlag == null || caFlag.asBoolean() !== false);
@@ -333,16 +380,9 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
     }
     const availW = w - 2 * PAD;
     const value = values.get(tag)!;
-    // 字号统一（2026-11-30 用户反馈「字体要跟书签标题一样大，不许有大有小」）：
-    // 格内域先按 DA 字号（=建库期钉的书签标题字号）贪心换行——行数 ≤ 容量即贴 DA
-    // 排（全表统一大字，容量由 CellM 整格 Rect 反推，105 真格 62.1 高可容 4 行）；
-    // 放不下才退最少行适配缩字。表头/表外域直接最少行适配（单行优先：第 2 行
-    // 会压进下一行域带=串行根因，2026-11-30 探针实证）。
-    // 字号统一（2026-11-30 用户反馈「字体要跟书签标题一样大，不许有大有小」）：
-    // 格内域先按 DA 字号（=建库期钉的书签标题字号）贪心换行——行数 ≤ 容量即贴 DA
-    // 排（全表统一大字，容量由 CellM 整格 Rect 反推，105 真格 62.1 高可容 4 行）；
-    // 放不下才退最少行适配缩字。表头/表外域直接最少行适配（单行优先：第 2 行
-    // 会压进下一行域带=串行根因，2026-11-30 探针实证）。
+    // 字号统一（2026-12-01 改：表格单元字号 = 非表格字号，见 unifiedBodyFontSize）：
+    // 格内域先按统一字号贪心换行，行数 ≤ 容量即贴该字号排；放不下才退最少行适配
+    // 缩字。表外域直接最少行适配（单行优先：第 2 行会压进下一行域带=串行根因）。
     const daLines = greedyWrap(font, fontSize, availW, segmentize(value));
     const { fontSize: fs, lines } =
       cellMode && daLines.length <= maxLines
@@ -358,14 +398,19 @@ export async function renderPdfReport(input: RenderPdfReportInput): Promise<Uint
           // 顶对齐：首行贴格顶（ASCENT·fs 下移），逐行下移——与 Word 顶对齐一致
           baselineInBox = h - ASCENT * fs - i * LINE_HEIGHT * fs;
         } else {
-          // 底部对齐（2026-11-30 用户反馈「文字应该底部对齐，目前感觉位置往上」）：
-          // 末行 ink 贴格底（baseline = DESCENT·fs），逐行向上 LH·fs
-          baselineInBox = DESCENT * fs + (lines.length - 1 - i) * LINE_HEIGHT * fs;
+          // 垂直居中（2026-12-01 用户反馈：表格单元行垂直居中）：
+          // 整个值块的实墨（首行顶 ASCENT·fs → 末行底 INK_DESCENT·fs）在格高内居中
+          const inkH =
+            (ASCENT + INK_DESCENT) * fs + (lines.length - 1) * LINE_HEIGHT * fs;
+          baselineInBox = (h + inkH) / 2 - ASCENT * fs - i * LINE_HEIGHT * fs;
         }
         xInBox = cellCenterX ? Math.max(0, (w - lineWidth) / 2) : PAD;
       } else {
-        // 首行 baseline 钉域顶几何（build 期首行 y + (maxLines-1)·LH·fs），后续行下移
-        baselineInBox = DESCENT * fs + (maxLines - 1 - i) * LINE_HEIGHT * fs;
+        // 表外域统一实墨居中（2026-12-01 用户居中语义；对齐精度由 build 侧
+        // Rect 钉标签行保证——marker y 与标签 baseline 的偏差逐页漂移，内核
+        // 拿矩形盲猜必然此页对彼页歪，见 build-template-fields.mjs 标签行实测）
+        const inkH = (ASCENT + INK_DESCENT) * fs + (lines.length - 1) * LINE_HEIGHT * fs;
+        baselineInBox = (h + inkH) / 2 - ASCENT * fs - i * LINE_HEIGHT * fs;
         // 标题域（jgmc/bgmc，Rect 已归一化整页宽带）：行宽在页宽内居中
         xInBox = PAGE_CENTER_TAGS.has(tag) ? (pageW - lineWidth) / 2 : PAD;
       }

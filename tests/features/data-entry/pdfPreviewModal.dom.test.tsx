@@ -167,6 +167,76 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
 
   fnTest(
     ["M03.F09.I03"],
+    "ext 补录弹窗退役（2026-12-01 用户裁定：养护条件/龄期已在样品维护录入）——报告名称挂了界面 schema 且样品 ext 未覆盖也直接渲染预览，不再先弹类别参数补录",
+    async () => {
+      mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+      mockPdfAssets();
+      server.use(
+        http.get("*/api/samples", () =>
+          HttpResponse.json({
+            items: [
+              { id: "s-pdf-1", sampleCode: "YB-PDF-1", receiptId: "rc-pdf-1", ext: {} },
+            ],
+            page: 1,
+            pageSize: 100,
+            total: 1,
+          }),
+        ),
+        http.get("*/api/report-name-interfaces", () =>
+          HttpResponse.json({
+            items: [
+              {
+                id: "rif-pdf-1",
+                code: "RIF-105",
+                name: "混凝土扩展属性",
+                config: {
+                  fields: [
+                    {
+                      field: "curingCondition",
+                      label: "养护条件",
+                      type: "select",
+                      options: ["自然养护", "标准养护"],
+                    },
+                    { field: "age", label: "龄期", type: "input" },
+                  ],
+                },
+              },
+            ],
+            page: 1,
+            pageSize: 200,
+            total: 1,
+          }),
+        ),
+        http.get("*/api/report-name-interfaces/links", () =>
+          HttpResponse.json({
+            items: [
+              {
+                id: "rl-pdf-1",
+                reportNameCode: "RN-105-1",
+                reportNameInterfaceCode: "RIF-105",
+              },
+            ],
+            page: 1,
+            pageSize: 200,
+            total: 1,
+          }),
+        ),
+      );
+      render(
+        <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
+      );
+      await waitFor(
+        () => {
+          expect(document.querySelector('iframe[title="报告预览 PDF"]')).toBeTruthy();
+        },
+        { timeout: 10_000 },
+      );
+      expect(screen.queryByText(/类别参数补录/)).toBeNull();
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
     "传参形状：renderPdfReport 收 {pdfBytes, flat, fontBytes}——域即 SSOT 不传 coords",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);

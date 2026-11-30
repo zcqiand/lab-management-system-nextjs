@@ -1,60 +1,14 @@
 // 2026-11-10 人裁：样品信息扩展属性界面的真源 = inspection_report_name_interfaces
 // （schema 驱动，参考 param_interfaces 同构）+ links（report_name_code ↔ interface）。
 // inspection_report_names.ext_fields 已随契约退役——本 hook 是唯一取数入口。
+// 2026-12-01 用户裁定：预览前补录弹窗退役（ext 字段在样品维护录入），
+// 原 reportNameInterfaceExtFields/ExtFieldDefLike 随之删除。
 import { useCallback, useEffect, useState } from "react";
 import {
   reportNameInterfacesListReportNameInterfaceLinks,
   reportNameInterfacesListReportNameInterfaces,
 } from "@/api/endpoints/report-name-interfaces/report-name-interfaces";
 import type { ReportNameInterface, ReportNameInterfaceLink } from "@/api/endpoints/model";
-import { parseFormSchema } from "./schema";
-
-/** 扩展属性补录的字段定义（2026-11-10：来源改为报告名称界面 schema 的 fields，
- * 由 schema 形状 { field, label, type: input/number/select, required?, options? } 映射——
- * orval ExtFieldDef 已随契约退役）。 */
-export interface ExtFieldDefLike {
-  key: string;
-  label: string;
-  type: "text" | "number" | "date" | "select";
-  required?: boolean;
-  options?: string[];
-  tag?: string;
-}
-
-const SCHEMA_TYPE_TO_EXT: Record<string, ExtFieldDefLike["type"]> = {
-  input: "text",
-  select: "select",
-  number: "number",
-  textarea: "text",
-};
-
-/** 非 hook 版：报告名称 → 扩展属性补录字段（ExtFieldDefLike 形状）；
- * 未挂界面 / 异常 → 空数组。 */
-export async function reportNameInterfaceExtFields(
-  reportNameCode: string,
-): Promise<ExtFieldDefLike[]> {
-  try {
-    const [ifceRes, linkRes] = await Promise.all([
-      reportNameInterfacesListReportNameInterfaces({ page: 1, pageSize: 200 }),
-      reportNameInterfacesListReportNameInterfaceLinks(),
-    ]);
-    const linked = (linkRes.items ?? [])
-      .filter((l) => l.reportNameCode === reportNameCode)
-      .map((l) => l.reportNameInterfaceCode);
-    const ifce = (ifceRes.items ?? []).find((i) => linked.includes(i.code));
-    const schema = parseFormSchema(ifce?.config);
-    if (!schema) return [];
-    return schema.fields.map((f) => ({
-      key: f.field,
-      label: f.label,
-      type: SCHEMA_TYPE_TO_EXT[f.type] ?? "text",
-      required: f.required,
-      options: f.options,
-    }));
-  } catch {
-    return [];
-  }
-}
 
 export interface ReportNameInterfaceBundle {
   interfaces: ReportNameInterface[];

@@ -6,10 +6,9 @@ import type {
   TestRecord,
   TestRecordsListTestRecordsParams,
 } from "@/api/endpoints/model";
-import { samplesListSamples, samplesUpdateSample } from "@/api/endpoints/samples/samples";
+import { samplesListSamples } from "@/api/endpoints/samples/samples";
 import { testRecordsListTestRecords } from "@/api/endpoints/test-records/test-records";
 import { ORG_INFO, type OrgInfo } from "./org-info";
-import { reportNameInterfaceExtFields } from "./models/reportNameInterface";
 import {
   assembleReport,
   flattenForDocx,
@@ -17,7 +16,6 @@ import {
   initReportTemplateData,
   templatePathFor,
 } from "./reportTemplateData";
-import { SampleExtFieldsModal, type ExtFieldDefLike } from "./SampleExtFieldsModal";
 import { renderPdfReport } from "./pdfReportRender";
 import { PDF_TEMPLATES } from "@/data/templates/manifests";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
@@ -181,13 +179,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
   const [error, setError] = useState<string | null>(null);
   const [noTemplate, setNoTemplate] = useState(false);
-  // 类别级扩展属性补录弹窗（M03.F01.I07）：当报告名称界面 schema 有字段且当前样品
-  // 未覆盖对应 key 时，先弹补录窗，提交后再渲染预览。
-  const [extModalOpen, setExtModalOpen] = useState(false);
-  const [extDraftReady, setExtDraftReady] = useState<Record<string, string> | null>(null);
-  const [extDraftSample, setExtDraftSample] = useState<Sample | null>(null);
-  // 扩展字段定义来自报告名称界面 schema（ext_fields 已退役，2026-11-10）
-  const [extDraftFields, setExtDraftFields] = useState<ExtFieldDefLike[]>([]);
+  // 类别参数补录弹窗已退役（2026-12-01 用户裁定：ext 字段在样品维护录入，
+  // 预览不再前置补录窗；SampleExtFieldsModal 组件随之删除）。
   // 刷新钮（2026-11-27 统一对话框头）：bump 重跑预览渲染 effect
   const [reloadTick, setReloadTick] = useState(0);
   // PDF 分支产物 blob URL（105 试点）：iframe 展示；重渲染/关闭时 revoke 防泄漏
@@ -249,22 +242,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         ]);
         if (tplRes && !tplRes.ok) throw new Error("模板加载失败：" + tplRes.status);
 
-        // 类别级扩展属性补录决策：当前报告名称若挂了扩展属性界面且首个样品未覆盖，
-        // 弹窗先开；保存后再继续渲染。
-        const schemaFields = await reportNameInterfaceExtFields(receipt.categoryCode);
-        const firstSample = samples[0] ?? null;
-        const needExt =
-          schemaFields.length > 0 &&
-          !!firstSample &&
-          schemaFields.some((f) => !(firstSample.ext && firstSample.ext[f.key]));
-        if (needExt && firstSample) {
-          setExtDraftFields(schemaFields);
-          setExtDraftSample(firstSample);
-          setExtDraftReady(firstSample.ext ?? {});
-          setExtModalOpen(true);
-          setLoading(false);
-          return;
-        }
+        // 2026-12-01 用户裁定：类别参数补录弹窗退役——养护条件/龄期等 ext 字段
+        // 已在样品维护（SampleManagerModal extDefs 表单）录入，预览直接渲染，
+        // 模板 `ext:<key>` 取数链（samples[0].ext）不变。
 
         if (cancelled) return;
         // REQ-2026-040 T6：A4 数据区按 loading 门控——渲染前先解除门控让容器挂载
@@ -316,58 +296,6 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
       return;
     }
     window.print();
-  }
-
-  // 补录提交：合并 ext → 调 PUT /samples/:id → 用合并后的 samples 重新渲染。
-  async function handleExtSubmit(mergedExt: Record<string, string>): Promise<void> {
-    const target = extDraftSample;
-    if (!target) {
-      setExtModalOpen(false);
-      return;
-    }
-    try {
-      setLoading(true);
-      await samplesUpdateSample(target.id, { ext: mergedExt });
-      const updatedSamples: Sample[] = [{ ...target, ext: mergedExt }];
-      const templateUrl = pickTemplateUrl(receipt.categoryCode);
-      if (!templateUrl) {
-        setExtModalOpen(false);
-        setNoTemplate(true);
-        return;
-      }
-      // 拉一次 records/org（已经缓存一份到本地更稳）：此处复用原 fetch 仅模板文件即可。
-      // 为避免重新打散 state，最简单是再走一遍完整链路：
-      // —— 用现有 receipt / samples / records / org 重新组装 + 渲染。
-      // 这里通过重建一次 fetch 链路最小化耦合：
-      const [org, records] = await Promise.all([
-        Promise.resolve(ORG_INFO),
-        testRecordsListTestRecords({
-          receiptId: receipt.id,
-          page: 1,
-          pageSize: 200,
-        } as TestRecordsListTestRecordsParams & { receiptId?: string })
-          .then((r) => r.items ?? [])
-          .catch(() => [] as TestRecord[]),
-      ]);
-      // REQ-2026-040 T6：同上——渲染前解除数据区门控（补录数据已合并，A4 容器须已挂载）
-      setLoading(false);
-      await renderPreview({
-        templateUrl,
-        samples: updatedSamples,
-        records,
-        org,
-        receipt,
-        containerRef,
-        setPdfBlobUrl,
-        // 补录提交链无取消旗标（独立于 effect 的用户动作），恒未取消
-        isCancelled: () => false,
-      });
-      setExtModalOpen(false);
-    } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "保存补录失败");
-    } finally {
-      setLoading(false);
-    }
   }
 
   if (!open) return null;
@@ -480,14 +408,6 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           </>
         )}
       </div>
-      <SampleExtFieldsModal
-        open={extModalOpen}
-        extFields={extDraftFields}
-        initialExt={extDraftReady ?? undefined}
-        onSubmit={handleExtSubmit}
-        onCancel={() => setExtModalOpen(false)}
-        loading={loading}
-      />
     </div>
   );
 }

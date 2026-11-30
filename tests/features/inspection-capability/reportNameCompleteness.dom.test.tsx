@@ -208,6 +208,25 @@ describe("ReportNameList 配置完成度列（口径 v3：专属卡/通用具体
 
   fnTest(
     ["M06.F07.I01"],
+    "钉值：RN-108-1 已完成（批R47 建筑砂浆缺专属卡批——RN-108-1 面收口）",
+    async () => {
+      // 批R47（2026-12-01）：IP-0223 稠度/mortar-consistency、IP-0177 表观密度/
+      // mortar-apparent-density 两张纯 input 直录卡（恰 1 input 列；砂浆面无 tr
+      // 限值行——JGJ/T 70-2009 方法标无限值，cement-soundness 纯 input 先例；
+      // 表观密度不复用 sand/gravel 容量瓶法卡，字段语义错域）+ 通用行挂真卡摘
+      // default（r39/r41/r42b/r43 先例）。IP-0583 保塑时间 GB/T 25181-2019 表9
+      // ×5 零痕迹导入（批R12「表9 OCR 损形」挂账被 dump 翻案）。修正探针
+      // （rules _work/r47-v3-completeness.py）全库重对账：本批后缺导入残面
+      // 10 参数全部=在册挂账（等补灌/人裁解锁），零新增缺账面。
+      render(<ReportNameList />);
+      await flushAll();
+
+      expect(within(rowOf("RN-108-1")).getByText("已完成")).toBeTruthy();
+    },
+  );
+
+  fnTest(
+    ["M06.F07.I01"],
     "「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
     async () => {
       render(<ReportNameList />);

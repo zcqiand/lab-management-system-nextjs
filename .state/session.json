@@ -1,14 +1,30 @@
 {
-  "current_task": "UI 打磨批收口（对话框三钮全量+EntryModal 拖拽+landing 仪表盘+设计克制原则）",
+  "current_task": "2026-12-01 双件收官待 commit：①表外域标签行对齐治本（build 侧实测标签 baseline 钉 Rect + 内核统一实墨居中）②类别参数补录弹窗退役（用户裁定：ext 字段在样品维护录入）；phase 卡 red 待人跑 --to green --force 后 commit",
   "done": [
-    "8f12607 对话框头三钮全量补齐（刷新接真语义 10 处）+ EntryModal 补拖拽（useDialogDrag 进 useDialogMaximize）",
-    "558e89d landing `/` 换 DashboardOverviewPanel（核心指标 I03+任务状态 I04；见证跟踪/汇总表不进 landing）+ I03/I04 抽 DashboardOverview 共享 + docs/conventions/ui-design.md 设计克制四原则",
-    "两批均 TDD 先红（L4 红目击出区）、prettier/tsc/受影响组绿、全量门禁 exit 0"
+    "对齐治本三层落地：build-template-fields.mjs 文本状态机+后缀 tokenizer（<6FC4>Tj 融合 token 指纹→labelSnapped:0 已修，重建 25 snapped）；Rect 钉标签行 rectY=L−rectH/2+0.38·fs；内核非格域统一实墨居中（pin 分支退役）。探针双页 PNG 目检：p1 页眉 10 行 + p2 检测单位 6 行全部落行",
+    "补录弹窗退役：ReportPreviewModal needExt 门控/handleExtSubmit/状态块全拆，SampleExtFieldsModal.tsx + dom 测试删除，reportNameInterfaceExtFields/ExtFieldDefLike 删除；ext:<key> 取数链不变（samples[0].ext，样品维护录入）。新红测试（M03.F09.I03）红证 01:12:43 → 出红 → 拆 → 12/12 绿",
+    "门禁：全量 L0-L5 exit 0（途中一次 L4 失败=负载偶红，隔离复跑通过定性）；prettier 全过；CHANGELOG [Unreleased] 两段已写",
+    "批R47 dom 钉值 + 批R45 schema.ts numeric 扩宽两并行线随本批 commit（r44/r45 先例，各自 CHANGELOG 段已声明随批）"
   ],
-  "next": "批R33：JC/T 408-2005 表1 导面（语料已 dump 未建 manifest，走清单方式管线建 r33-manifest.json）",
-  "open_questions": [],
+  "next": "①人跑 python scripts/phase.py -p lab-management-system-nextjs --to green --force（纯清理编辑无红可产，ADR-0044 人批逃生）②git add 本批清单 + commit（清单见 CHANGELOG 两段 + 批R47/R45 随批件）③后续批：其余 28 模板 label-snap 重建（105 试点先行）；抗压强度保存无效果 bug（Phase 1 未完）；报告预览独立仓重构（brainstorming→人批清单：端口槽位/家族登记/新 fn-ID）",
+  "open_questions": [
+    "phase=red 死锁待人 --force：别名清理纯重构（L4 已绿）永产不出红证",
+    "I03 tree approve 仍待人批（python scripts/tree_change.py -p lab-management-system-nextjs --approve 交互式）",
+    "M03.F01.I07 树行描述过时（还写着弹补录窗）——废弃/改述需 tree-change 人批",
+    "其余 28 模板未做 label-snap 重建，混合期行为=格内居中+表外按各自 Rect 居中",
+    "抗压强度检测数据保存无效果：saveAll/persistParam 已读，EntryModal dirty-buffer→sampleStore→POST 链未追完（systematic-debugging Phase 1 中断）",
+    "live 报告预览大面积空白：疑似陈旧 dev server bundle 伪影，重启 dev server + gen-template-index 后复核",
+    "报告预览独立仓重构（参考 rules 栈）：brainstorming 未动工，需人批端口槽位/家族登记/新 fn-ID"
+  ],
   "dont": [
-    "prettier 重写测试文件会自动入红（ADR-0044）——出区凭 L4 新鲜红证 phase.py --to green",
-    "pre_bash_guard 拦含 scripts/ 的复合命令——gate/prettier 拆两条 Bash 跑"
-  ]
+    "phase lock：证据必须晚于最后一次写测试；纯重构（无新行为）编辑测试文件后无红可产=死锁，唯一出路是人跑 --to green --force，禁自己 force",
+    "内容流 tokenizer：本仓模板 <6FC4>Tj / 841.9cm 融合 token——空白分词 case 永不命中，必须后缀匹配（build-template-fields.mjs 已修）",
+    "marker y 与标签 baseline 偏差逐页漂移（105 p1 −3.9 / p2 +1.8pt）——内核按 Rect 盲猜必然此页对彼页歪，对齐必须在 build 侧实测标签行",
+    "public/templates 是 gen-template-index 产物副本——改 src/data/templates 后必跑 gen-template-index.mjs",
+    "PowerShell > 重定向坏二进制（git show PDF 损坏在案）——二进制走 Git Bash 重定向",
+    "pre_bash_guard 拦含 scripts/ + 重定向的复合命令——gate/prettier 拆条跑",
+    "多代理 phase 流串行（.state 仓级共享）",
+    "pdf-lib 1.17.1 form.flatten 不清页 /Annots——内核已手工对冲，回归红线用例禁删"
+  ],
+  "open_files": []
 }

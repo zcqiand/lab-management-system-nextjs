@@ -685,9 +685,7 @@
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:4134 (annot)",
         "output\\lab-management-system-contract-test\\tests\\samples-write.test.ts:4333 (annot)"
       ],
-      "entry": [
-        "src/features/data-entry/SampleExtFieldsModal.tsx"
-      ]
+      "entry": []
     },
     "M03.F01.I08": {
       "name": "接样-提交",
@@ -1507,6 +1505,18 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/extFieldsRender.test.ts::ensureAllDocxTags：docx 里出现的 {tag} 但 manifest 未登记 → 补成 —（不再打印 undefined）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/extFieldsRender.test.ts::ensureAllDocxTags：忽略 docxtemplater 控制标签 {#rows} / {/rows}",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF 路径点「打印」：不调 window.print，触发打印专用 iframe 的 contentWindow.print",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF 预览保留内置查看器工具栏：预览 iframe 裸 blob（无 #toolbar 片段，2026-11-30 用户反馈：缩放/下载工具栏仍需要），打印 iframe 同为裸 blob",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF_TEMPLATES 未登记的模板（110）：不渲染 iframe，走 docx-preview 容器",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::docx 回退路径点「打印」：维持 window.print()（回归守卫）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::ext 补录弹窗退役（2026-12-01 用户裁定：养护条件/龄期已在样品维护录入）——报告名称挂了界面 schema 且样品 ext 未覆盖也直接渲染预览，不再先弹类别参数补录",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::v1 叠印遗留面退役：无 X/Y 偏移/套打工具栏、无底部 关闭/打印 footer（2026-11-30 用户反馈）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::传参形状：renderPdfReport 收 {pdfBytes, flat, fontBytes}——域即 SSOT 不传 coords",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::关闭弹窗后 blob URL 被 revoke（防泄漏）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::弹窗可拖拽：点住标题栏移动（2026-11-30 用户需求）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::打开即有最小高度：面板 min-h-[70vh]（2026-11-30 用户反馈：默认高度太小——加载态内容矮把弹窗压扁）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::竞态：旧 run 晚完成不得覆盖新 run 的 blob（cancelled 贯穿 renderPreview 全 await 链）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::试点模板：渲染 <iframe>（blob URL）而非 docx-preview 容器",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/reportTemplateUrl.test.ts::全部 30 个带 templatePath 的 RN → URL 指向 public/templates 下真实存在的文件名（encodeURIComponent 往返）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/reportTemplateUrl.test.ts::无模板的类别码 → null（走「暂无报告模板」分支）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/reportTemplateUrl.test.ts::有种子的 RN 码 → 返回 /templates/<文件名> 非空 URL",
@@ -1517,10 +1527,16 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/sampleNameComposition.test.ts::samples[1..] 不变（合成只对首个样品；其它样品保留 sampleName 原值）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/sampleNameComposition.test.ts::只填 grade → 合成只含 grade（model 空被 filter 掉）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/sampleNameComposition.test.ts::空数组：原样返回",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/templateAssetsReachable.test.ts::105 的单件模板 pdf 已同步到 public/templates 且非空",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/templateAssetsReachable.test.ts::PDF_TEMPLATES 索引含 105 basename",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/templateAssetsReachable.test.ts::coords.json 已退出分发面：public/templates 不再持有 coords 副本",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/templateAssetsReachable.test.ts::public 副本与 src/data/templates 真源字节一致（同步未漂移）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/templateAssetsReachable.test.ts::生成器清理 public/templates 下已无 src 真源的陈旧 pdf 副本",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPage.dom.test.tsx::详情页标题栏有「报告预览」按钮，点击打开预览弹窗",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/ReceiptDetailPageFn.dom.test.tsx::详情页 3 锚点挂上"
       ],
       "entry": [
+        "src/features/data-entry/DataEntryPage.tsx",
         "src/features/receipts/ReceiptDetailPage.tsx"
       ]
     },
@@ -2512,13 +2528,20 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::「参数界面 X/Y」徽标退役（2026-11-30 用户裁定：专属卡面已覆盖其语义）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::全配置报告显示「已完成」（RN-102-2，绿）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::参数挂链清空 → 「缺参数」（amber）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::有卡（通用具体卡）有计算但缺模板 → 「缺模板」（RN-102-1 模板置空 override）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::通用行指向具体卡算配置完成（口径 v3，2026-11-30 人裁：RN-105-1 绿）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-101/RN-109/RN-103-1/2/3/4/RN-107-2 已完成（缺专属卡修复批）/ RN-103-5 不变",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-103-5/RN-106-1/RN-107-1 已完成（批R44 缺导面对账导入批；RN-106-2 不钉=IP-0387 junction 疑错配挂账人裁）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-104-4/RN-104-5 已完成（新卡批三卡+绑定；RN-105-3 不钉=IP-0003 胶砂强度缺专属卡挂账另批）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-105-3 已完成（批R43 直录卡批；防水域缺导入 11 参数语料挂账不钉）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-108-1 已完成（批R47 建筑砂浆缺专属卡批——RN-108-1 面收口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameCompleteness.dom.test.tsx::钉值：RN-110-1 已完成（批R42b 四直录卡批；RN-110-4 不钉=缺导入 3 语料挂账）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::RN-101 行聚合显示其检测标准编码与检测参数名",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::「等 N 项」徽标独立于截断区（长清单不得吞徽标，批R22）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/操作",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::全配置行不告警（RN-102-1 9/9 灰显，无 amber）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::批R24 全表面收口：全页零 amber 告警行（260/260 引用对全解析）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::批R24 收口后 RN-110-1 全配置 12/12（原 0/12 全缺卡面已收口）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListInterfaceCount.dom.test.tsx::检测参数列显示参数界面配置数 X/Y（RN-103-1 全配置 15/15）"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/reportNameListAggregation.dom.test.tsx::列表列：编码/简称/检测标准(聚合)/检测参数(聚合)/完成度/操作"
       ],
       "entry": [
         "src/features/inspection-capability/ReportNameList.tsx"

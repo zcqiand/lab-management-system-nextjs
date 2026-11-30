@@ -78,6 +78,10 @@ const GRID_SEED_TOL = 35;
 // 解码各页内容流，跟踪 q/Q/cm 矩阵栈与路径算子：m/l 水平段（|Δy|<0.5）/竖直段
 // （|Δx|<0.5）与细 re 矩形（高<1.5→横线、宽<1.5→竖线）分别收进横/竖线段表，
 // 再按 y（横）/x（竖）聚类合并共线段。
+// 同栈跟踪文本算子（BT/Tm/Td/TD/T*/' '/Tj/TJ）收「背景文字 baseline 位置表」
+// （2026-12-01 表外域标签行实测：marker y 与标签 baseline 偏差逐页漂移——105
+// p1 标签在 marker 下 3.9pt、p2 在 marker 上 1.8pt——内核拿矩形盲猜必然
+// 此页对彼页歪，标签行真源只能是背景文字本身；文字不解码，只取位置）。
 function pageContentTexts(pdfDoc, page) {
   const contents = page.node.Contents();
   const streams = [];
@@ -95,6 +99,7 @@ function pageContentTexts(pdfDoc, page) {
 function gridlines(pdfDoc, page) {
   const segs = []; // 水平 {y, x0, x1}
   const vsegs = []; // 竖直 {x, y0, y1}
+  const baselines = []; // 背景文字 baseline {y, x}（bottom-up，用户空间）
   for (const text of pageContentTexts(pdfDoc, page)) {
     const tokens = text.match(/[^ \t\r\n]+/g) ?? [];
     let operands = [];
@@ -105,12 +110,34 @@ function gridlines(pdfDoc, page) {
       mat[0] * x + mat[2] * y + mat[4],
       mat[1] * x + mat[3] * y + mat[5],
     ];
+    // 文本状态：Tlm（text-line matrix）平移分量即行起点；baseline = cm × Tlm·(0,0)
+    let inText = false;
+    let tmE = 0;
+    let tmF = 0;
+    let tmA = 1;
+    let tmB = 0;
+    let tmC = 0;
+    let tmD = 1;
+    let leading = 0;
+    const applyText = () => {
+      // 用户空间 baseline = mat × (Tlm 平移)（Tlm 右乘 cm 同 cm 栈语义）
+      return [mat[0] * tmE + mat[2] * tmF + mat[4], mat[1] * tmE + mat[3] * tmF + mat[5]];
+    };
+    const showText = () => {
+      if (!inText) return;
+      const [x, y] = applyText();
+      baselines.push({ x, y });
+    };
     for (const tk of tokens) {
       if (/^[-+.\d]+$/.test(tk) && Number.isFinite(parseFloat(tk))) {
         operands.push(parseFloat(tk));
         continue;
       }
-      switch (tk) {
+      // PDF 内容流常把字符串字面量/数字与算子挤进同一空白 token（实测本仓模板
+      // `<6FC4>Tj`、`841.9cm` 形态，空白分词下 case "Tj" 永不命中）——按后缀
+      // 提取算子，前缀属操作数串；纯算子 token 后缀即自身，语义不变。
+      const opM = tk.match(/(BT|ET|Tm|TD|Td|TL|T\*|TJ|Tj|cm|q|Q|re|l|m|')$/);
+      switch (opM ? opM[1] : tk) {
         case "q":
           cmStack.push(mat);
           break;
@@ -131,6 +158,60 @@ function gridlines(pdfDoc, page) {
           }
           break;
         }
+        case "BT":
+          inText = true;
+          tmA = 1;
+          tmB = 0;
+          tmC = 0;
+          tmD = 1;
+          tmE = 0;
+          tmF = 0;
+          break;
+        case "ET":
+          inText = false;
+          break;
+        case "Tm":
+          if (operands.length >= 6) {
+            const [a, b, c, d, e, f] = operands.slice(-6);
+            tmA = a;
+            tmB = b;
+            tmC = c;
+            tmD = d;
+            tmE = e;
+            tmF = f;
+          }
+          break;
+        case "Td":
+          if (operands.length >= 2) {
+            const [tx, ty] = operands.slice(-2);
+            tmE = tmA * tx + tmC * ty + tmE;
+            tmF = tmB * tx + tmD * ty + tmF;
+          }
+          break;
+        case "TD":
+          if (operands.length >= 2) {
+            const [tx, ty] = operands.slice(-2);
+            leading = -ty;
+            tmE = tmA * tx + tmC * ty + tmE;
+            tmF = tmB * tx + tmD * ty + tmF;
+          }
+          break;
+        case "TL":
+          if (operands.length >= 1) leading = operands[operands.length - 1];
+          break;
+        case "T*":
+          tmE += tmC * -leading;
+          tmF += tmD * -leading;
+          break;
+        case "'":
+          tmE += tmC * -leading;
+          tmF += tmD * -leading;
+          showText();
+          break;
+        case "Tj":
+        case "TJ":
+          showText();
+          break;
         case "m":
           if (operands.length >= 2) cur = apply(operands.slice(-2));
           break;
@@ -200,7 +281,11 @@ function gridlines(pdfDoc, page) {
       cluster = [];
     };
     for (const s of list) {
-      if (cluster.length > 0 && Math.abs(s[band] - cluster[cluster.length - 1][band]) > 0.3) flush();
+      if (
+        cluster.length > 0 &&
+        Math.abs(s[band] - cluster[cluster.length - 1][band]) > 0.3
+      )
+        flush();
       cluster.push(s);
     }
     flush();
@@ -209,11 +294,14 @@ function gridlines(pdfDoc, page) {
   return {
     h: clusterAxis(segs, "y", "x0", "x1"),
     v: clusterAxis(vsegs, "x", "y0", "y1"),
+    baselines,
   };
 }
 
 let built = 0;
-const gridlineCache = new Map(); // pageIdx → horizontal lines
+let snapped = 0;
+const gridlineCache = new Map(); // pageIdx → {h, v, baselines}
+const baselineCache = new Map(); // pageIdx → 背景 baseline 表（表外域标签行实测用）
 for (const [tag, c] of Object.entries(coords)) {
   const page = pages[c.page - 1];
   if (!page) throw new Error(`页码越界 tag=${tag}`);
@@ -221,13 +309,30 @@ for (const [tag, c] of Object.entries(coords)) {
   const isCell = typeof c.height === "number" && c.height > 0;
   if (isCell) {
     // cell 模式契约键（PS1 纯值格发射）——缺即 throw（禁兜底）
-    for (const k of ["cellLeft", "cellWidth", "hAlign", "vAlign", "colCellIdx", "colCells", "colStart", "gridSpan"]) {
+    for (const k of [
+      "cellLeft",
+      "cellWidth",
+      "hAlign",
+      "vAlign",
+      "colCellIdx",
+      "colCells",
+      "colStart",
+      "gridSpan",
+    ]) {
       if (typeof c[k] !== "number") {
-        throw new Error(`coords[${tag}] 缺 ${k}（cell 模式契约，PS1 纯值格发射）——禁兜底`);
+        throw new Error(
+          `coords[${tag}] 缺 ${k}（cell 模式契约，PS1 纯值格发射）——禁兜底`,
+        );
       }
     }
-    if (!Array.isArray(c.rowBounds) || c.rowBounds.length < 2 || c.rowBounds.some((v) => typeof v !== "number")) {
-      throw new Error(`coords[${tag}] rowBounds 非法（须为格端栅格列号升序数组，PS1 纯值格发射）——禁兜底`);
+    if (
+      !Array.isArray(c.rowBounds) ||
+      c.rowBounds.length < 2 ||
+      c.rowBounds.some((v) => typeof v !== "number")
+    ) {
+      throw new Error(
+        `coords[${tag}] rowBounds 非法（须为格端栅格列号升序数组，PS1 纯值格发射）——禁兜底`,
+      );
     }
   }
   let rectX = c.x;
@@ -252,8 +357,7 @@ for (const [tag, c] of Object.entries(coords)) {
     for (let i = 0; i + need <= colLines.length; i++) {
       const top = colLines[i].y;
       const bot = colLines[i + need - 1].y;
-      const dist =
-        markerY > top ? markerY - top : markerY < bot ? bot - markerY : 0;
+      const dist = markerY > top ? markerY - top : markerY < bot ? bot - markerY : 0;
       if (best === null || dist < best.dist) best = { i, dist };
     }
     if (best === null || best.dist > GRID_SEED_TOL) {
@@ -265,7 +369,9 @@ for (const [tag, c] of Object.entries(coords)) {
     const cellTop = colLines[best.i + c.colCellIdx].y;
     const cellBottom = colLines[best.i + c.colCellIdx + 1].y;
     if (!(cellTop > cellBottom)) {
-      throw new Error(`coords[${tag}] 格边界异常 top=${cellTop} bottom=${cellBottom}（禁兜底）`);
+      throw new Error(
+        `coords[${tag}] 格边界异常 top=${cellTop} bottom=${cellBottom}（禁兜底）`,
+      );
     }
     rectH = cellTop - cellBottom;
     rectY = cellBottom;
@@ -305,7 +411,9 @@ for (const [tag, c] of Object.entries(coords)) {
     const cellLeft = rowLines[bestX.i + iL].x;
     const cellRight = rowLines[bestX.i + iR].x;
     if (!(cellRight > cellLeft)) {
-      throw new Error(`coords[${tag}] 列边界异常 left=${cellLeft} right=${cellRight}（禁兜底）`);
+      throw new Error(
+        `coords[${tag}] 列边界异常 left=${cellLeft} right=${cellRight}（禁兜底）`,
+      );
     }
     if (centerX) {
       rectX = cellLeft;
@@ -315,10 +423,36 @@ for (const [tag, c] of Object.entries(coords)) {
       rectX = c.x;
       rectW = cellRight - c.x;
     }
-    if (!(rectW > 0)) throw new Error(`coords[${tag}] cell Rect 宽非正（cellLeft=${c.cellLeft} cellWidth=${c.cellWidth} x=${c.x}）`);
+    if (!(rectW > 0))
+      throw new Error(
+        `coords[${tag}] cell Rect 宽非正（cellLeft=${c.cellLeft} cellWidth=${c.cellWidth} x=${c.x}）`,
+      );
   } else {
     rectH = (DESCENT + LINE_HEIGHT * DEFAULT_MAX_LINES) * fs;
     rectY = c.y - (DESCENT + LINE_HEIGHT * (DEFAULT_MAX_LINES - 1)) * fs;
+    // 标签行实测钉 Rect（2026-12-01 表外域二连事故治本）：marker y 与背景标签
+    // baseline 的偏差逐页漂移（105 p1 −3.9 / p2 +1.8），内核按矩形排字只能二选一。
+    // 这里从背景内容流实测 Rect 带内的文字 baseline，取距 marker 最近者为本行
+    // 标签线 L，rectY = L − rectH/2 + 0.38·fs——内核实墨居中落点恒等于 L：
+    // baseline = rectY + (rectH + fs)/2 − 0.88·fs = L。带内无文字（纯空白区）→
+    // 保持 marker 矩形（本行无标签可对，居中落回旧行为）。
+    if (!baselineCache.has(c.page - 1)) {
+      baselineCache.set(
+        c.page - 1,
+        (gridlineCache.get(c.page - 1) ?? gridlines(doc, page)).baselines,
+      );
+    }
+    const band = baselineCache
+      .get(c.page - 1)
+      .filter((b) => b.y >= rectY - 2 && b.y <= rectY + rectH + 2);
+    if (band.length > 0) {
+      let bestL = band[0];
+      for (const b of band) {
+        if (Math.abs(b.y - c.y) < Math.abs(bestL.y - c.y)) bestL = b;
+      }
+      rectY = bestL.y - rectH / 2 + 0.38 * fs;
+      snapped++;
+    }
   }
 
   const field = form.createTextField(tag);
@@ -370,6 +504,7 @@ console.log(
   JSON.stringify({
     basename,
     fieldsBuilt: built,
+    labelSnapped: snapped,
     coordsTotal: Object.keys(coords).length,
     bytes: out.byteLength,
     written: pdfPath,

@@ -49,13 +49,21 @@ async function fieldedTemplatePdf(
     cellH?: number;
     /** cell 模式对齐：cc = 水平+垂直居中（缺省）；lt = 左对齐+顶对齐（备注/结论格）。 */
     cellAlign?: "cc" | "lt";
+    /** 新 build 契约（2026-12-01）：背景标签 baseline（bottom-up）。给定时走
+     *  「Rect 钉标签行」几何：rectY = labelY − h/2 + 0.38·fs（表外域专用）。 */
+    labelY?: number;
   }>,
 ): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const page = doc.addPage([595.28, 841.89]);
   const form = doc.getForm();
   for (const f of fields) {
-    const rectY = f.cellH != null ? f.y : f.y - (DESCENT + LINE_HEIGHT) * f.fontSize;
+    const rectY =
+      f.cellH != null
+        ? f.y
+        : f.labelY != null
+          ? f.labelY - ((DESCENT + LINE_HEIGHT * 2) * f.fontSize) / 2 + 0.38 * f.fontSize
+          : f.y - (DESCENT + LINE_HEIGHT) * f.fontSize;
     const rectH = f.cellH ?? (DESCENT + LINE_HEIGHT * 2) * f.fontSize;
     const field = form.createTextField(f.tag);
     field.addToPage(page, {
@@ -342,14 +350,18 @@ function streamTextOps(doc: PDFDocument): Array<{
   return ops;
 }
 
-/** CellM 底部对齐公式（内核同式）：末行 ink 贴格底 → 首行 in-box baseline。
- *  cellH 只作容量语境（断言末行不探出格底由用例内红线另担），公式不消费。 */
-function cellFirstBaselineInBox(_cellH: number, fs: number, lines: number): number {
-  return DESCENT * fs + (lines - 1) * LINE_HEIGHT * fs;
+/** CellM/表外域统一公式（内核同式，2026-12-01 用户反馈撤回底部对齐）：
+ *  值块实墨（首行顶 ASCENT·fs → 末行底 INK_DESCENT·fs）在框高内居中；
+ *  内核对非表格域统一用同式（h=Rect 高，语义同格），对齐精度由 build 侧
+ *  Rect 钉标签行保证（域即 SSOT，内核零猜测）。 */
+const INK_DESCENT = 0.12;
+function cellCenterFirstBaselineInBox(cellH: number, fs: number, lines: number): number {
+  const inkH = (ASCENT + INK_DESCENT) * fs + (lines - 1) * LINE_HEIGHT * fs;
+  return (cellH + inkH) / 2 - ASCENT * fs;
 }
 
-describe("renderPdfReport — CellM 格内水平居中+底部对齐（2026-11-30 用户反馈）", () => {
-  it("单行值：水平居中（x = (格宽−值宽)/2）+ 底部对齐（末行 ink 贴格底，骑格线回归红线不探出格顶）", async () => {
+describe("renderPdfReport — CellM 格内水平居中+垂直居中（2026-12-01 用户反馈）", () => {
+  it("单行值：水平居中（x = (格宽−值宽)/2）+ 垂直居中（实墨在格高内居中，骑格线回归红线不探出格顶/格底）", async () => {
     // 105 骨架实测格几何：kyqd0 格 [438.9, 488.06] 45.1×20.7，值 "33.2"
     const cellX = 438.9;
     const cellBottom = 488.06;
@@ -367,13 +379,14 @@ describe("renderPdfReport — CellM 格内水平居中+底部对齐（2026-11-30
     // Tm 是 AP 盒内坐标：x = (格宽−值宽)/2，y = 公式 in-box baseline
     const expectedX = (cellW - textW) / 2;
     expect(Math.abs(ops[0]!.x - expectedX)).toBeLessThan(CENTER_TOL);
-    const expectedY = cellFirstBaselineInBox(cellH, fs, 1);
+    const expectedY = cellCenterFirstBaselineInBox(cellH, fs, 1);
     expect(Math.abs(ops[0]!.y - expectedY)).toBeLessThan(CENTER_TOL);
-    // 骑格线回归红线：字形顶（baseline + ascent）不探出格顶
+    // 骑格线回归红线：字形顶（baseline + ascent）不探出格顶、实墨底不探出格底
     expect(ops[0]!.y + ASCENT * fs).toBeLessThanOrEqual(cellH + 0.01);
+    expect(ops[0]!.y - INK_DESCENT * fs).toBeGreaterThanOrEqual(-0.01);
   });
 
-  it("多行值块：整体底部对齐（末行贴格底）+ 逐行水平居中", async () => {
+  it("多行值块：实墨整体格内居中 + 逐行水平居中", async () => {
     // 3 行高格（62.1）里塞长值：块居中后首末行对称。最少行适配下行数与字号
     // 由内核定（L 取最小可行）——居中公式断言读内核实际 fs（ops[0].size），
     // 规则无关。
@@ -396,13 +409,14 @@ describe("renderPdfReport — CellM 格内水平居中+底部对齐（2026-11-30
     // Tm 已是盒内坐标，直接用
     const firstInBox = first.y;
     const lastInBox = last.y;
-    // 底部对齐：首行 in-box baseline = 公式值；行间 = LH·fs；末行 ink 不探出格底
-    const expectedFirst = cellFirstBaselineInBox(cellH, actualFs, ops.length);
+    // 垂直居中：首行 in-box baseline = 公式值；行间 = LH·fs；实墨不出格
+    const expectedFirst = cellCenterFirstBaselineInBox(cellH, actualFs, ops.length);
     expect(Math.abs(firstInBox - expectedFirst)).toBeLessThan(CENTER_TOL);
     expect(
       Math.abs((firstInBox - lastInBox) / (ops.length - 1) - LINE_HEIGHT * actualFs),
     ).toBeLessThan(CENTER_TOL);
-    expect(lastInBox - DESCENT * actualFs).toBeGreaterThanOrEqual(-0.01);
+    expect(first.y + ASCENT * actualFs).toBeLessThanOrEqual(cellH + 0.01);
+    expect(lastInBox - INK_DESCENT * actualFs).toBeGreaterThanOrEqual(-0.01);
   });
 
   it("左对齐+顶对齐格（备注/结论类）：/CA /CV=False → x 钉 PAD、首行钉格顶（ASCENT 下移）", async () => {
@@ -439,6 +453,46 @@ describe("renderPdfReport — CellM 格内水平居中+底部对齐（2026-11-30
     expect(
       Math.abs(ops[1]!.y - (cellH - ASCENT * actualFs - LINE_HEIGHT * actualFs)),
     ).toBeLessThan(CENTER_TOL);
+  });
+});
+
+// —— 表外域标签行对齐（2026-12-01 用户反馈二连：页1 值偏高/页2 值偏低）——
+// 根因：marker y（coords 来源）与背景标签 baseline 的偏差逐页漂移（105 实测
+// p1 标签在 marker 下 3.9pt、p2 在 marker 上 1.8pt）——内核拿矩形盲猜标签行，
+// 钉锚/居中任何单一内核规则都不可能同时对两页成立。治本=build 侧建域时实测
+// 背景标签 baseline，Rect 钉标签行（rectY = L − h/2 + 0.38·fs），内核统一实墨居中。
+
+describe("renderPdfReport — 表外域标签行对齐（build 钉标签行 + 内核居中）", () => {
+  it("新 build 契约 Rect（rectY = L − h/2 + 0.38fs）→ 实墨居中落点 = 标签 baseline（页1 表头 fs9 / 页2 基本信息 fs10.5 统一）", async () => {
+    for (const { tag, fs, labelY } of [
+      { tag: "wtdw", fs: 9, labelY: 500 },
+      { tag: "zcdz", fs: 10.5, labelY: 700 },
+    ]) {
+      const pdfBytes = await fieldedTemplatePdf([
+        { tag, x: 72, y: 0, width: 200, fontSize: fs, labelY },
+      ]);
+      const out = await renderPdfReport({ pdfBytes, flat: { [tag]: "abc" } });
+      const ops = streamTextOps(await PDFDocument.load(out));
+      expect(ops).toHaveLength(1);
+      const rectY = labelY - ((DESCENT + LINE_HEIGHT * 2) * fs) / 2 + 0.38 * fs;
+      const pageBaseline = rectY + ops[0]!.y;
+      expect(Math.abs(pageBaseline - labelY)).toBeLessThan(CENTER_TOL);
+    }
+  });
+
+  it("回归红线：旧 marker 矩形（y=marker 语义）下内核不钉锚——居中落点偏离 marker（钉锚会把值顶到标签上方 3.9pt=2026-12-01 页1 事故）", async () => {
+    const fs = 9;
+    const markerY = 500;
+    const pdfBytes = await fieldedTemplatePdf([
+      { tag: "wtdw", x: 72, y: markerY, width: 200, fontSize: fs },
+    ]);
+    const out = await renderPdfReport({ pdfBytes, flat: { wtdw: "abc" } });
+    const ops = streamTextOps(await PDFDocument.load(out));
+    expect(ops).toHaveLength(1);
+    const rectY = markerY - (DESCENT + LINE_HEIGHT) * fs;
+    // 钉锚落点 = rectY + (DESCENT+LH)·fs = markerY；居中落点必须偏离它 >1pt
+    const pinnedPageBaseline = rectY + ops[0]!.y;
+    expect(Math.abs(pinnedPageBaseline - markerY)).toBeGreaterThan(1);
   });
 });
 

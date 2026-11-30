@@ -492,7 +492,7 @@ export function assembleReport(
 //   param:<code>:<grade>:<sieve>  按「级配区 × 筛孔」取技术要求 min~max 区间
 //                                 （GB/T 14684-2022 表 3 等二维限值专用，颗粒级配 18 cell）
 //   sample.<field>  取首个样品字段（sampleCode/sampleName/model/...）
-//   ext:<key>       取首个样品 ext[key]（类别级扩展属性，由 SampleExtFieldsModal 录入）
+//   ext:<key>       取首个样品 ext[key]（类别级扩展属性，由样品维护录入；
 //   static:<text>   字面量
 //   mock:<key>      确定性 mock 数值（强度块单值/缺失参数占位用）
 
@@ -642,7 +642,8 @@ function resolveSource(
     return s ? String((s as unknown as Record<string, string>)[field] ?? "") : "";
   }
   // ext:<key> —— 类别级扩展属性（Sample.ext[ key ]）；manifest 把无法自动取数的格子
-  // 改成 `ext:<key>` 后，预览前的 SampleExtFieldsModal 弹窗让用户补录，存到 samples[0].ext。
+  // 改成 `ext:<key>`，值由样品维护（SampleManagerModal extDefs 表单）录入存到 samples[0].ext
+  //（2026-12-01 用户裁定：预览前补录弹窗退役，养护条件/龄期等已在样品维护维护过）。
   if (src.startsWith("ext:")) {
     const key = src.slice(4);
     const ext = (samples[0] as unknown as { ext?: Record<string, string> } | undefined)
