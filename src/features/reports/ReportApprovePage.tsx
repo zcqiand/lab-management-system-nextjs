@@ -9,7 +9,6 @@ export function ReportApprovePage() {
       title="报告批准"
       stage="approval"
       submitLabel="批准"
-      subtitle="批准后进入报告发放"
       dataFn="M03.F06.I01"
       filterDataFn="M03.F06.I04"
       viewDataFn="M03.F06.I02"

@@ -65,7 +65,7 @@ export interface FlowStagePageProps {
   viewDataFn?: string;
   /** 行级「提交/退回」按钮的 data-fn ID，如 M03.F05.I07（审核通过/批准/发放/归档等共用） */
   actionDataFn?: string;
-  /** 下一阶段的自定义标签（用于「提交后进入」文案覆盖，如 issuance→已归档） */
+  /** 下一阶段的自定义标签（批R53-UI 起头部小字撤除，此字段保留兼容已传消费方） */
   nextStageLabel?: string;
 }
 
@@ -97,7 +97,6 @@ export function FlowStagePage({
   filterDataFn,
   viewDataFn,
   actionDataFn,
-  nextStageLabel,
 }: FlowStagePageProps) {
   const user = useAuthStore((s) => s.user);
   // operator 取登录态（id/username 二选一）；缺失不兜底字面量（ADR-0019）——
@@ -290,14 +289,10 @@ export function FlowStagePage({
       <div className="flex items-center justify-between">
         <div>
           <h2 className="text-2xl font-bold">{title}</h2>
-          <p className="text-xs text-gray-500 mt-1">
-            当前环节：{stage ? FLOW_STAGE_LABELS[stage] : "全部"}
-            {nextStage &&
-              allowSubmit &&
-              ` ｜ 提交后进入：${nextStageLabel ?? FLOW_STAGE_LABELS[nextStage]}`}
-            {prevStage && allowReturn && ` ｜ 退回至：${FLOW_STAGE_LABELS[prevStage]}`}
-            {subtitle ? ` ｜ ${subtitle}` : ""}
-          </p>
+          {/* 批R53-UI（2026-12-01 用户反馈「小字显得多余」）：状态元数据小字整行
+              撤除——当前环节/提交后进入/退回至 是流程线的重复自述；subtitle 机制
+              保留，仅供纯说明性文案（如数据录入页操作指引） */}
+          {subtitle ? <p className="text-xs text-gray-500 mt-1">{subtitle}</p> : null}
         </div>
         <div className="flex items-center gap-2">{toolbar?.(refresh)}</div>
       </div>

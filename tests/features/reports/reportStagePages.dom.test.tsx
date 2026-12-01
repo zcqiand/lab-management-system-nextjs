@@ -52,10 +52,8 @@ describe("reports 4 阶段页（M03.F05-F08）", () => {
     await waitFor(() => {
       expect(screen.getByText("报告审核")).toBeTruthy();
     });
-    // 副标题来自 props（FlowStagePage 标题栏下方说明行）
-    await waitFor(() => {
-      expect(screen.getByText(/审核通过后进入报告批准/)).toBeTruthy();
-    });
+    // 批R53-UI（2026-12-01 用户反馈「小字显得多余」）：副标题撤除，断言零残留
+    expect(screen.queryByText(/审核通过后进入报告批准/)).toBeNull();
   });
 
   fnTest(["M03.F06.I01"], "批准页壳 smoke：渲染标题「报告批准」不炸", async () => {
@@ -64,9 +62,8 @@ describe("reports 4 阶段页（M03.F05-F08）", () => {
     await waitFor(() => {
       expect(screen.getByText("报告批准")).toBeTruthy();
     });
-    await waitFor(() => {
-      expect(screen.getByText(/批准后进入报告发放/)).toBeTruthy();
-    });
+    // 批R53-UI：副标题撤除，断言零残留
+    expect(screen.queryByText(/批准后进入报告发放/)).toBeNull();
   });
 
   fnTest(["M03.F07.I01"], "发放页壳 smoke：渲染标题「报告发放」不炸", async () => {
@@ -87,9 +84,12 @@ describe("reports 4 阶段页（M03.F05-F08）", () => {
     await waitFor(() => {
       expect(screen.getByText("报告归档")).toBeTruthy();
     });
-    await waitFor(() => {
-      expect(screen.getByText(/归档后流程结束/)).toBeTruthy();
-    });
+    // 批R53-UI（2026-12-01 用户反馈「小字显得多余」）：头部小字整行撤除——
+    // 断言状态元数据（当前环节/提交后进入/退回至）与 subtitle 拼接零残留
+    expect(screen.queryByText(/归档后流程结束/)).toBeNull();
+    expect(screen.queryByText(/当前环节/)).toBeNull();
+    expect(screen.queryByText(/提交后进入/)).toBeNull();
+    expect(screen.queryByText(/退回至/)).toBeNull();
   });
 
   // flow 动作穿透：审核页对 review 单据点行级「审核通过」→ submit 状态流转
