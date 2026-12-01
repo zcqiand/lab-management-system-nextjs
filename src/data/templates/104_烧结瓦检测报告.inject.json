@@ -117,52 +117,10 @@
     },
     {
       "table": 0,
-      "row": 9,
-      "col": 3,
-      "tag": "p1_jcyj",
-      "source": "static:"
-    },
-    {
-      "table": 0,
-      "row": 10,
-      "col": 3,
-      "tag": "p2_jcyj",
-      "source": "static:"
-    },
-    {
-      "table": 0,
-      "row": 11,
-      "col": 3,
-      "tag": "p3_jcyj",
-      "source": "static:"
-    },
-    {
-      "table": 0,
-      "row": 12,
-      "col": 3,
-      "tag": "p4_jcyj",
-      "source": "static:"
-    },
-    {
-      "table": 0,
       "row": 13,
       "col": 3,
       "tag": "p5_jcyj",
       "source": "static:"
-    },
-    {
-      "table": 0,
-      "row": 14,
-      "col": 3,
-      "tag": "p6_jcyj",
-      "source": "param:IP-0059:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 14,
-      "col": 5,
-      "tag": "p6_jz",
-      "source": "param:IP-0059:jz"
     },
     {
       "table": 0,
@@ -173,52 +131,10 @@
     },
     {
       "table": 0,
-      "row": 14,
-      "col": 8,
-      "tag": "p6_jd",
-      "source": "param:IP-0059:jd"
-    },
-    {
-      "table": 0,
-      "row": 15,
-      "col": 3,
-      "tag": "p7_jcyj",
-      "source": "param:IP-0059:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 15,
-      "col": 5,
-      "tag": "p7_jz",
-      "source": "param:IP-0059:jz"
-    },
-    {
-      "table": 0,
       "row": 15,
       "col": 6,
       "tag": "p7_jcz",
       "source": "param:IP-0059:jcz"
-    },
-    {
-      "table": 0,
-      "row": 15,
-      "col": 8,
-      "tag": "p7_jd",
-      "source": "param:IP-0059:jd"
-    },
-    {
-      "table": 0,
-      "row": 16,
-      "col": 3,
-      "tag": "p8_jcyj",
-      "source": "param:IP-0059:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 16,
-      "col": 5,
-      "tag": "p8_jz",
-      "source": "param:IP-0059:jz"
     },
     {
       "table": 0,
@@ -229,38 +145,10 @@
     },
     {
       "table": 0,
-      "row": 16,
-      "col": 8,
-      "tag": "p8_jd",
-      "source": "param:IP-0059:jd"
-    },
-    {
-      "table": 0,
-      "row": 17,
-      "col": 3,
-      "tag": "p9_jcyj",
-      "source": "param:IP-0059:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 17,
-      "col": 5,
-      "tag": "p9_jz",
-      "source": "param:IP-0059:jz"
-    },
-    {
-      "table": 0,
       "row": 17,
       "col": 6,
       "tag": "p9_jcz",
       "source": "param:IP-0059:jcz"
-    },
-    {
-      "table": 0,
-      "row": 17,
-      "col": 8,
-      "tag": "p9_jd",
-      "source": "param:IP-0059:jd"
     },
     {
       "table": 0,

@@ -146,27 +146,6 @@
     {
       "table": 1,
       "row": 14,
-      "col": 0,
-      "tag": "s2_bh",
-      "source": "sample:2:sampleCode"
-    },
-    {
-      "table": 1,
-      "row": 14,
-      "col": 2,
-      "tag": "s2_zj",
-      "source": "sample:2:specification"
-    },
-    {
-      "table": 1,
-      "row": 14,
-      "col": 3,
-      "tag": "s2_jz",
-      "source": "srecord:2:IP-0087:techReqLabel"
-    },
-    {
-      "table": 1,
-      "row": 14,
       "col": 4,
       "tag": "s2_jcz0",
       "source": "srecord:2:IP-0087:strengths[0]"
@@ -188,27 +167,6 @@
     {
       "table": 1,
       "row": 17,
-      "col": 0,
-      "tag": "s3_bh",
-      "source": "sample:3:sampleCode"
-    },
-    {
-      "table": 1,
-      "row": 17,
-      "col": 2,
-      "tag": "s3_zj",
-      "source": "sample:3:specification"
-    },
-    {
-      "table": 1,
-      "row": 17,
-      "col": 3,
-      "tag": "s3_jz",
-      "source": "srecord:3:IP-0087:techReqLabel"
-    },
-    {
-      "table": 1,
-      "row": 17,
       "col": 4,
       "tag": "s3_jcz0",
       "source": "srecord:3:IP-0087:strengths[0]"
@@ -226,27 +184,6 @@
       "col": 4,
       "tag": "s3_jcz2",
       "source": "srecord:3:IP-0087:strengths[2]"
-    },
-    {
-      "table": 1,
-      "row": 20,
-      "col": 0,
-      "tag": "s4_bh",
-      "source": "sample:4:sampleCode"
-    },
-    {
-      "table": 1,
-      "row": 20,
-      "col": 2,
-      "tag": "s4_zj",
-      "source": "sample:4:specification"
-    },
-    {
-      "table": 1,
-      "row": 20,
-      "col": 3,
-      "tag": "s4_jz",
-      "source": "srecord:4:IP-0087:techReqLabel"
     },
     {
       "table": 1,

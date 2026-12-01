@@ -118,30 +118,9 @@
     {
       "table": 0,
       "row": 9,
-      "col": 3,
-      "tag": "p1_jcyj",
-      "source": "param:IP-0055:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 9,
-      "col": 4,
-      "tag": "p1_jz",
-      "source": "param:IP-0055:jz"
-    },
-    {
-      "table": 0,
-      "row": 9,
       "col": 5,
       "tag": "p1_jcz",
       "source": "param:IP-0055:jcz"
-    },
-    {
-      "table": 0,
-      "row": 9,
-      "col": 7,
-      "tag": "p1_jd",
-      "source": "param:IP-0055:jd"
     },
     {
       "table": 0,
@@ -153,30 +132,9 @@
     {
       "table": 0,
       "row": 11,
-      "col": 3,
-      "tag": "p3_jcyj",
-      "source": "param:IP-0056:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 11,
-      "col": 4,
-      "tag": "p3_jz",
-      "source": "param:IP-0056:jz"
-    },
-    {
-      "table": 0,
-      "row": 11,
       "col": 5,
       "tag": "p3_jcz",
       "source": "param:IP-0056:jcz"
-    },
-    {
-      "table": 0,
-      "row": 11,
-      "col": 7,
-      "tag": "p3_jd",
-      "source": "param:IP-0056:jd"
     },
     {
       "table": 0,
@@ -204,13 +162,6 @@
       "row": 15,
       "col": 3,
       "tag": "p7_jcyj",
-      "source": "static:"
-    },
-    {
-      "table": 0,
-      "row": 16,
-      "col": 3,
-      "tag": "p8_jcyj",
       "source": "static:"
     },
     {

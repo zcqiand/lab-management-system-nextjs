@@ -174,13 +174,6 @@
     {
       "table": 0,
       "row": 11,
-      "col": 5,
-      "tag": "r11_jcyj",
-      "source": "param:IP-0550:jcyj"
-    },
-    {
-      "table": 0,
-      "row": 11,
       "col": 7,
       "tag": "r11_jz",
       "source": "param:IP-0550:jz"
@@ -226,13 +219,6 @@
       "col": 14,
       "tag": "r12_jd",
       "source": "param:IP-0551:jd"
-    },
-    {
-      "table": 0,
-      "row": 13,
-      "col": 5,
-      "tag": "r13_jcyj",
-      "source": "param:IP-0552:jcyj"
     },
     {
       "table": 0,
