@@ -3,6 +3,7 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- feat(print-preview): **模板重建波试点批——PDF_TEMPLATES 增两模板 + 产物分发（2026-12-02，与 print 仓同批）**：105 混凝土抗渗性能检测报告（print code 105-2）+ 103 建设用砂检测报告（print code 103-1）进 PDF 试点面——`src/data/templates/` 真源进两 PDF + 两 coords.json（print 建库产物字节拷贝），`gen-template-index.mjs` 重跑（manifests.ts 29 manifests / 3 pdf templates，PDF_TEMPLATES 三 basename 升序由生成器重derive，public/templates 分发副本 2 件同步）；ReportPreviewModal→print 代理链消费面零改动（resolveTemplateCode 词干反查自动覆盖新模板）。机器探针三套全过（/Annots 零死引用 / AcroForm↔inject 对账 / 满填逐域非空 92/92+127/127）；全门 L0-L5 exit 0，trace 再生。同批 print 仓 commit 含建库链两泛化修复（split-run 占位符 join / 窗口目标格距离 / 已建域重建 fail-fast）+ manifest 105-2/103-1 两条。
 - test(dom): **码表四页开发期 hint 摘除（2026-12-01 用户反馈「类似的提示都去掉，怎么还有：InspectionModel 实体码表，按检测项目过滤；拖拽调整顺序」）**：`{grades,brands,specifications,models}/page.tsx` 四页摘 `hint` 实参——CategoryDictList 组件 `hint?: string` 可选 prop 保留（组件能力不删，仅页面实参摘除）；`categoryDictPages.dom.test.tsx` 新 describe 4 it「码表页不渲染开发期 hint 文案」（渲染四真实 page 组件，断言 `queryByText(/实体码表/)` 为 null；工程钉不挂 fn ID，REQ-2026-040 段同款纪律）。TDD：红证 22:30（4 failed，hint `<p>` 真渲染）→ phase-lock 合规取证（gate L4 witness FAIL 45.67s → 出红）→ 摘四页 → 文件 19/19 绿 → 全门 L0-L5 exit 0。
 - chore(seeds): **批R55 seed-counts 快照消费副本同步（真源=rules 重生成 723/1079/556/1381/120，字节拷贝；真源=shared 批R55 段 JG/T 169-2016 表6 四参数 19 行，缺导入全产品线清零）**；PDF 批领地 reportNameCompleteness 件不动（批R49 钉值遗留挂账照录，随原批走）。
 - refactor(print-retire): **旧「docx→背景 PDF+坐标叠印」本地管线整体退役 + requireTenant 401/403 对齐 print 语义（print 立项批次 Task 12，R16 收口）**：

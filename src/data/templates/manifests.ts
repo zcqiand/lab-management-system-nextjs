@@ -14088,4 +14088,8 @@ export const MANIFEST_BY_BASENAME: Record<string, unknown> = {
 };
 
 // 单件模板（版式 + AcroForm 域一体）basename 列表；运行时 PDF 试点判定真源。
-export const PDF_TEMPLATES: string[] = ["105_混凝土抗压强度检测报告"];
+export const PDF_TEMPLATES: string[] = [
+  "103_建设用砂检测报告",
+  "105_混凝土抗压强度检测报告",
+  "105_混凝土抗渗性能检测报告",
+];
