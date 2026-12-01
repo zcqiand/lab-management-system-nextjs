@@ -8,7 +8,6 @@ export default function Page() {
     <CategoryDictList
       endpoint="/brands"
       title="牌号维护"
-      hint="InspectionBrand 实体码表，按检测项目过滤；拖拽调整顺序"
       dataFn="M04.F09.I01"
       createDataFn="M04.F09.I02"
       editDataFn="M04.F09.I03"

@@ -8,7 +8,6 @@ export default function Page() {
     <CategoryDictList
       endpoint="/grades"
       title="等级维护"
-      hint="InspectionGrade 实体码表，按检测项目过滤；拖拽调整顺序"
       dataFn="M04.F08.I01"
       createDataFn="M04.F08.I02"
       editDataFn="M04.F08.I03"

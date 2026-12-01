@@ -3,13 +3,13 @@
     "total": 723
   },
   "object_parameters": {
-    "total": 1078
+    "total": 1079
   },
   "standard_parameters": {
     "total": 556
   },
   "technical_requirements": {
-    "total": 1362,
+    "total": 1381,
     "by_standard": {
       "GB 12952-2011": 9,
       "GB 13788-2024": 31,
@@ -61,6 +61,7 @@
       "JC/T 746-2023": 9,
       "JC/T 864-2023": 6,
       "JC/T 984-2011": 30,
+      "JG/T 169-2016": 19,
       "JG/T 494-2016": 34,
       "JGJ 107-2016": 17,
       "JGJ 52": 1,

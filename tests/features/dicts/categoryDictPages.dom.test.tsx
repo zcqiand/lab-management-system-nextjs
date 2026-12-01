@@ -6,6 +6,11 @@ import { http, HttpResponse, delay } from "msw";
 import { installShapeAdapters, resetFixtures } from "../../helpers/seed";
 import { CategoryDictList } from "@/features/dicts/CategoryDictList";
 import { loadSharedSeedCamel } from "../../helpers/shared-seeds";
+import type { ComponentType } from "react";
+import ModelsPage from "@/app/(console)/models/page";
+import SpecificationsPage from "@/app/(console)/specifications/page";
+import GradesPage from "@/app/(console)/grades/page";
+import BrandsPage from "@/app/(console)/brands/page";
 
 // 内存饥饿下 jsdom 启动可超 10s——loading/pageLoading.dom.test 同款文件级放宽
 vi.setConfig({ testTimeout: 60_000 });
@@ -418,4 +423,27 @@ describe("CategoryDictList 加载态翻转（REQ-2026-040 T3）", () => {
     // 错误不算数据：空态「暂无检测项目」不得与错误条同屏冒充正常空态
     expect(screen.queryByText("暂无检测项目")).toBeNull();
   });
+});
+
+// ---- 开发期 hint 摘除钉（2026-12-01 用户指令）----
+// 「InspectionModel 实体码表，按检测项目过滤；拖拽调整顺序」这类开发期提示文案
+// 不应出现在任何码表页——四页逐一渲染真实 page 组件钉死。工程钉不挂 fn ID
+// （fn.ts 纪律，上方 REQ-2026-040 段同款）。
+describe("码表页不渲染开发期 hint 文案", () => {
+  const pages: Array<[string, ComponentType]> = [
+    ["型号维护", ModelsPage],
+    ["规格维护", SpecificationsPage],
+    ["等级维护", GradesPage],
+    ["牌号维护", BrandsPage],
+  ];
+
+  for (const [title, Page] of pages) {
+    it(`${title}：不出现「实体码表」提示`, async () => {
+      render(<Page />);
+      await waitFor(() => {
+        expect(screen.getByText(title)).toBeTruthy();
+      });
+      expect(screen.queryByText(/实体码表/)).toBeNull();
+    });
+  }
 });
