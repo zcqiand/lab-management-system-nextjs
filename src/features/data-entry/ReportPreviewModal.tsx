@@ -14,10 +14,12 @@ import {
   flattenForDocx,
   ensureAllDocxTagsFromBuffer,
   initReportTemplateData,
+  resolveTemplateCode,
   templatePathFor,
+  type PrintTemplateManifestItem,
 } from "./reportTemplateData";
-import { renderPdfReport } from "./pdfReportRender";
 import { PDF_TEMPLATES } from "@/data/templates/manifests";
+import { getToken } from "@/api/backend-config";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
@@ -31,30 +33,95 @@ export function pickTemplateUrl(categoryCode: string): string | null {
   return fname ? `/templates/${encodeURIComponent(fname)}` : null;
 }
 
-// —— PDF 叠印分支（M03.F09.I03 试点 105）——
+// —— PDF 分支（M03.F09.I03 试点 105；print 立项批次 Task 11 换调 print 渲染服务）——
+//
+// 旧「docx→背景 PDF+坐标叠印」本地管线（/templates/*.pdf fetch + CJK 字体 embed +
+// renderPdfReport 内核）退役——内核文件 pdfReportRender.ts 与模板工艺段 Task 12 清，
+// 本分支改走同源薄代理 /api/print/*（Task 10）→ print 渲染服务（5215）三步链：
+//   ① GET /api/print/templates 清单反查 templateCode（manifest 无登记 → 显式
+//      「模板未登记」，禁按数字前缀推导兜底——ADR-0019 同款 fail-fast 口径）
+//   ② GET /api/print/templates/{code}/schema 取 fieldKeys → flat 投影
+//      （schema 键全集覆盖，400 FIELD_SCHEMA_MISMATCH 对称差在消费侧先清零）
+//   ③ POST /api/print/render {templateCode, fields} → application/pdf blob
+// 错误面：print 不可达/5xx/体不可解析 → 显式「打印服务不可达」；print 语义错误体
+//（{code,message}，401/403/400/404）message 原样上浮弹窗。
 
-/** CJK 字体 URL（gen-template-index.mjs 从 src/assets/fonts 同步到 public/fonts）。 */
-const CJK_FONT_URL = "/fonts/NotoSerifSC-Regular.ttf";
+const PRINT_SERVICE_UNREACHABLE = "打印服务不可达";
 
-/** 字体 bytes 模块级缓存（14.8MB 一次性拉取，弹窗多次打开复用）。
- *  缓存 Promise 而非结果：首开并发两路只 fetch 一次（缓存 ArrayBuffer 时两路
- *  会各自 miss 各自 fetch）。不缓存失败——catch 时清空 promise，fail-fast 重试。 */
-let cjkFontPromise: Promise<ArrayBuffer> | undefined;
-function loadCjkFontBytes(): Promise<ArrayBuffer> {
-  if (!cjkFontPromise) {
-    cjkFontPromise = fetch(CJK_FONT_URL).then(async (res) => {
-      if (!res.ok) throw new Error("CJK 字体加载失败：" + res.status);
-      return res.arrayBuffer();
-    });
-    cjkFontPromise.catch(() => {
-      cjkFontPromise = undefined;
-    });
-  }
-  return cjkFontPromise;
+/** 带登录 token 的 print 代理 fetch（同源 /api/print/*；BFF token 化同款形状）。 */
+function printFetch(url: string, init?: RequestInit): Promise<Response> {
+  const token = getToken();
+  return fetch(url, {
+    ...init,
+    headers: {
+      ...(init?.headers as Record<string, string> | undefined),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+  });
 }
 
-/** PDF 试点判定（M03.F09.I03 v2 AcroForm）：模板 basename 在 PDF_TEMPLATES 登记
- *（gen-template-index 由 src/data/templates/*.pdf 生成）→ 其 basename，否则 null。
+/** print 响应非 2xx → Error：5xx 或体不可解析 = 「打印服务不可达」；
+ * print 语义错误体（{code,message}）message 原样上浮。 */
+async function assertPrintOk(res: Response): Promise<void> {
+  if (res.ok) return;
+  let body: { message?: unknown } | null = null;
+  try {
+    body = (await res.json()) as { message?: unknown };
+  } catch {
+    body = null;
+  }
+  if (res.status >= 500 || !body || typeof body.message !== "string") {
+    throw new Error(PRINT_SERVICE_UNREACHABLE);
+  }
+  throw new Error(body.message);
+}
+
+/** PDF 分支换调（Task 11）：试点 basename → 经 print 服务渲染成品 PDF 的 Blob。
+ *  取消语义：blob 的 createObjectURL 归调用方在 isCancelled 复核之后做——
+ *  本函数只取字节，被取消的旧 run 不得产出 blob URL（竞态防覆盖）。
+ *  isCancelled 贯穿全 await 链；中途取消返回 null。 */
+async function renderPdfViaPrintService(opts: {
+  basename: string;
+  flat: Record<string, unknown>;
+  isCancelled: () => boolean;
+}): Promise<Blob | null> {
+  const manifestRes = await printFetch("/api/print/templates");
+  await assertPrintOk(manifestRes);
+  const manifest = (await manifestRes.json()) as PrintTemplateManifestItem[];
+  const templateCode = resolveTemplateCode(`${opts.basename}.docx`, manifest);
+  if (!templateCode) throw new Error("模板未登记");
+  if (opts.isCancelled()) return null;
+
+  const schemaRes = await printFetch(
+    `/api/print/templates/${encodeURIComponent(templateCode)}/schema`,
+  );
+  await assertPrintOk(schemaRes);
+  const schema = (await schemaRes.json()) as { fieldKeys?: unknown };
+  const fieldKeys = Array.isArray(schema.fieldKeys)
+    ? schema.fieldKeys.filter((k): k is string => typeof k === "string")
+    : [];
+
+  // flat → fields 投影：schema 键全集覆盖（不多不少）；flat 缺键落空串
+  //（flattenForDocx 的「—」兜底只在 flat 有键时生效）
+  const fields: Record<string, string> = {};
+  for (const key of fieldKeys) {
+    const v = opts.flat[key];
+    fields[key] =
+      typeof v === "string" ? v : v === undefined || v === null ? "" : String(v);
+  }
+
+  const renderRes = await printFetch("/api/print/render", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ templateCode, fields }),
+  });
+  await assertPrintOk(renderRes);
+  if (opts.isCancelled()) return null;
+  return renderRes.blob();
+}
+
+/** PDF 试点判定（M03.F09.I03）：模板 basename 在 PDF_TEMPLATES 登记
+ *（gen-template-index 生成）→ 其 basename，否则 null。
  * effect 与 renderPreview 共用单一来源，避免两处各算一遍。 */
 function pdfPilotBasename(categoryCode: string): string | null {
   const fname = templatePathFor(categoryCode);
@@ -72,7 +139,7 @@ interface Props {
  *  containerRef / setPdfBlobUrl / isCancelled 由调用方注入——组件作用域不留此函数，
  *  effect 不再产生 exhaustive-deps 函数依赖（模块函数非响应式值）。
  *  isCancelled：effect 重跑（切单据/刷新钮）后旧 run 的取消旗标。renderPreview
- *  内部多段 await（pdf/字体 fetch、renderPdfReport、docx 渲染链）期间 effect 可能
+ *  内部多段 await（print 代理链、docx 渲染链）期间 effect 可能
  *  已重跑——cleanup 已 revoke 且新 run 在途，旧 run 完成后若仍 setPdfBlobUrl 会
  *  revoke 掉新 run 的 blob 并把**错误单据**的预览静默展示。因此每个 await 之后、
  *  setPdfBlobUrl 与 containerRef.innerHTML 触碰之前都查取消；取消即静默 return
@@ -111,34 +178,17 @@ async function renderPreview({
   const data = assembleReport({ receipt: rcpt, samples: displaySamples, records, org });
   const basename = pdfPilotBasename(rcpt.categoryCode);
   const flat = flattenForDocx(rcpt.categoryCode, basename, data, displaySamples, records);
-  // PDF 填域分支（M03.F09.I03 v2 AcroForm 试点 105）：单件模板（版式+域一体）。
-  // flattenForDocx/assembleReport 与 docx 分支共用（数据装配单一来源）；
-  // flat 缺失 tag 的「—」兜底在内核内按域名字段做（域即 SSOT，无 coords）。
+  // PDF 分支（print 立项批次 Task 11 换调）：成品 PDF 由 print 渲染服务产出，
+  // 经同源薄代理取 blob；flat（数据装配单一来源）投影到 schema fieldKeys 后
+  // 作 fields 载荷。本地叠印管线退役（Task 12 清）。
   if (basename) {
-    const [pdfRes, fontBytes] = await Promise.all([
-      fetch(`/templates/${encodeURIComponent(basename)}.pdf`),
-      loadCjkFontBytes(),
-    ]);
-    if (isCancelled()) return;
-    if (!pdfRes.ok) throw new Error("PDF 模板加载失败：" + pdfRes.status);
-    const pdfBytes = await pdfRes.arrayBuffer();
-    if (isCancelled()) return;
-    const out = await renderPdfReport({
-      pdfBytes,
-      // flattenForDocx 返回宽类型 Record<string, unknown>；所有值在 flatten
-      // 内已 String() 规范化（空值另有「—」兜底），运行时恒为字符串
-      flat: flat as Record<string, string>,
-      fontBytes,
+    const blob = await renderPdfViaPrintService({
+      basename,
+      flat: flat as Record<string, unknown>,
+      isCancelled,
     });
-    if (isCancelled()) return;
-    setPdfBlobUrl(
-      URL.createObjectURL(
-        // TS 5.7 ArrayBufferLike 泛型：save() 产物定长，slice 取独立副本满足 BlobPart
-        new Blob([out.slice().buffer as ArrayBuffer], {
-          type: "application/pdf",
-        }),
-      ),
-    );
+    if (isCancelled() || !blob) return;
+    setPdfBlobUrl(URL.createObjectURL(blob));
     return;
   }
   // —— docx 回退分支（非试点模板，行为不变）——

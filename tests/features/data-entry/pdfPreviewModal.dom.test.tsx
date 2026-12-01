@@ -1,15 +1,17 @@
-// 报告预览 PDF 模板架构试点（fn-ID: M03.F09.I03，v2 AcroForm 翻案批）——
-// ReportPreviewModal PDF 分支。
+// 报告预览 PDF 模板架构试点（fn-ID: M03.F09.I03）——ReportPreviewModal PDF 分支
+// （print 立项批次 Task 11 换调：旧「docx→背景 PDF+坐标叠印」本地管线退役，
+// PDF 分支改走同源薄代理 /api/print/* → print 渲染服务 5215）。
 //
 // 行为标准：
-//  - 试点模板（105，登记进 PDF_TEMPLATES 单件模板索引）：并发取 pdf bytes +
-//    CJK 字体 bytes → renderPdfReport 填域+拍平 → 弹窗数据区渲染 <iframe>
-//    而非 docx-preview 容器（域即 SSOT，不传 coords；flat 缺失 tag 的「—」
-//    兜底在内核内做——覆盖见 pdfReportRender.test.ts）；
+//  - 试点模板（105，登记进 PDF_TEMPLATES 单件模板索引）：经代理链
+//    GET /api/print/templates（manifest 反查 templateCode，无登记 → 显式
+//    「模板未登记」）→ GET /api/print/templates/{code}/schema（fieldKeys）
+//    → POST /api/print/render {templateCode, fields} → 成品 PDF blob →
+//    弹窗数据区渲染 <iframe> 而非 docx-preview 容器；
 //  - 非试点模板（PDF_TEMPLATES 未登记）：走现有 docx-preview 分支原样渲染
-//    （回归红线，reportPreviewLoadingGating.dom.test.tsx 同守）。
-// 网络全 mock（msw node server），渲染器层 mock（renderPdfReport 本体已有
-// pdfReportRender.test.ts 内核层覆盖——本文件只测弹窗分支接线）。
+//    （回归红线，reportPreviewLoadingGating.dom.test.tsx 同守）；
+//  - print 上游不可达/5xx → 弹窗显式报错「打印服务不可达」（不静默降级）。
+// 网络全 mock（msw node server）——本文件只测弹窗分支接线与代理载荷形状。
 import { describe, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
 import { http, HttpResponse } from "msw";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
@@ -21,12 +23,6 @@ import { fnTest } from "../../fn";
 import { ReportPreviewModal } from "@/features/data-entry/ReportPreviewModal";
 import { PDF_TEMPLATES } from "@/data/templates/manifests";
 import type { SampleReceipt } from "@/api/endpoints/model";
-
-// 渲染器层 mock：dom 测试只测「分支接线 + iframe 展示 + 兜底传参」，
-// 叠印本体由 pdfReportRender.test.ts 覆盖。
-vi.mock("@/features/data-entry/pdfReportRender", () => ({
-  renderPdfReport: vi.fn(async () => new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d])),
-}));
 
 // flattenForDocx 打桩底座：默认直通真身（importActual 保其余导出原样），
 // 「—」兜底用例在其上 mockImplementation 删 tag 做真隔离断言。
@@ -99,23 +95,46 @@ function mockReportNames(items: Array<{ code: string; templatePath: string }>): 
   );
 }
 
-/** 试点模板 mock：单件模板 pdf / CJK 字体 bytes。
- *  试点判定走 manifests.ts 的 PDF_TEMPLATES 构建期索引（域即 SSOT，无 coords）。 */
-function mockPdfAssets(): void {
+/** print 渲染服务 mock（经同源薄代理 /api/print/*，Task 10）：
+ *  - GET /api/print/templates → manifest 清单（缺省含 105 条目，code/fileName）；
+ *  - GET /api/print/templates/105/schema → fieldKeys（schema 端点响应形状）；
+ *  - POST /api/print/render → 最小 PDF 字节（onRender 可拦截请求体/改回错误面）。
+ *  试点判定仍走 manifests.ts 的 PDF_TEMPLATES 构建期索引（弹窗分支选择器不变）。 */
+const RENDER_PDF_BYTES = new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d, 0x31, 0x2e]);
+const SCHEMA_KEYS = ["jgmc", "bgmc", "wtdw", "bgbh", "p0_ybbh", "p0_kyqd0"];
+
+function pdfOkResponse() {
+  return new HttpResponse(RENDER_PDF_BYTES, {
+    headers: { "Content-Type": "application/pdf" },
+  });
+}
+
+function mockPrintService(
+  opts: {
+    manifest?: Array<{ code: string; fileName: string; name: string; version: number }>;
+    fieldKeys?: string[];
+    /** 拦截 render 请求（可捕获载荷/改回 503 等）；缺省回最小 PDF 字节。 */
+    onRender?: (req: Request) => Promise<Response> | Response;
+  } = {},
+): void {
   server.use(
-    http.get(
-      /\/templates\/[^/]+\.pdf$/,
-      () =>
-        new HttpResponse(new Uint8Array([0x25, 0x50, 0x44, 0x46]), {
-          headers: { "Content-Type": "application/pdf" },
-        }),
+    http.get("*/api/print/templates", () =>
+      HttpResponse.json(
+        opts.manifest ?? [
+          {
+            code: "105",
+            fileName: `${PILOT_BASENAME}.pdf`,
+            name: "混凝土抗压强度检测报告",
+            version: 1,
+          },
+        ],
+      ),
     ),
-    http.get(
-      /\/fonts\/NotoSerifSC-Regular\.ttf$/,
-      () =>
-        new HttpResponse(new Uint8Array([0x00, 0x01, 0x00, 0x00]), {
-          headers: { "Content-Type": "font/ttf" },
-        }),
+    http.get("*/api/print/templates/105/schema", () =>
+      HttpResponse.json({ code: "105", fieldKeys: opts.fieldKeys ?? SCHEMA_KEYS }),
+    ),
+    http.post("*/api/print/render", (ctx) =>
+      opts.onRender ? opts.onRender(ctx.request) : pdfOkResponse(),
     ),
   );
 }
@@ -124,11 +143,6 @@ beforeEach(async () => {
   cleanup();
   createdUrls.length = 0;
   installShapeAdapters(server);
-  // renderPdfReport mock 调用记录逐用例清零：vi.fn 实例跨用例共享，不清零则
-  // calls[0] / toHaveBeenCalledTimes 会拖上前用例的调用（coords 用例打桩断言
-  // 与竞态用例计数都被此坑过）
-  const { renderPdfReport } = await import("@/features/data-entry/pdfReportRender");
-  vi.mocked(renderPdfReport).mockClear();
 });
 
 afterEach(() => {
@@ -142,7 +156,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "试点模板：渲染 <iframe>（blob URL）而非 docx-preview 容器",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
@@ -170,7 +184,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "ext 补录弹窗退役（2026-12-01 用户裁定：养护条件/龄期已在样品维护录入）——报告名称挂了界面 schema 且样品 ext 未覆盖也直接渲染预览，不再先弹类别参数补录",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       server.use(
         http.get("*/api/samples", () =>
           HttpResponse.json({
@@ -237,29 +251,47 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
 
   fnTest(
     ["M03.F09.I03"],
-    "传参形状：renderPdfReport 收 {pdfBytes, flat, fontBytes}——域即 SSOT 不传 coords",
+    "传参形状：render 载荷 {templateCode, fields}——fields 键面与 schema fieldKeys 对称差清零",
     async () => {
+      let renderBody: unknown = null;
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
-      const { renderPdfReport: mockedRender } =
-        await import("@/features/data-entry/pdfReportRender");
-      const mock = vi.mocked(mockedRender);
+      mockPrintService({
+        onRender: async (req) => {
+          renderBody = await req.json();
+          return pdfOkResponse();
+        },
+      });
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
 
-      await waitFor(() => expect(mock).toHaveBeenCalled(), { timeout: 10_000 });
+      await waitFor(
+        () => {
+          expect(document.querySelector('iframe[title="报告预览 PDF"]')).toBeTruthy();
+        },
+        { timeout: 10_000 },
+      );
       // 试点判定真源：105 在 PDF_TEMPLATES 登记（gen-template-index 生成面）
       expect(PDF_TEMPLATES).toContain(PILOT_BASENAME);
-      const input = mock.mock.calls[0]![0] as unknown as Record<string, unknown>;
-      // v2 契约：coords 不进渲染器（域是唯一几何真源）
-      expect(input).not.toHaveProperty("coords");
-      expect(input.pdfBytes).toBeTruthy();
-      expect(input.fontBytes).toBeTruthy();
-      expect(typeof input.flat).toBe("object");
-      // flat 与模板域的「—」兜底属内核职责（flat 缺 tag 由内核按域名补「—」），
-      // 覆盖见 pdfReportRender.test.ts——本文件只断言弹窗把 flat 原样递进
-      expect(input.flat).not.toBeNull();
+      expect(renderBody, "render 载荷须已被代理捕获").not.toBeNull();
+      const body = renderBody as {
+        templateCode: unknown;
+        fields: Record<string, unknown>;
+      };
+      // templateCode 来自 print 服务 manifest 反查（105_….docx → code "105"）
+      expect(body.templateCode).toBe("105");
+      expect(typeof body.fields).toBe("object");
+      // fields 键 ⊆ schema fieldKeys（不多——多键 400 FIELD_SCHEMA_MISMATCH）
+      for (const key of Object.keys(body.fields)) {
+        expect(
+          SCHEMA_KEYS,
+          `fields 键 ${key} 不在 schema fieldKeys（对称差非零）`,
+        ).toContain(key);
+      }
+      // schema 键全覆盖（不少——缺键同 400 对称差）
+      for (const key of SCHEMA_KEYS) {
+        expect(body.fields, `schema 键 ${key} 须在 fields 载荷内`).toHaveProperty(key);
+      }
     },
   );
 
@@ -268,7 +300,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "PDF 预览保留内置查看器工具栏：预览 iframe 裸 blob（无 #toolbar 片段，2026-11-30 用户反馈：缩放/下载工具栏仍需要），打印 iframe 同为裸 blob",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
@@ -293,7 +325,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "v1 叠印遗留面退役：无 X/Y 偏移/套打工具栏、无底部 关闭/打印 footer（2026-11-30 用户反馈）",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
@@ -314,7 +346,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "弹窗可拖拽：点住标题栏移动（2026-11-30 用户需求）",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
@@ -341,7 +373,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "打开即有最小高度：面板 min-h-[70vh]（2026-11-30 用户反馈：默认高度太小——加载态内容矮把弹窗压扁）",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );
@@ -356,7 +388,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
 
   fnTest(["M03.F09.I03"], "关闭弹窗后 blob URL 被 revoke（防泄漏）", async () => {
     mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-    mockPdfAssets();
+    mockPrintService();
     const { unmount } = render(
       <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
     );
@@ -378,28 +410,22 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
     "竞态：旧 run 晚完成不得覆盖新 run 的 blob（cancelled 贯穿 renderPreview 全 await 链）",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
-      const { renderPdfReport: mockedRender } =
-        await import("@/features/data-entry/pdfReportRender");
-      const mock = vi.mocked(mockedRender);
-      // 可控 deferred registry：renderPdfReport 第 N 次调用的 promise 由测试按序
-      // 手动 resolve——制造「旧 run 晚完成」时序（首拉字体 vs 缓存命中可致此序）。
-      const deferreds: Array<{ resolve: (v: Uint8Array) => void }> = [];
-      mock.mockImplementation(() => {
-        let resolve!: (v: Uint8Array) => void;
-        const promise = new Promise<Uint8Array>((res) => {
-          resolve = res;
-        });
-        deferreds.push({ resolve });
-        return promise;
+      // 可控 gate registry：render 代理第 N 次请求挂起，由测试按序放行——
+      // 制造「旧 run 晚完成」时序（新 run 先返回、旧 run 后返回）。
+      const renderGates: Array<() => void> = [];
+      mockPrintService({
+        onRender: async () => {
+          await new Promise<void>((resolve) => renderGates.push(resolve));
+          return pdfOkResponse();
+        },
       });
       try {
         const { rerender } = render(
           <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
         );
-        await waitFor(() => expect(mock).toHaveBeenCalledTimes(1), { timeout: 10_000 });
+        await waitFor(() => expect(renderGates.length).toBe(1), { timeout: 10_000 });
         // 切单据：同 DOM、新 receipt 对象（同 pilot categoryCode）→ effect 重跑，
-        // cleanup revoke + cancelled=true，旧 run（第 1 调）仍在 renderPdfReport 内挂起
+        // cleanup revoke + cancelled=true，旧 run（第 1 调）仍在 render 请求内挂起
         rerender(
           <ReportPreviewModal
             open
@@ -407,24 +433,22 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
             onClose={() => {}}
           />,
         );
-        await waitFor(() => expect(mock).toHaveBeenCalledTimes(2), { timeout: 10_000 });
+        await waitFor(() => expect(renderGates.length).toBe(2), { timeout: 10_000 });
         // 新 run（B）先完成 → iframe 出现，记下 src_B
-        deferreds[1]!.resolve(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]));
+        renderGates[1]!();
         await waitFor(
           () => {
             expect(document.querySelector("iframe")).toBeTruthy();
           },
           { timeout: 10_000 },
         );
-        // 预览 iframe 的 src 带 #toolbar 片段（Chromium 内置工具栏隐藏），
-        // blob 本体去片段再比
         const srcB = (document.querySelector("iframe") as HTMLIFrameElement).src.split(
           "#",
         )[0]!;
         expect(srcB).toMatch(/^blob:/);
         // 旧 run（A）晚完成——取消语义必须静默放弃：不得 createObjectURL、
         // 不得 setPdfBlobUrl（否则 revoke 掉 B 并把错误单据 A 静默展示）
-        deferreds[0]!.resolve(new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]));
+        renderGates[0]!();
         await new Promise((r) => setTimeout(r, 100));
         expect(
           (document.querySelector("iframe") as HTMLIFrameElement).src.split("#")[0],
@@ -432,11 +456,66 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
         ).toBe(srcB);
         expect(createdUrls, "被取消的旧 run 不得产出 blob URL").toEqual([srcB]);
       } finally {
-        mock.mockReset();
-        mock.mockImplementation(
-          async () => new Uint8Array([0x25, 0x50, 0x44, 0x46, 0x2d]),
-        );
+        // 放行残余挂起请求，防 msw/vitest 收尾悬挂
+        for (const gate of renderGates) gate();
       }
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
+    "print 上游 503 → 弹窗显式报错「打印服务不可达」（不静默降级 docx 分支、不出 iframe）",
+    async () => {
+      mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+      mockPrintService({
+        onRender: () =>
+          new HttpResponse(JSON.stringify({ code: "INTERNAL_ERROR", message: "boom" }), {
+            status: 503,
+            headers: { "Content-Type": "application/json" },
+          }),
+      });
+      render(
+        <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
+      );
+
+      await waitFor(
+        () => {
+          expect(screen.getByText("打印服务不可达")).toBeInTheDocument();
+        },
+        { timeout: 10_000 },
+      );
+      // 失败即失败：不静默降级 docx 渲染，也不出任何 PDF iframe
+      expect(document.querySelector("iframe")).toBeNull();
+      expect(document.querySelector(".report-docx-host")?.innerHTML ?? "").toBe("");
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
+    "模板文件在 print 服务 manifest 无登记 → 弹窗显式报错「模板未登记」（禁按数字前缀推导兜底）",
+    async () => {
+      mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+      mockPrintService({
+        manifest: [
+          {
+            code: "999",
+            fileName: "999_未登记占位模板.pdf",
+            name: "未登记占位",
+            version: 1,
+          },
+        ],
+      });
+      render(
+        <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
+      );
+
+      await waitFor(
+        () => {
+          expect(screen.getByText("模板未登记")).toBeInTheDocument();
+        },
+        { timeout: 10_000 },
+      );
+      expect(document.querySelector("iframe")).toBeNull();
     },
   );
 });
@@ -466,7 +545,7 @@ describe("打印分流（M03.F09.I03）", () => {
     "PDF 路径点「打印」：不调 window.print，触发打印专用 iframe 的 contentWindow.print",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
-      mockPdfAssets();
+      mockPrintService();
       render(
         <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
       );

@@ -296,6 +296,31 @@ export function templatePathFor(categoryCode: string): string | null {
   return TEMPLATE_PATH_BY_CODE.get(categoryCode) ?? null;
 }
 
+// —— print 服务模板清单反查（print 立项批次 Task 11）——
+
+/** print 服务模板清单条目（GET /api/print/templates 数组元素，M06.F11 契约面）。 */
+export interface PrintTemplateManifestItem {
+  code: string;
+  /** 模板 PDF 文件名（RN templatePath 反查键，如 `105_….pdf`） */
+  fileName: string;
+  name?: string;
+  version?: number;
+}
+
+/**
+ * 模板文件名 → print 服务登记模板码（契约 A 案：消费方装载期经 manifest 反查 code）。
+ * 匹配 = 去扩展名词干相等（RN templatePath 的 `105_….docx` ↔ 清单 `105_….pdf`）。
+ * 无登记返回 null → 调用方显式报「模板未登记」（fail-fast，禁按数字前缀推导兜底）。
+ */
+export function resolveTemplateCode(
+  fileName: string,
+  manifest: ReadonlyArray<PrintTemplateManifestItem>,
+): string | null {
+  const stem = fileName.replace(/\.[^.]+$/, "");
+  const hit = manifest.find((t) => t.fileName.replace(/\.[^.]+$/, "") === stem);
+  return hit ? hit.code : null;
+}
+
 /** 9b per-test 注入形状：测试直接供数（seed 透传 reportTemplateSeed 缓存）。 */
 export interface ReportTemplateDataInput {
   reportNames?: ReadonlyArray<{
