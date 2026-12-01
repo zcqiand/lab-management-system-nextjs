@@ -12,7 +12,7 @@
 //    （回归红线，reportPreviewLoadingGating.dom.test.tsx 同守）；
 //  - print 上游不可达/5xx → 弹窗显式报错「打印服务不可达」（不静默降级）。
 // 网络全 mock（msw node server）——本文件只测弹窗分支接线与代理载荷形状。
-import { describe, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
+import { describe, it, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
 import { http, HttpResponse } from "msw";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
 import { readFileSync } from "node:fs";
@@ -649,4 +649,30 @@ describe("非试点模板回退 docx-preview 分支（M03.F09.I03）", () => {
       expect(document.querySelector("iframe")).toBeNull();
     },
   );
+});
+
+// —— 样品/检测记录拉取失败不静默吞（2026-12-02 修复批 ⑤，工程钉不挂 fn ID）——
+// 现状指纹：samples/test-records 两拉取挂 .catch(() => [])，接口挂了也照常出
+// 「全 —」假报告；收口语义=与 init 同策略：拉取失败走既有 error 态（红条显式
+// 报错），不静默降级空数据。断言面：samples 500 → .text-red-600 错误条出现，
+// 且不出 iframe（PDF 分支不渲染假报告）。
+describe("样品/检测记录拉取失败 → 显式报错（不静默降级空数据假报告）", () => {
+  it("samples 接口 500 → 弹窗红条显式报错，不出 iframe", async () => {
+    mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+    mockPrintService();
+    server.use(
+      http.get("*/api/samples*", () =>
+        HttpResponse.json({ code: "INTERNAL_ERROR", message: "boom" }, { status: 500 }),
+      ),
+    );
+    render(<ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />);
+
+    await waitFor(
+      () => {
+        expect(document.querySelector(".text-red-600")).not.toBeNull();
+      },
+      { timeout: 10_000 },
+    );
+    expect(document.querySelector("iframe")).toBeNull();
+  });
 });

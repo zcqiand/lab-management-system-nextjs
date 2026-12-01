@@ -281,12 +281,10 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         } = { receiptId: receipt.id, page: 1, pageSize: 200 };
         const [org, samples, records, tplRes] = await Promise.all([
           Promise.resolve(ORG_INFO),
-          samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 })
-            .then((r) => r.items ?? [])
-            .catch(() => [] as Sample[]),
-          testRecordsListTestRecords(testRecordParams)
-            .then((r) => r.items ?? [])
-            .catch(() => [] as TestRecord[]),
+          samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }).then(
+            (r) => r.items ?? [],
+          ),
+          testRecordsListTestRecords(testRecordParams).then((r) => r.items ?? []),
           // PDF 试点分支无 docx 校验链（模板存在性由 coords 登记 + pdf fetch 保证），
           // null 占位使四元组形状不变、非试点路径逐字不动
           isPdfPilot ? Promise.resolve<Response | null>(null) : fetch(templateUrl),

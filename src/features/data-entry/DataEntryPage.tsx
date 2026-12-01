@@ -819,7 +819,6 @@ export function DataEntryPage() {
       <FlowStagePage
         title="数据录入"
         stage="data_entry"
-        subtitle="录入各样品各项检测参数的检测结果，并人工评定单项合格/不合格"
         submitLabel="提交审核"
         canReturn
         dataFn="M03.F03.I01"
