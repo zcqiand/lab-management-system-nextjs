@@ -149,8 +149,10 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
     // 弹窗内出现「预览」区，KaTeX 可见渲染面在场
     expect(await screen.findByText("预览")).toBeInTheDocument();
     expect(document.querySelector(".katex-html")).not.toBeNull();
-    // 弹窗宽度加倍（w-96→w-[768px]，2026-11-18 用户裁「编辑表单宽度增大一倍」）
+    // 弹窗宽度加倍（w-96→w-[768px]，2026-11-18 用户裁「编辑表单宽度增大一倍」）；
+    // 2026-12-01 对齐批：ConfirmModal 退役改统一对话框件族，w-[768px] 语义由
+    // max-w-3xl（=48rem=768px）承接，宽度面不变
     const panel = document.querySelector(".fixed.inset-0 > div");
-    expect(panel?.className).toContain("w-[768px]");
+    expect(panel?.className).toContain("max-w-3xl");
   });
 });

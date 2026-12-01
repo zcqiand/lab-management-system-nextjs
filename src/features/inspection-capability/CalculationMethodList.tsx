@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 // REF src/features/inspection-capability/CalculationMethodList.tsx 移植。
 // TSOT Phase C2：legacy apiClient/API_ROUTES 全部替换为 orval 生成函数。
 // 计算方法主键是 (inspectionObjectCode, inspectionParameterCode) 复合键而非 id：
@@ -21,8 +21,10 @@ import type {
   CreateCalculationMethodRequest,
   UpdateCalculationMethodRequest,
 } from "@/api/endpoints/model";
-import { ConfirmModal } from "@/components/ConfirmModal";
 import { InlineLoading } from "@/components/app/inline-loading";
+import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 import {
   TwoLevelObjectStandardTree,
   type TreeListItem,
@@ -105,10 +107,18 @@ export function CalculationMethodList() {
     };
   }, [listVersion]);
 
-  // 跟踪当前选中的检测标准（树组件用内部状态，这里提升上来让保存/删除后能刷新）
-  useEffect(() => {
+  // 弹窗统一件族（2026-12-01 用户反馈「编辑计算方法对话框不能拖拽，最大化，刷新，
+  // 关闭，跟其他对话框要对齐」）：ConfirmModal 退役，改 useDialogDrag +
+  // useDialogMaximize + DialogHeaderActions（ParamInterfaceList 同款形状）。
+  const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
+  const { maximized, toggleMaximize, panelStyle } = useDialogMaximize(dragStyle);
+
+  // 下拉源加载（抽成 loadSources：初始挂载 + 弹窗头「刷新数据」钮共用一函数）
+  const loadSources = useCallback(() => {
     let alive = true;
     let failed = false;
+    setSourcesLoading(true);
+    setSourcesError(null);
     const objectsP = inspectionDictionaryListObjects({ page: 1, pageSize: 1000 })
       .then((r) => setObjects((r.items ?? []) as Opt[]))
       .catch(() => {
@@ -128,6 +138,9 @@ export function CalculationMethodList() {
       alive = false;
     };
   }, []);
+
+  // 跟踪当前选中的检测标准（树组件用内部状态，这里提升上来让保存/删除后能刷新）
+  useEffect(() => loadSources(), [loadSources]);
 
   const reloadList = () => {
     // 列表数据版本号：增删改后 +1 强制树 refetch。不能走「null→setTimeout 设回原值」——
@@ -263,124 +276,171 @@ export function CalculationMethodList() {
         onDelete={remove}
       />
 
-      <ConfirmModal
-        open={open}
-        title={editRow ? "编辑计算方法" : "新建计算方法"}
-        message={
-          <div className="space-y-3 text-left text-sm">
-            {error && (
-              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {error}
-              </div>
-            )}
-            {/* REQ-2026-040：下拉源加载失败错误条（先于加载门控渲染） */}
-            {sourcesError && (
-              <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {sourcesError}
-              </div>
-            )}
-            <label className="block">
-              <span className="text-xs text-gray-600">检测项目</span>
-              {sourcesLoading ? (
-                <span className="mt-1 block">
-                  <InlineLoading className="text-xs text-gray-400" />
-                </span>
-              ) : (
-                <select
-                  aria-label="检测项目"
-                  value={form.inspectionObjectCode}
-                  disabled={Boolean(editRow)}
-                  onChange={(e) =>
-                    setForm({ ...form, inspectionObjectCode: e.target.value })
-                  }
-                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-                >
-                  <option value="">选择检测项目</option>
-                  {objects.map((o) => (
-                    <option key={o.code} value={o.code}>
-                      {o.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">检测参数</span>
-              {sourcesLoading ? (
-                <span className="mt-1 block">
-                  <InlineLoading className="text-xs text-gray-400" />
-                </span>
-              ) : (
-                <select
-                  aria-label="检测参数"
-                  value={form.inspectionParameterCode}
-                  disabled={Boolean(editRow)}
-                  onChange={(e) =>
-                    setForm({ ...form, inspectionParameterCode: e.target.value })
-                  }
-                  className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
-                >
-                  <option value="">选择检测参数</option>
-                  {params.map((p) => (
-                    <option key={p.code} value={p.code}>
-                      {p.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">检测标准</span>
-              <input
-                aria-label="检测标准"
-                value={form.testingStandardCode}
-                onChange={(e) =>
-                  setForm({ ...form, testingStandardCode: e.target.value })
-                }
-                className="mt-1 w-full border rounded px-2 py-1.5 font-mono"
-                placeholder="如 GB/T 228.1-2021"
+      {open && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
+        >
+          <div
+            style={panelStyle}
+            className={`bg-white shadow-xl w-full p-5 flex flex-col space-y-3 ${
+              maximized
+                ? "h-full max-h-full max-w-none rounded-none"
+                : "rounded-lg max-w-3xl max-h-[85vh]"
+            }`}
+          >
+            <div
+              onPointerDown={onHeaderPointerDown}
+              className="flex items-center justify-between cursor-move select-none shrink-0"
+            >
+              <h3 className="text-lg font-semibold">
+                {editRow ? "编辑计算方法" : "新建计算方法"}
+              </h3>
+              <DialogHeaderActions
+                onClose={() => setOpen(false)}
+                maximized={maximized}
+                onToggleMaximize={toggleMaximize}
+                onRefresh={loadSources}
               />
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">算法类型</span>
-              <select
-                aria-label="算法类型"
-                value={form.algorithmType}
-                onChange={(e) => setForm({ ...form, algorithmType: e.target.value })}
-                className="mt-1 w-full border rounded px-2 py-1.5"
-              >
-                {ALGORITHMS.map((a) => (
-                  <option key={a} value={a}>
-                    {a}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="block">
-              <span className="text-xs text-gray-600">备注</span>
-              <textarea
-                aria-label="备注"
-                value={form.remark}
-                rows={4}
-                onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（下方实时预览）"
-                className="mt-1 w-full border rounded px-2 py-1.5"
-              />
-            </label>
-            {(form.remark ?? "").trim() !== "" && (
-              <div className="border rounded px-2 py-1.5 bg-gray-50">
-                <span className="text-xs text-gray-400">预览</span>
-                <MarkdownRemark text={form.remark ?? ""} className="text-sm mt-1" />
+            </div>
+
+            {/* 内容区自滚，标题栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
+            <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
+              <div className="space-y-3 text-left text-sm">
+                {error && (
+                  <div
+                    role="alert"
+                    className="text-red-600 text-sm bg-red-50 p-2 rounded"
+                  >
+                    {error}
+                  </div>
+                )}
+                {/* REQ-2026-040：下拉源加载失败错误条（先于加载门控渲染） */}
+                {sourcesError && (
+                  <div
+                    role="alert"
+                    className="text-red-600 text-sm bg-red-50 p-2 rounded"
+                  >
+                    {sourcesError}
+                  </div>
+                )}
+                <label className="block">
+                  <span className="text-xs text-gray-600">检测项目</span>
+                  {sourcesLoading ? (
+                    <span className="mt-1 block">
+                      <InlineLoading className="text-xs text-gray-400" />
+                    </span>
+                  ) : (
+                    <select
+                      aria-label="检测项目"
+                      value={form.inspectionObjectCode}
+                      disabled={Boolean(editRow)}
+                      onChange={(e) =>
+                        setForm({ ...form, inspectionObjectCode: e.target.value })
+                      }
+                      className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                    >
+                      <option value="">选择检测项目</option>
+                      {objects.map((o) => (
+                        <option key={o.code} value={o.code}>
+                          {o.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-600">检测参数</span>
+                  {sourcesLoading ? (
+                    <span className="mt-1 block">
+                      <InlineLoading className="text-xs text-gray-400" />
+                    </span>
+                  ) : (
+                    <select
+                      aria-label="检测参数"
+                      value={form.inspectionParameterCode}
+                      disabled={Boolean(editRow)}
+                      onChange={(e) =>
+                        setForm({ ...form, inspectionParameterCode: e.target.value })
+                      }
+                      className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
+                    >
+                      <option value="">选择检测参数</option>
+                      {params.map((p) => (
+                        <option key={p.code} value={p.code}>
+                          {p.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-600">检测标准</span>
+                  <input
+                    aria-label="检测标准"
+                    value={form.testingStandardCode}
+                    onChange={(e) =>
+                      setForm({ ...form, testingStandardCode: e.target.value })
+                    }
+                    className="mt-1 w-full border rounded px-2 py-1.5 font-mono"
+                    placeholder="如 GB/T 228.1-2021"
+                  />
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-600">算法类型</span>
+                  <select
+                    aria-label="算法类型"
+                    value={form.algorithmType}
+                    onChange={(e) => setForm({ ...form, algorithmType: e.target.value })}
+                    className="mt-1 w-full border rounded px-2 py-1.5"
+                  >
+                    {ALGORITHMS.map((a) => (
+                      <option key={a} value={a}>
+                        {a}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="block">
+                  <span className="text-xs text-gray-600">备注</span>
+                  <textarea
+                    aria-label="备注"
+                    value={form.remark}
+                    rows={4}
+                    onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                    placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（下方实时预览）"
+                    className="mt-1 w-full border rounded px-2 py-1.5"
+                  />
+                </label>
+                {(form.remark ?? "").trim() !== "" && (
+                  <div className="border rounded px-2 py-1.5 bg-gray-50">
+                    <span className="text-xs text-gray-400">预览</span>
+                    <MarkdownRemark text={form.remark ?? ""} className="text-sm mt-1" />
+                  </div>
+                )}
               </div>
-            )}
+              {/* footer（原 ConfirmModal 取消/保存语义不变；关闭走标题栏钮） */}
+              <div className="flex justify-between gap-2 pt-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setOpen(false)}
+                  className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
+                >
+                  取消
+                </button>
+                <button
+                  type="button"
+                  onClick={save}
+                  className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
+                >
+                  保存
+                </button>
+              </div>
+            </div>
           </div>
-        }
-        confirmText="保存"
-        loading={false}
-        widthClass="w-[768px]"
-        onConfirm={save}
-        onCancel={() => setOpen(false)}
-      />
+        </div>
+      )}
     </div>
   );
 }

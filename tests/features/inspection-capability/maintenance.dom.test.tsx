@@ -84,6 +84,24 @@ describe("M06.F05 计算方法维护", () => {
     expect(await screen.findByText("编辑计算方法")).toBeTruthy();
   });
 
+  fnTest(
+    ["M06.F05.I02"],
+    "新建/编辑计算方法弹窗对齐统一对话框头：拖拽标题栏+刷新/最大化/关闭钮（2026-12-01 用户反馈）",
+    async () => {
+      render(<CalculationMethodList />);
+      await selectStandard("object-OBJ-SP01-P5", "GB/T 50081-2019");
+      const user = userEvent.setup();
+      await user.click(screen.getByRole("button", { name: "新建" }));
+      expect(await screen.findByRole("heading", { name: "新建计算方法" })).toBeTruthy();
+      // 对话框头三钮（DialogHeaderActions 家族件，与 ParamInterfaceList 等对齐）
+      expect(screen.getByRole("button", { name: "刷新数据" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "最大化" })).toBeTruthy();
+      expect(screen.getByRole("button", { name: "关闭" })).toBeTruthy();
+      // 拖拽标题栏（header pointerdown 起拖，cursor-move 视觉提示）
+      expect(screen.getByRole("dialog").querySelector(".cursor-move")).not.toBeNull();
+    },
+  );
+
   fnTest(["M06.F05.I05"], "行删除按钮挂 deleteDataFn 锚点", async () => {
     render(<CalculationMethodList />);
     await selectStandard("object-OBJ-SP01-P5", "GB/T 50081-2019");
