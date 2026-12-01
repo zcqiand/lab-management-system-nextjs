@@ -1,5 +1,15 @@
 # 报告模板 PDF 管线（2026-11-30 人批设计，105 试点，v2 AcroForm 填域拍平）
 
+> **【已退役 2026-12-01】print 立项批次（Task 9-12）收口**：105 成品渲染已迁移到
+> print 渲染服务（X19 槽 5215，`https://lab-print` 形态见 print 仓），nextjs 侧
+> ReportPreviewModal 经同源 `/api/print/*` 薄代理三步链取成品 PDF（Task 11 换调）。
+> 本仓旧「本地叠印内核 + CJK 字体 embed + 建库期脚本」管线已随 Task 12 删除
+> （pdfReportRender.ts / pdfReportRender.test.ts / src/assets/fonts / public/fonts /
+> export-template-pdf.{mjs,ps1} / build-template-fields.mjs / subset-report-font.py）；
+> 模板建库管线（Word COM 导出 + AcroForm 建域）现归 print 仓
+> `scripts/`，字体资产归 print 仓 `src/main/resources/print/assets/fonts/`。
+> 本文以下内容为退役前的历史记录，探针纪律与几何结论对 print 仓同源管线仍有参考价值。
+>
 > 背景：docx-preview 浏览器渲染保真度差（库架构上限），v1「背景 PDF + 坐标叠印」
 > 因浮层效果被用户否决（字体问题/位置漂移/不是嵌在内容里/行超出会跨行）。现行
 > **v2 路线：单件模板 = 版式 + AcroForm 域一体**。运行时 pdf-lib 按域名字段填值 →

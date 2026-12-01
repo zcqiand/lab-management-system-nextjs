@@ -18,6 +18,30 @@ export function tenantIdFromBearer(authz: string | null): string | null {
   return bearerClaim(authz, (p) => p.tenant_id ?? null);
 }
 
+/**
+ * 从 Authorization: Bearer <jwt> 解完整 payload。
+ * 头缺失 / 非 Bearer / 非三段 / payload 不可解析 → null（= 无效 token，调用方 401）；
+ * payload 可解析（= token 有效）→ payload 对象（tenant_id claim 可能缺/空白，
+ * 调用方按「缺 claim → 403」语义短路——R16 对齐 print AuthConfig/GlobalExceptionHandler：
+ * 401=无/坏 token，403=有效 token 缺 tenant_id claim）。
+ */
+export function payloadFromBearer(authz: string | null): {
+  sub?: string;
+  tenant_id?: string;
+} | null {
+  if (!authz?.startsWith("Bearer ")) return null;
+  const parts = authz.slice(7).split(".");
+  if (parts.length !== 3) return null;
+  try {
+    return JSON.parse(Buffer.from(parts[1]!, "base64url").toString("utf-8")) as {
+      sub?: string;
+      tenant_id?: string;
+    };
+  } catch {
+    return null;
+  }
+}
+
 function bearerClaim(
   authz: string | null,
   pick: (payload: { sub?: string; tenant_id?: string }) => string | null,

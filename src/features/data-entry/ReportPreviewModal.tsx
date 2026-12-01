@@ -36,7 +36,8 @@ export function pickTemplateUrl(categoryCode: string): string | null {
 // —— PDF 分支（M03.F09.I03 试点 105；print 立项批次 Task 11 换调 print 渲染服务）——
 //
 // 旧「docx→背景 PDF+坐标叠印」本地管线（/templates/*.pdf fetch + CJK 字体 embed +
-// renderPdfReport 内核）退役——内核文件 pdfReportRender.ts 与模板工艺段 Task 12 清，
+// renderPdfReport 内核）已整体退役（print 立项批次 Task 12：内核文件 pdfReportRender.ts、
+// CJK 字体资产、建库期脚本随批删除，成品渲染归 print 服务），
 // 本分支改走同源薄代理 /api/print/*（Task 10）→ print 渲染服务（5215）三步链：
 //   ① GET /api/print/templates 清单反查 templateCode（manifest 无登记 → 显式
 //      「模板未登记」，禁按数字前缀推导兜底——ADR-0019 同款 fail-fast 口径）
@@ -180,7 +181,7 @@ async function renderPreview({
   const flat = flattenForDocx(rcpt.categoryCode, basename, data, displaySamples, records);
   // PDF 分支（print 立项批次 Task 11 换调）：成品 PDF 由 print 渲染服务产出，
   // 经同源薄代理取 blob；flat（数据装配单一来源）投影到 schema fieldKeys 后
-  // 作 fields 载荷。本地叠印管线退役（Task 12 清）。
+  // 作 fields 载荷。本地叠印管线已退役（Task 12 清）。
   if (basename) {
     const blob = await renderPdfViaPrintService({
       basename,
@@ -269,7 +270,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         }
         setNoTemplate(false);
         // PDF 分支判定（与 renderPreview 共用 pdfPilotBasename 单一来源）：
-        // basename 在 COORDS_BY_BASENAME 登记 → 走空白背景叠印，docx 不参与
+        // basename 在 PDF_TEMPLATES 登记 → 走 print 渲染服务，docx 不参与
         //（既有 docx fetch 对非试点模板原样保留，回归红线 loadingGating 不动）。
         const isPdfPilot = pdfPilotBasename(receipt.categoryCode) !== null;
         // 机构信息（本地常量，2026-09-17 私生端点 /api/org-info 删除）+
