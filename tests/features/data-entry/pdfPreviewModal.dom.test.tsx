@@ -370,7 +370,7 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
 
   fnTest(
     ["M03.F09.I03"],
-    "打开即有最小高度：面板 min-h-[70vh]（2026-11-30 用户反馈：默认高度太小——加载态内容矮把弹窗压扁）",
+    "打开即有最小高度：面板 min-h-[92vh]（2026-11-30 用户反馈压扁抬地板 70vh；2026-12-02 用户「高度再高一点」抬至 92vh——PDF 分支 wrapper absolute 后数据区零内容高度，面板实际停在 min-h 地板上）",
     async () => {
       mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
       mockPrintService();
@@ -382,7 +382,35 @@ describe("ReportPreviewModal PDF 分支（105 试点，M03.F09.I03）", () => {
         expect(heading?.textContent).toBe("报告预览");
         return heading!.parentElement!.parentElement!;
       })) as HTMLElement;
-      expect(panel.className, "面板须挂最小高度（打开即不矮）").toContain("min-h-[70vh]");
+      expect(panel.className, "面板须挂最小高度（打开即不矮）").toContain("min-h-[92vh]");
+    },
+  );
+
+  fnTest(
+    ["M03.F09.I03"],
+    "PDF 预览贴满数据区：wrapper 绝对定位填充（2026-12-02 用户报「预览刚开始打开高度没有撑到底」——面板高度 auto 下百分比高度链（flex-1→h-full→iframe 100%）解析不定，iframe 回落默认 150px；绝对定位 inset-0 不依赖百分比链，数据区挂 relative 作包含块）",
+    async () => {
+      mockReportNames([{ code: "RN-105-1", templatePath: `${PILOT_BASENAME}.docx` }]);
+      mockPrintService();
+      render(
+        <ReportPreviewModal open receipt={receipt("RN-105-1")} onClose={() => {}} />,
+      );
+      await waitFor(
+        () => {
+          expect(document.querySelector('iframe[title="报告预览 PDF"]')).toBeTruthy();
+        },
+        { timeout: 10_000 },
+      );
+      const wrap = document.getElementById("report-print-wrap") as HTMLElement;
+      expect(
+        wrap.className,
+        "wrapper 须绝对定位填充（absolute inset-0，非 h-full 百分比链）",
+      ).toContain("absolute");
+      expect(wrap.className).toContain("inset-0");
+      const dataArea = wrap.parentElement as HTMLElement;
+      expect(dataArea.className, "数据区须挂 relative 作 wrapper 的包含块").toContain(
+        "relative",
+      );
     },
   );
 

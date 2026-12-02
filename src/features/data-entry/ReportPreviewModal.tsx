@@ -369,8 +369,10 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         className={`bg-white shadow-xl w-full flex flex-col ${
           maximized
             ? "h-full max-h-full max-w-none rounded-none"
-            : // 2026-11-30 用户反馈：打开即有最小高度——默认内容驱动高度在加载态被压扁
-              "rounded-lg max-w-5xl max-h-[94vh] min-h-[70vh]"
+            : // 2026-11-30 用户反馈：打开即有最小高度——默认内容驱动高度在加载态被压扁；
+              // 2026-12-02 再抬地板至 92vh（用户「高度再高一点」）：PDF 分支 wrapper
+              // absolute inset-0 后数据区零内容高度，面板实际停在 min-h 地板上
+              "rounded-lg max-w-5xl max-h-[94vh] min-h-[92vh]"
         }`}
       >
         <header
@@ -404,7 +406,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
                 直填 + 隐藏 Chromium 内置工具栏）；docx 分支保留 A4 壳滚动区。
                 对话框最大化时 flex-1 数据区随之撑满。 */}
             <div
-              className={`flex-1 min-h-0 ${pdfUrl ? "" : "overflow-auto bg-gray-100 p-4"}`}
+              className={`relative flex-1 min-h-0 ${
+                pdfUrl ? "" : "overflow-auto bg-gray-100 p-4"
+              }`}
             >
               {/* REQ-2026-040 T6：A4 预览数据区严格门控——数据未到只显示行内提示，
                   正文不渲染旧数据/空壳；外壳/标题栏钮在门控之外不动 */}
@@ -413,8 +417,12 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
               ) : pdfUrl ? (
                 // PDF 填域分支（105 试点）：成品 PDF 直接 iframe 贴满数据区。
                 // 2026-11-30 用户反馈：内置查看器工具栏（缩放/下载/打印）仍需要，
-                // 不再加 #toolbar 片段隐藏——裸 blob 即可（打印 iframe 同为裸 blob）
-                <div id="report-print-wrap" className="h-full w-full bg-white">
+                // 不再加 #toolbar 片段隐藏——裸 blob 即可（打印 iframe 同为裸 blob）。
+                // 2026-12-02 用户报「首开高度没撑到底」：面板高度 auto（min-h 70vh
+                // 但内容驱动）时百分比高度链 flex-1→h-full→iframe 100% 解析不定，
+                // iframe 回落默认 150px——wrapper 改绝对定位 inset-0 填充包含块
+                //（数据区 relative），不依赖百分比链，首开/最大化两态都贴满。
+                <div id="report-print-wrap" className="absolute inset-0 bg-white">
                   <iframe
                     src={pdfUrl}
                     title="报告预览 PDF"

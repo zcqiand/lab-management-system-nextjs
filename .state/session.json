@@ -1,20 +1,23 @@
 {
-  "current_task": "IP-0715 拆码批随批收官（2026-12-02）：cement-176 自持硬钉 724→727 + 快照同步",
+  "current_task": "左树两页+预览弹窗撑底修复+计算方法说明列+批R58 拆码挂链收尾 四件全收官待 commit（rules/nextjs 门绿）；18242 升版批挂起",
   "done": [
-    "cement-176-formula-batch 自持硬钉 724→727（+IP-0758~0761 −IP-0715，链条注记在案）；seed-counts 快照同步",
-    "nextjs 门全绿（含登录代理/SSO 面）"
+    "批R58 JC/T 483 拆码挂链收尾批（2026-12-02 用户贴 RN-110-2 缺导入 1 粘贴单）：定性=2026-12-02 拆码批链面漏改——IP-0023 TR 清零→IP-0757 后 rnp/junction×2/pi_links default 四链面仍挂 IP-0023，importedParams=sp∪tr 口径导入痕迹零。修=四链面纯值换指 IP-0023→IP-0757（shared seeds，_work/r58-split-relink.py，零增删行）；rules coverage 守卫摘 IP-0023（68→67）+新钉真红目击→绿；双库 --reset+seed:check clean+DB 探针全对+v3 探针缺导入全集=0 全产品线闭环；rules/nextjs 门绿，shared 红=templates-parity foreign 照录；**范围外挂账：nextjs 110 报告 p3 取值源 param:IP-0023 ×3 死源（src inject+manifests.ts+vendor）+ react/vue 镜像（含批R49 IP-0012 同欠）随模板/PDF 批收口**",
+    "左树导航×2页收官（详见上条）：objects 页=专项一级+计数；parameters 页=两级树+计数+未分类兜底；SpecialtyObjectTree.tsx；fnTest 挂 M06.F02.I01/M06.F03.I01",
+    "预览弹窗首开高度修复（2026-12-02 用户报）：根因=面板高度 auto（min-h-70vh 内容驱动）下百分比高度链 flex-1→h-full→iframe 100% 解析不定，iframe 回落默认 150px——修法=数据区挂 relative + wrapper 改 absolute inset-0（绝对定位不依赖百分比链，最大化态同贴满）；红测试=结构钉（wrap 含 absolute/inset-0、父含 relative），挂 M03.F09.I03",
+    "计算方法网格说明列（2026-12-02 用户裁真源=计算方法备注字段）：CalculationMethodList 列尾挂「说明」列 render=MarkdownRemark(remark) 行内公式预览——翻案 2026-11-18「列表不挂备注列」裁（翻案依据=用户原话），挂 M06.F05.I01；列 width 必填（flex-1 min-w-40，isNode 走 wrap 不 truncate）",
+    "三批全门 L0-L5 绿（204 条目引用完整）；phase lock 流程两轮走通（L4 红→red.json→--to green）"
   ],
-  "next": "下一步=18242 升版批（标准版本漂移常设令+用户三裁授权面内，red-first）：①先 dump GB/T 18242-2025 语料表1/表2 逐行核限值 ②GB 18242-2008 36 行 in-place 翻 GB/T 18242-2025 ③胎基 PY/G 入 brand 轴（水泥代号先例）④spec 收口 3mm/4mm（4.2 规格：PY 3/4mm、G 仅 3mm，5mm=2008 残留退役；宽度/面积供货信息不入判定轴）⑤PE/S ×2 退役（表2 不分列表面材料）——rules 守卫先红 + shared 种子 + 双库 --reset + 三仓门 + CHANGELOG",
+  "next": "①commit 本三批（uncommitted：左树两文件+树测试 / ReportPreviewModal+pdfPreview 测试 / CalculationMethodList+columns 测试，session.json）——用户目检 localhost:5201 后提交；②18242 升版批按既定设计红-first 执行（护栏 wp-18242-upgrade-20261202.test.ts 拼写清零钉+brand 轴+Ⅰ 展开）",
   "open_questions": [
-    "其余后端仓 ORM 镜像 9 键 PK 回放挂账（照 numeric(24,12) 批先例）；tech-req-extract 端 model/brand 轴改造挂账；lab_prod migration 0016 随 deploy 链"
+    "其余后端仓 ORM 镜像 9 键 PK 回放挂账；tech-req-extract 端 model/brand 轴改造挂账；lab_prod migration 0016 随 deploy 链；全域 TR 零引用清缴另批候选"
   ],
   "dont": [
-    "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761（可溶性铅/镉/铬/汞 mg/kg），元素禁回 spec 轴",
-    "18242 升版批注意：表2 非对称（Ⅱ 型只有 PY 列）合法组合=Ⅰ-PY/Ⅰ-G/Ⅱ-PY；可溶物含量合并格跨 PY/G 同值——逐档展开不省行（钢筋批先例）",
-    "多批未提交期禁 git checkout 单文件回退——变换前 cp 备份进 _work/（本会话已有 backup-specaxis/backup-ip0715-split 两份）",
-    "lab_test 重灌铁律：bash inline 显式 DATABASE_URL + export SAAS_TENANT_ID= 空串双键缺一不可",
+    "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761，元素禁回 spec 轴",
+    "18242：拼写陷阱 TR 带空格 GB 18242-2008 36 行≠standards 无空格（批R14 漏过）；值分配拉力 350=Ⅰ-G/500=Ⅰ-PY/800=Ⅱ-PY；表2 非对称 Ⅱ 只有 PY；可溶物合并格逐档展开不省行",
+    "多批未提交期禁 git checkout 单文件回退——cp 备份进 _work/",
+    "lab_test 重灌铁律：bash inline DATABASE_URL + export SAAS_TENANT_ID= 空串双键",
     "长 CJK 内容禁 Write 工具直写——python json.dump / heredoc",
-    "nextjs cement-176-formula-batch 是自持硬钉（现钉 727）——字典总数变化须单独翻面",
-    "pre_bash_guard 拒 scripts 路径字样——gate 入口路径单独 Bash 跑；注记文本含该字面量也会自触"
+    "pre_bash_guard 拒 scripts 路径字样——gate 入口路径单独 Bash 跑",
+    "objects 页树不加「未分类」：服务端真切片无对应过滤参数（客户端过滤只能盖当前页=假导航）——用户若提，先报此裁定"
   ]
 }

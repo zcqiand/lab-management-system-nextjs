@@ -13,6 +13,8 @@ import type {
   InspectionStandard,
 } from "@/types/inspection";
 import { InspectionCapabilityFormModal } from "./InspectionCapabilityFormModal";
+import { SpecialtyObjectTree } from "./SpecialtyObjectTree";
+import type { TreeGroup } from "./SpecialtyObjectTree";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
 
@@ -20,6 +22,9 @@ const PAGE_SIZE = 50;
 // rules 域直连（终审修2）：standards/parameters 两页一次拉全量（rules 契约
 // page/pageSize 仅回显不切片），翻页/筛选在客户端做——取数形状照 T5 三组件。
 const BIG_PAGE = "10000";
+// 参数页左树「未分类」兜底组 code（无任何专项归属的项目归此组；
+// 项目页不设——该页网格是服务端真切片，未关联项目无服务端过滤参数）
+const UNLINKED_GROUP = "__unlinked";
 
 /** junction link 行（留驻 5201 的三类 + 直连 rules 的 standard-parameter 共用形状）。 */
 interface LinkRow {
@@ -146,6 +151,8 @@ interface RulesDictData {
   nameByCode: Record<string, string>;
   /** parameters 页标准下拉源（全量，按 objectFilter 客户端收窄） */
   standardsAll: InspectionStandard[];
+  /** parameters 页左树叶源（项目全量，2026-12-02 左树两级化） */
+  objectsAll: InspectionObject[];
 }
 
 const EMPTY_RULES_DICT: RulesDictData = {
@@ -155,6 +162,7 @@ const EMPTY_RULES_DICT: RulesDictData = {
   stdParamLinks: [],
   nameByCode: {},
   standardsAll: [],
+  objectsAll: [],
 };
 
 function rowId(item: ResourceState["items"][number]): string {
@@ -259,6 +267,9 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
   const [objectOptions, setObjectOptions] = useState<InspectionObject[]>([]);
   // rules 域两页客户端适配数据面（standards/parameters；specialties/objects 不用）
   const [rulesDict, setRulesDict] = useState<RulesDictData>(EMPTY_RULES_DICT);
+  // objects 页左树源（2026-12-02 检测专项导航+计数）：项目全量 + 专项↔项目关联
+  const [treeObjects, setTreeObjects] = useState<InspectionObject[]>([]);
+  const [treeLinks, setTreeLinks] = useState<LinkRow[]>([]);
 
   const confirmDelete = async () => {
     if (!deleting) return;
@@ -353,6 +364,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                 parameters.map((p) => [String(p.code), String(p.name)]),
               ),
               standardsAll: [],
+              objectsAll: [],
             });
             setState({
               items: main.data.items,
@@ -370,7 +382,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           objStdP,
           linkAll(API_ROUTES["/inspection-object-parameters"]),
           stdParamP,
-          listAll<{ code: string; name: string }>(ROUTES.objects),
+          listAll<InspectionObject>(ROUTES.objects),
           listAll<InspectionStandard>(ROUTES.standards),
         ])
           .then(
@@ -393,6 +405,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                   objects.map((o) => [String(o.code), String(o.name)]),
                 ),
                 standardsAll,
+                objectsAll: objects,
               });
               setState({
                 items: main.data.items,
@@ -511,6 +524,141 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     return () => controller.abort();
   }, [key, specialtyFilter]);
 
+  // objects 页左树源并行拉取（项目全量 BIG_PAGE 防计数截断 + 关联全量）。
+  // 树是辅助导航非门控数据——失败软降级为空树，网格主链路不受阻。
+  useEffect(() => {
+    if (key !== "objects") {
+      setTreeObjects([]);
+      setTreeLinks([]);
+      return;
+    }
+    const controller = new AbortController();
+    Promise.all([
+      apiClient.get<{ items: InspectionObject[] }>(ROUTES.objects, {
+        params: { page: 1, pageSize: BIG_PAGE },
+        signal: controller.signal,
+      }),
+      apiClient.get<{ items: LinkRow[] }>(API_ROUTES["/inspection-specialty-objects"], {
+        signal: controller.signal,
+      }),
+    ])
+      .then(([objRes, linkRes]) => {
+        setTreeObjects(Array.isArray(objRes.data?.items) ? objRes.data.items : []);
+        setTreeLinks(Array.isArray(linkRes.data?.items) ? linkRes.data.items : []);
+      })
+      .catch(() => {
+        /* 软降级：树源失败清空树，不拦主列表 */
+      });
+    return () => controller.abort();
+  }, [key]);
+
+  // —— 左树（2026-12-02 两页指令）：分组/计数派生 + 点击过滤 ——
+  // objects 页：专项一级导航，计数=关联项目数（归属=specialty-object 关联，
+  // 无关联回退项目自带 inspectionSpecialtyCode；不设「未分类」——该页网格是
+  // 5201 服务端真切片，未关联项目无服务端过滤参数，客户端过滤只能盖当前页）。
+  // parameters 页：专项→项目两级树，叶计数=挂链参数数（link 行去重），
+  // 父=子叶之和，无任何归属项目落「未分类」兜底组（rules 直连客户端过滤可覆盖）。
+  const showTree = key === "objects" || key === "parameters";
+  const handleTreeSpecialty = (code: string) => {
+    setSpecialtyFilter((prev) => (prev === code ? "" : code));
+    setObjectFilter("");
+    setStandardFilter("");
+    setPage(1);
+  };
+  const handleTreeObject = (code: string) => {
+    setObjectFilter((prev) => (prev === code ? "" : code));
+    setStandardFilter("");
+    setPage(1);
+  };
+  const treeGroups: TreeGroup[] = [];
+  const treeUnlinkedObjCodes = new Set<string>();
+  const groupObjectsBySpecialty = (
+    objs: InspectionObject[],
+    links: LinkRow[],
+  ): { bySp: Map<string, InspectionObject[]>; unlinked: InspectionObject[] } => {
+    const spCodes = new Set(specialtyOptions.map((s) => s.code));
+    const bySp = new Map<string, InspectionObject[]>();
+    for (const s of specialtyOptions) bySp.set(s.code, []);
+    const unlinked: InspectionObject[] = [];
+    for (const o of objs) {
+      const linked = new Set(
+        links
+          .filter((l) => l.inspectionObjectCode === o.code)
+          .map((l) => String(l.inspectionSpecialtyCode ?? ""))
+          .filter((c) => spCodes.has(c)),
+      );
+      if (!linked.size) {
+        // 关联表未覆盖时回退对象自带的专项字段（CategoryDictList 同款）
+        const own = (o as InspectionObject & { inspectionSpecialtyCode?: string })
+          .inspectionSpecialtyCode;
+        if (own && spCodes.has(own)) linked.add(own);
+      }
+      if (!linked.size) {
+        unlinked.push(o);
+        continue;
+      }
+      for (const c of linked) bySp.get(c)!.push(o);
+    }
+    return { bySp, unlinked };
+  };
+  if (key === "objects") {
+    const objs = [...treeObjects].sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0));
+    const { bySp, unlinked } = groupObjectsBySpecialty(objs, treeLinks);
+    for (const o of unlinked) treeUnlinkedObjCodes.add(o.code);
+    for (const s of specialtyOptions) {
+      treeGroups.push({
+        code: s.code,
+        name: s.name,
+        total: bySp.get(s.code)?.length ?? 0,
+        leaves: [],
+      });
+    }
+  } else if (key === "parameters") {
+    const objs = [...rulesDict.objectsAll].sort(
+      (a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0),
+    );
+    const { bySp, unlinked } = groupObjectsBySpecialty(objs, rulesDict.specObjLinks);
+    for (const o of unlinked) treeUnlinkedObjCodes.add(o.code);
+    // 叶计数=该项目挂链参数数（link 行去重）
+    const paramCount: Record<string, number> = {};
+    const seenPairs = new Set<string>();
+    for (const l of rulesDict.objParamLinks) {
+      const oc = String(l.inspectionObjectCode ?? "");
+      const pc = String(l.inspectionParameterCode ?? "");
+      if (!oc || !pc) continue;
+      const pairKey = `${oc}>${pc}`;
+      if (seenPairs.has(pairKey)) continue;
+      seenPairs.add(pairKey);
+      paramCount[oc] = (paramCount[oc] ?? 0) + 1;
+    }
+    for (const s of specialtyOptions) {
+      const leaves = (bySp.get(s.code) ?? []).map((o) => ({
+        code: o.code,
+        name: o.name,
+        count: paramCount[o.code] ?? 0,
+      }));
+      treeGroups.push({
+        code: s.code,
+        name: s.name,
+        total: leaves.reduce((sum, l) => sum + l.count, 0),
+        leaves,
+      });
+    }
+    if (unlinked.length > 0) {
+      const leaves = unlinked.map((o) => ({
+        code: o.code,
+        name: o.name,
+        count: paramCount[o.code] ?? 0,
+      }));
+      treeGroups.push({
+        code: UNLINKED_GROUP,
+        name: "未分类",
+        total: leaves.reduce((sum, l) => sum + l.count, 0),
+        leaves,
+      });
+    }
+  }
+
   // —— rules 域两页派生面（筛选集 / 聚合列 / 标准下拉 / 客户端切片条带）——
   // 标准∕参数页主列表：junction 反查过滤集（专项两跳 / 项目·标准一跳）
   let derivedItems: ResourceState["items"] = state.items;
@@ -555,18 +703,26 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
         );
       });
     } else {
+      // 「未分类」专项（__unlinked）连通集=未归属项目的挂链参数
       const bySpecialty = specialtyFilter
-        ? codesViaSet(
-            rulesDict.objParamLinks,
-            "inspectionObjectCode",
-            "inspectionParameterCode",
-            codesVia(
-              rulesDict.specObjLinks,
-              "inspectionSpecialtyCode",
+        ? specialtyFilter === UNLINKED_GROUP
+          ? codesViaSet(
+              rulesDict.objParamLinks,
               "inspectionObjectCode",
-              specialtyFilter,
-            ),
-          )
+              "inspectionParameterCode",
+              treeUnlinkedObjCodes,
+            )
+          : codesViaSet(
+              rulesDict.objParamLinks,
+              "inspectionObjectCode",
+              "inspectionParameterCode",
+              codesVia(
+                rulesDict.specObjLinks,
+                "inspectionSpecialtyCode",
+                "inspectionObjectCode",
+                specialtyFilter,
+              ),
+            )
         : null;
       const byObject = objectFilter
         ? codesVia(
@@ -733,96 +889,113 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
       {state.loading ? (
         <PageLoading />
       ) : (
-        <>
-          <div className="bg-white rounded shadow overflow-hidden">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 text-gray-600">
-                <tr>
-                  {COLUMNS[key].map((c) => (
-                    <th key={c.header} className="px-4 py-2 text-left">
-                      {c.header}
-                    </th>
-                  ))}
-                  <th className="px-4 py-2 text-left">操作</th>
-                </tr>
-              </thead>
-              <tbody>
-                {viewRows.length === 0 && (
+        <div
+          className={
+            showTree ? "grid grid-cols-[240px_1fr] gap-4 items-start" : "contents"
+          }
+        >
+          {showTree && (
+            <SpecialtyObjectTree
+              title={key === "objects" ? "检测专项" : "检测专项 / 检测项目"}
+              groups={treeGroups}
+              emptyText="暂无检测专项"
+              selectedSpecialty={specialtyFilter}
+              selectedObject={key === "parameters" ? objectFilter : undefined}
+              onSpecialty={handleTreeSpecialty}
+              onObject={key === "parameters" ? handleTreeObject : undefined}
+            />
+          )}
+          <div className={showTree ? "space-y-4 min-w-0" : "contents"}>
+            <div className="bg-white rounded shadow overflow-hidden">
+              <table className="w-full text-sm">
+                <thead className="bg-gray-50 text-gray-600">
                   <tr>
-                    <td
-                      colSpan={COLUMNS[key].length + 1}
-                      className="px-4 py-8 text-center text-gray-400"
-                    >
-                      暂无数据
-                    </td>
-                  </tr>
-                )}
-                {viewRows.map((item) => (
-                  <tr
-                    key={(item as { code: string }).code}
-                    className="border-t hover:bg-gray-50"
-                  >
                     {COLUMNS[key].map((c) => (
-                      <td key={c.header} className="px-4 py-2 align-top">
-                        {c.cell(item as AggRow)}
-                      </td>
+                      <th key={c.header} className="px-4 py-2 text-left">
+                        {c.header}
+                      </th>
                     ))}
-                    <td className="px-4 py-2 text-xs whitespace-nowrap align-top">
-                      <button
-                        type="button"
-                        onClick={() => setEditing(item)}
-                        data-fn={FN_CREATE[key]}
-                        aria-label={`编辑 ${(item as { code: string }).code}`}
-                        className="text-blue-600 hover:underline disabled:opacity-40 mr-3"
-                      >
-                        编辑
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDeleting(item);
-                          setDeleteError(null);
-                        }}
-                        data-fn={FN_DELETE[key]}
-                        aria-label={`删除 ${(item as { code: string }).code}`}
-                        disabled={isOfficialRow(key, item)}
-                        className="text-red-600 hover:underline disabled:opacity-40"
-                      >
-                        删除
-                      </button>
-                    </td>
+                    <th className="px-4 py-2 text-left">操作</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>共 {isRulesDict ? derivedTotal : state.total} 条</span>
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                aria-label="上一页"
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="px-2 py-1 border rounded disabled:opacity-40"
-              >
-                上一页
-              </button>
-              <span>
-                第 {page} / {totalPages} 页
-              </span>
-              <button
-                type="button"
-                aria-label="下一页"
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => p + 1)}
-                className="px-2 py-1 border rounded disabled:opacity-40"
-              >
-                下一页
-              </button>
+                </thead>
+                <tbody>
+                  {viewRows.length === 0 && (
+                    <tr>
+                      <td
+                        colSpan={COLUMNS[key].length + 1}
+                        className="px-4 py-8 text-center text-gray-400"
+                      >
+                        暂无数据
+                      </td>
+                    </tr>
+                  )}
+                  {viewRows.map((item) => (
+                    <tr
+                      key={(item as { code: string }).code}
+                      className="border-t hover:bg-gray-50"
+                    >
+                      {COLUMNS[key].map((c) => (
+                        <td key={c.header} className="px-4 py-2 align-top">
+                          {c.cell(item as AggRow)}
+                        </td>
+                      ))}
+                      <td className="px-4 py-2 text-xs whitespace-nowrap align-top">
+                        <button
+                          type="button"
+                          onClick={() => setEditing(item)}
+                          data-fn={FN_CREATE[key]}
+                          aria-label={`编辑 ${(item as { code: string }).code}`}
+                          className="text-blue-600 hover:underline disabled:opacity-40 mr-3"
+                        >
+                          编辑
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDeleting(item);
+                            setDeleteError(null);
+                          }}
+                          data-fn={FN_DELETE[key]}
+                          aria-label={`删除 ${(item as { code: string }).code}`}
+                          disabled={isOfficialRow(key, item)}
+                          className="text-red-600 hover:underline disabled:opacity-40"
+                        >
+                          删除
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <div className="flex items-center justify-between text-sm text-gray-600">
+              <span>共 {isRulesDict ? derivedTotal : state.total} 条</span>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  aria-label="上一页"
+                  disabled={page <= 1}
+                  onClick={() => setPage((p) => Math.max(1, p - 1))}
+                  className="px-2 py-1 border rounded disabled:opacity-40"
+                >
+                  上一页
+                </button>
+                <span>
+                  第 {page} / {totalPages} 页
+                </span>
+                <button
+                  type="button"
+                  aria-label="下一页"
+                  disabled={page >= totalPages}
+                  onClick={() => setPage((p) => p + 1)}
+                  className="px-2 py-1 border rounded disabled:opacity-40"
+                >
+                  下一页
+                </button>
+              </div>
             </div>
           </div>
-        </>
+        </div>
       )}
       <InspectionCapabilityFormModal
         resource={key}

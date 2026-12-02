@@ -266,7 +266,15 @@ export function CalculationMethodList() {
           { key: "brand", label: "牌号", width: "w-24" },
           { key: "grade", label: "等级", width: "w-16" },
           { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
-          // 2026-11-18 用户裁：列表不挂备注列（备注只在编辑弹窗看，公式面=弹窗预览）
+          // 2026-12-02 用户指令「网格列表增加说明，即放预览内容」：备注 Markdown
+          // 以预览内容上列（MarkdownRemark 行内公式，同编辑弹窗预览面）——翻案
+          // 2026-11-18「列表不挂备注列」裁；空备注行走树组件空占位「——」
+          {
+            key: "remark",
+            label: "说明",
+            width: "flex-1 min-w-40",
+            render: (it) => <MarkdownRemark text={it.remark ?? ""} className="text-sm" />,
+          },
         ]}
         reloadSignal={listVersion}
         selectedStandard={selectedStandard}

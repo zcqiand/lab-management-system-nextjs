@@ -1507,6 +1507,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/extFieldsRender.test.ts::ensureAllDocxTags：忽略 docxtemplater 控制标签 {#rows} / {/rows}",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF 路径点「打印」：不调 window.print，触发打印专用 iframe 的 contentWindow.print",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF 预览保留内置查看器工具栏：预览 iframe 裸 blob（无 #toolbar 片段，2026-11-30 用户反馈：缩放/下载工具栏仍需要），打印 iframe 同为裸 blob",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF 预览贴满数据区：wrapper 绝对定位填充（2026-12-02 用户报「预览刚开始打开高度没有撑到底」——面板高度 auto 下百分比高度链（flex-1→h-full→iframe 100%）解析不定，iframe 回落默认 150px；绝对定位 inset-0 不依赖百分比链，数据区挂 relative 作包含块）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::PDF_TEMPLATES 未登记的模板（110）：不渲染 iframe，走 docx-preview 容器",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::docx 回退路径点「打印」：维持 window.print()（回归守卫）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::ext 补录弹窗退役（2026-12-01 用户裁定：养护条件/龄期已在样品维护录入）——报告名称挂了界面 schema 且样品 ext 未覆盖也直接渲染预览，不再先弹类别参数补录",
@@ -1999,6 +2000,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测项目清单聚合显示检测参数名",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测项目页按检测专项过滤",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specialtyTreeNav.dom.test.tsx::专项导航树：节点=专项，计数=关联项目数，点击过滤网格，再点清除",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionObject 携带 sourceProjectNo/sourceProjectName/sourcePage",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionReadinessStatus 联合类型可赋合法值",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::类型守卫：InspectionObject 禁止 projectId/InspectionProject/InspectionObjectVariant/InspectionScheme 字段"
@@ -2152,6 +2154,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数清单分页：可翻到下一页",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数页三级级联：junction 反查转客户端 links 后列表收窄",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/specialtyTreeNav.dom.test.tsx::两级树：叶计数=挂链参数数、父=子叶之和、未分类兜底；点击过滤网格",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionParameter 保存 name/unit/sourceType"
       ],
       "entry": []
@@ -2360,7 +2363,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::列表无「备注」列——也无「上限」「下限」「试件数量」残留（2026-11-18 用户裁：备注只在编辑弹窗看，列表不占列宽）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::列表挂「说明」列：备注 Markdown 以预览内容渲染（2026-12-02 用户指令「网格列表增加说明，即放预览内容」翻案 2026-11-18 摘列裁）；「上限」「下限」「试件数量」残留仍无",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.columns.dom.test.tsx::检测参数列显示参数名称「凝结时间」而非 IP-0001（字典映射先于行内名）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::标准旁统计数量徽标：list 全量行按 obj|testingStandardCode 聚合，GB/T 1346-2024 旁显示 2",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/CalculationMethodList.roleFilter.dom.test.tsx::装配传 TESTING：JUDGMENT-only 标准（GB 1499.1-2024）不进树、TESTING 标准（GB/T 1346-2024）进树，links 请求带 role=TESTING",

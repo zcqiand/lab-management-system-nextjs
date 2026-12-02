@@ -4,6 +4,10 @@
 
 ## [Unreleased]
 
+- feat(inspection-capability): **检测对象/检测参数两页左树导航（2026-12-02 用户指令链，TDD red-first，全门 L0-L5 exit 0）**：新件 `SpecialtyObjectTree.tsx`（呈现层树，tree-node/tree-count testid，CategoryDictList 两级树同构）——①objects 页=专项一级组+节点计数（专项下拉退役）；②parameters 页=检测专项→检测项目两级树+计数+「未分类」兜底组（`__unlinked`）；计数全量客户端归堆（禁 pageSize——rules LIMIT/OFFSET 真切片），树点击=过滤器 toggle（再点清除），objects 页树不挂未分类（5201 服务端真切片无对应过滤参数，客户端过滤只盖当前页=假导航，用户若提先报此裁定）。fnTest 复用既有页锚 M06.F02.I01/M06.F03.I01（树导航无新增树功能行，phase lock 两轮合规：L4 真红取证→--to green）。
+- fix(data-entry): **报告预览弹窗两轮高度修复（2026-12-02 用户报+用户令，全门 L0-L5 exit 0）**：①「首开高度没撑到底」根因=面板高度 auto（min-h 地板、内容驱动）下百分比高度链 flex-1→h-full→iframe 100% 解析不定，iframe 回落浏览器默认 150px——修法=数据区挂 relative + PDF wrapper 改 `absolute inset-0`（不依赖百分比链，最大化/打印 CSS 不受影响），结构钉 fnTest 挂 M03.F09.I03；②「高度再高一点」=面板地板 `min-h-[70vh]`→**`min-h-[92vh]`**（absolute 后数据区零内容高度，面板实际停在 min-h 地板上；钉值随批翻面，max-h-[94vh]/最大化态不动）。
+- feat(inspection-capability): **计算方法网格挂「说明」列（2026-12-02 用户裁「取自计算方法的备注字段」，翻案批）**：`CalculationMethodList.tsx` 列尾挂「说明」列 render=MarkdownRemark(remark) 行内公式预览（同编辑弹窗预览面）——翻案 2026-11-18「列表不挂备注列」裁（翻案依据=用户原话「网格列表增加说明，即放预览内容」），挂 M06.F05.I01；列 width 必填（flex-1 min-w-40，React 节点行 wrap 不 truncate）；「上限/下限/试件数量」拷贝残留仍无（钉值随批断言）。
+- chore(state): handoff 更新（批R58 拆码挂链收尾跨仓批在 shared/rules 仓记账，本仓零代码改动）。
 - test(seeds): IP-0715 拆码批随批：cement-176-formula-batch 自持硬钉 724→**727**（+IP-0758 可溶性铅/+IP-0759 可溶性镉/+IP-0760 可溶性铬/+IP-0761 可溶性汞 −IP-0715 可溶性重金属摘码，链条注记在案）+ seed-counts 快照同步（parameters 727 / object_parameters 1082）。
 - chore(seeds): **卷材/涂料规格轴批消费面同步（2026-12-02）**：①seed-counts.snapshot.json 字节同步（parameters 723→724 / specs 193→125，rules 仓重生成后随批拷贝）；②cement-176-formula-batch 字典总数硬钉 723→724（链尾追加 IP-0757 最大拉伸强度立码段——本仓不读快照的自持钉，规格轴批唯一代码面改动）。门全绿。
 - chore(seeds): **规格轴批消费副本同步（2026-12-02）**：seed-counts.snapshot.json 字节同步（technical_requirements 1386→1581 / specs 212→193，rules 仓重生成后随批拷贝）。本仓代码零改动；门全绿。

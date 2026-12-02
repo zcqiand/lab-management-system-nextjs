@@ -1,9 +1,9 @@
-// 计算方法列表列修复（2026-11-17 用户三点）+ Phase 3 摘列更新（2026-11-17）：
+// 计算方法列表列修复（2026-11-17 用户三点）+ 摘列翻案（2026-12-02 用户指令）：
 // ① 检测参数列显示名称（行内 parameterName 缺省时查字典映射，再回退 code——
 //    TechnicalRequirementList 2026-11-11 先例同款）
-// ② 列表「上限/下限」两列是技术要求页拷贝残留错位——正名后「备注」保留；
-//    「试件数量」列已随 specimen_count 迁移 Phase 3 摘除（行数/组数归属
-//    interface schema rows 面，calc 行不再承载）——现断言三列头均无残留
+// ② 列表挂「说明」列——备注 Markdown 以预览内容渲染（MarkdownRemark 行内公式，
+//    2026-12-02 用户指令「网格列表增加说明，即放预览内容」翻案 2026-11-18 摘列裁；
+//    「上限/下限/试件数量」拷贝残留仍无）
 // ③ （已失效）原「试件数量字段保留」裁定随 Phase 2/3 录入端与 calc 面摘除一并退役
 import { describe, expect, beforeEach, it } from "vitest";
 import { render, screen, waitFor, fireEvent } from "@testing-library/react";
@@ -112,7 +112,7 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
 
   fnTest(
     ["M06.F05.I01"],
-    "列表无「备注」列——也无「上限」「下限」「试件数量」残留（2026-11-18 用户裁：备注只在编辑弹窗看，列表不占列宽）",
+    "列表挂「说明」列：备注 Markdown 以预览内容渲染（2026-12-02 用户指令「网格列表增加说明，即放预览内容」翻案 2026-11-18 摘列裁）；「上限」「下限」「试件数量」残留仍无",
     async () => {
       render(<CalculationMethodList />);
       await screen.findByTestId("object-cement");
@@ -122,12 +122,13 @@ describe("CalculationMethodList 列修复（参数名称 / 试件数量·备注�
       );
       fireEvent.click(screen.getByTestId("standard-GB/T 1346-2024"));
       await waitFor(() => expect(screen.getByText("凝结时间")).toBeInTheDocument());
-      expect(screen.queryByText("备注")).not.toBeInTheDocument();
+      // 说明列头在场（现实现无 → 红）
+      expect(screen.getByText("说明")).toBeInTheDocument();
+      // 行内渲染备注 Markdown 预览内容（KaTeX 公式面从编辑弹窗扩展到网格行）
+      expect(document.querySelector(".katex-html")).not.toBeNull();
       expect(screen.queryByText("上限")).not.toBeInTheDocument();
       expect(screen.queryByText("下限")).not.toBeInTheDocument();
       expect(screen.queryByText("试件数量")).not.toBeInTheDocument();
-      // 列表不渲染备注=不渲染 KaTeX（公式面只剩编辑弹窗预览）
-      expect(document.querySelector(".katex-html")).toBeNull();
     },
   );
 
