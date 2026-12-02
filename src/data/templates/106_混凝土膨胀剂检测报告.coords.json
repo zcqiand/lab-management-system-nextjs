@@ -2,16 +2,17 @@
   "_meta": {
     "unit": "pt",
     "origin": "bottom-left",
-    "note": "x/y in points. Coordinates are read from a single-char marker (each {tag} is replaced by U+00A4 before reading, then deleted): y = PageHeight - marker_line_top - 0.8*fontSize (baseline approximation); x = marker start (labeled cell: right after the label; pure cell: cell-centered single char - the build script re-derives cell geometry from cellLeft/cellWidth for cell-mode fields, so marker x is informational there). width = refined per tag: pure value cells take the whole cell width; labeled/out-of-table tags take distance to the next same-row cell left edge (marker-true positions, +/-2pt), capped. Cell-mode contract keys (pure value cells only): height = table cell height in pt (wdUndefined/invalid -\u003e omitted -\u003e baseline mode at build); cellLeft/cellWidth = whole-cell horizontal bounds; hAlign = first-paragraph alignment (0 left / 1 center / 2 right); vAlign = cell vertical alignment (0 top / 1 center / 2 bottom). page is 1-based.",
+    "note": "x/y in points. Coordinates are read from a single-char marker (each {tag} is replaced by U+00A4 before reading, then deleted): y = PageHeight - marker_line_top - 0.8*fontSize (baseline approximation); x = marker start (labeled cell: right after the label; pure cell: cell-centered single char - the build script re-derives cell geometry from cellLeft/cellWidth for cell-mode fields, so marker x is informational there). width = refined per tag: pure value cells take the whole cell width; labeled/out-of-table tags take distance to the next same-row cell left edge (marker-true positions, +/-2pt), capped. Cell-mode contract keys (pure value cells only): height = table cell height in pt (wdUndefined/invalid -> omitted -> baseline mode at build); cellLeft/cellWidth = whole-cell horizontal bounds; hAlign = first-paragraph alignment (0 left / 1 center / 2 right); vAlign = cell vertical alignment (0 top / 1 center / 2 bottom). page is 1-based.",
     "source": "106_混凝土膨胀剂检测报告.docx",
     "pageHeightPt": 841.9,
     "placeholderCount": 77,
-    "generatedAt": "2026-12-02T02:01:14.3565705+08:00"
+    "generatedAt": "2026-12-02T08:30:50.5049612+08:00",
+    "pagesFromDocx": 2
   },
   "jgmc": {
     "page": 1,
     "x": 301.2,
-    "y": 744.55,
+    "y": 791.95,
     "width": 450,
     "fontSize": 12,
     "cellLeft": 289.2,
@@ -27,7 +28,7 @@
   "bgmc": {
     "page": 1,
     "x": 299.15,
-    "y": 721.2,
+    "y": 768.6,
     "width": 450,
     "fontSize": 16,
     "cellLeft": 283,
@@ -43,56 +44,56 @@
   "wtdw": {
     "page": 1,
     "x": 132.6,
-    "y": 695.6,
+    "y": 743,
     "width": 180,
     "fontSize": 9
   },
   "bgbh": {
     "page": 1,
     "x": 357.6,
-    "y": 695.6,
+    "y": 743,
     "width": 180,
     "fontSize": 9
   },
   "gcmc": {
     "page": 1,
     "x": 132.6,
-    "y": 680,
+    "y": 727.4,
     "width": 405,
     "fontSize": 9
   },
   "sgdw": {
     "page": 1,
     "x": 132.6,
-    "y": 664.4,
+    "y": 711.8,
     "width": 180,
     "fontSize": 9
   },
   "gcbw": {
     "page": 1,
     "x": 357.6,
-    "y": 664.4,
+    "y": 711.8,
     "width": 180,
     "fontSize": 9
   },
   "jzdw": {
     "page": 1,
     "x": 132.6,
-    "y": 648.8,
+    "y": 696.2,
     "width": 180,
     "fontSize": 9
   },
   "jzr": {
     "page": 1,
     "x": 357.6,
-    "y": 648.8,
+    "y": 696.2,
     "width": 180,
     "fontSize": 9
   },
   "h_ypbh": {
     "page": 1,
     "x": 206.95,
-    "y": 625.45,
+    "y": 672.85,
     "width": 56,
     "fontSize": 10.5,
     "height": 23.8,
@@ -109,7 +110,7 @@
   "h_ypmc": {
     "page": 1,
     "x": 355.2,
-    "y": 625.45,
+    "y": 672.85,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -126,7 +127,7 @@
   "h_jcbl": {
     "page": 1,
     "x": 478.6,
-    "y": 625.45,
+    "y": 672.85,
     "width": 65.05,
     "fontSize": 10.5,
     "height": 23.8,
@@ -143,7 +144,7 @@
   "h_ypzl": {
     "page": 1,
     "x": 206.95,
-    "y": 601.15,
+    "y": 648.55,
     "width": 56,
     "fontSize": 10.5,
     "height": 23.8,
@@ -160,7 +161,7 @@
   "h_ypsl": {
     "page": 1,
     "x": 355.2,
-    "y": 601.15,
+    "y": 648.55,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -177,7 +178,7 @@
   "h_ypms": {
     "page": 1,
     "x": 478.6,
-    "y": 601.15,
+    "y": 648.55,
     "width": 65.05,
     "fontSize": 10.5,
     "height": 23.8,
@@ -194,7 +195,7 @@
   "h_ccrq": {
     "page": 1,
     "x": 206.95,
-    "y": 576.85,
+    "y": 624.25,
     "width": 56,
     "fontSize": 10.5,
     "height": 23.8,
@@ -211,7 +212,7 @@
   "h_ccbh": {
     "page": 1,
     "x": 355.2,
-    "y": 576.85,
+    "y": 624.25,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -228,7 +229,7 @@
   "h_yply": {
     "page": 1,
     "x": 478.6,
-    "y": 576.85,
+    "y": 624.25,
     "width": 65.05,
     "fontSize": 10.5,
     "height": 23.8,
@@ -245,7 +246,7 @@
   "h_sccj": {
     "page": 1,
     "x": 344.9,
-    "y": 552.55,
+    "y": 599.95,
     "width": 332.45,
     "fontSize": 10.5,
     "height": 23.8,
@@ -262,7 +263,7 @@
   "h_sylr": {
     "page": 1,
     "x": 206.95,
-    "y": 528.25,
+    "y": 575.65,
     "width": 56,
     "fontSize": 10.5,
     "height": 23.8,
@@ -279,7 +280,7 @@
   "h_jcrq": {
     "page": 1,
     "x": 355.2,
-    "y": 528.25,
+    "y": 575.65,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -296,7 +297,7 @@
   "h_jchj": {
     "page": 1,
     "x": 478.6,
-    "y": 528.25,
+    "y": 575.65,
     "width": 65.05,
     "fontSize": 10.5,
     "height": 23.8,
@@ -313,7 +314,7 @@
   "h_jcdz": {
     "page": 1,
     "x": 344.9,
-    "y": 503.95,
+    "y": 551.35,
     "width": 332.45,
     "fontSize": 10.5,
     "height": 23.8,
@@ -330,7 +331,7 @@
   "h_zysb": {
     "page": 1,
     "x": 344.9,
-    "y": 479.65,
+    "y": 527.05,
     "width": 332.45,
     "fontSize": 10.5,
     "height": 23.8,
@@ -347,7 +348,7 @@
   "h_pdyj": {
     "page": 1,
     "x": 344.9,
-    "y": 455.35,
+    "y": 502.75,
     "width": 332.45,
     "fontSize": 10.5,
     "height": 23.8,
@@ -364,7 +365,7 @@
   "p1_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 406.75,
+    "y": 454.15,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -381,7 +382,7 @@
   "p1_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 406.75,
+    "y": 454.15,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -398,7 +399,7 @@
   "p1_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 406.75,
+    "y": 454.15,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -415,7 +416,7 @@
   "p1_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 406.75,
+    "y": 454.15,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -432,7 +433,7 @@
   "p2_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 382.45,
+    "y": 429.85,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -449,7 +450,7 @@
   "p2_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 382.45,
+    "y": 429.85,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -466,7 +467,7 @@
   "p2_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 382.45,
+    "y": 429.85,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -483,7 +484,7 @@
   "p2_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 382.45,
+    "y": 429.85,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -500,7 +501,7 @@
   "p3_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 358.15,
+    "y": 405.55,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -517,7 +518,7 @@
   "p3_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 358.15,
+    "y": 405.55,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -534,7 +535,7 @@
   "p3_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 358.15,
+    "y": 405.55,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -551,7 +552,7 @@
   "p3_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 358.15,
+    "y": 405.55,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -568,7 +569,7 @@
   "p4_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 333.85,
+    "y": 381.25,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -585,7 +586,7 @@
   "p4_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 333.85,
+    "y": 381.25,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -602,7 +603,7 @@
   "p4_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 333.85,
+    "y": 381.25,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -619,7 +620,7 @@
   "p4_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 333.85,
+    "y": 381.25,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -636,7 +637,7 @@
   "p5_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 309.55,
+    "y": 356.95,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -653,7 +654,7 @@
   "p5_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 309.55,
+    "y": 356.95,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -670,7 +671,7 @@
   "p5_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 309.55,
+    "y": 356.95,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -687,7 +688,7 @@
   "p5_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 309.55,
+    "y": 356.95,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -704,7 +705,7 @@
   "p6_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 285.25,
+    "y": 332.65,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -721,7 +722,7 @@
   "p6_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 285.25,
+    "y": 332.65,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -738,7 +739,7 @@
   "p6_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 285.25,
+    "y": 332.65,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -755,7 +756,7 @@
   "p6_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 285.25,
+    "y": 332.65,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -772,7 +773,7 @@
   "p7_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 260.95,
+    "y": 308.35,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -789,7 +790,7 @@
   "p7_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 260.95,
+    "y": 308.35,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -806,7 +807,7 @@
   "p7_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 260.95,
+    "y": 308.35,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -823,7 +824,7 @@
   "p7_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 260.95,
+    "y": 308.35,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -840,7 +841,7 @@
   "p8_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 236.65,
+    "y": 284.05,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -857,7 +858,7 @@
   "p8_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 236.65,
+    "y": 284.05,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -874,7 +875,7 @@
   "p8_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 236.65,
+    "y": 284.05,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -891,7 +892,7 @@
   "p8_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 236.65,
+    "y": 284.05,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -908,7 +909,7 @@
   "p9_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 212.35,
+    "y": 259.75,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -925,7 +926,7 @@
   "p9_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 212.35,
+    "y": 259.75,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -942,7 +943,7 @@
   "p9_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 212.35,
+    "y": 259.75,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -959,7 +960,7 @@
   "p9_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 212.35,
+    "y": 259.75,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -976,7 +977,7 @@
   "p10_jcyj": {
     "page": 1,
     "x": 275.5,
-    "y": 188.05,
+    "y": 235.45,
     "width": 81.1,
     "fontSize": 10.5,
     "height": 23.8,
@@ -993,7 +994,7 @@
   "p10_jz": {
     "page": 1,
     "x": 355.2,
-    "y": 188.05,
+    "y": 235.45,
     "width": 78.3,
     "fontSize": 10.5,
     "height": 23.8,
@@ -1010,7 +1011,7 @@
   "p10_jcz": {
     "page": 1,
     "x": 423.6,
-    "y": 188.05,
+    "y": 235.45,
     "width": 58.5,
     "fontSize": 10.5,
     "height": 23.8,
@@ -1027,7 +1028,7 @@
   "p10_jd": {
     "page": 1,
     "x": 481.85,
-    "y": 188.05,
+    "y": 235.45,
     "width": 58.55,
     "fontSize": 10.5,
     "height": 23.8,
@@ -1044,7 +1045,7 @@
   "c_jcl": {
     "page": 1,
     "x": 337.55,
-    "y": 164.7,
+    "y": 212.1,
     "width": 347.15,
     "fontSize": 10.5,
     "height": 23.8,
@@ -1061,7 +1062,7 @@
   "c_bz": {
     "page": 1,
     "x": 337.55,
-    "y": 140.4,
+    "y": 187.8,
     "width": 347.15,
     "fontSize": 10.5,
     "height": 23.8,
@@ -1078,70 +1079,70 @@
   "pz": {
     "page": 1,
     "x": 121.8,
-    "y": 120.4,
+    "y": 167.8,
     "width": 76.45,
     "fontSize": 9
   },
   "sh": {
     "page": 1,
     "x": 225.25,
-    "y": 120.4,
+    "y": 167.8,
     "width": 83.4,
     "fontSize": 9
   },
   "jc": {
     "page": 1,
     "x": 335.65,
-    "y": 120.4,
+    "y": 167.8,
     "width": 73.65,
     "fontSize": 9
   },
   "qfrq": {
     "page": 1,
     "x": 455.15,
-    "y": 104.8,
+    "y": 152.2,
     "width": 83.75,
     "fontSize": 9
   },
   "zcdz": {
-    "page": 3,
+    "page": 2,
     "x": 141.8,
-    "y": 715,
+    "y": 762.4,
     "width": 430.9,
     "fontSize": 10.5
   },
   "jcnlcdz": {
-    "page": 3,
+    "page": 2,
     "x": 183.8,
-    "y": 700.8,
+    "y": 748.2,
     "width": 430.9,
     "fontSize": 10.5
   },
   "yzbm": {
-    "page": 3,
+    "page": 2,
     "x": 141.8,
-    "y": 686.55,
+    "y": 733.95,
     "width": 430.9,
     "fontSize": 10.5
   },
   "lxdh": {
-    "page": 3,
+    "page": 2,
     "x": 141.8,
-    "y": 672.35,
+    "y": 719.75,
     "width": 430.9,
     "fontSize": 10.5
   },
   "dzxx": {
-    "page": 3,
+    "page": 2,
     "x": 141.8,
-    "y": 658.1,
+    "y": 705.5,
     "width": 430.9,
     "fontSize": 10.5
   },
   "zzszsbh": {
-    "page": 3,
+    "page": 2,
     "x": 162.8,
-    "y": 643.9,
+    "y": 691.3,
     "width": 430.9,
     "fontSize": 10.5
   }
