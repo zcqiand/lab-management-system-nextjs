@@ -951,7 +951,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/test-records.dom.test.tsx::GET /api/test-records 按 sampleId 过滤 + 分页结构 {items,page,pageSize,total}",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/test-records-pg.dom.test.tsx::GET /api/test-records 按 sampleId 过滤 + 分页结构 {items,page,pageSize,total}",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:19888 (annot)"
       ],
       "entry": [
@@ -968,7 +968,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/test-records.dom.test.tsx::POST /api/test-records 创建后返回 201 带 TR- 前缀 id，GET 立即可见；清理不留种子"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/test-records-pg.dom.test.tsx::POST /api/test-records 创建后返回 201 带 TR- 前缀 id，GET 立即可见；清理不留种子"
       ],
       "entry": [
         "src/app/api/test-records/route.ts"
