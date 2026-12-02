@@ -1516,7 +1516,7 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::传参形状：render 载荷 {templateCode, fields}——fields 键面与 schema fieldKeys 对称差清零",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::关闭弹窗后 blob URL 被 revoke（防泄漏）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::弹窗可拖拽：点住标题栏移动（2026-11-30 用户需求）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::打开即有最小高度：面板 min-h-[70vh]（2026-11-30 用户反馈：默认高度太小——加载态内容矮把弹窗压扁）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::打开即有最小高度：面板 min-h-[92vh]（2026-11-30 用户反馈压扁抬地板 70vh；2026-12-02 用户「高度再高一点」抬至 92vh——PDF 分支 wrapper absolute 后数据区零内容高度，面板实际停在 min-h 地板上）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::模板文件在 print 服务 manifest 无登记 → 弹窗显式报错「模板未登记」（禁按数字前缀推导兜底）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::竞态：旧 run 晚完成不得覆盖新 run 的 blob（cancelled 贯穿 renderPreview 全 await 链）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/data-entry/pdfPreviewModal.dom.test.tsx::试点模板：渲染 <iframe>（blob URL）而非 docx-preview 容器",

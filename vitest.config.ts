@@ -22,7 +22,13 @@ const sharedExclude = ["node_modules", "dist", ".next", "src/**/*.{test,spec}.{t
 // 排除 *-pg.test.ts——CI 的 postgres service 只有空库（db.smoke 自建 schema
 // 不受影响），真库行为由本机 gate 对 lab_test 验证。
 // 注意 vitest 的 CLI --exclude 不过滤文件（list/run 实测均忽略），必须走 config。
-const pgExclude = process.env.VITEST_SKIP_PG === "1" ? ["tests/api/*-pg.test.ts"] : [];
+// 2026-12-02：pgExclude 双项目同挂 + glob 扩 *.dom 变体——jsdom 侧也有真库测试
+// （test-records-pg.dom.test.tsx，B1 Phase3 PG 自播面），此前 jsdom project 无
+// pg 门，CI 空库必炸（PostgresError: relation "test_records" does not exist 实锤）。
+const pgExclude =
+  process.env.VITEST_SKIP_PG === "1"
+    ? ["tests/api/*-pg.test.ts", "tests/api/*-pg.dom.test.tsx"]
+    : [];
 const resolveAlias = {
   "@": new URL("./src", import.meta.url).pathname,
   "server-only": fileURLToPath(new URL("./tests/server-only.stub.ts", import.meta.url)),
@@ -60,6 +66,7 @@ export default defineConfig({
           name: "jsdom",
           environment: "jsdom",
           include: ["tests/**/*.dom.test.{ts,tsx}"],
+          exclude: [...sharedExclude, ...pgExclude],
           setupFiles: ["tests/setup.ts", "tests/setup.dom.ts"],
           env: { DB_PATH: ":memory:" },
           testTimeout: 10000,
