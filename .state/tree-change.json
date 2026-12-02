@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "approved": true,
+  "base_sha": "3013554324924c68",
+  "summary": "v2 AcroForm 翻案批（2026-11-30 人批设计）：M03.F09.I03 实现路线从「docx→背景 PDF+坐标叠印」翻案为「单件 AcroForm 模板（版式+域一体）填域拍平」，ID 结构与功能边界不变，只改描述。",
+  "changes": [
+    {
+      "id": "M03.F09.I03",
+      "action": "变更",
+      "name": "PDF 报告预览（105 试点）：单件 AcroForm 模板（版式+域一体）按域名字段填值→逐域真字宽换行重算自绘外观→flatten 拍平；预览=打印=存档同一份",
+      "reason": "v1 叠印被用户否决（浮层效果/字体/位置漂移/不跨行）；实现路线 v2 翻案；v2 设计人批于 docs/superpowers/specs/2026-11-30-pdf-template-report-preview-design.md"
+    }
+  ],
+  "sync_files": []
+}

@@ -152,6 +152,23 @@ describe("M04.F06-F09 码表维护 4 页", () => {
     },
   );
 
+  // 工程钉不挂 fn ID（UI 形状不变式）：2026-12-02 用户指令「备注改成多行，
+  // 对话框宽一点」——备注 textarea 多行 + 表单弹窗 w-[768px] 加宽。
+  it("码表表单弹窗形状：备注多行 textarea + 弹窗加宽", async () => {
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await waitForTree();
+    fireEvent.click(screen.getByRole("button", { name: "新建" }));
+    await waitFor(() => {
+      expect(document.querySelector("h3")?.textContent).toBe("新建型号");
+    });
+    const dialog = document.querySelector(
+      ".bg-white.rounded-lg.shadow-xl",
+    ) as HTMLElement | null;
+    expect(dialog).toBeTruthy();
+    expect(dialog!.className).toContain("w-[768px]");
+    expect(dialog!.querySelector("textarea")).toBeTruthy();
+  });
+
   fnTest(["M04.F06.I04"], "型号维护：行内删除按钮开确认弹窗", async () => {
     render(
       <CategoryDictList endpoint="/models" title="型号维护" deleteDataFn="M04.F06.I04" />,
@@ -446,4 +463,205 @@ describe("码表页不渲染开发期 hint 文案", () => {
       expect(screen.queryByText(/实体码表/)).toBeNull();
     });
   }
+});
+
+// ---- 左树两级化（专项→项目）+ 节点计数（2026-12-02 用户指令）----
+// 树父节点=检测专项（/api/inspection/specialties），树叶子=检测项目
+// （归属= specialty-object 关联表；无关联行落「未分类」兜底组）。
+// 每个节点带当前码表条目计数：叶=该项目的条目数，父=其下项目计数之和
+// （型号维护页即型号总量）。计数来自全量拉一次 catalog 列表（不带
+// inspectionObjectCode 过滤——契约语义「仅回显不切片」返回全量）。
+// 自含 mock 世界（REQ-2026-040 段同款）：2 专项 / 4 项目 / 3 关联 /
+// 4 条型号（T1×2、T2×1、T3×0、未关联 T4×1）。
+
+describe("码表树两级化（专项→项目）+ 节点计数", () => {
+  const now = "2026-01-01T00:00:00Z";
+  const SPEC = [
+    {
+      id: "SP-A",
+      code: "SP-A",
+      name: "专项甲",
+      officialNo: "一",
+      isOfficial: true,
+      enabled: true,
+      sortOrder: 1,
+      createdAt: now,
+      updatedAt: now,
+    },
+    {
+      id: "SP-B",
+      code: "SP-B",
+      name: "专项乙",
+      officialNo: "二",
+      isOfficial: true,
+      enabled: true,
+      sortOrder: 2,
+      createdAt: now,
+      updatedAt: now,
+    },
+  ];
+  const OBJS = [
+    { id: "OBJ-T1", code: "OBJ-T1", name: "对象一", sortOrder: 1 },
+    { id: "OBJ-T2", code: "OBJ-T2", name: "对象二", sortOrder: 2 },
+    { id: "OBJ-T3", code: "OBJ-T3", name: "对象三", sortOrder: 3 },
+    { id: "OBJ-T4", code: "OBJ-T4", name: "对象四", sortOrder: 4 },
+  ];
+  const LINKS = [
+    { id: "l1", inspectionSpecialtyCode: "SP-A", inspectionObjectCode: "OBJ-T1" },
+    { id: "l2", inspectionSpecialtyCode: "SP-A", inspectionObjectCode: "OBJ-T2" },
+    { id: "l3", inspectionSpecialtyCode: "SP-B", inspectionObjectCode: "OBJ-T3" },
+  ];
+  const dictRow = (code: string, name: string, obj: string) => ({
+    id: code,
+    code,
+    name,
+    inspectionObjectCode: obj,
+    remark: "",
+    sortOrder: 1,
+    createdAt: now,
+    updatedAt: now,
+  });
+  const MODELS = [
+    dictRow("MD-T1A", "型号一A", "OBJ-T1"),
+    dictRow("MD-T1B", "型号一B", "OBJ-T1"),
+    dictRow("MD-T2A", "型号二A", "OBJ-T2"),
+    dictRow("MD-T4A", "型号四A", "OBJ-T4"),
+  ];
+
+  beforeEach(() => {
+    cleanup();
+    resetFixtures();
+    installShapeAdapters(server);
+    server.use(
+      http.get("*/api/inspection/objects", () =>
+        HttpResponse.json({
+          items: OBJS,
+          total: OBJS.length,
+          page: 1,
+          pageSize: 200,
+        }),
+      ),
+      http.get("*/api/inspection/specialties", () =>
+        HttpResponse.json({
+          items: SPEC,
+          total: SPEC.length,
+          page: 1,
+          pageSize: 200,
+        }),
+      ),
+      http.get("*/api/inspection/links/specialty-object", () =>
+        HttpResponse.json({ items: LINKS, total: LINKS.length }),
+      ),
+      http.get("*/api/catalog/models", ({ request }) => {
+        const obj = new URL(request.url).searchParams.get("inspectionObjectCode");
+        const items = obj ? MODELS.filter((m) => m.inspectionObjectCode === obj) : MODELS;
+        return HttpResponse.json({
+          items,
+          page: 1,
+          pageSize: items.length,
+          total: items.length,
+        });
+      }),
+    );
+  });
+
+  afterEach(() => {
+    cleanup();
+    server.resetHandlers();
+  });
+
+  fnTest(
+    ["M04.F06.I01"],
+    "左树两级：专项父节点分组项目叶子，节点计数=型号总量（父=子叶之和），未关联项目落「未分类」",
+    async () => {
+      render(
+        <CategoryDictList endpoint="/models" title="型号维护" dataFn="M04.F06.I01" />,
+      );
+      // 专项父节点出现（现实现平铺对象、无专项节点 → 红）
+      const spA = await screen.findByTestId("tree-node-SP-A");
+      expect(spA.textContent).toContain("专项甲");
+      expect(screen.getByTestId("tree-node-SP-B").textContent).toContain("专项乙");
+      // 父节点计数 = 其下项目型号数之和：SP-A=2+1=3，SP-B=0
+      expect(screen.getByTestId("tree-count-SP-A").textContent).toBe("3");
+      expect(screen.getByTestId("tree-count-SP-B").textContent).toBe("0");
+      // 项目叶子在父节点之下渲染，计数=该项目型号数
+      const leaf1 = screen.getByTestId("tree-node-OBJ-T1");
+      expect(leaf1.textContent).toContain("对象一");
+      expect(screen.getByTestId("tree-count-OBJ-T1").textContent).toBe("2");
+      expect(screen.getByTestId("tree-count-OBJ-T2").textContent).toBe("1");
+      expect(screen.getByTestId("tree-count-OBJ-T3").textContent).toBe("0");
+      // 无关联归属的项目不丢节点：落「未分类」兜底组，计数=自身型号数
+      expect(screen.getByTestId("tree-node-__unlinked").textContent).toContain("未分类");
+      expect(screen.getByTestId("tree-count-__unlinked").textContent).toBe("1");
+      expect(screen.getByTestId("tree-node-OBJ-T4").textContent).toContain("对象四");
+    },
+  );
+
+  fnTest(
+    ["M04.F06.I01"],
+    "节点计数不被分页截断（rules 列表 LIMIT/OFFSET 真切片，计数请求禁带 pageSize）",
+    async () => {
+      // 2026-12-02 用户报「数字统计不准确」：计数请求硬传 pageSize:200，rules
+      // catalog 列表已改 LIMIT/OFFSET 真切片（pageSize 缺省=total），首屏 200
+      // 行之后的条目全部漏计（等级 402 行实测截断，专项总数恰好顶格 200）。
+      // mock 复刻 rules 真切片语义：带 pageSize → 真切；不带 → 全量。
+      const bulk = [
+        ...Array.from({ length: 150 }, (_, i) =>
+          dictRow(`MD-T1-${i}`, `型号一-${i}`, "OBJ-T1"),
+        ),
+        ...Array.from({ length: 105 }, (_, i) =>
+          dictRow(`MD-T2-${i}`, `型号二-${i}`, "OBJ-T2"),
+        ),
+      ];
+      server.use(
+        http.get("*/api/catalog/models", ({ request }) => {
+          const u = new URL(request.url);
+          const size = u.searchParams.get("pageSize");
+          const page = Number(u.searchParams.get("page") ?? "1");
+          const items =
+            size === null
+              ? bulk
+              : bulk.slice((page - 1) * Number(size), page * Number(size));
+          return HttpResponse.json({
+            items,
+            page,
+            pageSize: size === null ? items.length : Number(size),
+            total: bulk.length,
+          });
+        }),
+      );
+      render(
+        <CategoryDictList endpoint="/models" title="型号维护" dataFn="M04.F06.I01" />,
+      );
+      await screen.findByTestId("tree-node-SP-A");
+      // T1=150 + T2=105 全量计数；截断实现首屏只数到 200（T2 漏 55）
+      expect(screen.getByTestId("tree-count-OBJ-T1").textContent).toBe("150");
+      expect(screen.getByTestId("tree-count-OBJ-T2").textContent).toBe("105");
+      expect(screen.getByTestId("tree-count-SP-A").textContent).toBe("255");
+    },
+  );
+
+  fnTest(["M04.F06.I01"], "叶子点击选中加载列表（选中行为保持）", async () => {
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    // 默认选中首个专项的首个项目（对象一），其型号行首屏渲染
+    await screen.findByTestId("row-MD-T1A");
+    // 点另一叶子 → 列表切到该项目的行
+    fireEvent.click(screen.getByTestId("tree-node-OBJ-T2"));
+    expect(await screen.findByTestId("row-MD-T2A")).toBeTruthy();
+    expect(screen.queryByTestId("row-MD-T1A")).toBeNull();
+  });
+
+  fnTest(["M04.F06.I01"], "父节点点击折叠/展开子叶（计数徽标恒在）", async () => {
+    render(<CategoryDictList endpoint="/models" title="型号维护" />);
+    await screen.findByTestId("tree-node-OBJ-T1");
+    // 折叠 SP-A：子叶隐藏，父节点计数徽标仍在
+    fireEvent.click(screen.getByTestId("tree-node-SP-A"));
+    await waitFor(() => {
+      expect(screen.queryByTestId("tree-node-OBJ-T1")).toBeNull();
+    });
+    expect(screen.getByTestId("tree-count-SP-A").textContent).toBe("3");
+    // 再点展开：子叶恢复
+    fireEvent.click(screen.getByTestId("tree-node-SP-A"));
+    expect(await screen.findByTestId("tree-node-OBJ-T1")).toBeTruthy();
+  });
 });

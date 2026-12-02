@@ -1,21 +1,21 @@
 {
   "parameters": {
-    "total": 723
+    "total": 727
   },
   "object_parameters": {
-    "total": 1079
+    "total": 1082
   },
   "standard_parameters": {
     "total": 556
   },
   "technical_requirements": {
-    "total": 1381,
+    "total": 1581,
     "by_standard": {
       "GB 12952-2011": 9,
       "GB 13788-2024": 31,
-      "GB 1499.1-2024": 19,
-      "GB 1499.2-2024": 180,
-      "GB 175-2023": 76,
+      "GB 1499.1-2024": 34,
+      "GB 1499.2-2024": 360,
+      "GB 175-2023": 81,
       "GB 18173.1-2012": 68,
       "GB 18242-2008": 36,
       "GB 18445-2012": 23,
