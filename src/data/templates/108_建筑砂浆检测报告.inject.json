@@ -125,6 +125,13 @@
     {
       "table": 0,
       "row": 10,
+      "col": 3,
+      "tag": "p2_jcyj",
+      "source": "param:IP-0055:jcyj"
+    },
+    {
+      "table": 0,
+      "row": 10,
       "col": 4,
       "tag": "p2_jz",
       "source": "param:IP-0055:jz"

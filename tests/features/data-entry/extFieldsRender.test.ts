@@ -4,7 +4,6 @@ import {
   assembleReport,
   flattenForDocx,
   resolveSourceByTag,
-  ensureAllDocxTags,
 } from "@/features/data-entry/reportTemplateData";
 import type { SampleReceipt, Sample } from "@/api/endpoints/model";
 
@@ -152,31 +151,4 @@ describe("ext:<key> source 解析（M03.F01.I07 补录 → 预览）", () => {
     expect(typeof flat.wtdw).toBe("string");
     expect(typeof flat.r9_jcz).toBe("string");
   });
-
-  fnTest(
-    ["M03.F09.I03"],
-    "ensureAllDocxTags：docx 里出现的 {tag} 但 manifest 未登记 → 补成 —（不再打印 undefined）",
-    () => {
-      const flat: Record<string, unknown> = { r9_jcz: "5.33" };
-      // 模拟 docx XML 含 3 个未登记 tag：p1_jcyj / c_yply / c_sccj
-      const xml = "<w:p>{p1_jcyj} {c_yply} {c_sccj} {r9_jcz}</w:p>";
-      const out = ensureAllDocxTags(flat, xml);
-      expect(out.p1_jcyj).toBe("—");
-      expect(out.c_yply).toBe("—");
-      expect(out.c_sccj).toBe("—");
-      expect(out.r9_jcz).toBe("5.33"); // 已存在的值不被覆盖
-    },
-  );
-
-  fnTest(
-    ["M03.F09.I03"],
-    "ensureAllDocxTags：忽略 docxtemplater 控制标签 {#rows} / {/rows}",
-    () => {
-      const flat: Record<string, unknown> = {};
-      const xml = "{#rows}{ybbh}{/rows}";
-      const out = ensureAllDocxTags(flat, xml);
-      // {#rows} 是循环起止符，不在 flat 中时不补 —，避免影响循环逻辑（实际由结构化对象处理）
-      expect("rows" in out).toBe(false);
-    },
-  );
 });

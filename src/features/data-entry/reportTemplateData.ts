@@ -22,11 +22,12 @@ import {
 let REPORT_FULL_NAME: Map<string, string> = new Map();
 
 /**
- * 105_混凝土抗压强度检测报告.docx 的填充数据。
+ * 105_混凝土抗压强度检测报告 的填充数据。
  *
  * 占位符清单与数据来源见 docs/conventions/report-template-105.md。
- * 每个字段名即 docxtemplater 模板里的 {tag}；表格用 {#rows}…{/rows} 行循环，
- * 数据层固定补齐到 15 行（不足留空），保证套打时表格行位稳定。
+ * 每个字段名即模板占位符 {tag}（与 print 仓 AcroForm 域/schema fieldKeys 对齐）；
+ * 表格行循环语义（{#rows}…{/rows}）随 docx 模板退役，105 走 grid manifest
+ * 逐格装配；数据层固定补齐到 15 行（不足留空），保证渲染时表格行位稳定。
  */
 
 /** 检测数据表的一行 = 一个样品。
@@ -47,8 +48,8 @@ export interface SpecimenRow {
   kyqd0: string; // 抗压强度（MPa）——试件 1（独立 cell）
   kyqd1: string; // 抗压强度（MPa）——试件 2（独立 cell）
   kyqd2: string; // 抗压强度（MPa）——试件 3（独立 cell）
-  /** 抗压强度（MPa）——三试件合并到 1 个 cell，\n 分行（docxtemplater linebreaks:true）。
-   *  108_砂浆抗压强度检测报告 的 {#rows} 循环用单列 {kyqd}，不像 105 拆成 3 个独立 cell；
+  /** 抗压强度（MPa）——三试件合并到 1 个 cell，\n 分行（渲染端按行折显）。
+   *  108_砂浆抗压强度检测报告 的行循环用单列 {kyqd}，不像 105 拆成 3 个独立 cell；
    *  两份模板共用 SpecimenRow，故同时提供 kyqd0/1/2 与合并版 kyqd。 */
   kyqd: string;
   dbz: string; // 抗压强度代表值（MPa）——该样品的代表值（3 试件均值）
@@ -202,7 +203,7 @@ function fmtNum(n: number | null | undefined): string {
 /** 把接样单/样品/检测记录/机构信息拼成模板填充数据。
  *  1 个样品 → 1 个 SpecimenRow → 占 1 个 vMerge 段（每段 3 行高）。
  *  ybbh 等 9 列在该段内 3 行合并显示；kyqd 列单元格内 \n 拼 3 个试件强度，
- *  docxtemplater linebreaks:true 把 \n 渲染成单元格内 3 行（每段视觉 3 行）。
+ *  渲染端把 \n 折成单元格内多行（每段视觉多行）。
  *  5 段 → 最多 5 个样品；padRows 补齐到 15 行（兼容原设计，剩余 10 行是 5 段的 continue cell，
  *  视觉上被顶部 cell 内容覆盖——不增加实际样品数）。 */
 export function assembleConcreteReport(input: AssembleInput): ConcreteReportData {
@@ -505,10 +506,12 @@ export function assembleReport(
 // sidecar，声明每个待填单元格 (table,row,col,tag) 的值来源 source。
 //
 // sidecar 同时是两端的单一事实源：
-//   - Python inject_placeholders.inject_grid：按 (table,row,col) 把 {tag} 写入单元格
-//     （只用 tag/坐标，忽略 source）。
+//   - Python inject_placeholders.inject_grid：建库期按 (table,row,col) 把 {tag}
+//     写入单元格（只用 tag/坐标，忽略 source；docx 模板退役后此工序归 print 仓
+//     建库链历史面）。
 //   - 本模块 flattenForDocx：按 source 把结构化数据解析成 {tag: value} 扁平字典，
-//     供 docxtemplater 逐格填充。
+//     投影到 print 仓 schema fieldKeys 作 render 载荷（docx 兜底退役后这是
+//     唯一消费端——tag 命名与 print AcroForm 域一一对应）。
 //
 // source 短语（冒号分隔）：
 //   common.<field>  取 27 个通用表头字段之一（wtdw/bgbh/.../jcl/bz）
@@ -780,11 +783,12 @@ function walkJsonPathWithTableBags(obj: unknown, path: string): unknown {
 }
 
 /**
- * 把 assembleReport 的结构化数据扁平化成 docxtemplater 可直接渲染的 {tag: value}。
+ * 把 assembleReport 的结构化数据扁平化成 {tag: value} 字典（print render 载荷）。
+ * 函数名沿用历史（docx 面退役后语义=模板渲染字段装配，不改导出名减测试面震荡）。
  *
  * - grid 模板（有 manifest）：按 manifest 的 source 解析每个 cell tag，合并 27 个
  *   通用表头字段（供段落 {wtdw} 等使用）+ 样品摘要字段 {ypbh/ypmc/gcbw/gccm}。
- * - loop/specimen 模板（无 manifest）：原样返回结构化对象（保留 items/rows）。
+ * - loop/specimen 模板（无 manifest，如 105）：原样返回结构化对象（保留 items/rows）。
  */
 export function flattenForDocx(
   categoryCode: string,
@@ -795,7 +799,8 @@ export function flattenForDocx(
   options?: { extraCells?: GridManifestCell[] },
 ): Record<string, unknown> {
   const manifest = templateBasename ? MANIFEST_BY_BASENAME[templateBasename] : undefined;
-  // loop/specimen 路径（如 105）：无 manifest，结构化对象直接交 docxtemplater
+  // loop/specimen 路径（如 105）：无 manifest，结构化对象直出（由 print 链按
+  // schema fieldKeys 投影取用）
   if (!manifest) return structured as unknown as Record<string, unknown>;
 
   const items = "items" in structured ? structured.items : [];
@@ -837,7 +842,7 @@ export function flattenForDocx(
     const v = cell.source
       ? resolveSource(cell.source, common, itemByCode, samples, rowsArr, records)
       : "";
-    // 空 source 也写入空串，确保 docxtemplater 不报未定义 tag
+    // 空 source 也写入空串（下游统一「—」占位）
     flat[cell.tag] = v;
   }
   // 报告预览约定：任何占位符内容为空 → 一律打印「—」（适用所有 tag）。
@@ -846,50 +851,6 @@ export function flattenForDocx(
     if (typeof v === "string" && v.trim() === "") flat[k] = "—";
   }
   return flat;
-}
-
-/**
- * 兜底集合：把 docx XML 里所有出现的 `{tag}` 也写进 flat dict，
- * 使未在 manifest 显式登记的占位符也渲染成「—」而不是 docxtemplater 默认的 "undefined"。
- *
- * 调用方在 document.xml 文本就绪后用：
- *   const ensured = ensureAllDocxTags(flat, documentXmlText);
- */
-export function ensureAllDocxTags(
-  flat: Record<string, unknown>,
-  documentXml: string,
-): Record<string, unknown> {
-  if (!documentXml) return flat;
-  const re = /\{([a-z_][a-zA-Z0-9_]*)\}/g;
-  let m: RegExpExecArray | null;
-  while ((m = re.exec(documentXml)) !== null) {
-    const tag = m[1];
-    if (tag && !(tag in flat)) flat[tag] = "—";
-  }
-  return flat;
-}
-
-/**
- * 直接从 docx ArrayBuffer 抽取 document.xml 文本，扫描 `{tag}` 出现位置；
- * 把未在 flat 字典里登记的 tag 补成 '—'，避免 docxtemplater 默认打印 "undefined"。
- *
- * 这是 grid manifest 漏登记时的安全网。manifest 完备 → 此函数无副作用。
- */
-export async function ensureAllDocxTagsFromBuffer(
-  flat: Record<string, unknown>,
-  docxBuffer: ArrayBuffer,
-): Promise<Record<string, unknown>> {
-  try {
-    const PizZip = (await import("pizzip")).default;
-    const zip = new PizZip(docxBuffer);
-    const xml: string =
-      zip.file("word/document.xml")?.asText() ??
-      zip.file("word/document2.xml")?.asText() ??
-      "";
-    return ensureAllDocxTags(flat, xml);
-  } catch {
-    return flat;
-  }
 }
 
 /**

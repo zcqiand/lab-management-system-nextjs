@@ -8,15 +8,14 @@
 //    「模板未登记」）→ GET /api/print/templates/{code}/schema（fieldKeys）
 //    → POST /api/print/render {templateCode, fields} → 成品 PDF blob →
 //    弹窗数据区渲染 <iframe> 而非 docx-preview 容器；
-//  - 非试点模板（PDF_TEMPLATES 未登记）：走现有 docx-preview 分支原样渲染
-//    （回归红线，reportPreviewLoadingGating.dom.test.tsx 同守）；
+//  - templatePath 存在但 PDF_TEMPLATES 未登记（2026-12-03 docx 兜底退役批）：
+//    显式报错「模板未登记」——docx-preview 兜底链整体退役（docx×30/public 分发/
+//    docxtemplater/docx-preview/pizzip 随批删除），模板渲染面唯一路径=print；
 //  - print 上游不可达/5xx → 弹窗显式报错「打印服务不可达」（不静默降级）。
 // 网络全 mock（msw node server）——本文件只测弹窗分支接线与代理载荷形状。
 import { describe, it, expect, beforeEach, afterEach, vi, beforeAll } from "vitest";
 import { http, HttpResponse } from "msw";
 import { render, screen, cleanup, waitFor, fireEvent } from "@testing-library/react";
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { server } from "../../setup.dom";
 import { installShapeAdapters } from "../../helpers/seed";
 import { fnTest } from "../../fn";
@@ -30,6 +29,17 @@ vi.mock("@/features/data-entry/reportTemplateData", async (importOriginal) => {
   const actual =
     await importOriginal<typeof import("@/features/data-entry/reportTemplateData")>();
   return { ...actual, flattenForDocx: vi.fn(actual.flattenForDocx) };
+});
+
+// 登记面打桩：110 从 PDF_TEMPLATES 摘除，模拟「RN 主数据有 templatePath 但
+// print 登记面（PDF_TEMPLATES，与 print 仓 TemplateRegistry 一一对应）无此模板」
+// ——docx 兜底退役批的 fail-fast 断言场景（其余用例不受影响：105 仍在名单内）。
+vi.mock("@/data/templates/manifests", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@/data/templates/manifests")>();
+  return {
+    ...actual,
+    PDF_TEMPLATES: actual.PDF_TEMPLATES.filter((b) => b !== "110_防水卷材检测报告"),
+  };
 });
 
 // 内存饥饿下 jsdom 启动可超 10s——loadingGating 同款文件级放宽
@@ -602,78 +612,54 @@ describe("打印分流（M03.F09.I03）", () => {
 
   fnTest(
     ["M03.F09.I03"],
-    "docx 回退路径点「打印」：维持 window.print()（回归守卫）",
+    "报错态（登记面外模板）点「打印」：无操作，不降级整页 window.print()（旧 docx 分支回退随兜底退役）",
     async () => {
       mockReportNames([{ code: "RN-110-1", templatePath: "110_防水卷材检测报告.docx" }]);
-      const docxBytes = readFileSync(
-        resolve(__dirname, "../../../public/templates/110_防水卷材检测报告.docx"),
-      );
-      server.use(
-        http.get(
-          /\/templates\/[^/]+\.docx$/,
-          () =>
-            new HttpResponse(new Uint8Array(docxBytes), {
-              headers: {
-                "Content-Type":
-                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-              },
-            }),
-        ),
-      );
       render(
         <ReportPreviewModal open receipt={receipt("RN-110-1")} onClose={() => {}} />,
       );
 
       await waitFor(
         () => {
-          expect(document.querySelector(".report-docx-host")?.innerHTML).not.toBe("");
+          expect(document.querySelector(".text-red-600")?.textContent).toContain(
+            "模板未登记",
+          );
         },
-        { timeout: 15_000 },
+        { timeout: 10_000 },
       );
-      expect(document.querySelector('iframe[title="报告打印 PDF"]')).toBeNull();
+      // pdfUrl 未就绪（报错态）→ 打印钮无事可做；window.print 整页降级已死
       const winPrint = vi.spyOn(window, "print").mockImplementation(() => {});
 
       fireEvent.click(screen.getByRole("button", { name: "打印" }));
 
-      expect(winPrint).toHaveBeenCalledTimes(1);
+      expect(winPrint).not.toHaveBeenCalled();
       winPrint.mockRestore();
     },
   );
 });
 
-describe("非试点模板回退 docx-preview 分支（M03.F09.I03）", () => {
+describe("docx 兜底退役（2026-12-03 批）：登记面外模板显式报错", () => {
   fnTest(
     ["M03.F09.I03"],
-    "PDF_TEMPLATES 未登记的模板（110）：不渲染 iframe，走 docx-preview 容器",
+    "PDF_TEMPLATES 未登记的模板（110）：显式「模板未登记」，不出 docx 容器不出 iframe",
     async () => {
       mockReportNames([{ code: "RN-110-1", templatePath: "110_防水卷材检测报告.docx" }]);
-      // 真 docx 走真渲染链（与 reportTemplateRender.test.ts 同源模板文件）
-      const docxBytes = readFileSync(
-        resolve(__dirname, "../../../public/templates/110_防水卷材检测报告.docx"),
-      );
-      server.use(
-        http.get(
-          /\/templates\/[^/]+\.docx$/,
-          () =>
-            new HttpResponse(new Uint8Array(docxBytes), {
-              headers: {
-                "Content-Type":
-                  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-              },
-            }),
-        ),
-      );
       render(
         <ReportPreviewModal open receipt={receipt("RN-110-1")} onClose={() => {}} />,
       );
 
-      // docx 回退：容器挂载且完成渲染（docx-preview 产出 .docx-wrapper），无 iframe
+      // fail-fast：错误条显式报「模板未登记」（禁 docx 兜底——docx 文件已退役，
+      // msw onUnhandledRequest=error 也会把旧兜底链的 /templates/*.docx fetch 打红）
       await waitFor(
         () => {
-          expect(document.querySelector(".report-docx-host")?.innerHTML).not.toBe("");
+          expect(document.querySelector(".text-red-600")?.textContent).toContain(
+            "模板未登记",
+          );
         },
-        { timeout: 15_000 },
+        { timeout: 10_000 },
       );
+      // docx-preview 容器死透（A4 壳分支随批删除）；PDF iframe 不渲染
+      expect(document.querySelector(".report-docx-host")).toBeNull();
       expect(document.querySelector("iframe")).toBeNull();
     },
   );

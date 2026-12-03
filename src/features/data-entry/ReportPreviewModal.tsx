@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { RefObject } from "react";
 import type {
   Sample,
   SampleReceipt,
@@ -12,7 +11,6 @@ import { ORG_INFO, type OrgInfo } from "./org-info";
 import {
   assembleReport,
   flattenForDocx,
-  ensureAllDocxTagsFromBuffer,
   initReportTemplateData,
   resolveTemplateCode,
   templatePathFor,
@@ -24,21 +22,23 @@ import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 
-/** 报告编号(RN) → 模板文件名 → public/templates 下的模板 URL。
- *  B1 Phase3 9b：RN 主数据（templatePath）改经 initReportTemplateData（SDK 取数）装载，
- *  撤 bundle JSON 快照。未 init / 无 templatePath 的类别返回 null → 组件走「暂无报告模板」分支。
- *  导出供测试断言 URL 直构行为（tests/features/data-entry/reportTemplateUrl.test.ts）。 */
+/** 报告编号(RN) → 模板文件名。B1 Phase3 9b：RN 主数据（templatePath）改经
+ *  initReportTemplateData（SDK 取数）装载。未 init / 无 templatePath 的类别返回
+ *  null → 组件走「暂无报告模板」分支。导出供测试断言（reportTemplateUrl.test.ts）。 */
 export function pickTemplateUrl(categoryCode: string): string | null {
   const fname = templatePathFor(categoryCode);
   return fname ? `/templates/${encodeURIComponent(fname)}` : null;
 }
 
-// —— PDF 分支（M03.F09.I03 试点 105；print 立项批次 Task 11 换调 print 渲染服务）——
+// —— PDF 分支（print 渲染服务，唯一渲染路径）——
 //
-// 旧「docx→背景 PDF+坐标叠印」本地管线（/templates/*.pdf fetch + CJK 字体 embed +
-// renderPdfReport 内核）已整体退役（print 立项批次 Task 12：内核文件 pdfReportRender.ts、
-// CJK 字体资产、建库期脚本随批删除，成品渲染归 print 服务），
-// 本分支改走同源薄代理 /api/print/*（Task 10）→ print 渲染服务（5215）三步链：
+// 渲染链演化史：docx→背景 PDF+坐标叠印本地管线（print 立项批 Task 12 退役）→
+// PDF 试点判定分叉（105 试点走 print、其余走 docx-preview 兜底）→
+// **2026-12-03 docx 兜底退役批（人裁「不要兜底了，模板交给 print」）**：docx×30
+// （src 真源+public 分发）与 docxtemplater/docx-preview/pizzip 依赖整体退役，
+// print 分支成为唯一渲染路径。inject.json×29（grid manifest 真源）保留——
+// flattenForDocx 按它装配 flat，投影到 print schema fieldKeys 作 render 载荷。
+// 同源薄代理 /api/print/*（Task 10）→ print 渲染服务（5215）三步链：
 //   ① GET /api/print/templates 清单反查 templateCode（manifest 无登记 → 显式
 //      「模板未登记」，禁按数字前缀推导兜底——ADR-0019 同款 fail-fast 口径）
 //   ② GET /api/print/templates/{code}/schema 取 fieldKeys → flat 投影
@@ -121,10 +121,11 @@ async function renderPdfViaPrintService(opts: {
   return renderRes.blob();
 }
 
-/** PDF 试点判定（M03.F09.I03）：模板 basename 在 PDF_TEMPLATES 登记
- *（gen-template-index 生成）→ 其 basename，否则 null。
+/** 模板登记面判定：RN templatePath 的 basename 在 PDF_TEMPLATES 登记（名单=
+ * print 仓 TemplateRegistry 一一对应）→ 返回 basename，否则 null。
+ * docx 兜底退役后 null 不再落 docx 分支，而是显式报错「模板未登记」。
  * effect 与 renderPreview 共用单一来源，避免两处各算一遍。 */
-function pdfPilotBasename(categoryCode: string): string | null {
+function registeredBasename(categoryCode: string): string | null {
   const fname = templatePathFor(categoryCode);
   const basename = fname ? fname.replace(/\.docx$/, "") : null;
   return basename && PDF_TEMPLATES.includes(basename) ? basename : null;
@@ -136,31 +137,28 @@ interface Props {
   onClose: () => void;
 }
 
-/** 预览渲染（模块级，组件外）：docx 回退分支 + PDF 叠印分支共用数据装配。
- *  containerRef / setPdfBlobUrl / isCancelled 由调用方注入——组件作用域不留此函数，
+/** 预览渲染（模块级，组件外）：print 渲染服务唯一路径。
+ *  setPdfBlobUrl / isCancelled 由调用方注入——组件作用域不留此函数，
  *  effect 不再产生 exhaustive-deps 函数依赖（模块函数非响应式值）。
  *  isCancelled：effect 重跑（切单据/刷新钮）后旧 run 的取消旗标。renderPreview
- *  内部多段 await（print 代理链、docx 渲染链）期间 effect 可能
- *  已重跑——cleanup 已 revoke 且新 run 在途，旧 run 完成后若仍 setPdfBlobUrl 会
- *  revoke 掉新 run 的 blob 并把**错误单据**的预览静默展示。因此每个 await 之后、
- *  setPdfBlobUrl 与 containerRef.innerHTML 触碰之前都查取消；取消即静默 return
- *（静默放弃属取消语义，非兜底）。 */
+ *  内部多段 await（print 代理链）期间 effect 可能已重跑——cleanup 已 revoke 且
+ *  新 run 在途，旧 run 完成后若仍 setPdfBlobUrl 会 revoke 掉新 run 的 blob 并把
+ *  **错误单据**的预览静默展示。因此每个 await 之后、setPdfBlobUrl 之前都查取消；
+ *  取消即静默 return（静默放弃属取消语义，非兜底）。 */
 async function renderPreview({
-  templateUrl,
+  categoryCode,
   samples,
   records,
   org,
   receipt: rcpt,
-  containerRef,
   setPdfBlobUrl,
   isCancelled,
 }: {
-  templateUrl: string;
+  categoryCode: string;
   samples: Sample[];
   records: TestRecord[];
   org: OrgInfo | null;
   receipt: SampleReceipt;
-  containerRef: RefObject<HTMLDivElement | null>;
   setPdfBlobUrl: (url: string) => void;
   isCancelled: () => boolean;
 }): Promise<void> {
@@ -169,7 +167,7 @@ async function renderPreview({
   // 但用户在样品管理里实际录入的是 型号 / 等级 / 牌号（sample.model/grade/brand），
   // 这两个字段对不上 → 预览跟数据录入「压根不匹配」。
   // 这里把首样品的 sampleName 合成成 `${model} ${grade} ${brand}`，
-  // 优先取 sample.ext.sampleModel/sampleGrade/sampleBrand（extFields 补录的），
+  // 优先取 sample.ext.sampleModel/sampleGrade/sampleBrand（ext 补录的），
   // 再回退到 sample 内建字段，最后才用 sampleName 原值。
   // 不改 DB；只改本次预览用的内存对象。
   // （型号/等级/牌号本身由 SampleManagerModal 收集在 sample.model/grade/brand；
@@ -177,49 +175,26 @@ async function renderPreview({
   // 它们是样品事实，不该走报告类别配置层。）
   const displaySamples = applyComposedSampleName(samples);
   const data = assembleReport({ receipt: rcpt, samples: displaySamples, records, org });
-  const basename = pdfPilotBasename(rcpt.categoryCode);
-  const flat = flattenForDocx(rcpt.categoryCode, basename, data, displaySamples, records);
-  // PDF 分支（print 立项批次 Task 11 换调）：成品 PDF 由 print 渲染服务产出，
-  // 经同源薄代理取 blob；flat（数据装配单一来源）投影到 schema fieldKeys 后
-  // 作 fields 载荷。本地叠印管线已退役（Task 12 清）。
-  if (basename) {
-    const blob = await renderPdfViaPrintService({
-      basename,
-      flat: flat as Record<string, unknown>,
-      isCancelled,
-    });
-    if (isCancelled() || !blob) return;
-    setPdfBlobUrl(URL.createObjectURL(blob));
-    return;
-  }
-  // —— docx 回退分支（非试点模板，行为不变）——
-  const tplRes = await fetch(templateUrl);
-  if (!tplRes.ok) throw new Error("模板加载失败：" + tplRes.status);
-  const arrayBuffer = await tplRes.arrayBuffer();
-  if (isCancelled()) return;
-  // 兜底：manifest 漏登记的 {tag} 也补成「—」，避免 docxtemplater 渲染 "undefined"。
-  await ensureAllDocxTagsFromBuffer(flat, arrayBuffer);
-  if (isCancelled()) return;
-  const PizZip = (await import("pizzip")).default;
-  const Docxtemplater = (await import("docxtemplater")).default;
-  const { renderAsync } = await import("docx-preview");
-  if (isCancelled()) return;
-  const zip = new PizZip(arrayBuffer);
-  const doc = new Docxtemplater(zip, { paragraphLoop: true, linebreaks: true });
-  doc.render(flat);
-  const filled = doc.getZip().generate({ type: "uint8array" });
-  if (!containerRef.current || isCancelled()) return;
-  containerRef.current.innerHTML = "";
-  await renderAsync(filled, containerRef.current, undefined, {
-    inWrapper: false,
+  const basename = registeredBasename(categoryCode);
+  // docx 兜底退役（2026-12-03 人裁「模板交给 print」）：登记面外模板显式报错，
+  // 禁静默降级——docx 文件已删，此路径无渲染手段（ADR-0019 同款 fail-fast 口径）。
+  if (!basename) throw new Error("模板未登记");
+  const flat = flattenForDocx(categoryCode, basename, data, displaySamples, records);
+  // 成品 PDF 由 print 渲染服务产出，经同源薄代理取 blob；flat（数据装配单一
+  // 来源）投影到 schema fieldKeys 后作 fields 载荷。
+  const blob = await renderPdfViaPrintService({
+    basename,
+    flat: flat as Record<string, unknown>,
+    isCancelled,
   });
+  if (isCancelled() || !blob) return;
+  setPdfBlobUrl(URL.createObjectURL(blob));
 }
 
-/** 报告预览：docxtemplater 填充 → docx-preview 渲染 → 打印/套打。
- * 纯前端链路：模板取自 data/templates，浏览器内替换占位符，无后端。
- * 当前报告类别无模板时，提示「没有报告模板」。 */
+/** 报告预览：flat 数据装配 → print 渲染服务拍平 → iframe 展示/打印。
+ *  模板面（版式/AcroForm）归 print 仓 TemplateRegistry；前端只装数据。
+ *  当前报告类别无模板或未登记时，显式提示。 */
 export function ReportPreviewModal({ open, receipt, onClose }: Props) {
-  const containerRef = useRef<HTMLDivElement>(null);
   // 打印专用 iframe（PDF 分支）：随 pdfUrl 挂载，打印钮分流到 contentWindow.print()
   const printIframeRef = useRef<HTMLIFrameElement>(null);
   // REQ-2026-040 T6：初始即加载中（首帧不闪空 A4 壳；弹窗未开时本组件渲染 null，无代价）
@@ -263,33 +238,28 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
         // B1 Phase3 9b：模板链主数据（RN/参数/技术要求）SDK 装载后再取模板路径；
         // 失败走统一 catch 设 error 态（fail-fast，不吞）。
         await initReportTemplateData();
-        const templateUrl = pickTemplateUrl(receipt.categoryCode);
-        if (!templateUrl) {
+        // 登记面判定（与 renderPreview 共用 registeredBasename 单一来源）：
+        // templatePath 无 → 「暂无报告模板」；有但 PDF_TEMPLATES 未登记 →
+        // renderPreview 显式报「模板未登记」（docx 兜底退役，无第三条路径）。
+        const hasTemplate = pickTemplateUrl(receipt.categoryCode) !== null;
+        if (!hasTemplate) {
           setNoTemplate(true);
           return;
         }
         setNoTemplate(false);
-        // PDF 分支判定（与 renderPreview 共用 pdfPilotBasename 单一来源）：
-        // basename 在 PDF_TEMPLATES 登记 → 走 print 渲染服务，docx 不参与
-        //（既有 docx fetch 对非试点模板原样保留，回归红线 loadingGating 不动）。
-        const isPdfPilot = pdfPilotBasename(receipt.categoryCode) !== null;
         // 机构信息（本地常量，2026-09-17 私生端点 /api/org-info 删除）+
-        // 样品 + 检测记录 + 模板文件 并发拉取。
+        // 样品 + 检测记录 并发拉取（docx 模板 fetch 随兜底退役撤除）。
         // test-records 契约参数集无 receiptId（spec gap，后端支持），交叉类型透传。
         const testRecordParams: TestRecordsListTestRecordsParams & {
           receiptId?: string;
         } = { receiptId: receipt.id, page: 1, pageSize: 200 };
-        const [org, samples, records, tplRes] = await Promise.all([
+        const [org, samples, records] = await Promise.all([
           Promise.resolve(ORG_INFO),
           samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }).then(
             (r) => r.items ?? [],
           ),
           testRecordsListTestRecords(testRecordParams).then((r) => r.items ?? []),
-          // PDF 试点分支无 docx 校验链（模板存在性由 coords 登记 + pdf fetch 保证），
-          // null 占位使四元组形状不变、非试点路径逐字不动
-          isPdfPilot ? Promise.resolve<Response | null>(null) : fetch(templateUrl),
         ]);
-        if (tplRes && !tplRes.ok) throw new Error("模板加载失败：" + tplRes.status);
 
         // 2026-12-01 用户裁定：类别参数补录弹窗退役——养护条件/龄期等 ext 字段
         // 已在样品维护（SampleManagerModal extDefs 表单）录入，预览直接渲染，
@@ -297,17 +267,14 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
 
         if (cancelled) return;
         // REQ-2026-040 T6：A4 数据区按 loading 门控——渲染前先解除门控让容器挂载
-        //（templateUrl 已在上方门控内拉取校验；此处 renderPreview 内的 fetch 为
-        // 同 URL 缓存命中窗，containerRef 随门控卸载/挂载。T7 R8 勘误：
-        // 原注「只剩本地 docx 渲染」不准确，模板文件仍有一次 fetch 链路）
+        //（T7 R8 勘误注随 docx fetch 撤除：渲染链再无模板文件 fetch）
         setLoading(false);
         await renderPreview({
-          templateUrl,
+          categoryCode: receipt.categoryCode,
           samples,
           records,
           org,
           receipt,
-          containerRef,
           setPdfBlobUrl,
           isCancelled: () => cancelled,
         });
@@ -326,25 +293,23 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
     };
   }, [open, receipt, reloadTick, revokePdfUrl, setPdfBlobUrl]);
 
-  // 打印分流（M03.F09.I03）：PDF 分支 → 打印专用 iframe 的 contentWindow.print()
+  // 打印分流：PDF 分支 → 打印专用 iframe 的 contentWindow.print()
   //（iframe 随 pdfUrl 常驻挂载，点击时其文档早已加载完，直接调 print 即稳妥形状——
-  // 无需 onload 舞步，jsdom 亦可测）；docx 分支 → 维持 window.print() 原状。
+  // 无需 onload 舞台，jsdom 亦可测）。docx 兜底退役后 PDF 是唯一预览形态：
+  // pdfUrl 未就绪（加载中/报错）时打印钮无事可做，直接放弃（不降级整页打印）。
   function handlePrint(): void {
+    if (!pdfUrl) return;
     const win = printIframeRef.current?.contentWindow;
-    if (pdfUrl) {
-      // PDF 分支：contentWindow 缺失是异常态（iframe 随 pdfUrl 常驻挂载）——
-      // 报错并放弃，不静默降级 window.print()（那会把弹窗外壳整页打出来）
-      if (!win) {
-        console.error(
-          "打印分流失败：PDF 预览已就绪但打印 iframe 的 contentWindow 缺失，已放弃打印（不降级整页打印）",
-          { pdfUrl },
-        );
-        return;
-      }
-      win.print();
+    // contentWindow 缺失是异常态（iframe 随 pdfUrl 常驻挂载）——报错并放弃，
+    // 不静默降级 window.print()（那会把弹窗外壳整页打出来）
+    if (!win) {
+      console.error(
+        "打印分流失败：PDF 预览已就绪但打印 iframe 的 contentWindow 缺失，已放弃打印（不降级整页打印）",
+        { pdfUrl },
+      );
       return;
     }
-    window.print();
+    win.print();
   }
 
   if (!open) return null;
@@ -352,7 +317,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
   return (
     <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-70 p-4">
       {/* 打印样式：A4 零边距，仅 #report-print-wrap 可见；预览与打印共用同一偏移。
-          套打模式：把 docx-preview 渲染出的表格线透明掉，只留数据，用于打到预印刷空白表单。 */}
+          PDF 分支（唯一形态）：report-print-wrap = iframe 绝对定位 wrapper。 */}
       <style>{`
         @media print {
           @page { size: A4; margin: 0; }
@@ -393,8 +358,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           <div className="p-10 text-center text-gray-500">
             当前报告类别（{receipt.categoryCode || "—"}）暂无报告模板。
             <br />
-            仅「混凝土抗压强度」类别支持预览，其他报告名称需要先在 data/templates
-            下放入对应模板并注入占位符。
+            模板版式与 AcroForm 域归 print 渲染服务登记面（PDF_TEMPLATES 与 print 仓
+            TemplateRegistry 一一对应），增删模板先落 print 仓再回前端改名单。
           </div>
         ) : (
           <>
@@ -402,14 +367,11 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
               <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{error}</div>
             )}
 
-            {/* 2026-11-30 用户反馈：PDF 分支预览贴满窗体（数据区零内边距，iframe
-                直填 + 隐藏 Chromium 内置工具栏）；docx 分支保留 A4 壳滚动区。
+            {/* 2026-11-30 用户反馈：PDF 预览贴满窗体（数据区零内边距，iframe
+                直填 + 隐藏 Chromium 内置工具栏）。docx 兜底退役后数据区只有
+                iframe 一个形态（加载态在门控内提示，报错态红条在门控外）。
                 对话框最大化时 flex-1 数据区随之撑满。 */}
-            <div
-              className={`relative flex-1 min-h-0 ${
-                pdfUrl ? "" : "overflow-auto bg-gray-100 p-4"
-              }`}
-            >
+            <div className="relative flex-1 min-h-0">
               {/* REQ-2026-040 T6：A4 预览数据区严格门控——数据未到只显示行内提示，
                   正文不渲染旧数据/空壳；外壳/标题栏钮在门控之外不动 */}
               {loading ? (
@@ -430,15 +392,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
                     style={{ width: "100%", height: "100%", border: "none" }}
                   />
                 </div>
-              ) : (
-                <div
-                  id="report-print-wrap"
-                  className="mx-auto bg-white shadow"
-                  style={{ width: "210mm", minHeight: "297mm" }}
-                >
-                  <div ref={containerRef} className="report-docx-host" />
-                </div>
-              )}
+              ) : null}
+              {/* 非 loading 非 pdfUrl = 报错态：红条已在门控外展示，数据区无正文 */}
               {pdfUrl && (
                 // 打印专用 iframe（M03.F09.I03）：与预览 iframe 同 blob 但独立节点。
                 // 不用 display:none——Chrome 对其 contentWindow.print() 会静默失败；

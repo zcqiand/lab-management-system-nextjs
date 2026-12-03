@@ -31,6 +31,12 @@
 //     名单本体与 print 仓 TemplateRegistry 登记面一一对应；增删模板先落 print 仓
 //     再回来改这份名单。
 //   - docx（docx-preview 兜底分支消费）与 *.inject.json（grid manifest 真源）不动。
+//
+// 2026-12-03 docx 兜底退役批（人裁「不要兜底了，模板交给 print」）：
+//   - docx×30（src 真源+public/templates 分发）与 docxtemplater/docx-preview/pizzip
+//     依赖整体退役——模板渲染面唯一路径=print 渲染服务；登记面外模板显式报错。
+//   - *.inject.json（grid manifest 真源）保留：flattenForDocx 按它装配 flat，
+//     投影到 print schema fieldKeys 作 render 载荷。本脚本扫描面随之只剩 inject.json。
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join, dirname } from "node:path";
