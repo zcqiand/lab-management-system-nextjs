@@ -1,15 +1,14 @@
 {
-  "current_task": "左树两页+预览弹窗撑底修复+计算方法说明列+批R58 拆码挂链收尾 四件全收官待 commit（rules/nextjs 门绿）；18242 升版批挂起",
+  "current_task": "print 进 deploy 链联调批收官（2026-12-03）：print 代理 502 包装+PRINT_SERVICE_URL 公网域名迁移，tag v0.3.93-20261203 CI deploy 中",
   "done": [
-    "批R58 JC/T 483 拆码挂链收尾批（2026-12-02 用户贴 RN-110-2 缺导入 1 粘贴单）：定性=2026-12-02 拆码批链面漏改——IP-0023 TR 清零→IP-0757 后 rnp/junction×2/pi_links default 四链面仍挂 IP-0023，importedParams=sp∪tr 口径导入痕迹零。修=四链面纯值换指 IP-0023→IP-0757（shared seeds，_work/r58-split-relink.py，零增删行）；rules coverage 守卫摘 IP-0023（68→67）+新钉真红目击→绿；双库 --reset+seed:check clean+DB 探针全对+v3 探针缺导入全集=0 全产品线闭环；rules/nextjs 门绿，shared 红=templates-parity foreign 照录；**范围外挂账：nextjs 110 报告 p3 取值源 param:IP-0023 ×3 死源（src inject+manifests.ts+vendor）+ react/vue 镜像（含批R49 IP-0012 同欠）随模板/PDF 批收口**",
-    "左树导航×2页收官（详见上条）：objects 页=专项一级+计数；parameters 页=两级树+计数+未分类兜底；SpecialtyObjectTree.tsx；fnTest 挂 M06.F02.I01/M06.F03.I01",
-    "预览弹窗首开高度修复（2026-12-02 用户报）：根因=面板高度 auto（min-h-70vh 内容驱动）下百分比高度链 flex-1→h-full→iframe 100% 解析不定，iframe 回落默认 150px——修法=数据区挂 relative + wrapper 改 absolute inset-0（绝对定位不依赖百分比链，最大化态同贴满）；红测试=结构钉（wrap 含 absolute/inset-0、父含 relative），挂 M03.F09.I03",
-    "计算方法网格说明列（2026-12-02 用户裁真源=计算方法备注字段）：CalculationMethodList 列尾挂「说明」列 render=MarkdownRemark(remark) 行内公式预览——翻案 2026-11-18「列表不挂备注列」裁（翻案依据=用户原话），挂 M06.F05.I01；列 width 必填（flex-1 min-w-40，isNode 走 wrap 不 truncate）",
-    "三批全门 L0-L5 绿（204 条目引用完整）；phase lock 流程两轮走通（L4 红→red.json→--to green）"
+    "print 代理 502 PRINT_SERVICE_UNAVAILABLE 包装+AbortSignal.timeout(30s)（挂账①随 print deploy 链批落地，TDD 真红取证→--to green，67f2ebe 已推）",
+    "deploy 脚本 PRINT_SERVICE_URL prod 值改 https://lab-print.xiangru.uk+存量 127.0.0.1:5215 锚定 sed 迁移（bridge 容器内 loopback 不可达，SAAS_IDP_URL 家族正典）",
+    "全门 L0-L5 绿两轮；左树两页/预览弹窗/说明列/批R58 各批已随此前批提交推送"
   ],
-  "next": "①commit 本三批（uncommitted：左树两文件+树测试 / ReportPreviewModal+pdfPreview 测试 / CalculationMethodList+columns 测试，session.json）——用户目检 localhost:5201 后提交；②18242 升版批按既定设计红-first 执行（护栏 wp-18242-upgrade-20261202.test.ts 拼写清零钉+brand 轴+Ⅰ 展开）",
+  "next": "①看 v0.3.93 CI deploy 结果+探活（同源代理 /api/print/templates 透传 print 域名面 401 形状）；②suite gitlink 推进随批",
   "open_questions": [
-    "其余后端仓 ORM 镜像 9 键 PK 回放挂账；tech-req-extract 端 model/brand 轴改造挂账；lab_prod migration 0016 随 deploy 链；全域 TR 零引用清缴另批候选"
+    "其余后端仓 ORM 镜像 9 键 PK 回放挂账；tech-req-extract 端 model/brand 轴改造挂账；lab_prod migration 0016 随 deploy 链",
+    "nextjs 110 报告 p3 取值源 param:IP-0023 ×3 死源（src inject+manifests.ts+vendor）+ react/vue 镜像（含批R49 IP-0012 同欠）随模板/PDF 批收口"
   ],
   "dont": [
     "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761，元素禁回 spec 轴",
@@ -18,6 +17,7 @@
     "lab_test 重灌铁律：bash inline DATABASE_URL + export SAAS_TENANT_ID= 空串双键",
     "长 CJK 内容禁 Write 工具直写——python json.dump / heredoc",
     "pre_bash_guard 拒 scripts 路径字样——gate 入口路径单独 Bash 跑",
-    "objects 页树不加「未分类」：服务端真切片无对应过滤参数（客户端过滤只能盖当前页=假导航）——用户若提，先报此裁定"
+    "objects 页树不加「未分类」：服务端真切片无对应过滤参数（客户端过滤只能盖当前页=假导航）——用户若提，先报此裁定",
+    "gh secret set --body=- 是字面值不是 stdin（print 首航三连坑之一，指纹入 deploy-chain 总账）"
   ]
 }
