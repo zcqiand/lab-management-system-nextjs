@@ -1,23 +1,22 @@
 {
-  "current_task": "print 进 deploy 链联调批收官（2026-12-03）：print 代理 502 包装+PRINT_SERVICE_URL 公网域名迁移，tag v0.3.93-20261203 CI deploy 中",
+  "current_task": "nextjs 1-7 按推荐收帐（2026-12-03 用户令）：①105 docx 漂移✅ ⑥树提案已备✅ ②pdf-lib 五件套退役✅，⑤sourceStandards UI 展示推进中",
   "done": [
-    "print 代理 502 PRINT_SERVICE_UNAVAILABLE 包装+AbortSignal.timeout(30s)（挂账①随 print deploy 链批落地，TDD 真红取证→--to green，67f2ebe 已推）",
-    "deploy 脚本 PRINT_SERVICE_URL prod 值改 https://lab-print.xiangru.uk+存量 127.0.0.1:5215 锚定 sed 迁移（bridge 容器内 loopback 不可达，SAAS_IDP_URL 家族正典）",
-    "全门 L0-L5 绿两轮；左树两页/预览弹窗/说明列/批R58 各批已随此前批提交推送"
+    "① 105 docx 真源漂移：索引层修正 7419879（466b80d）；⚠️② 批 add -A 曾把旧工作树内容盖回索引，已 amend 修回（67007c8）——工作树收敛仍待 WPS 锁清后 git checkout --",
+    "② pdf-lib 五件套退役：三测试删（templateFields/templateCoords/templateAssetsReachable，M03.F09.I03 余 6 文件覆盖）+ 30pdf+30coords（src）+30pdf（public）删 + gen-index pdf 段退役 PDF_TEMPLATES 硬编码 30 名单 + 依赖出 package/version-lock/lock(-41行) + conventions 注记；全门 L0-L5 exit 0"
   ],
-  "next": "①看 v0.3.93 CI deploy 结果+探活（同源代理 /api/print/templates 透传 print 域名面 401 形状）；②suite gitlink 推进随批",
+  "next": "⑤ 四码表 sourceStandards 出处列 UI 展示（CategoryDictList）；随后 ④110 p3 死源+react/vue 回放 → ③render 400 契约登记（shared 树随 ⑥ 同批过人批正门）→ ⑦批R47 10 参数导入",
   "open_questions": [
-    "其余后端仓 ORM 镜像 9 键 PK 回放挂账；tech-req-extract 端 model/brand 轴改造挂账；lab_prod migration 0016 随 deploy 链",
-    "nextjs 110 报告 p3 取值源 param:IP-0023 ×3 死源（src inject+manifests.ts+vendor）+ react/vue 镜像（含批R49 IP-0012 同欠）随模板/PDF 批收口"
+    "⑥ 需用户交互跑 python scripts/tree_change.py -p lab-management-system-shared --approve（模型不能批）；批准后模型改树行+再生镜像",
+    "④ react/vue 镜像含批R49 IP-0012 同欠",
+    "本仓 105 docx 工作树收敛待 WPS 锁清"
   ],
   "dont": [
-    "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761，元素禁回 spec 轴",
-    "18242：拼写陷阱 TR 带空格 GB 18242-2008 36 行≠standards 无空格（批R14 漏过）；值分配拉力 350=Ⅰ-G/500=Ⅰ-PY/800=Ⅱ-PY；表2 非对称 Ⅱ 只有 PY；可溶物合并格逐档展开不省行",
-    "多批未提交期禁 git checkout 单文件回退——cp 备份进 _work/",
+    "多文件批 git add -A 前，凡有「索引已修/工作树未收敛」的文件必须先核对 blob——本批 add -A 把 e5ade33 旧内容盖回索引回潮了 ① 的修正（amend 修回，实锤在案）",
+    "105 docx 写锁未清时 git checkout -- 该文件会 exit 255 unable to unlink——只走 update-index --cacheinfo 修索引",
+    "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761",
     "lab_test 重灌铁律：bash inline DATABASE_URL + export SAAS_TENANT_ID= 空串双键",
-    "长 CJK 内容禁 Write 工具直写——python json.dump / heredoc",
+    "长 CJK 内容禁 Write 工具直写",
     "pre_bash_guard 拒 scripts 路径字样——gate 入口路径单独 Bash 跑",
-    "objects 页树不加「未分类」：服务端真切片无对应过滤参数（客户端过滤只能盖当前页=假导航）——用户若提，先报此裁定",
-    "gh secret set --body=- 是字面值不是 stdin（print 首航三连坑之一，指纹入 deploy-chain 总账）"
+    "gh secret set --body=- 是字面值不是 stdin"
   ]
 }
