@@ -1,5 +1,15 @@
 # 报告模板 PDF 管线（2026-11-30 人批设计，105 试点，v2 AcroForm 填域拍平）
 
+> **【本仓残留面已退役 2026-12-03】pdf-lib 五件套收口（「建库产物校验归 print 仓」人裁）**：
+> 12-01 退役批遗留的建库产物与索引生成段已清——`src/data/templates/*.pdf`（30 件
+> 版式+AcroForm 单件真源副本）、`*.coords.json`（30 件建库期中间件）、
+> `public/templates/*.pdf`（30 件分发副本）全部删除；gen-template-index.mjs 的
+> pdf 扫描/拷贝/陈旧清理段退役，PDF_TEMPLATES 改硬编码（名单=print 仓
+> TemplateRegistry 登记面，增删模板先落 print 仓再改这份名单）；依赖 pdf-lib 及
+> 三件消费方测试（templateFields / templateCoords / templateAssetsReachable）
+> 同批移除。PDF 模板版式/AcroForm 域/建库校验现归 print 仓唯一持有
+> （TemplateRegistryTest + RenderAll 双渲染确定性探针两门永久化）。
+>
 > **【已退役 2026-12-01】print 立项批次（Task 9-12）收口**：105 成品渲染已迁移到
 > print 渲染服务（X19 槽 5215，`https://lab-print` 形态见 print 仓），nextjs 侧
 > ReportPreviewModal 经同源 `/api/print/*` 薄代理三步链取成品 PDF（Task 11 换调）。

@@ -22,21 +22,22 @@
 //     assets/fonts/），生成脚本 subset-report-font.py 随管线退役（历史版本见 git）。
 //   - PDF_TEMPLATES 索引与 *.pdf 同步段保留——运行时 PDF 试点判定（pdfPilotBasename）
 //     与模板清单本体仍消费（print 语义对齐后弹窗分支选择器不变）。
-import {
-  readdirSync,
-  readFileSync,
-  writeFileSync,
-  copyFileSync,
-  unlinkSync,
-  existsSync,
-} from "node:fs";
+//
+// 2026-12-03 pdf-lib 五件套退役批（「建库产物校验归 print 仓」人裁）：
+//   - *.pdf 建库产物（src 真源 30 件 + public 分发 30 件）与 coords.json（建库期
+//     中间件）全部退役——PDF 模板版式/AcroForm 域/建库校验归 print 仓
+//     （TemplateRegistryTest + RenderAll 探针两门永久化）。
+//   - PDF_TEMPLATES 改硬编码——运行时试点判定（pdfPilotBasename）仍消费该名单，
+//     名单本体与 print 仓 TemplateRegistry 登记面一一对应；增删模板先落 print 仓
+//     再回来改这份名单。
+//   - docx（docx-preview 兜底分支消费）与 *.inject.json（grid manifest 真源）不动。
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const dir = join(root, "src", "data", "templates");
-const publicDir = join(root, "public", "templates");
 const files = readdirSync(dir)
   .filter((f) => f.endsWith(".inject.json"))
   .sort();
@@ -47,27 +48,40 @@ const entries = files.map((f) => {
   return `  ${JSON.stringify(base)}: ${json},`;
 });
 
-// —— PDF 产物：单件模板拷贝到 public/templates + PDF_TEMPLATES 索引 ——
-const pdfFiles = readdirSync(dir)
-  .filter((f) => f.endsWith(".pdf"))
-  .sort();
-let copied = 0;
-for (const f of pdfFiles) {
-  copyFileSync(join(dir, f), join(publicDir, f));
-  copied++;
-}
-// 陈旧副本清理（单向拷贝的回收半边）：
-//   - .pdf：src 真源已删而 public 残留 → 浏览器会 fetch 到退役模板旧产物，unlink；
-//   - .coords.json：v2 起退出分发面（建库期中间件），public 残留一律 unlink。
-// 仅限本脚本管辖的 pdf/coords——docx/inject.json 不走本脚本，历史行为不动。
-let removed = 0;
-for (const f of readdirSync(publicDir)) {
-  const stalePdf = f.endsWith(".pdf") && !existsSync(join(dir, f));
-  if (stalePdf || f.endsWith(".coords.json")) {
-    unlinkSync(join(publicDir, f));
-    removed++;
-  }
-}
+// —— PDF_TEMPLATES 硬编码（2026-12-03 退役批；*.pdf 建库产物已归 print 仓）——
+// 名单=print 仓 TemplateRegistry 登记面（30 件，排序即退役前 readdirSync().sort() 形状）。
+const PDF_TEMPLATE_BASENAMES = [
+  "101_水泥检测报告",
+  "102_钢筋力学性能、工艺性能、重量偏差检测报告",
+  "102_钢筋机械连接接头检测报告",
+  "102_钢筋焊接接头检测报告",
+  "103_建设用砂检测报告",
+  "103_建设用碎（卵）石检测报告",
+  "103_普通混凝土用砂检测报告",
+  "103_普通混凝土用碎（卵）石检测报告",
+  "103_轻集料检测报告",
+  "104_墙板检测报告",
+  "104_混凝土瓦检测报告",
+  "104_烧结瓦检测报告",
+  "104_砖检测报告",
+  "104_蒸压加气混凝土砌块检测报告",
+  "105_混凝土抗压强度检测报告",
+  "105_混凝土抗渗性能检测报告",
+  "105_混凝土拌合用水检测报告",
+  "106_混凝土外加剂检测报告",
+  "106_混凝土膨胀剂检测报告",
+  "107_矿粉检测报告",
+  "107_粉煤灰检测报告",
+  "108_建筑砂浆检测报告",
+  "108_砂浆抗压强度检测报告",
+  "109_土工击实检测报告",
+  "109_土工压实度检测报告（灌砂法）",
+  "109_土工压实度检测报告（环刀法）",
+  "110_防水卷材检测报告",
+  "110_防水密封材料检测报告",
+  "110_防水材料检测报告",
+  "110_防水涂料检测报告",
+];
 
 // —— 字体资产段已退役（2026-12-01 print 立项批 Task 12）——
 // 旧「src/assets/fonts → public/fonts 单向拷贝」随 CJK 字体 embed 本地叠印管线
@@ -80,10 +94,9 @@ const out = [
   ...entries,
   "};",
   "",
-  "// 单件模板（版式 + AcroForm 域一体）basename 列表；运行时 PDF 试点判定真源。",
-  `export const PDF_TEMPLATES: string[] = ${JSON.stringify(
-    pdfFiles.map((f) => f.replace(/\.pdf$/, "")),
-  )};`,
+  "// 单件模板 basename 列表（运行时 PDF 试点判定真源）；2026-12-03 起硬编码——",
+  "// *.pdf 建库产物归 print 仓，名单与 print TemplateRegistry 一一对应。",
+  `export const PDF_TEMPLATES: string[] = ${JSON.stringify(PDF_TEMPLATE_BASENAMES)};`,
   "",
 ].join("\n");
 writeFileSync(join(dir, "manifests.ts"), out);
@@ -100,7 +113,4 @@ try {
   console.error("prettier 收敛失败（manifests.ts 留在裸输出形状，L1 会红）:", e.message);
   process.exitCode = 1;
 }
-console.log(`manifests.ts: ${files.length} manifests, ${pdfFiles.length} pdf templates`);
-console.log(
-  `public/templates: copied ${copied} pdf template(s), removed ${removed} stale`,
-);
+console.log(`manifests.ts: ${files.length} manifests, ${PDF_TEMPLATE_BASENAMES.length} pdf templates (hardcoded)`);

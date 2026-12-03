@@ -13765,7 +13765,8 @@ export const MANIFEST_BY_BASENAME: Record<string, unknown> = {
   },
 };
 
-// 单件模板（版式 + AcroForm 域一体）basename 列表；运行时 PDF 试点判定真源。
+// 单件模板 basename 列表（运行时 PDF 试点判定真源）；2026-12-03 起硬编码——
+// *.pdf 建库产物归 print 仓，名单与 print TemplateRegistry 一一对应。
 export const PDF_TEMPLATES: string[] = [
   "101_水泥检测报告",
   "102_钢筋力学性能、工艺性能、重量偏差检测报告",
