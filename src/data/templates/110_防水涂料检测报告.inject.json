@@ -313,21 +313,21 @@
     },
     {
       "tag": "p7_jz",
-      "source": "param:IP-0012:jz",
+      "source": "param:IP-0022:jz",
       "table": 0,
       "row": 15,
       "col": 8
     },
     {
       "tag": "p7_jcz",
-      "source": "param:IP-0012:jcz",
+      "source": "param:IP-0022:jcz",
       "table": 0,
       "row": 15,
       "col": 15
     },
     {
       "tag": "p7_jd",
-      "source": "param:IP-0012:jd",
+      "source": "param:IP-0022:jd",
       "table": 0,
       "row": 15,
       "col": 17
