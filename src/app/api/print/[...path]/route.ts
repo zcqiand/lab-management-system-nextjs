@@ -13,6 +13,10 @@
 //     头即可，无独立租户头；不改写、不校验（nextjs requireTenant 语义面归 Task 12）
 //   - 状态码与响应体原样回传：上游 400 FIELD_SCHEMA_MISMATCH / 404 TEMPLATE_NOT_FOUND
 //     等错误体 {code,message[,missingKeys]} 是 print 侧语义，代理不改写
+//   - 上游不可达/超时（print 容器未起/挂死）→ 502 PRINT_SERVICE_UNAVAILABLE 包装，
+//     上游异常信息（errno/机器名/IP/栈）不出域——挂账①（2026-12-01 print 收官批，
+//     随 print deploy 链批落地）；超时 30s 固定常量（OpenPDF 渲染毫秒级，30s 已是
+//     三个数量级余量）
 //   - 二进制响应原样回传：ArrayBuffer 透传 + Content-Type 保留（responseType 显式面，
 //     浏览器侧 SDK printRenderPrint responseType:'blob' 拿到的就是这里的字节流）
 //
@@ -24,6 +28,9 @@
 import { NextResponse } from "next/server";
 
 const UPSTREAM_PATH_PREFIX = "/api/print";
+
+/** 上游超时上限：固定常量非 env 键（调优面不进 env 契约，禁默认值兜底纪律不涉） */
+const UPSTREAM_TIMEOUT_MS = 30_000;
 
 type RouteContext = { params: { path: string[] } };
 
@@ -54,12 +61,28 @@ async function proxy(req: Request, ctx: RouteContext): Promise<NextResponse> {
   const accept = req.headers.get("accept");
   if (accept !== null) headers.set("accept", accept);
 
-  const upstream = await fetch(upstreamUrl, {
-    method: req.method,
-    headers,
-    body:
-      req.method === "GET" || req.method === "HEAD" ? undefined : await req.arrayBuffer(),
-  });
+  // 上游不可达/超时 → 502 包装（挂账①）：异常 message 含 errno/机器名/IP，
+  // 一律不出域，固定文案；上游 4xx/5xx 走下方原样透传通道，不入此 catch
+  let upstream: Response;
+  try {
+    upstream = await fetch(upstreamUrl, {
+      method: req.method,
+      headers,
+      signal: AbortSignal.timeout(UPSTREAM_TIMEOUT_MS),
+      body:
+        req.method === "GET" || req.method === "HEAD"
+          ? undefined
+          : await req.arrayBuffer(),
+    });
+  } catch {
+    return NextResponse.json(
+      {
+        code: "PRINT_SERVICE_UNAVAILABLE",
+        message: "print service unreachable or timed out",
+      },
+      { status: 502 },
+    );
+  }
 
   // 响应原样回传：状态码 + 字节 + Content-Type（二进制 PDF 与 JSON 同一通道）
   const body = await upstream.arrayBuffer();

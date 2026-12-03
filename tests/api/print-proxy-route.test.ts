@@ -165,4 +165,56 @@ describe("print 薄代理路由", () => {
       `${BASE}/api/print/templates/999/schema`,
     );
   });
+
+  // ── 挂账①（2026-12-01 收官批，随 print deploy 链批落地）：上游不可达/超时 →
+  // 502 PRINT_SERVICE_UNAVAILABLE 包装，零上游异常信息泄漏（栈内机器名/IP 不出域）。
+
+  it("上游 fetch 抛错（不可达）→ 502 PRINT_SERVICE_UNAVAILABLE，异常信息不泄漏", async () => {
+    fetchMock.mockRejectedValueOnce(
+      new TypeError("fetch failed: connect ECONNREFUSED 10.0.0.5:5215"),
+    );
+
+    const { POST } = await loadRoute();
+    const res = await POST(
+      makeReq("http://localhost:5201/api/print/render", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: "Bearer tok-502" },
+        body: JSON.stringify({ templateCode: "105", data: {} }),
+      }),
+      { params: { path: ["render"] } },
+    );
+
+    expect(res.status).toBe(502);
+    expect(res.headers.get("content-type")).toBe("application/json");
+    const body = (await res.json()) as { code: string; message: string };
+    expect(body.code).toBe("PRINT_SERVICE_UNAVAILABLE");
+    expect(typeof body.message).toBe("string");
+    expect(body.message.length).toBeGreaterThan(0);
+    // 泄漏面：上游异常的机器名/IP/errno 不得出现在响应体
+    const raw = JSON.stringify(body);
+    expect(raw).not.toContain("ECONNREFUSED");
+    expect(raw).not.toContain("10.0.0.5");
+    expect(raw).not.toContain("TypeError");
+  });
+
+  it("上游 AbortError（超时）→ 同一 502 PRINT_SERVICE_UNAVAILABLE 语义；fetch 带 AbortSignal", async () => {
+    fetchMock.mockRejectedValueOnce(
+      Object.assign(new Error("The operation was aborted"), { name: "AbortError" }),
+    );
+
+    const { GET } = await loadRoute();
+    const res = await GET(
+      makeReq("http://localhost:5201/api/print/templates", {
+        headers: { authorization: "Bearer tok-timeout" },
+      }),
+      { params: { path: ["templates"] } },
+    );
+
+    expect(res.status).toBe(502);
+    const body = (await res.json()) as { code: string };
+    expect(body.code).toBe("PRINT_SERVICE_UNAVAILABLE");
+    // 上游调用必须带超时 AbortSignal（裸 fetch 无超时=挂死浏览器面）
+    const [, upstreamInit] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(upstreamInit.signal).toBeInstanceOf(AbortSignal);
+  });
 });
