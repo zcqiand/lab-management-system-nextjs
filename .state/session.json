@@ -1,22 +1,24 @@
 {
-  "current_task": "nextjs 1-7 按推荐收帐（2026-12-03 用户令）：①105 docx 漂移✅ ⑥树提案已备✅ ②pdf-lib 五件套退役✅，⑤sourceStandards UI 展示推进中",
+  "current_task": "nextjs 1-7 按推荐收帐（2026-12-03 用户令）：①②④⑤ 已收官提交，⑥③⑦ 待人——⑥ 需用户交互跑 tree_change --approve，③⑦ 有人裁停点",
   "done": [
-    "① 105 docx 真源漂移：索引层修正 7419879（466b80d）；⚠️② 批 add -A 曾把旧工作树内容盖回索引，已 amend 修回（67007c8）——工作树收敛仍待 WPS 锁清后 git checkout --",
-    "② pdf-lib 五件套退役：三测试删（templateFields/templateCoords/templateAssetsReachable，M03.F09.I03 余 6 文件覆盖）+ 30pdf+30coords（src）+30pdf（public）删 + gen-index pdf 段退役 PDF_TEMPLATES 硬编码 30 名单 + 依赖出 package/version-lock/lock(-41行) + conventions 注记；全门 L0-L5 exit 0"
+    "① 105 docx 真源漂移：7419879 索引修正（466b80d）+ 本日两次 add -A 回潮均 update-index 重钉（e5ade33 回潮指纹两次实锤）——工作树收敛仍待 WPS 锁清后 git checkout --",
+    "② pdf-lib 五件套退役 67007c8：三测试删（M03.F09.I03 余 6 文件覆盖）+ 90 产物删（30pdf+30coords src / 30pdf public）+ gen-index pdf 段退役 PDF_TEMPLATES 硬编码 + 依赖三处摘除 + conventions 注记；门 L0-L5 绿",
+    "⑤ sourceStandards：查证为假记录+用户已翻裁退役（rules CHANGELOG 划线条目「不要加了」）——UI 候选作废，nextjs CHANGELOG 假记录修正提交（e0b65a1 系）",
+    "④ 110 死源 repoint：110-2 p3 IP-0023→IP-0757（拆码正典）/ 110-4 p7 IP-0012→IP-0022（批R49 在册码）；六副本+manifests 再生；新守卫钉 templateParamSources 双 fnTest（M03.F09.I03）红→绿；门 L0-L5 绿；react(fd79ed6)/vue(8616acb) 镜像同批回放（vue 随车收口 102/106 在途欠账）"
   ],
-  "next": "⑤ 四码表 sourceStandards 出处列 UI 展示（CategoryDictList）；随后 ④110 p3 死源+react/vue 回放 → ③render 400 契约登记（shared 树随 ⑥ 同批过人批正门）→ ⑦批R47 10 参数导入",
+  "next": "⑥ 用户交互跑 python scripts/tree_change.py -p lab-management-system-shared --approve（M03.F01.I07 措辞改述提案已 validated 在 shared .state/tree-change.json）→ 模型改树行；③ render 400 契约登记+orval 陈旧 description 修正（contract-doc 批，涟漪全消费仓 regen）；⑦ 批R47 10 参数导入（全参数面盘点→面差清单人裁导面→导入，runbook 停点）",
   "open_questions": [
-    "⑥ 需用户交互跑 python scripts/tree_change.py -p lab-management-system-shared --approve（模型不能批）；批准后模型改树行+再生镜像",
-    "④ react/vue 镜像含批R49 IP-0012 同欠",
-    "本仓 105 docx 工作树收敛待 WPS 锁清"
+    "③ 契约 description 改动涟漪全消费仓（contract-doc-generator-fingerprints）——regen 批面待人批",
+    "⑦ 导面清单需人裁（禁顺手全导）",
+    "本仓 105 docx 工作树收敛待 WPS 锁清（checkout -- 单文件）"
   ],
   "dont": [
-    "多文件批 git add -A 前，凡有「索引已修/工作树未收敛」的文件必须先核对 blob——本批 add -A 把 e5ade33 旧内容盖回索引回潮了 ① 的修正（amend 修回，实锤在案）",
-    "105 docx 写锁未清时 git checkout -- 该文件会 exit 255 unable to unlink——只走 update-index --cacheinfo 修索引",
-    "拆码已收官勿再挂账：IP-0715 已摘码，四子码 IP-0758~0761",
+    "WPS 写锁未清期间 git add -A 必回潮 105 docx 索引（e5ade33）——每次 add -A 后必须 update-index 重钉 466b80d 再 commit（本日两次实锤）",
+    "git checkout -- 105 docx 在写锁未清时 exit 255 unable to unlink——只走 update-index --cacheinfo",
+    "react/vue 的 gen-template-index 无 prettier 收敛段，跑后 manifests 整文件重写——只手工 patch 参数行",
+    "拆码已收官勿再挂账：IP-0715 已摘码四子码 IP-0758~0761；IP-0023 拆码正典=IP-0757+IP-0017 复用；IP-0012 摘除在册码=IP-0022",
     "lab_test 重灌铁律：bash inline DATABASE_URL + export SAAS_TENANT_ID= 空串双键",
-    "长 CJK 内容禁 Write 工具直写",
-    "pre_bash_guard 拒 scripts 路径字样——gate 入口路径单独 Bash 跑",
+    "pre_bash_guard 拒 scripts 路径字样——gate 入口单独跑",
     "gh secret set --body=- 是字面值不是 stdin"
   ]
 }
