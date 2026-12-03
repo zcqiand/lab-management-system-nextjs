@@ -207,8 +207,16 @@ if [ -f "$BASE/lab.env" ]; then
   # 线上旧 lab.env 残留值无害（无代码消费）。
   append_if_missing NEXT_PUBLIC_LAB_RULES_API_URL 'https://lab-rules.xiangru.uk'
   # print 服务（print 立项批次 Task 10）：同源 /api/print/* 薄代理上游（print 5215，X19 槽）。
-  # prod 值 = print 服务家族姿态 host 127.0.0.1:5215（print 进 deploy 链前不可达，代理 5xx）。
-  append_if_missing PRINT_SERVICE_URL 'http://127.0.0.1:5215'
+  # prod 值 = 公网域名 https://lab-print.xiangru.uk（家族正典：nextjs 是 bridge 容器，
+  # 容器内 127.0.0.1 是自己打不到 host 的 5215——SAAS_IDP_URL 公网域名同款先例；
+  # print vhost 2026-12-03 随 print 进 deploy 链上线）。
+  append_if_missing PRINT_SERVICE_URL 'https://lab-print.xiangru.uk'
+  # 存量迁移：print 进链前预埋的 127.0.0.1/localhost 值在 bridge 容器内必 ECONNREFUSED
+  # （锚定整行 sed，SERVER_PORT 8080→5205 迁移同款形状），迁移行打 log 供核对。
+  if grep -qE '^PRINT_SERVICE_URL=http://(127\.0\.0\.1|localhost):5215$' "$BASE/lab.env"; then
+    echo "→ migrate stale PRINT_SERVICE_URL 127.0.0.1:5215 -> https://lab-print.xiangru.uk in $BASE/lab.env (bridge 容器内 loopback 不可达)"
+    sed -i 's#^PRINT_SERVICE_URL=http://\(127\.0\.0\.1\|localhost\):5215$#PRINT_SERVICE_URL=https://lab-print.xiangru.uk#' "$BASE/lab.env"
+  fi
   # 2026-09-13 saas pivot: client_id = oauth_client.client_id 字符串 code（行 UUID 必 404）
   # 2026-09-25 线上 400 事故根因：saas-shared seeds/oauth_client.json 已收敛 clientId="lab-management"，
   # 但 VPS 旧 lab.env 里 SAAS_OAUTH_CLIENT_ID 仍是 UUID 字面（lib/auth/route.ts 走 requireEnv
