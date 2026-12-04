@@ -242,8 +242,16 @@ export async function POST(req: Request) {
     token: signer.issue(user.id, currentTenantId ?? tenants[0]?.tenantId ?? null),
     // refreshToken = saas 下发真 RT 内嵌进 lab 自签 refresh JWT（M01.F05.I04，
     // 2026-11-24 refresh-token 链批）；saas 未发时省略键（ADR-0019，禁空值兜底）。
+    // 第三参嵌已选租户 claim（2026-12-05 三缺陷批②）——refresh 路由按它保留
+    // 租户，不再静默重置回首租户。
     ...(saasLogin.refreshToken
-      ? { refreshToken: signer.issueRefresh(user.id, saasLogin.refreshToken) }
+      ? {
+          refreshToken: signer.issueRefresh(
+            user.id,
+            saasLogin.refreshToken,
+            currentTenantId ?? tenants[0]?.tenantId ?? null,
+          ),
+        }
       : {}),
     user,
     tenants,

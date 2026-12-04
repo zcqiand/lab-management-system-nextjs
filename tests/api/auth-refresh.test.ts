@@ -101,11 +101,14 @@ async function postLogin(username: string, password: string) {
   return POST(req);
 }
 
-async function postRefresh(refreshToken: unknown) {
+async function postRefresh(refreshToken: unknown, authorization?: string) {
   const { POST } = await import("@/app/api/auth/refresh/route");
   const req = new Request("http://localhost:5201/api/auth/refresh", {
     method: "POST",
-    headers: { "content-type": "application/json" },
+    headers: {
+      "content-type": "application/json",
+      ...(authorization ? { authorization } : {}),
+    },
     body: JSON.stringify({ refreshToken }),
   });
   return POST(req);
@@ -131,6 +134,10 @@ describe("POST /api/auth/refresh 真路径", () => {
     const loginRes = await postLogin("alice", "pw-123");
     expect(loginRes.status).toBe(200);
     const loginBody = (await loginRes.json()) as { refreshToken: string };
+    // 2026-12-05 三缺陷批②：login 发 RT 即嵌已选租户 claim
+    expect(SIGNER.verify(loginBody.refreshToken, "refresh").tenant_id).toBe(
+      "city-lab",
+    );
     const res = await postRefresh(loginBody.refreshToken);
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
@@ -215,5 +222,57 @@ describe("POST /api/auth/refresh 真路径", () => {
       code: "USER_UNAVAILABLE",
       message: "user snapshot unavailable for user ghost-user; re-login to recover",
     });
+  });
+
+  // 2026-12-05 三缺陷批②：refresh 租户保留链——此前 L142 一律快照首租户，
+  // 用户已选租户（switch-tenant 后）被静默重置。链序：Authorization 头 access
+  // token claim（ignoreExpiration 验签）→ RT claim → 快照首租户 → null，
+  // 均经 membership 校验。
+  it("refresh 保留 Authorization 头 access token 的已选租户（switch 后不回摆）", async () => {
+    installFetchRouter({
+      oauthBody: { accessToken: "saas-at-new", refreshToken: "saas-rt-rotated-1" },
+    });
+    const loginRes = await postLogin("alice", "pw-123");
+    const { refreshToken } = (await loginRes.json()) as { refreshToken: string };
+    // 「已切换」到第二租户的 access token——用负 TTL signer 铸**已过期** token，
+    // 钉 ignoreExpiration 面（refresh 时原 access token 通常刚 401，已过期是常态）
+    const expiredSigner = new LabJwtSigner(SECRET, ISSUER, -1, 604800);
+    const switched = expiredSigner.issue("saas-user-alice", "district-lab");
+    const res = await postRefresh(refreshToken, `Bearer ${switched}`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string; refreshToken: string };
+    expect(SIGNER.verify(body.token).tenant_id).toBe("district-lab");
+    // 轮换出的新 RT 同嵌保留租户（下轮无 Authorization 头的 refresh 也不回摆）
+    expect(SIGNER.verify(body.refreshToken, "refresh").tenant_id).toBe(
+      "district-lab",
+    );
+  });
+
+  it("租户链成员校验：claim 租户 ∉ 快照 → 落快照首租户", async () => {
+    installFetchRouter({
+      oauthBody: { accessToken: "saas-at-new", refreshToken: "saas-rt-rotated-1" },
+    });
+    const loginRes = await postLogin("alice", "pw-123");
+    const { refreshToken } = (await loginRes.json()) as { refreshToken: string };
+    const forged = SIGNER.issue("saas-user-alice", "ghost-tenant");
+    const res = await postRefresh(refreshToken, `Bearer ${forged}`);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string };
+    expect(SIGNER.verify(body.token).tenant_id).toBe("city-lab");
+  });
+
+  it("快照空数组 + RT 带 claim → 仍保 RT 租户（空数组不铸无租户 token）", async () => {
+    installFetchRouter({
+      oauthBody: { accessToken: "saas-at-new", refreshToken: "saas-rt-rotated-1" },
+    });
+    const loginRes = await postLogin("alice", "pw-123");
+    const loginBody = (await loginRes.json()) as { refreshToken: string };
+    const { putMembershipSnapshot } = await import("@/lib/auth/membership-snapshot");
+    putMembershipSnapshot("saas-user-alice", []);
+    const res = await postRefresh(loginBody.refreshToken);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string };
+    // RT 是 login 发的（嵌 city-lab claim）——快照空数组不该把它冲掉
+    expect(SIGNER.verify(body.token).tenant_id).toBe("city-lab");
   });
 });

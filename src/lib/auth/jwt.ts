@@ -70,8 +70,16 @@ export class LabJwtSigner {
     return this.sign(claims);
   }
 
-  /** Refresh token。载荷嵌 saas_refresh_token,lab 后端无 DB 持久化。 */
-  issueRefresh(userId: string, saasRefreshToken: string): string {
+  /**
+   * Refresh token。载荷嵌 saas_refresh_token，lab 后端无 DB 持久化。
+   * tenantId 可选（2026-12-05 三缺陷批②）：truthy 时嵌 tenant_id claim，
+   * refresh 路由按 RT claim 保留已选租户（守卫与 issue L69 同款）。
+   */
+  issueRefresh(
+    userId: string,
+    saasRefreshToken: string,
+    tenantId?: string | null,
+  ): string {
     if (!saasRefreshToken) {
       throw new Error("saasRefreshToken required for refresh token");
     }
@@ -84,6 +92,7 @@ export class LabJwtSigner {
       typ: TYP_REFRESH,
       iss: this.issuer,
     };
+    if (tenantId) claims.tenant_id = tenantId;
     return this.sign(claims);
   }
 
@@ -91,8 +100,15 @@ export class LabJwtSigner {
    * 同步 HMAC 验签 + iss + exp 校验。失败抛 Error。
    * expectedTyp 传入时额外校验 claims.typ（access/refresh 互拒——RT 冒充
    * access、access 冒充 RT 都在此拒绝；不传时行为不变，回归面）。
+   * opts.ignoreExpiration（2026-12-05 三缺陷批②）：跳过 exp 校验——refresh
+   * 路由读 Authorization 头 access token 的 tenant claim 用（刚 401 的过期
+   * token 仍要信签名读租户）。
    */
-  verify(token: string, expectedTyp?: "access" | "refresh"): JwtClaims {
+  verify(
+    token: string,
+    expectedTyp?: "access" | "refresh",
+    opts?: { ignoreExpiration?: boolean },
+  ): JwtClaims {
     if (!token) {
       throw new Error("token is empty");
     }
@@ -116,7 +132,7 @@ export class LabJwtSigner {
       throw new Error(`bad issuer: ${claims.iss}`);
     }
     const now = Math.floor(Date.now() / 1000);
-    if (typeof claims.exp === "number" && claims.exp < now) {
+    if (!opts?.ignoreExpiration && typeof claims.exp === "number" && claims.exp < now) {
       throw new Error("token expired");
     }
     if (expectedTyp && claims.typ !== expectedTyp) {

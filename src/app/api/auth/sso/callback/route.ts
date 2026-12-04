@@ -6,8 +6,10 @@
 //   1. POST saas /api/v1/oauth/token { grantType:"authorization_code", code,
 //      clientId, clientSecret, tenantId, redirectUri } -> { accessToken, ... }
 //   2. GET saas /api/v1/me (Bearer accessToken) -> CurrentUser（含 memberships）
-//   3. 映射成 lab 的 LoginResponse：token = saas accessToken（lab 的 API
-//      demo 路由不校验 JWT；接 RBAC 时透传给 saas 侧校验）
+//   3. 映射成 lab 的 LoginResponse：token = lab 自签 JWT（LabJwtSigner.issue，
+//      tenant_id=授权租户 key；2026-12-05 三缺陷批①前透传 saas 原始 token，
+//      lab 验签不认致全 API 401、react refresh 自愈掩盖——实锤指纹在记忆
+//      family-sso-oauth-clientid）
 //   4. ADR-0009（2026-08-25）：瞬时持 accessToken 时顺手拉 saas
 //      /api/v1/me/menus 存快照缓存（menu-snapshot.ts，TTL 30min），
 //      供 GET /api/auth/menus 按 sub 读取。失败只 warn 不阻塞登录。
@@ -206,10 +208,28 @@ export async function POST(request: Request) {
     labCfg.jwt.refreshTtlSeconds,
   );
 
+  // 2026-12-05 三缺陷批①：token 改铸 lab 自签 JWT——此前透传 saas 原始
+  // accessToken（iss=saas-identity-platform，lab 验签不认）→ SSO 会话全 API 401，
+  // 仅靠 react 前端 refresh 自愈掩盖。tenant_id 推导：授权租户（SAAS_TENANT_ID）
+  // 经 admin/tenants 映射成 tenant_key（与 tenants 快照同源映射），membership
+  // 内校验；miss 落快照首租户；membership 空 → 无 claim 铸 token（下游 403
+  // ADR-0019 语义诚实失败，禁 demo 字面量兜底）。
+  const saasTenantKey = tenantNameById.get(SAAS_TENANT_ID())?.key ?? SAAS_TENANT_ID();
+  const selectedTenantId =
+    tenants.find((t) => t.tenantId === saasTenantKey)?.tenantId ??
+    tenants[0]?.tenantId ??
+    null;
+
   return NextResponse.json({
-    token: tokenRes.accessToken,
+    token: signer.issue(me.id ?? "unknown", selectedTenantId),
     ...(tokenRes.refreshToken
-      ? { refreshToken: signer.issueRefresh(me.id ?? "unknown", tokenRes.refreshToken) }
+      ? {
+          refreshToken: signer.issueRefresh(
+            me.id ?? "unknown",
+            tokenRes.refreshToken,
+            selectedTenantId,
+          ),
+        }
       : {}),
     user: {
       id: me.id ?? "unknown",

@@ -7,7 +7,9 @@
 //   3. saas grant 轮换（/api/v1/oauth/token grantType=refresh_token；
 //      4xx → 401 归一、5xx/不可达 → 502、ok 缺新 RT → 502 契约违约）
 //   4. 快照回读 miss → 401（镜像 me 语义，客户端重登恢复）
-//   5. 200 双新 token；tenant_id 从快照回读（RT claims 不嵌 tenant）
+//   5. 200 双新 token；tenant_id 走保留链（Authorization 头 claim → RT claim
+//      → 快照首租户 → null，均经 membership 校验——2026-12-05 三缺陷批②，
+//      此前一律快照首租户静默重置已选租户）
 
 import { NextResponse } from "next/server";
 
@@ -77,12 +79,14 @@ export async function POST(req: Request) {
   // 双验签闸：签名 + typ=refresh（access token 冒充 RT 在此拒绝）。
   let sub: string;
   let saasRt: string;
+  let rtTenantId: string | undefined;
   try {
     const claims = signer.verify(refreshToken, "refresh");
     const embedded = claims.saas_refresh_token;
     if (!embedded) throw new Error("missing saas_refresh_token claim");
     sub = claims.sub;
     saasRt = embedded;
+    rtTenantId = claims.tenant_id;
   } catch {
     return NextResponse.json(
       { code: "UNAUTHORIZED", message: "Invalid refresh token" },
@@ -136,11 +140,37 @@ export async function POST(req: Request) {
     );
   }
 
+  // 2026-12-05 三缺陷批②：租户保留链——此前一律快照首租户，用户已选租户被
+  // 静默重置；快照空数组时还铸出无租户 token。链序（均经 membership 校验）：
+  //   1. Authorization 头 access token 的 tenant_id claim——axios 拦截器对
+  //      refresh 请求也注入当前 Bearer，switch-tenant 铸的新 token 就带着
+  //      已选租户；该 token 此时通常已过期（401 触发的刷新），故
+  //      ignoreExpiration 验签（只信签名不信时效，异签串在此静默跳过）。
+  //   2. RT 的 tenant_id claim（login/callback 发 RT 即嵌已选租户）。
+  //   3. 快照首租户（legacy RT 兜底）。
+  // claim 租户 ∉ 快照 membership → 弃用落快照首租户；快照空数组时链 1/2 的
+  // claim 仍生效——空数组不再铸无租户 token。
+  let tenantId: string | null = null;
+  const authz = req.headers.get("authorization");
+  if (authz?.startsWith("Bearer ")) {
+    try {
+      const c = signer.verify(authz.slice("Bearer ".length), undefined, {
+        ignoreExpiration: true,
+      });
+      if (c.tenant_id) tenantId = c.tenant_id;
+    } catch {
+      // 陈旧/异签/伪造 token：忽略，走 RT claim / 快照兜底
+    }
+  }
+  tenantId = tenantId ?? rtTenantId ?? null;
+  if (tenantId && tenants.length > 0 && !tenants.some((t) => t.tenantId === tenantId)) {
+    tenantId = null;
+  }
+  tenantId = tenantId ?? tenants[0]?.tenantId ?? null;
+
   return NextResponse.json({
-    // tenant_id 从快照回读（RT claims 不嵌 tenant——与 rules Task 3 同裁定），
-    // 与 login 的 currentTenantId 语义同源（快照首租户）。
-    token: signer.issue(sub, tenants[0]?.tenantId ?? null),
-    refreshToken: signer.issueRefresh(sub, newSaasRt),
+    token: signer.issue(sub, tenantId),
+    refreshToken: signer.issueRefresh(sub, newSaasRt, tenantId),
     user,
     tenants,
   });

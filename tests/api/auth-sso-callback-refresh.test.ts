@@ -14,7 +14,10 @@ import { LabJwtSigner } from "@/lib/auth/jwt";
 import { readLabConfig } from "@/lib/auth/factory";
 
 /** stub saas 端点：token / me / admin/tenants / me/menus。 */
-function saasFetchStub(withRt: boolean) {
+function saasFetchStub(
+  withRt: boolean,
+  opts: { memberships?: Array<{ tenantId: string }> } = {},
+) {
   return vi.fn(async (input: RequestInfo | URL) => {
     const url = String(input);
     const json = (body: unknown, status = 200) =>
@@ -35,11 +38,17 @@ function saasFetchStub(withRt: boolean) {
         id: "u-1",
         email: "u1@lab.dev",
         displayName: "用户一",
-        memberships: [{ tenantId: "t-1", roleIds: [], status: "active" }],
+        memberships:
+          opts.memberships ?? [{ tenantId: "t-1", roleIds: [], status: "active" }],
       });
     }
     if (url.includes("/api/v1/admin/tenants")) {
-      return json({ items: [], total: 0 });
+      // 2026-12-05 三缺陷批①：返真租户表钉 tenant_key 映射面（t-1 → acme）；
+      // 空表会让映射降级原值，钉不住「UUID→key」这一跳。
+      return json({
+        items: [{ id: "t-1", name: "租户一", tenantKey: "acme" }],
+        total: 1,
+      });
     }
     return json({ message: `unexpected ${url}` }, 404);
   });
@@ -101,5 +110,50 @@ describe("POST /api/auth/sso/callback refreshToken 形状", () => {
     expect(res.status).toBe(200);
     const body = (await res.json()) as Record<string, unknown>;
     expect("refreshToken" in body).toBe(false);
+  });
+
+  // 2026-12-05 三缺陷批①：callback 曾透传 saas 原始 accessToken（iss=saas 不被
+  // lab 验签认）→ 全 API 401，react refresh 自愈掩盖。修复 = 像 login 一样铸
+  // lab JWT，tenant_id = SAAS_TENANT_ID 经 admin/tenants 映射出的租户 key。
+  it("SSO 回调 token 是 lab 签 access JWT 且 tenant_id=授权租户 key", async () => {
+    vi.stubGlobal("fetch", saasFetchStub(true));
+
+    const res = await postCallback();
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token?: string };
+    expect(body.token, "响应 token 必填").toBeTruthy();
+
+    const labCfg = readLabConfig();
+    const signer = new LabJwtSigner(
+      labCfg.jwt.secret,
+      labCfg.jwt.issuer,
+      labCfg.jwt.ttlSeconds,
+      labCfg.jwt.refreshTtlSeconds,
+    );
+    // 旧实现透传 saas 原始串时 verify 在此抛错（iss 不符）= 复现锚
+    const claims = signer.verify(body.token!);
+    expect(claims.typ).toBe("access");
+    expect(claims.sub).toBe("u-1");
+    expect(claims.tenant_id).toBe("acme");
+  });
+
+  it("membership 空 → token 无 tenant_id claim（诚实失败，禁 demo 兜底）", async () => {
+    vi.stubGlobal(
+      "fetch",
+      saasFetchStub(true, { memberships: [] }),
+    );
+
+    const res = await postCallback();
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token?: string };
+    const labCfg = readLabConfig();
+    const signer = new LabJwtSigner(
+      labCfg.jwt.secret,
+      labCfg.jwt.issuer,
+      labCfg.jwt.ttlSeconds,
+      labCfg.jwt.refreshTtlSeconds,
+    );
+    const claims = signer.verify(body.token!);
+    expect(claims.tenant_id).toBeUndefined();
   });
 });

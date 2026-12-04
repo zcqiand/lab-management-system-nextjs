@@ -89,7 +89,9 @@ export async function POST(req: Request) {
     // RT 省略键（refresh-token 链批，ADR-0019：placeholder 字面量退役）：RT 是
     // saas 级 grant 与租户无关，switch 无 saas 往返不可换发真 RT；响应带 RT 会
     // 覆盖前端手里的 saas 真 RT，换租户后刷新链必断（契约 refreshToken 可选，
-    // login 路由「saas 未发时省略键」同款）。
+    // login 路由「saas 未发时省略键」同款）。2026-12-05 三缺陷批②补注：switch
+    // 后的已选租户由 refresh 路由按 Authorization 头 access token claim 保留
+    // （ignoreExpiration 验签），RT 里的旧租户 claim 不再回摆。
     user,
     tenants: knownTenants,
   });
