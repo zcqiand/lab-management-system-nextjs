@@ -82,6 +82,11 @@ ENV NEXT_PUBLIC_LAB_RULES_API_URL=https://lab-rules.xiangru.uk
 # bundle,运行时 lab.env 注入对 client 侧无效,必须在此声明。
 ENV NEXT_PUBLIC_SAAS_OAUTH_CLIENT_ID=lab-management
 RUN npm run build
+# public/ 兜底（2026-12-04 v0.3.95 首航指纹）：docx 退役批把 public/ 内容清空后
+# git 不跟踪空目录，CI 克隆无 public/ → runtime 段 COPY --from=builder /app/public
+# 缺源即红（buildkit 经典 COPY 缺源不宽容，「不存在也 COPY」旧注释证伪）。build 后
+# mkdir 兜底空目录，COPY 语义=空目录也照搬。
+RUN mkdir -p /app/public
 
 
 # ---------- Stage 2: runtime ----------
@@ -102,7 +107,7 @@ ENV HOSTNAME=0.0.0.0
 # standalone/server.js 是 Next 生成的入口
 COPY --from=builder --chown=node:node /app/.next/standalone ./
 COPY --from=builder --chown=node:node /app/.next/static ./.next/static
-# public/ 不存在也 COPY (Next.js build 不报错,运行时 fallback 到 /404)
+# public/ 由 builder 段 mkdir 兜底（见上），空目录也照搬
 COPY --from=builder --chown=node:node /app/public ./public
 
 # standalone 默认只 trace app/ pages/ src/ 入口路径下的 import 图,scripts/ 不在
