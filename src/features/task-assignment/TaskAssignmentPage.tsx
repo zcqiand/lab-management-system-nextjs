@@ -1,8 +1,15 @@
 import { useCallback, useState } from "react";
+import { toast } from "sonner";
 import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import type { SampleReceipt } from "@/api/endpoints/model";
 import { receiptsAssignTask } from "@/api/endpoints/receipts/receipts";
+
+/** axios 错误取人话（toast 文案面）：Error 优先，其余 String 化兜底。 */
+function errMsg(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return String(e);
+}
 
 /** 任务安排——流程线第二环节（flowStatus='task_assignment'）。
  * 为接样单指定检测人员与计划检测日期；提交（支持批量）后进入「数据录入」；
@@ -70,10 +77,16 @@ export function TaskAssignmentPage() {
   const cancelAssignment = async (r: SampleReceipt, refresh: () => Promise<void>) => {
     // 任务字段走契约专用端点 PUT /api/receipts/{id}/task
     // （UpdateSampleReceiptRequest 不含 assignee* 字段）
-    await receiptsAssignTask(r.id, {
-      assigneeName: "",
-    });
-    await refresh();
+    try {
+      await receiptsAssignTask(r.id, {
+        assigneeName: "",
+      });
+      await refresh();
+    } catch (e) {
+      // 2026-12-05 人裁 UX 缺口修复：直动作失败须有反馈（基线无 catch 静默）；
+      // 行保持已安排态可重试。react 同批镜像（taskAssignmentList.dom.test）。
+      toast.error(`取消失败：${errMsg(e)}`);
+    }
   };
 
   const rowAction = useCallback(
@@ -99,6 +112,10 @@ export function TaskAssignmentPage() {
       });
       setTarget(null);
       await refreshAfterSave?.();
+    } catch (e) {
+      // 2026-12-05 人裁 UX 缺口修复：保存失败须有反馈（基线 try/finally 无
+      // catch → 静默）；弹窗不关留原态可重试。
+      toast.error(`保存失败：${errMsg(e)}`);
     } finally {
       setSaving(false);
     }

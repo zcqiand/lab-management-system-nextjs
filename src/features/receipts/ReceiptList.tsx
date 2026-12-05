@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { useContractStore } from "@/state/contractStore";
 import { ReceiptFormModal, type ReceiptFormValues } from "./ReceiptFormModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
@@ -9,6 +10,12 @@ import {
   receiptsDeleteReceipt,
   receiptsUpdateReceipt,
 } from "@/api/endpoints/receipts/receipts";
+
+/** axios 错误取人话（toast 文案面）：Error 优先，其余 String 化兜底。 */
+function errMsg(e: unknown): string {
+  if (e instanceof Error) return e.message;
+  return String(e);
+}
 
 /** 接样管理——流程线第一环节（flowStatus='receiving'）。
  * 显示接样中的接样单，可新建/编辑/删除；提交后进入任务安排。已提交的单不可编辑/删除。 */
@@ -98,6 +105,11 @@ export function ReceiptList() {
         setFormOpen(false);
       }
       await refreshRef.current?.();
+    } catch (e) {
+      // 2026-12-05 人裁 UX 缺口修复：保存失败须有反馈（基线 try/finally 无
+      // catch → 静默）；弹窗不关留原态，用户可改后重试。react 同批镜像
+      // （react 侧测试钉 toast spy，receiptsList.dom.test 保存/删除失败用例）。
+      toast.error(`保存失败：${errMsg(e)}`);
     } finally {
       setSubmitting(false);
     }
@@ -110,6 +122,9 @@ export function ReceiptList() {
       await receiptsDeleteReceipt(deleteTarget.id);
       setDeleteTarget(null);
       await refreshRef.current?.();
+    } catch (e) {
+      // 同上：删除失败 toast 反馈，确认弹窗留原态可重试。
+      toast.error(`删除失败：${errMsg(e)}`);
     } finally {
       setDeleting(false);
     }
