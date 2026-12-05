@@ -38,8 +38,9 @@ function saasFetchStub(
         id: "u-1",
         email: "u1@lab.dev",
         displayName: "用户一",
-        memberships:
-          opts.memberships ?? [{ tenantId: "t-1", roleIds: [], status: "active" }],
+        memberships: opts.memberships ?? [
+          { tenantId: "t-1", roleIds: [], status: "active" },
+        ],
       });
     }
     if (url.includes("/api/v1/admin/tenants")) {
@@ -138,10 +139,7 @@ describe("POST /api/auth/sso/callback refreshToken 形状", () => {
   });
 
   it("membership 空 → token 无 tenant_id claim（诚实失败，禁 demo 兜底）", async () => {
-    vi.stubGlobal(
-      "fetch",
-      saasFetchStub(true, { memberships: [] }),
-    );
+    vi.stubGlobal("fetch", saasFetchStub(true, { memberships: [] }));
 
     const res = await postCallback();
     expect(res.status).toBe(200);

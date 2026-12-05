@@ -44,8 +44,10 @@ describe("ReceiptFormModal 检测参数按报告过滤", () => {
     loginAsAdmin();
   });
 
+  // 2026-12-05 REQ-2026-043 锚位重排：新建/创建弹窗流程挂 I03（创建接样单），
+  // 原 I02（详情接口）假锚退役——I02 真消费面=ReceiptDetailPage（M03.F09.I01 shared-with）
   fnTest(
-    ["M03.F01.I02"],
+    ["M03.F01.I03"],
     "选水泥报告 → 检测参数收窄到该报告关联参数（骨料参数不再出现）",
     async () => {
       renderModal();

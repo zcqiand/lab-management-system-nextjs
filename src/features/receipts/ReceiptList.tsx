@@ -1,3 +1,6 @@
+// M03.F01 接样管理——锚位 2026-12-05 人裁批 REQ-2026-043 重排：新建=I03（创建）、
+// 编辑=I04（更新）、删除=I05（删除）、过滤器=I11（接样三态过滤器新树行；
+// 原 I02 详情/I06 流程历史假锚退役，I02 真消费面=ReceiptDetailPage M03.F09.I01）。
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useContractStore } from "@/state/contractStore";
@@ -32,14 +35,14 @@ function ReceiptRowActions({
     <>
       <button
         onClick={() => onEdit(receipt)}
-        data-fn="M03.F01.I03"
+        data-fn="M03.F01.I04"
         className="px-2 py-1 text-blue-600 hover:underline"
       >
         编辑
       </button>
       <button
         onClick={() => onDelete(receipt)}
-        data-fn="M03.F01.I04"
+        data-fn="M03.F01.I05"
         className="px-2 py-1 text-red-600 hover:underline"
       >
         删除
@@ -139,7 +142,7 @@ export function ReceiptList() {
           setEditing(null);
           setFormOpen(true);
         }}
-        data-fn="M03.F01.I02"
+        data-fn="M03.F01.I03"
         className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
       >
         新建接样
@@ -166,14 +169,14 @@ export function ReceiptList() {
 
   return (
     // @entry M03.F01.I01
-    // @entry M03.F01.I06
+    // @entry M03.F01.I11
     <>
       <FlowStagePage
         title="接样管理"
         stage="receiving"
         submitLabel="提交"
         dataFn="M03.F01.I01"
-        filterDataFn="M03.F01.I06"
+        filterDataFn="M03.F01.I11"
         toolbar={toolbarAction}
         rowActions={rowActions}
       />

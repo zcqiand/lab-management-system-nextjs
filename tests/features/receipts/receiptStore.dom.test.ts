@@ -131,7 +131,10 @@ describe("receiptStore 状态流转", () => {
     expect(s.list).toEqual([]);
   });
 
-  fnTest(["M03.F01.I02"], "createReceipt 成功", async () => {
+  // 2026-12-05 人裁批 REQ-2026-043 锚位重排：create=I03（创建接口）/
+  // update=I04（更新接口）/ delete=I05（删除接口）；原 create→I02（详情）
+  // /update→I03/create、delete→I04/update 错位一并翻转
+  fnTest(["M03.F01.I03"], "createReceipt 成功", async () => {
     insertReceipt({ commissionCode: "RC-SEED-001" });
     await useReceiptStore.getState().fetchReceipts({ page: 1, pageSize: 10 });
     await useReceiptStore.getState().createReceipt({
@@ -148,7 +151,7 @@ describe("receiptStore 状态流转", () => {
     expect(s.total).toBe(2);
   });
 
-  fnTest(["M03.F01.I02"], "createReceipt 失败", async () => {
+  fnTest(["M03.F01.I03"], "createReceipt 失败", async () => {
     server.use(http.post("*/api/receipts", () => HttpResponse.error()));
     await useReceiptStore.getState().createReceipt({
       contractId: "",
@@ -163,7 +166,7 @@ describe("receiptStore 状态流转", () => {
     expect(s.error).toBeTruthy();
   });
 
-  fnTest(["M03.F01.I03"], "updateReceipt 成功", async () => {
+  fnTest(["M03.F01.I04"], "updateReceipt 成功", async () => {
     insertReceipt({ id: "rc-update-test", commissionCode: "RC-UPD-001" });
     await useReceiptStore.getState().fetchReceipts({ page: 1, pageSize: 10 });
     const target = useReceiptStore.getState().list[0]!;
@@ -177,7 +180,7 @@ describe("receiptStore 状态流转", () => {
   });
 
   fnTest(
-    ["M03.F01.I03"],
+    ["M03.F01.I04"],
     "updateReceipt 不存在时 upsert 由 msw 404 → error（REF 语义差异见任务报告）",
     async () => {
       // msw PUT /receipts/:id 对不存在 id 返回 404（REF 旧 msw 是 upsert）。
@@ -189,7 +192,7 @@ describe("receiptStore 状态流转", () => {
     },
   );
 
-  fnTest(["M03.F01.I04"], "deleteReceipt 成功", async () => {
+  fnTest(["M03.F01.I05"], "deleteReceipt 成功", async () => {
     insertReceipt({ id: "rc-del-1", commissionCode: "RC-DEL-1" });
     insertReceipt({ id: "rc-del-2", commissionCode: "RC-DEL-2" });
     await useReceiptStore.getState().fetchReceipts({ page: 1, pageSize: 10 });
@@ -200,7 +203,7 @@ describe("receiptStore 状态流转", () => {
     expect(s.total).toBe(1);
   });
 
-  fnTest(["M03.F01.I04"], "deleteReceipt 不存在", async () => {
+  fnTest(["M03.F01.I05"], "deleteReceipt 不存在", async () => {
     await useReceiptStore.getState().deleteReceipt("nonexistent");
     expect(useReceiptStore.getState().error).toBeTruthy();
   });

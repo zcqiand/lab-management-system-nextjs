@@ -135,7 +135,8 @@ export function TaskAssignmentPage() {
             header: "检测人员",
             // || 而非 ??：取消任务后 assigneeName=""（空串非 nullish），
             // ?? 不回退 → 单元格空白（2026-12-05 人裁两仓同批修正）
-            render: (r) => r.assigneeName || <span className="text-gray-400">待安排</span>,
+            render: (r) =>
+              r.assigneeName || <span className="text-gray-400">待安排</span>,
           },
           {
             header: "计划检测日期",

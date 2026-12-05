@@ -135,9 +135,7 @@ describe("POST /api/auth/refresh 真路径", () => {
     expect(loginRes.status).toBe(200);
     const loginBody = (await loginRes.json()) as { refreshToken: string };
     // 2026-12-05 三缺陷批②：login 发 RT 即嵌已选租户 claim
-    expect(SIGNER.verify(loginBody.refreshToken, "refresh").tenant_id).toBe(
-      "city-lab",
-    );
+    expect(SIGNER.verify(loginBody.refreshToken, "refresh").tenant_id).toBe("city-lab");
     const res = await postRefresh(loginBody.refreshToken);
     expect(res.status).toBe(200);
     const body = (await res.json()) as {
@@ -243,9 +241,7 @@ describe("POST /api/auth/refresh 真路径", () => {
     const body = (await res.json()) as { token: string; refreshToken: string };
     expect(SIGNER.verify(body.token).tenant_id).toBe("district-lab");
     // 轮换出的新 RT 同嵌保留租户（下轮无 Authorization 头的 refresh 也不回摆）
-    expect(SIGNER.verify(body.refreshToken, "refresh").tenant_id).toBe(
-      "district-lab",
-    );
+    expect(SIGNER.verify(body.refreshToken, "refresh").tenant_id).toBe("district-lab");
   });
 
   it("租户链成员校验：claim 租户 ∉ 快照 → 落快照首租户", async () => {

@@ -44,8 +44,9 @@ describe("ReceiptFormModal M06 业务流迁移", () => {
     loginAsAdmin();
   });
 
+  // 2026-12-05 REQ-2026-043 锚位重排：新建弹窗流程挂 I03（创建接样单），原 I02 假锚退役
   fnTest(
-    ["M03.F01.I02"],
+    ["M03.F01.I03"],
     "新建接样单：选择“检测项目”后展示官方 InspectionObject",
     async () => {
       renderForm();
