@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- fix(receipts): **2026-12-05 人裁四项批·锚位重排（REQ-2026-043）**——接样页错位锚洗直（用户「按推荐修复」）：新建 I02→I03（创建接口）/编辑 I03→I04（更新）/删除 I04→I05（删除）/三态过滤器 I06→**新树行 I11**（树 shared 人批+本仓镜像同批落地）。①页面锚位 f29ea8d 同批本仓 commit c916174，新锚位守卫测试 receiptListAnchors.dom 3 例（源码级，本仓接样列表页此前零锚位测试面）红先取证→绿；②store 测试挂 ID 同步翻转 create→I03/update→I04/delete→I05（同错位同批）；③form 弹窗流程 I02→I03（objectLink/paramFilter 两例，I02 真消费面=ReceiptDetailPage M03.F09.I01 shared-with，覆盖无缺口）；④同批 UX：`??`→`||`（取消后人员列「待安排」回退，commit 5b3a36f）+ 保存/取消失败 toast catch。design-function-map M03 段洗行（legacy 端点旧形状→现行 stage act 端点+I05/I11 新行+F02.I02 废弃行除名）。TRACE_MAP 全量再生 trace 死引用 0，vitest 888/888（+1 skip），门 L0-L5 exit 0。react/vue 镜像与回放挂账见各仓 CHANGELOG。
+
 - fix(auth): **SSO callback 铸 lab JWT + refresh 租户保留链（2026-12-05 三缺陷批①②）**——①sso/callback 此前把 saas 原始 accessToken 透传给前端（验签不过、下游 401 断链），现照 login 路由同款 LabJwtSigner.issue 铸 lab JWT：租户链 = SAAS_TENANT_ID(UUID)→admin/tenants 映射→tenant_key→membership 内校验→快照首租户→null（membership 空=无 claim token，下游 403 诚实失败，禁 demo 兜底 ADR-0019）。②refresh 路由此前 tenants[0]?.tenantId ?? null 每次刷新静默把已选租户重置回首租户（快照空数组还会铸无租户 token）——修为租户保留链：Authorization 头 access token claim（ignoreExpiration 验签，axios 拦截器对 refresh 也注 Bearer）→ RT claim → 成员校验守卫 → 快照首租户；RT 嵌 tenant_id claim（issueRefresh 第三参 truthy-guarded，拨正 2026-11-24 批无据收窄「RT 不嵌 tenant」）；switch-tenant 不变（仍省略 RT，已选租户由头链保留）。verify 增 opts.ignoreExpiration。TDD：auth-sso-callback-refresh 两新例 + auth-refresh 三新例先红后绿，vitest 184/184，门 L0-L5 exit 0。
 
 - fix(deploy): **Dockerfile builder 段 mkdir 兜底 public/（2026-12-04 v0.3.95 首航指纹）**——docx 退役批清空 `public/` 后 git 不跟踪空目录，CI 克隆无 public/ → runtime 段 `COPY --from=builder /app/public` 缺源即红（buildkit 经典 COPY 不宽容缺源，「public/ 不存在也 COPY」旧注释证伪）。修复=builder build 后 `RUN mkdir -p /app/public`，COPY 空目录照搬语义不变。
