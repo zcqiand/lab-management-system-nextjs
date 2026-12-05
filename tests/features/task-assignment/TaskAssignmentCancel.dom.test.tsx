@@ -30,14 +30,30 @@ const ASSIGNED_RECEIPT = {
   updatedAt: "",
 };
 
+// 有状态行存储 + 最近一次 PUT 记录（beforeEach 重置；PUT /task 单一 handler，
+// 测试体内不再 server.use 覆盖——内层覆盖会绕过 rows 变异致刷新假旧值）
+let rows: (typeof ASSIGNED_RECEIPT)[];
+let lastPut: { id: string; body: Record<string, unknown> } | null = null;
+
 beforeEach(() => {
   cleanup();
-  // 形状适配层（report-names 等 {items} 包装）；GET /receipts 再由 server.use 覆盖
+  // 形状适配层（report-names 等 {items} 包装）；GET /receipts 有状态（取消后
+  // 行回「待安排」断言依赖 PUT 清空真实生效）
+  rows = [{ ...ASSIGNED_RECEIPT }];
+  lastPut = null;
   installShapeAdapters(server);
   server.use(
     http.get("*/api/receipts", () =>
-      HttpResponse.json({ items: [ASSIGNED_RECEIPT], total: 1 }),
+      HttpResponse.json({ items: rows, total: rows.length }),
     ),
+    http.put("*/api/receipts/:id/task", async ({ request, params }) => {
+      const body = (await request.json()) as Record<string, unknown>;
+      lastPut = { id: String(params.id), body };
+      rows = rows.map((r) =>
+        r.id === params.id ? ({ ...r, ...body } as typeof ASSIGNED_RECEIPT) : r,
+      );
+      return HttpResponse.json(rows[0]);
+    }),
   );
 });
 
@@ -58,18 +74,6 @@ describe("TaskAssignmentPage 任务取消（M03.F02.I03）", () => {
     ["M03.F02.I03"],
     "已安排的接样单显示「取消任务」按钮 + 点击触发 PUT 清空 assignee",
     async () => {
-      let putCalled = false;
-      server.use(
-        // 契约端点是 PUT /api/receipts/{id}/task（receiptsAssignTask；任务字段
-        // 不在 UpdateSampleReceiptRequest 里），旧 stub 打 /receipts/{id} 恒 404。
-        http.put("*/api/receipts/r-assigned/task", async ({ request }) => {
-          const body = (await request.json()) as Record<string, unknown>;
-          putCalled = true;
-          // 验证请求体清空 assignee
-          expect(body.assigneeName).toBe("");
-          return HttpResponse.json({ ...ASSIGNED_RECEIPT, ...body });
-        }),
-      );
       const { container } = render(<TaskAssignmentPage />);
       await waitFor(() =>
         expect(screen.getAllByText("C-ASSIGNED-001").length).toBeGreaterThan(0),
@@ -83,7 +87,17 @@ describe("TaskAssignmentPage 任务取消（M03.F02.I03）", () => {
         '[data-fn="M03.F02.I03"]',
       ) as HTMLButtonElement;
       cancelBtn.click();
-      await waitFor(() => expect(putCalled).toBe(true));
+      await waitFor(() => expect(lastPut).not.toBeNull());
+      // 请求体清空 assignee
+      expect(lastPut!.body.assigneeName).toBe("");
+      // 取消后人员列回「待安排」占位（2026-12-05 人裁：extraColumns 回退链
+      // `||` 兜空串——取消后 assigneeName="" 非 nullish，?? 不触发回退致空白，
+      // react taskAssignmentList.dom.test 同款断言两仓同批）。
+      await waitFor(() => {
+        const row = screen.getByText("C-ASSIGNED-001").closest("tr")!;
+        expect(row.textContent).toContain("待安排");
+        expect(container.querySelector('[data-fn="M03.F02.I03"]')).toBeNull();
+      });
     },
   );
 });
