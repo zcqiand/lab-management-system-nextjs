@@ -3,6 +3,12 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+- fix(deploy): NGINX_DOMAIN 缺省前置到 set -eu 后——手工跑脚本（不传 NGINX_DOMAIN）必炸
+  unbound variable（line ~162 origin 级 CORS reconcile loop 先于 line 292 vhost 渲染段内
+  的默认赋值消费该变量；2026-12-07 saas-angular 收官批手工 reconcile 实锤，当时靠显式传参
+  绕过）。其余 lab 仓均前置默认，本仓为最后一处；292 处原赋值退役。同批 saas-angular
+  切换器扩容前置件：LAB_CORS_ALLOWED_ORIGINS 白名单五处（bootstrap/append_if_missing/
+  reconcile loop）已含 lab-angular（30cdb3d 在册），本条仅为脚本缺省顺序根修。
 
 - chore(cors): **LAB_CORS_ALLOWED_ORIGINS 补 lab-angular prod origin（2026-12-07，angular X15 槽位进 deploy 链前置件，saas 0f230b9 同款形状）**——lab-angular（`https://lab-angular.xiangru.uk`）SPA 生产直连本后端（angular 无构建期 env 烘焙，prod 后端地址=backend-config.ts prod 域名表常量默认 nextjs）。四处同批：`.env.production` 白名单行 + deploy 脚本三处（bootstrap printf 初值 / `append_if_missing` 缺省值 / origin 级 reconcile loop 追加 `https://lab-angular.xiangru.uk`——reconcile 随下次本仓 tag deploy 生效）。零代码面改动（src/middleware.ts 逗号拆分本就支持多 origin）。兄弟仓同步清单：lab-rules（同批已落）、lab-angular（部署五件套同批立项）。
 

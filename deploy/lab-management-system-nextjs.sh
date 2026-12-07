@@ -18,6 +18,14 @@
 
 set -eu
 
+# NGINX_DOMAIN 缺省必须前置（set -u）：line ~160 的 origin 级 CORS reconcile loop
+# 在 vhost 渲染段之前消费 ${NGINX_DOMAIN}——默认赋值若留在线 292（渲染段内），
+# 手工跑脚本（CI 之外的裸调用，不传 NGINX_DOMAIN）必炸 unbound variable。
+# 2026-12-07 实锤（saas-angular 收官批手工 reconcile 三后端时 lab-nextjs 需显式传参），
+# 其余 lab 仓均前置默认，本仓为最后一处。
+NGINX_DOMAIN="${NGINX_DOMAIN:-lab-nextjs.xiangru.uk}"
+NGINX_CERT_BASENAME="${NGINX_CERT_BASENAME:-xiangru-uk}"
+
 USERNAME="${1:-}"
 PASSWORD="${2:-}"
 VERSION="${3:-latest}"
@@ -289,8 +297,7 @@ mkdir -p "$BASE/data"
 # nginx vhost 重渲染（每次 deploy 都跑,ADR-0018:容器端口变了 vhost 必须跟）:
 # 模板从 master 拉,渲染后写入 sites-available,symlink sites-enabled,再 sudo nginx -t + reload。
 # diff 检测:内容未变跳过 reload (nginx -t 也省)。
-NGINX_DOMAIN="${NGINX_DOMAIN:-lab-nextjs.xiangru.uk}"
-NGINX_CERT_BASENAME="${NGINX_CERT_BASENAME:-xiangru-uk}"
+# NGINX_DOMAIN/CERT_BASENAME 缺省已前置到 set -eu 后（2026-12-07，此处原赋值退役）。
 NGINX_SITES_AVAILABLE="/etc/nginx/sites-available"
 NGINX_SITES_ENABLED="/etc/nginx/sites-enabled"
 NGINX_VHOST_FILE="${NGINX_SITES_AVAILABLE}/${NGINX_DOMAIN}"

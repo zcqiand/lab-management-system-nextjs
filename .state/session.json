@@ -1,23 +1,14 @@
 {
-  "current_task": "docx-preview 兜底整体退役批收官（2026-12-03 人裁「不要兜底了，模板交给 print」）——全门绿、已提交；react/vue 镜像退役挂起待用户令",
+  "current_task": "REQ-2026-043 锚位重排镜像批收官（2026-12-05）",
   "done": [
-    "docx 兜底退役：docx×30 src + public/templates 整目录 git rm；ReportPreviewModal docx 分支全清（registeredBasename 唯一路径，未登记→显式「模板未登记」红-first 新钉）；ensureAllDocxTags ×2 安全网摘除；依赖 docx-preview/docxtemplater/pizzip 出 package.json（-18 包）；reportTemplateRender.test.ts 退役（无 fn 锚）；打印守卫改形（报错态不降级整页 window.print）",
-    "manifests.ts 陈旧 +322 行收口：上午 sync-templates 只分发 inject 没跑 gen-template-index——r11/r13_jcyj 等 ×16 批取数格没进 print 渲染载荷；已再生（纯新增零删）+ 纪律入册：inject 分发后必跑 gen-template-index",
-    "shared sync-templates CONSUMERS 摘 nextjs 两消费位（shared 门全绿）；两仓 CHANGELOG 记账（含 ②批注记翻转说明：inject×29 保留=print 取数源装配 SSOT 不是 docx 工艺件）",
-    "前置事实在案：PDF_TEMPLATES 30 件与 docx 30 件集合全等（diff 空）——docx 分支对所有现役模板均死路径，退役零用户可见行为变化"
+    "??→||（5b3a36f）+ UX toast catch（6994bd6）",
+    "树镜像 I11 新增 + I03 回活（830d284）",
+    "接样页锚位重排 + 新锚位守卫测试 3 例（c916174）：新建 I03/编辑 I04/删除 I05/过滤器 I11；store 挂 ID 翻转 create→I03/update→I04/delete→I05；form 弹窗 I02→I03",
+    "TRACE_MAP 再生 888/888 死引用 0，全门 exit 0；终审 PASS；CHANGELOG 09988d8"
   ],
-  "next": "react/vue 镜像退役批（用户令挂起：先把 nextjs 帐全清）：同形状——docx×58 双位删、ReportPreviewModal docx 分支清、依赖三件出、测试退役、manifests 照 react/vu 各自生成器形状再生（react/vue 生成器无 prettier 收敛段，跑后整文件重写——先查生成器输出形状与入库版差异再决定跑还是手工）；shared CONSUMERS 再摘 react/vue 四位+评估 assets/templates docx 单源与 parity 门整体退役；③ render 400 契约登记（人裁今天做，未动工）",
-  "open_questions": [
-    "③ render 400 契约登记+orval 陈旧 description 修正——contract-doc 批涟漪全消费仓 regen，待人批批面",
-    "shared push 未做（用户自己推）；shared assets/templates docx 单源在 react/vue 退役后零消费，届时整体退役待人裁",
-    "⑦ 批R47 导面清单人裁停点未动"
-  ],
+  "next": "无在批任务；F2 deferred（FlowStagePage 组件测试自传 props 挂 I06/I02 旧锚）与 design map 其余段洗行挂账另批",
+  "open_questions": [],
   "dont": [
-    "phase lock 两轮实操指纹：出红区必须 gate L4 真红落 red.json——L3 绿不算红证；绿区写 tests 自动入红，删旧测试/改形守卫批收尾前把 src 改完再动测试",
-    "退役批勿顺手删 inject.json×29/manifests.ts——print 链取数源装配仍消费（grid manifest 真源），删=print 渲染空格",
-    "gen-template-index 重跑后 manifests.ts 必在提交面（本仓有 prettier 收敛段自跑）；react/vue 生成器无此段（见上）",
-    "WPS 写锁指纹照旧：add -A 后查 105 docx 索引（本批 docx 已全删，指纹随批消亡但 vendor 面照查）",
-    "lab_test 重灌铁律：bash inline DATABASE_URL + export SAAS_TENANT_ID= 空串双键",
-    "pre_bash_guard 拒 scripts 路径字样——gate 入口单独跑"
+    "树变更禁私改；mirror 免批须引 REQ（本批锚=REQ-2026-043）"
   ]
 }

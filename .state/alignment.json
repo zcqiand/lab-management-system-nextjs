@@ -4,16 +4,16 @@
   "functions": {
     "modules": 7,
     "features": 28,
-    "items": 169
+    "items": 170
   },
-  "warnings_total": 188,
+  "warnings_total": 191,
   "warnings": {
     "已上线但无设计映射": [
       "M00.F01.I01",
       "M00.F02.I01",
       "M01.F05.I06",
       "M02.F01.I03",
-      "M03.F01.I08",
+      "M03.F01.I06",
       "M03.F02.I05",
       "M03.F03.I04",
       "M03.F03.I06",
@@ -41,6 +41,7 @@
       "M06.F09.I07"
     ],
     "已上线但无测试引用": [
+      "M03.F01.I02",
       "M03.F02.I05",
       "M03.F03.I04",
       "M03.F03.I11",
@@ -84,6 +85,7 @@
       "M03.F01.I07",
       "M03.F01.I08",
       "M03.F02.I01",
+      "M03.F02.I03",
       "M03.F02.I05",
       "M03.F03.I01",
       "M03.F03.I02",
@@ -188,6 +190,7 @@
       "M01.F04.I04",
       "M02.F01.I04",
       "M03.F01.I05",
+      "M03.F01.I11",
       "M03.F02.I04",
       "M03.F03.I05",
       "M03.F03.I15",
@@ -220,8 +223,8 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::AppShell 渲染 UserMenu（触发器挂 user-display-name，displayName hydrate）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/components/header-session.dom.test.tsx::SSO 真后端 displayName 为空串时回退 username 渲染（空串回退回归锁）",
         "output\\lab-management-system-contract-test\\tests\\auth-me.test.ts:644 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1315 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:972 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1630 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1973 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:1640 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:3089 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:4881 (annot)",
@@ -306,8 +309,8 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/integration/flowTransition.dom.test.tsx::非法转换守卫：draft 上直接 APPROVE 应保持不变且显示错误",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/integration/flowTransition.dom.test.tsx::非法转换端到端：FlowPanel 中 draft 状态无通过按钮（UI 守卫）",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:1047 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:6385 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8867 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:12331 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:9849 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:3455 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog-write.test.ts:2879 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-dictionary-write.test.ts:3616 (annot)",
@@ -372,7 +375,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:958 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1616 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:1310 (annot)",
         "output\\lab-management-system-contract-test\\tests\\auth.test.ts:394 (path)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods.test.ts:1254 (annot)",
@@ -402,7 +405,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::apiClient/identityClient 请求拦截器注入 Authorization Bearer",
         "output\\lab-management-system-contract-test\\tests\\auth-read.test.ts:4261 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:5364 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:8828 (annot)",
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:4067 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3708 (annot)",
@@ -448,7 +451,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::authStore.acceptSsoSession @entry 注释存在 + /api/auth/permissions 路由就绪",
-        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:989 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\auth-write.test.ts:1647 (annot)"
       ],
       "entry": [
         "src/state/authStore.ts"
@@ -595,15 +598,8 @@
       "designs": [
         "docs\\design\\design-function-map.md"
       ],
-      "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptFormObjectLink.dom.test.tsx::新建接样单：选择“检测项目”后展示官方 InspectionObject",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptFormParamFilter.dom.test.tsx::选水泥报告 → 检测参数收窄到该报告关联参数（骨料参数不再出现）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::createReceipt 失败",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::createReceipt 成功"
-      ],
-      "entry": [
-        "src/features/receipts/ReceiptList.tsx"
-      ]
+      "tests": [],
+      "entry": []
     },
     "M03.F01.I03": {
       "name": "创建接样单",
@@ -615,8 +611,11 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::updateReceipt 不存在时 upsert 由 msw 404 → error（REF 语义差异见任务报告）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::updateReceipt 成功"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptFormObjectLink.dom.test.tsx::新建接样单：选择“检测项目”后展示官方 InspectionObject",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptFormParamFilter.dom.test.tsx::选水泥报告 → 检测参数收窄到该报告关联参数（骨料参数不再出现）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptListAnchors.dom.test.tsx::toolbar 新建接样挂 I03（创建接口），旧 I02 假锚退役",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::createReceipt 失败",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::createReceipt 成功"
       ],
       "entry": [
         "src/features/receipts/ReceiptList.tsx"
@@ -632,8 +631,9 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::deleteReceipt 不存在",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::deleteReceipt 成功"
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptListAnchors.dom.test.tsx::行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::updateReceipt 不存在时 upsert 由 msw 404 → error（REF 语义差异见任务报告）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::updateReceipt 成功"
       ],
       "entry": [
         "src/features/receipts/ReceiptList.tsx"
@@ -645,9 +645,17 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
-      "tests": [],
-      "entry": []
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptListAnchors.dom.test.tsx::行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::deleteReceipt 不存在",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptStore.dom.test.ts::deleteReceipt 成功"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptList.tsx"
+      ]
     },
     "M03.F01.I06": {
       "name": "接样单流程历史",
@@ -655,16 +663,12 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [
-        "docs\\design\\design-function-map.md"
-      ],
+      "designs": [],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/flow-pipeline/FlowStagePage.dom.test.tsx::接样页：三态过滤器挂 data-fn",
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1487 (annot)"
       ],
-      "entry": [
-        "src/features/receipts/ReceiptList.tsx"
-      ]
+      "entry": []
     },
     "M03.F01.I07": {
       "name": "接样单 ext 字段补录",
@@ -693,7 +697,9 @@
       "type": "接口",
       "requirements": [],
       "flows": [],
-      "designs": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\receipts-act-history.test.ts:1501 (annot)",
         "output\\lab-management-system-contract-test\\tests\\receipts-lastsubmit.test.ts:1023 (annot)"
@@ -720,6 +726,22 @@
       "tests": [],
       "entry": []
     },
+    "M03.F01.I11": {
+      "name": "接样三态过滤器",
+      "status": "开发中",
+      "type": "按钮",
+      "requirements": [],
+      "flows": [],
+      "designs": [
+        "docs\\design\\design-function-map.md"
+      ],
+      "tests": [
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/receipts/receiptListAnchors.dom.test.tsx::三态过滤器 filterDataFn 挂 I11，旧 I06 假锚退役"
+      ],
+      "entry": [
+        "src/features/receipts/ReceiptList.tsx"
+      ]
+    },
     "M03.F02.I01": {
       "name": "任务分配",
       "status": "已上线",
@@ -742,15 +764,13 @@
       "type": "按钮",
       "requirements": [],
       "flows": [],
-      "designs": [
-        "docs\\design\\design-function-map.md"
-      ],
+      "designs": [],
       "tests": [],
       "entry": []
     },
     "M03.F02.I03": {
       "name": "任务取消（清空分配）",
-      "status": "已废弃",
+      "status": "已上线",
       "type": "按钮",
       "requirements": [],
       "flows": [],
