@@ -1576,7 +1576,11 @@ export const inspectionTechnicalRequirements = pgTable(
     inspectionObjectCode: text("inspection_object_code").notNull(),
     inspectionParameterCode: text("inspection_parameter_code").notNull(),
     judgmentStandardCode: text("judgment_standard_code").notNull(),
-    conditions: text(),
+    // 0016（2026-12-10 追补镜像 shared drizzle/0016_spec_axis_conditions_pk）：
+    // conditions 升 PK 第 4 键——NULL→'' 回填 + SET NOT NULL DEFAULT '' +
+    // PK 8→9 列。语义=「试验条件」是与 brand/model/spec/grade/sieve 同族的
+    // 第 6 个变体维度，'' 哨兵=不限条件。
+    conditions: text("conditions").default("").notNull(),
     valueType: text("value_type").default("numeric").notNull(),
     // 批R45 扩宽 numeric(12,4)→(24,12) 随 shared migration 0015：渗透系数 5e-11~1e-12 m/s 量级
     minValue: numeric("min_value", { precision: 24, scale: 12 }),
@@ -1632,6 +1636,7 @@ export const inspectionTechnicalRequirements = pgTable(
       inspectionTechnicalRequirementsPkey: primaryKey({
         columns: [
           table.brand,
+          table.conditions,
           table.grade,
           table.inspectionObjectCode,
           table.inspectionParameterCode,

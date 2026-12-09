@@ -167,7 +167,7 @@ export async function listTechReqDb(q: ListTechReqQuery): Promise<Row[]> {
   return rows.map(catalogRowToDto);
 }
 
-/** 单条（三元组精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中，变体行不入三键寻址；未命中 → null）。 */
+/** 单条（三元组精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中，变体行不入三键寻址；0016 起 conditions 在哨兵键集；未命中 → null）。 */
 export async function getTechReqDb(
   obj: string,
   param: string,
@@ -182,6 +182,7 @@ export async function getTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.conditions, ""),
         eq(trq.brand, ""),
         eq(trq.model, ""),
         eq(trq.spec, ""),
@@ -193,7 +194,7 @@ export async function getTechReqDb(
   return rows[0] ? catalogRowToDto(rows[0]) : null;
 }
 
-/** INSERT（dup 8 键预查 → false，V020 PK 扩维；变体列 undefined 归一 ''——'' 哨兵=不限维度）。 */
+/** INSERT（dup 9 键预查 → false，V020 PK 扩维 + 0016 conditions 入 PK；变体列 undefined 归一 ''——'' 哨兵=不限维度）。 */
 export async function createTechReqDb(dto: Row): Promise<Row | false> {
   const trq = schema.inspectionTechnicalRequirements;
   const dup = await db
@@ -204,6 +205,7 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
         eq(trq.inspectionObjectCode, String(dto.inspectionObjectCode ?? "")),
         eq(trq.inspectionParameterCode, String(dto.inspectionParameterCode ?? "")),
         eq(trq.judgmentStandardCode, String(dto.judgmentStandardCode ?? "")),
+        eq(trq.conditions, String(dto.conditions ?? "")),
         eq(trq.brand, String(dto.brand ?? "")),
         eq(trq.model, String(dto.model ?? "")),
         eq(trq.spec, String(dto.spec ?? "")),
@@ -216,8 +218,8 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
   const vals = Object.fromEntries(Object.entries(dto).filter(([k]) => k in trq));
   // 终审 Important #1（2026-11-15）：契约 optional 面合法的显式 null 变体列——
   // dup 预查按 '' 判重，insert vals 透传 null 则 23502→500（DEFAULT 不兜底显式
-  // NULL）——落库前与 dup 预查同款归一（终审 fix pass）
-  for (const k of ["brand", "model", "spec", "grade", "sieve"]) {
+  // NULL）——落库前与 dup 预查同款归一（终审 fix pass；0016 起 conditions 在族）
+  for (const k of ["brand", "model", "spec", "grade", "sieve", "conditions"]) {
     if (vals[k] === null || vals[k] === undefined) vals[k] = "";
   }
   const inserted = (await db
@@ -227,7 +229,7 @@ export async function createTechReqDb(dto: Row): Promise<Row | false> {
   return catalogRowToDto(inserted[0]!);
 }
 
-/** PATCH 合并（三元组路径 = 精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中；PK 8 键成员不可被 patch 改写；盖戳；未命中 → null）。 */
+/** PATCH 合并（三元组路径 = 精确命中 '' 哨兵行，账 51 人裁：变体列全 '' 才算命中；PK 9 键成员不可被 patch 改写（0016 起 conditions 在族）；盖戳；未命中 → null）。 */
 export async function updateTechReqDb(
   obj: string,
   param: string,
@@ -242,6 +244,7 @@ export async function updateTechReqDb(
         "inspectionObjectCode",
         "inspectionParameterCode",
         "judgmentStandardCode",
+        "conditions",
         "brand",
         "model",
         "spec",
@@ -260,6 +263,7 @@ export async function updateTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.conditions, ""),
         eq(trq.brand, ""),
         eq(trq.model, ""),
         eq(trq.spec, ""),
@@ -285,6 +289,7 @@ export async function deleteTechReqDb(
         eq(trq.inspectionObjectCode, obj),
         eq(trq.inspectionParameterCode, param),
         eq(trq.judgmentStandardCode, std),
+        eq(trq.conditions, ""),
         eq(trq.brand, ""),
         eq(trq.model, ""),
         eq(trq.spec, ""),
