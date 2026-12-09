@@ -1,5 +1,7 @@
 # 建筑工程实验室管理系统 · Next.js 全栈
 
+简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+
 建筑工程实验室管理系统的 Next.js 全栈前端（App Router）—— 前端 UI + API routes + schema emit infra。
 
 本仓为《Next.js 从入门到项目实战》案例一「建筑工程实验室管理系统」（第 28-34 章，另第 41 章测试策略跨仓取材本仓）的案例仓，书稿代码块挂本仓 source= 锚点（章节映射见下）。
