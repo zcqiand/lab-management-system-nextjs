@@ -1,6 +1,9 @@
 // 后端切换器（2026-09-14 用户裁定恢复运行时切换，对齐 saas backend-badge）。
 // 选择持久化 localStorage（lab.api.backend），http-client 每请求动态读取，
-// 切完下一请求即生效，无需刷新。未选择 = env 默认目标。
+// 切完下一请求即生效，无需刷新。
+// 1.B㉒（2026-12-09 人裁）：nextjs 即真默认（DEFAULT_BACKEND_KEY 归一，
+// nextjs-self 旧存储值自愈归一），「env 默认」项退役；切换器只放登录界面
+//（app-shell 内页挂载已撤）；下拉加宽 w-80。
 // variant="sidebar"：深色侧边栏 footer 用白字样式；variant="plain"：浅色背景默认 ghost。
 "use client";
 
@@ -16,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
+  DEFAULT_BACKEND_KEY,
   SELECTABLE_BACKENDS,
   getSelectedBackend,
   resolveSelectedBackendUrl,
@@ -56,20 +60,15 @@ export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "p
             <span className="flex min-w-0 items-center gap-2">
               <Server className="h-4 w-4 text-slate-500" />
               <span className="truncate font-medium">
-                {current ? current.key : "(env 默认)"}
+                {current ? current.key : DEFAULT_BACKEND_KEY}
               </span>
             </span>
             <ChevronsUpDown className="h-3.5 w-3.5 shrink-0 text-slate-400" />
           </Button>
         </DropdownMenuTrigger>
-        <DropdownMenuContent align="start" className="w-56">
+        <DropdownMenuContent align="start" className="w-80">
           <DropdownMenuLabel>切换后端</DropdownMenuLabel>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onSelect={() => pick("")} className="cursor-pointer">
-            <Server className="mr-2 h-4 w-4 text-slate-400" />
-            <span className="flex-1">env 默认（部署配置）</span>
-            {!selected && <Check className="h-4 w-4" />}
-          </DropdownMenuItem>
           {SELECTABLE_BACKENDS.map((b) => (
             <DropdownMenuItem
               key={b.key}

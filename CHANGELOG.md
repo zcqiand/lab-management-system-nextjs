@@ -3,6 +3,8 @@
 格式参照 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)。
 
 ## [Unreleased]
+
+- feat(switcher): **切换器登录页收口批 1.B㉒（2026-12-09 人裁五裁定 lab 侧，镜像 saas 1.A⑯ 正典，TDD red-first）**——①注册表 `nextjs-self` → 家族标准七栈归一（nextjs/aspnetcore/springboot/rails/fastapi/laravel/go；镜像 lab-react 1.C-1 正典 `KNOWN_BACKENDS`：dev 5201 self 同源/5204/5205/5206/5207/5210/5211，prod `lab-<stack>.xiangru.uk`，nextjs self 条目 baseUrl/prodBaseUrl 均同源空串；ktor 契约缺面挂账不入列）；②真默认 `DEFAULT_BACKEND_KEY="nextjs"`：浏览器未选/无效 key（含旧存储 nextjs-self）归一到 nextjs，SSR 仍 ""（同源 env 语义不归一）；env.ts `NEXT_PUBLIC_API_MODE` 缺省 nextjs-self→nextjs 同批；③「env 默认（部署配置）」项退役，badge 触发器标签默认档 nextjs；④登录页补挂 `variant="plain"`（本仓登录页此前没有切换器）+ app-shell footerExtras 撤除（切换器只放登录界面）；⑤下拉 w-56→w-80。测试：`tests/lib/backend-config.test.ts` 整文件翻面（nextjs-self 契约→七栈+真默认契约，node 环境 window 存缺两态覆盖）+ `tests/components/backend-badge.dom.test.tsx` 新件（dom 4 例：app-shell 卸载面/登录页挂载面/下拉形状/选择持久化）。phase lock 两轮合规（L3 红证→实现→全门）。兄弟仓同步清单：lab-react/vue/angular（1.C-4 波：去 env 项+默认 nextjs+登录页 only+加宽，lab-react/vue 登录页补挂，tag 部署随下批人裁排期）。
 - fix(deploy): NGINX_DOMAIN 缺省前置到 set -eu 后——手工跑脚本（不传 NGINX_DOMAIN）必炸
   unbound variable（line ~162 origin 级 CORS reconcile loop 先于 line 292 vhost 渲染段内
   的默认赋值消费该变量；2026-12-07 saas-angular 收官批手工 reconcile 实锤，当时靠显式传参

@@ -1,12 +1,12 @@
 # lab-management-system-nextjs 架构
 
-> 一句话定位：lab-management-system 七仓家族里的 **Next.js 全栈仓**——既是消费 shared 契约产物的前端（App Router SPA 风格控制台），又是「nextjs-self」同源后端（`src/app/api/**` Route Handler 直连 PostgreSQL）；同时是书稿代码块的 source of truth 与 DB-First schema 的 pull/commit 载体。
+> 一句话定位：lab-management-system 七仓家族里的 **Next.js 全栈仓**——既是消费 shared 契约产物的前端（App Router SPA 风格控制台），又是「nextjs」同源后端兼家族真默认后端（`src/app/api/**` Route Handler 直连 PostgreSQL）；同时是书稿代码块的 source of truth 与 DB-First schema 的 pull/commit 载体。
 
-生成日期：2026-09-22 ｜ 锚定 HEAD：46edac6 ｜ 生成方式：DeepWiki 风格架构扫描
+生成日期：2026-12-09（1.B㉒ 随批重制）｜ 锚定 HEAD：0094cb1 ｜ 生成方式：DeepWiki 风格架构扫描
 
 ## 1. 总览
 
-- **家族角色**：前端仓（三前端之一）+ 自带后端。同一份产品契约（`../lab-management-system-shared` 的 TypeSpec → OpenAPI）由 react / vue / nextjs 三前端 + aspnetcore / springboot 两后端各自实现；本仓的前端可以通过「后端切换器」把请求指到自身 API routes、aspnetcore（:5204）或 springboot（:5205）。contract-test 仓黑盒校验，e2e 仓做跨端验收。
+- **家族角色**：前端仓（三前端之一）+ 自带后端。同一份产品契约（`../lab-management-system-shared` 的 TypeSpec → OpenAPI）由 react / vue / nextjs 三前端 + 多后端（aspnetcore / springboot / rails / fastapi / laravel / go …）各自实现；本仓的前端可以通过「后端切换器」（**只挂登录界面**，1.C-4/1.B㉒ 2026-12-09 人裁）把请求指到七栈注册表之一（nextjs 同源 / aspnetcore :5204 / springboot :5205 / rails :5206 / fastapi :5207 / laravel :5210 / go :5211），浏览器未选或选了无效 key 一律归一**真默认 nextjs**（`DEFAULT_BACKEND_KEY`）。contract-test 仓黑盒校验，e2e 仓做跨端验收。
 - **双 app 目录？**：**没有**。本仓只有一个 app 目录 `src/app/`（根目录无 `app/`，已实测确认）。注意这与姊妹仓 saas-identity-platform-nextjs（真双 app 目录）不同。
 - **技术栈**（版本钉死于 `version-lock.json`）：Next.js 15 App Router + React 19 + TypeScript 5.7 + Tailwind v4 + drizzle-orm/postgres-js + jose（HS256 JWT）+ orval 7（axios-functions client）+ axios + @tanstack/react-query + zustand。
 - **规模速览**（实测）：`src/` 439 个 .ts/.tsx、约 45,300 行；`tests/` 78 个文件、约 12,800 行；API Route Handler 63 个 `route.ts`；`(console)` 路由组 26 个 `page.tsx`；`src/db/schema.ts` 894 行 / 26 张 `pgTable`。
@@ -27,7 +27,7 @@ flowchart LR
     SHARED["../lab-management-system-shared<br/>TypeSpec 契约 + DB 真源"]
     SAAS["saas-identity-platform-nextjs (:5101)<br/>IdP + /me/menus 菜单"]
     PG[("PostgreSQL lab_dev")]
-    SIB["aspnetcore :5204 / springboot :5205<br/>兄弟后端(可切换)"]
+    SIB["兄弟后端七栈可切换<br/>aspnetcore :5204 / springboot :5205 / rails :5206<br/>fastapi :5207 / laravel :5210 / go :5211<br/>（真默认=nextjs self）"]
 
     SHARED -- "gen-shared.ts → orval tags-split" --> EP
     SHARED -- "pull-schema.sh → drizzle-kit pull" --> DBQ
@@ -52,11 +52,11 @@ flowchart LR
 | 模块/目录 | 职责 | 关键文件 |
 |---|---|---|
 | `src/api/endpoints/` | orval tags-split 生成的 API 客户端，按 shared tsp `@tag` 拆 13 个 tag 目录；schemas 集中在 `model/`；**禁手改，禁混入手写文件** | `contracts/contracts.ts`、`model/` |
-| `src/api/`（根） | 手写客户端装配：axios 实例 + 拦截器、后端切换配置、旧路由映射 | `http-client.ts`、`backend-config.ts`、`legacy-client.ts`、`mutator/custom-fetch.ts` |
+| `src/api/`（根） | 手写客户端装配：axios 实例 + 拦截器、后端切换配置（七栈注册表 + 真默认 nextjs 归一 + 只挂登录界面）、旧路由映射 | `http-client.ts`、`backend-config.ts`、`legacy-client.ts`、`mutator/custom-fetch.ts` |
 | `src/app/api/auth/**` | 本仓认证后端：login/logout/me/menus/permissions/refresh/switch-tenant + SSO authorize/callback；JWT 自签（jose HS256） | `auth/sso/authorize/route.ts`（跳板）、`../factory.ts` 消费的 `src/lib/auth/*` |
 | `src/app/api/{contracts,receipts,inspection,catalog,samples,test-records,summary,...}/**` | 业务 CRUD Route Handler（63 个 route.ts）；数据源 = fixtures 单例或 drizzle | `receipts/[id]/task/route.ts` 等 |
 | `src/app/(console)/**` | 登录后控制台页面（route group，共享壳 layout 统一包 AppShell + 未登录守卫跳 /login）；26 页；`[...path]` catch-all 是未实现业务页的占位（真业务页在 react/vue 仓） | `(console)/layout.tsx`、`(console)/[...path]/page.tsx` |
-| `src/components/app/` + `src/components/ui/` | AppShell / SidebarNav / LoginForm / TenantSwitcher 等 + UI 基件 | `app-shell.tsx`、`sidebar-nav.tsx` |
+| `src/components/app/` + `src/components/ui/` | AppShell / SidebarNav / LoginForm / TenantSwitcher / BackendBadge（**只挂登录界面**，variant="plain"，1.C-4）等 + UI 基件 | `app-shell.tsx`、`backend-badge.tsx`、`sidebar-nav.tsx` |
 | `src/state/` | 客户端状态：auth-context（token 持久化 + /api/auth/me hydrate）、zustand stores、react-query provider | `auth-context.tsx`、`flowStore.ts`、`query-provider.tsx` |
 | `src/db/` | drizzle postgres-js 客户端（`server-only`）+ pull 产物 schema.ts（26 表） | `index.ts`、`schema.ts` |
 | `src/lib/` | 服务端共享逻辑：`env-required.ts`（requireEnv fail-fast）、`fixtures-runtime.ts`（globalThis 单例）、auth 工厂、db-queries、act-route | `env-required.ts`、`fixtures-runtime.ts`、`auth/factory.ts` |
@@ -104,7 +104,7 @@ sequenceDiagram
   - **DB 面**：DB-First（ADR-0025/0033）——shared 改 schema → migrate → 本仓 `bash scripts/pull-schema.sh` drizzle-kit pull + `fix-pulled-schema.mjs` 修 TEXT 默认值 → `src/db/schema.ts` 入 git，drift 即信号。
 - **对 msw 仓**：`@lab/management-system-msw` file: 依赖（`vendor/msw/`），消费其 fixtures 作为同源后端数据源；跨路由写读必须经 `fixtures-runtime.ts` 的 globalThis 单例（否则各 route bundle 各一份副本 → POST 后 DELETE 404）。
 - **对 saas-identity-platform**：IdP（OAuth authorize/token）+ `/me/menus` 菜单来源 + 登录 UI 页；dev 双端点均 :5101。token 不与兄弟 lab 后端互认（各家 JWT key 独立——切换器切换时主动清 token 让会话重走 SSO）。
-- **对兄弟后端**：前端可运行时切换到 aspnetcore :5204 / springboot :5205（localStorage `lab.api.backend`，每请求动态读取）；prod 构建剔除这两个选项（无 prod 部署）。
+- **对兄弟后端**：前端可运行时切换到七栈注册表（localStorage `lab.api.backend`，每请求动态读取）：nextjs 同源（**真默认**，未选/无效 key 归一到此）、aspnetcore :5204 / springboot :5205 / rails :5206 / fastapi :5207 / laravel :5210 / go :5211（prod 全栈均有家族域名）；切换器**只挂登录界面**（1.C-4，AppShell 内页挂载已撤）。
 - **外部依赖**：PostgreSQL（远程，`DATABASE_URL` 注入；容器内不持有 DB）；无其他第三方服务。
 - **pg 借链**：shared 仓 replay 测试借本仓 node_modules 顶层的 `pg`（`borrow-pg.mjs`）；`pg` 必须留 devDependencies，禁升 dependencies。
 
@@ -115,7 +115,7 @@ sequenceDiagram
 | key | 用途 | 缺失行为 |
 |---|---|---|
 | `NEXT_PUBLIC_API_BASE_URL` | 后端 base URL；`""`=同源本仓 API routes | 默认空（同源） |
-| `NEXT_PUBLIC_API_MODE` | UI 显示标签（nextjs-self/aspnetcore/springboot） | 默认 `nextjs-self` |
+| `NEXT_PUBLIC_API_MODE` | UI 显示标签（nextjs/aspnetcore/springboot/rails/fastapi/laravel/go） | 默认 `nextjs`（1.B㉒：`nextjs-self` 改名并兼真默认） |
 | `SAAS_IDP_URL` / `SAAS_UI_BASE_URL` | saas IdP 端点 / 登录 UI 页（服务端） | requireEnv，缺失 authorize 抛 500 |
 | `SAAS_OAUTH_CLIENT_ID` / `SAAS_OAUTH_CLIENT_SECRET` / `SAAS_TENANT_ID` / `SAAS_OAUTH_SCOPE` | OAuth 客户端（client_id = oauth_client 字符串 code，非行 UUID） | requireEnv，缺失 = 502 SSO_AUTHORIZE_UNREACHABLE |
 | `NEXT_PUBLIC_SAAS_OAUTH_CLIENT_ID` / `NEXT_PUBLIC_LAB_APP_CODE` | 浏览器侧 client_id + 从 /me/menus 挑本仓菜单的 appCode | 默认 `lab-management` |

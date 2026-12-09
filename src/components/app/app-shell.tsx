@@ -15,7 +15,6 @@ import Link from "next/link";
 import { Loader2, AlertCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SidebarNav, useSaasApp, useBackendMenus } from "@/components/app/sidebar-nav";
-import { BackendBadge } from "@/components/app/backend-badge";
 import { TenantSwitcher } from "@/components/app/tenant-switcher";
 import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
@@ -86,12 +85,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <span className="text-xs text-slate-500">菜单加载中…</span>
         </aside>
       ) : (
-        <SidebarNav
-          menus={menus ?? []}
-          appCode={APP_CODE}
-          appName={app?.name}
-          footerExtras={<BackendBadge />}
-        />
+        <SidebarNav menus={menus ?? []} appCode={APP_CODE} appName={app?.name} />
       )}
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-white border-b flex items-center px-6 gap-4">

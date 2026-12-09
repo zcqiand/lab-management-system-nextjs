@@ -1,10 +1,13 @@
 // backend-config 运行时切换语义（2026-09-14 用户裁定恢复，对齐 saas 家族）。
-// node 环境（无 localStorage）：用内存 stub 模拟 jsdom 语义，
-// 覆盖 选择→baseURL/mode 跟随、nextjs-self 空串不被吞、未知 key 落 env、持久化。
+// 1.B㉒（2026-12-09 人裁）：注册表 nextjs-self → 家族标准七栈归一（正典镜像
+// lab-react 1.C-1 `KNOWN_BACKENDS`）；nextjs 即真默认（DEFAULT_BACKEND_KEY），
+// 「env 默认」项退役；浏览器未选/无效 key 归一到 nextjs，SSR 仍 ""（同源 env）。
+// node 环境（无 localStorage/window）：用内存 stub 模拟，window 存缺两态分别覆盖。
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
   BACKENDS,
+  DEFAULT_BACKEND_KEY,
   SELECTABLE_BACKENDS,
   getApiBaseUrl,
   getApiMode,
@@ -34,74 +37,117 @@ function installFakeLocalStorage(): void {
   (globalThis as { localStorage?: unknown }).localStorage = fake;
 }
 
-function uninstallFakeLocalStorage(): void {
-  delete (globalThis as { localStorage?: unknown }).localStorage;
+function installBrowserWindow(): void {
+  (globalThis as { window?: unknown }).window = {};
 }
 
-describe("backend-config 运行时切换", () => {
+function uninstall(): void {
+  delete (globalThis as { localStorage?: unknown }).localStorage;
+  delete (globalThis as { window?: unknown }).window;
+}
+
+const ENV_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? "";
+
+describe("1.B㉒ backend-config — 七栈注册表 + 真默认 nextjs", () => {
   afterEach(() => {
-    uninstallFakeLocalStorage();
+    uninstall();
   });
 
-  it("dev 构建下 3 后端全部可选（端口表 = multi-repo-family §6；msw 仓 2026-09-17 已删）", () => {
-    expect(SELECTABLE_BACKENDS).toHaveLength(3);
+  it("注册表恰为七栈（1.C-1 判据：CT TARGETS 全契约管理后端；ktor 契约缺面挂账不入列）", () => {
     expect(BACKENDS.map((b) => b.key)).toEqual([
-      "nextjs-self",
+      "nextjs",
       "aspnetcore",
       "springboot",
+      "rails",
+      "fastapi",
+      "laravel",
+      "go",
     ]);
-    expect(BACKENDS.find((b) => b.key === "nextjs-self")?.baseUrl).toBe("");
+    expect(SELECTABLE_BACKENDS).toHaveLength(7);
+  });
+
+  it("dev 端口表 = multi-repo-family §6（5201 self 同源 / 5204/5205/5206/5207/5210/5211）", () => {
+    expect(BACKENDS.find((b) => b.key === "nextjs")?.baseUrl).toBe("");
     expect(BACKENDS.find((b) => b.key === "aspnetcore")?.baseUrl).toBe(
       "http://localhost:5204",
     );
     expect(BACKENDS.find((b) => b.key === "springboot")?.baseUrl).toBe(
       "http://localhost:5205",
     );
+    expect(BACKENDS.find((b) => b.key === "rails")?.baseUrl).toBe(
+      "http://localhost:5206",
+    );
+    expect(BACKENDS.find((b) => b.key === "fastapi")?.baseUrl).toBe(
+      "http://localhost:5207",
+    );
+    expect(BACKENDS.find((b) => b.key === "laravel")?.baseUrl).toBe(
+      "http://localhost:5210",
+    );
+    expect(BACKENDS.find((b) => b.key === "go")?.baseUrl).toBe("http://localhost:5211");
   });
 
-  it("未选择时走 env 默认（NEXT_PUBLIC_API_BASE_URL，setup.ts seed 空串=同源）", () => {
+  it("prod 域名 = lab-<stack>.xiangru.uk（nextjs self 保持同源空串）", () => {
+    for (const b of BACKENDS) {
+      if (b.key === "nextjs") {
+        expect(b.prodBaseUrl).toBe("");
+      } else {
+        expect(b.prodBaseUrl).toBe(`https://lab-${b.key}.xiangru.uk`);
+      }
+    }
+  });
+
+  it("DEFAULT_BACKEND_KEY = nextjs（2026-12-09 人裁：真默认，非 env 默认项）", () => {
+    expect(DEFAULT_BACKEND_KEY).toBe("nextjs");
+  });
+
+  it('浏览器（有 window）未选择 → 归一 nextjs；SSR（无 window）仍 ""（同源 env 不被归一）', () => {
     installFakeLocalStorage();
     expect(getSelectedBackend()).toBe("");
-    expect(getApiBaseUrl()).toBe(process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
-    expect(getApiMode()).toBe(process.env.NEXT_PUBLIC_API_MODE || "nextjs-self");
-  });
-
-  it("选择 aspnetcore → baseURL/mode 跟随选中项，且持久化到 localStorage", () => {
-    installFakeLocalStorage();
-    setSelectedBackend("aspnetcore");
-    expect(getSelectedBackend()).toBe("aspnetcore");
-    expect(getApiBaseUrl()).toBe("http://localhost:5204");
-    expect(getApiMode()).toBe("aspnetcore");
-    expect(globalThis.localStorage.getItem("lab.api.backend")).toBe("aspnetcore");
-  });
-
-  it("选择 nextjs-self → 空串 baseURL（同源）必须原样返回，不能 || 吞掉", () => {
-    installFakeLocalStorage();
-    setSelectedBackend("nextjs-self");
+    installBrowserWindow();
+    expect(getSelectedBackend()).toBe("nextjs");
     expect(getApiBaseUrl()).toBe("");
-    expect(getApiMode()).toBe("nextjs-self");
   });
 
-  it("选择 springboot → http://localhost:5205", () => {
+  it("浏览器下无效 key（含旧构建遗留 nextjs-self）归一到 nextjs", () => {
     installFakeLocalStorage();
-    setSelectedBackend("springboot");
-    expect(getApiBaseUrl()).toBe("http://localhost:5205");
-  });
-
-  it("未知/已下线 key（localStorage 跨构建遗留）→ 落 env 默认", () => {
-    installFakeLocalStorage();
+    installBrowserWindow();
+    globalThis.localStorage.setItem("lab.api.backend", "nextjs-self");
+    expect(getSelectedBackend()).toBe("nextjs");
     globalThis.localStorage.setItem("lab.api.backend", "retired-backend");
-    expect(getSelectedBackend()).toBe("retired-backend");
-    expect(getApiBaseUrl()).toBe(process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
-    expect(getApiMode()).toBe(process.env.NEXT_PUBLIC_API_MODE || "nextjs-self");
+    expect(getSelectedBackend()).toBe("nextjs");
   });
 
-  it('setSelectedBackend("") 清除选择 → 回 env 默认', () => {
+  it("显式选择仍被尊重（rails）+ 持久化", () => {
     installFakeLocalStorage();
-    setSelectedBackend("springboot");
+    installBrowserWindow();
+    setSelectedBackend("rails");
+    expect(getSelectedBackend()).toBe("rails");
+    expect(getApiBaseUrl()).toBe("http://localhost:5206");
+    expect(getApiMode()).toBe("rails");
+    expect(globalThis.localStorage.getItem("lab.api.backend")).toBe("rails");
+  });
+
+  it("选择 nextjs → 空串 baseURL（同源）必须原样返回，不能 || 吞掉", () => {
+    installFakeLocalStorage();
+    installBrowserWindow();
+    setSelectedBackend("nextjs");
+    expect(getSelectedBackend()).toBe("nextjs");
+    expect(getApiBaseUrl()).toBe("");
+    expect(getApiMode()).toBe("nextjs");
+  });
+
+  it("getApiMode 默认档跟随真默认 nextjs（不再是 nextjs-self）", () => {
+    installFakeLocalStorage();
+    installBrowserWindow();
+    expect(getApiMode()).toBe("nextjs");
+  });
+
+  it('setSelectedBackend("") 清除选择 → 浏览器落回默认 nextjs', () => {
+    installFakeLocalStorage();
+    installBrowserWindow();
+    setSelectedBackend("rails");
     setSelectedBackend("");
-    expect(getSelectedBackend()).toBe("");
-    expect(getApiBaseUrl()).toBe(process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
+    expect(getSelectedBackend()).toBe("nextjs");
     expect(globalThis.localStorage.getItem("lab.api.backend")).toBeNull();
   });
 
@@ -109,33 +155,23 @@ describe("backend-config 运行时切换", () => {
     installFakeLocalStorage();
     setSelectedBackend("aspnetcore");
     globalThis.localStorage.setItem("lab.token", "stale-jwt-from-old-backend");
-    // 同值 set：不重置会话（防 dropdown 重复点选误伤）
     setSelectedBackend("aspnetcore");
     expect(globalThis.localStorage.getItem("lab.token")).toBe(
       "stale-jwt-from-old-backend",
     );
-    // 真切换：token 必须清（2026-09-15 401 事故——5205 自定义 key 铸的 token 带到 5204 验不过）
     setSelectedBackend("springboot");
     expect(globalThis.localStorage.getItem("lab.token")).toBeNull();
     expect(globalThis.localStorage.getItem("lab.api.backend")).toBe("springboot");
   });
 
-  it('从已选切回 env 默认（"")同样清 lab.token', () => {
-    installFakeLocalStorage();
-    setSelectedBackend("aspnetcore");
-    globalThis.localStorage.setItem("lab.token", "t");
-    setSelectedBackend("");
-    expect(globalThis.localStorage.getItem("lab.token")).toBeNull();
-    expect(globalThis.localStorage.getItem("lab.api.backend")).toBeNull();
-  });
-
   it("resolveSelectedBackendUrl：key → URL，未知 key → 空串", () => {
-    expect(resolveSelectedBackendUrl("aspnetcore")).toBe("http://localhost:5204");
-    expect(resolveSelectedBackendUrl("nextjs-self")).toBe("");
+    expect(resolveSelectedBackendUrl("rails")).toBe("http://localhost:5206");
+    expect(resolveSelectedBackendUrl("nextjs")).toBe("");
     expect(resolveSelectedBackendUrl("nope")).toBe("");
   });
 
-  it("localStorage 抛异常（SSR/隐私模式）不崩：get 返空串、set 静默", () => {
+  it("localStorage 抛异常（隐私模式）不崩：get 返 SSR 语义空串、set 静默", () => {
+    installBrowserWindow();
     (globalThis as { localStorage?: unknown }).localStorage = {
       getItem: () => {
         throw new Error("SecurityError");
@@ -147,8 +183,10 @@ describe("backend-config 运行时切换", () => {
         throw new Error("SecurityError");
       },
     };
+    // 隐私模式走 catch 的 SSR 语义返回 ""：本两仓（self）同源 env 恰与默认 nextjs
+    // 同目标，行为无差；badge 触发器标签另有 DEFAULT_BACKEND_KEY 兜底显示。
     expect(getSelectedBackend()).toBe("");
     expect(() => setSelectedBackend("springboot")).not.toThrow();
-    expect(getApiBaseUrl()).toBe(process.env.NEXT_PUBLIC_API_BASE_URL ?? "");
+    expect(getApiBaseUrl()).toBe(ENV_BASE);
   });
 });

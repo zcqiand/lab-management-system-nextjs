@@ -2,7 +2,7 @@
 //
 // 后端配置（ADR-0014）：
 //   NEXT_PUBLIC_API_BASE_URL   单 URL 后端地址；ADR-0019 禁 localhost 兜底
-//   NEXT_PUBLIC_API_MODE       显示标签；默认 "nextjs-self"（msw 剔除后）
+//   NEXT_PUBLIC_API_MODE       显示标签；默认 "nextjs"（1.B㉒ 真默认归一）
 //
 // ADR-0012 v0.3.0：删除 NEXT_PUBLIC_ENABLE_MSW（Service Worker 模式已删除）。
 // ADR-0019：NEXT_PUBLIC_API_BASE_URL 缺失 throw，不允许 fallback 到 localhost。
@@ -50,5 +50,5 @@ export const env = {
   OAUTH_SCOPES: process.env.NEXT_PUBLIC_OAUTH_SCOPES || "",
   NEXT_PUBLIC_API_BASE_URL: NEXT_PUBLIC_API_BASE_URL_RAW,
   NEXT_PUBLIC_LAB_RULES_API_URL: NEXT_PUBLIC_LAB_RULES_API_URL_RAW,
-  NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE || "nextjs-self",
+  NEXT_PUBLIC_API_MODE: process.env.NEXT_PUBLIC_API_MODE || "nextjs",
 } as const;

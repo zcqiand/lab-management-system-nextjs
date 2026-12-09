@@ -26,6 +26,7 @@ import {
 } from "@/components/ui/card";
 import { useAuth } from "@/state/auth-context";
 import { getApiBaseUrl, getApiMode, setRefreshToken } from "@/api/backend-config";
+import { BackendBadge } from "@/components/app/backend-badge";
 import { env } from "@/api/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 
@@ -263,6 +264,8 @@ export default function LoginPage() {
             多租户多应用身份平台：
             {process.env.NEXT_PUBLIC_SAAS_BASE_URL}
           </p>
+          {/* 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤） */}
+          <BackendBadge variant="plain" />
           <div className="pt-2 border-t">
             <a href="/" className="text-blue-600 hover:underline text-xs">
               返回首页

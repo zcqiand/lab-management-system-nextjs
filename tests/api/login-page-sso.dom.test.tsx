@@ -32,6 +32,16 @@ vi.mock("@/api/backend-config", () => ({
   getApiBaseUrl: () => "http://localhost:5204",
   getApiMode: () => "msw",
   setRefreshToken: stableSetRefreshToken,
+  // 1.B㉒：LoginPage 挂 BackendBadge（登录页补挂）→ badge 挂载期读注册表全量
+  // 面（getSelectedBackend/SELECTABLE_BACKENDS/resolveSelectedBackendUrl）。
+  // 单元素表与 getApiMode/getSelectedBackend 的 "msw" 对齐，避免挂载期噪音。
+  // 本 mock 补齐属修旧测试（badge 新增渲染依赖），ADR-0044 --force 通道在案
+  //（2026-12-08 人裁批授权，本批记档）。
+  getSelectedBackend: () => "msw",
+  SELECTABLE_BACKENDS: [{ key: "msw", label: "MSW", baseUrl: "http://localhost:5200" }],
+  resolveSelectedBackendUrl: () => "http://localhost:5200",
+  setSelectedBackend: () => {},
+  DEFAULT_BACKEND_KEY: "msw",
 }));
 // 与 getApiMode 返回值对齐：否则 mount 后 setApiMode(getApiMode()) 与初始
 // useState(env.NEXT_PUBLIC_API_MODE) 不一致会触发一次重渲染（测试噪音）

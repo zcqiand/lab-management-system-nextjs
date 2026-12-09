@@ -12,16 +12,51 @@ import { env } from "./env";
 //（剔除设计 Phase 4 提前）：msw 切换项与 lab-msw.xiangru.uk prodBaseUrl 移除。
 const IS_PROD_BUILD = process.env.NODE_ENV === "production";
 
+// 1.B㉒（2026-12-09 人裁）：注册表 nextjs-self → 家族标准七栈归一（镜像 lab-react
+// 1.C-1 正典 `KNOWN_BACKENDS`；ktor 契约缺面挂账不入列）；nextjs 是真默认
+//（DEFAULT_BACKEND_KEY），「env 默认」项从切换器退役。nextjs 条目 = 本仓 self，
+// baseUrl/prodBaseUrl 均为同源空串（dev 本仓 API routes / prod nginx 反代）。
 export const BACKENDS = [
-  { key: "nextjs-self", baseUrl: "", prodBaseUrl: "" },
-  { key: "aspnetcore", baseUrl: "http://localhost:5204", prodBaseUrl: undefined },
-  { key: "springboot", baseUrl: "http://localhost:5205", prodBaseUrl: undefined },
+  { key: "nextjs", baseUrl: "", prodBaseUrl: "" },
+  {
+    key: "aspnetcore",
+    baseUrl: "http://localhost:5204",
+    prodBaseUrl: "https://lab-aspnetcore.xiangru.uk",
+  },
+  {
+    key: "springboot",
+    baseUrl: "http://localhost:5205",
+    prodBaseUrl: "https://lab-springboot.xiangru.uk",
+  },
+  {
+    key: "rails",
+    baseUrl: "http://localhost:5206",
+    prodBaseUrl: "https://lab-rails.xiangru.uk",
+  },
+  {
+    key: "fastapi",
+    baseUrl: "http://localhost:5207",
+    prodBaseUrl: "https://lab-fastapi.xiangru.uk",
+  },
+  {
+    key: "laravel",
+    baseUrl: "http://localhost:5210",
+    prodBaseUrl: "https://lab-laravel.xiangru.uk",
+  },
+  {
+    key: "go",
+    baseUrl: "http://localhost:5211",
+    prodBaseUrl: "https://lab-go.xiangru.uk",
+  },
 ] as const;
 
-// prod 构建下剔除无 prod 部署的项（aspnetcore / springboot）
+// prod 构建下剔除无 prod 部署的项（七栈均有家族域名/self 同源）
 export const SELECTABLE_BACKENDS = BACKENDS.filter(
   (b) => !IS_PROD_BUILD || b.prodBaseUrl !== undefined,
 );
+
+/** 真默认后端（2026-12-09 人裁）：浏览器未选/无效 key 一律归一到它。 */
+export const DEFAULT_BACKEND_KEY = "nextjs";
 
 function resolveBaseUrl(b: (typeof BACKENDS)[number]): string {
   return (IS_PROD_BUILD && b.prodBaseUrl) || b.baseUrl;
@@ -74,10 +109,13 @@ export function setRefreshToken(value: string | null): void {
   }
 }
 
-/** 当前选中的后端 key（"" = 未选择，走 env 默认）。SSR/localStorage 不可用返回 ""。 */
+/** 当前选中的后端 key。浏览器未选/无效 key 归一到 DEFAULT_BACKEND_KEY；
+ * SSR（无 window/localStorage）返回 ""——服务端取数保持同源 env 语义，不归一。 */
 export function getSelectedBackend(): string {
   try {
-    return globalThis.localStorage?.getItem(BACKEND_LS_KEY) ?? "";
+    const raw = globalThis.localStorage?.getItem(BACKEND_LS_KEY) ?? "";
+    if (raw && SELECTABLE_BACKENDS.some((b) => b.key === raw)) return raw;
+    return typeof window !== "undefined" ? DEFAULT_BACKEND_KEY : "";
   } catch {
     return "";
   }
@@ -115,11 +153,11 @@ export function getApiBaseUrl(): string {
 }
 
 export function getApiMode(): string {
-  // 显示标签跟随选中项（backend key）；未选择走 env 标签（env.ts 默认 nextjs-self）。
+  // 显示标签跟随选中项（backend key）；默认档 = 真默认 nextjs（1.B㉒ 归一）。
   const selected = getSelectedBackend();
   if (selected) {
     const hit = SELECTABLE_BACKENDS.find((b) => b.key === selected);
     if (hit) return hit.key;
   }
-  return env.NEXT_PUBLIC_API_MODE || "nextjs-self";
+  return env.NEXT_PUBLIC_API_MODE || DEFAULT_BACKEND_KEY;
 }
