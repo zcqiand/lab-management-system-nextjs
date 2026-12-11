@@ -1,8 +1,8 @@
 {
-  "api_synced_sha": "84150f7403c75a57f3cd566648801b60d2927f32",
-  "api_synced_at": "2026-12-02T03:14:31.773Z",
+  "api_synced_sha": "cd8938c5cf655bb7cac5b85df7107ecb622d9ee5",
+  "api_synced_at": "2026-12-11T14:52:48.522Z",
   "api_synced_cmd": "gen-shared.ts",
-  "shared_sha": "84150f7403c75a57f3cd566648801b60d2927f32",
+  "shared_sha": "cd8938c5cf655bb7cac5b85df7107ecb622d9ee5",
   "consumer_repo": "lab-management-system-nextjs",
   "db_synced_sha": "88a9b32b2cacc3a1475ca6085287a3e5222b3f82",
   "db_synced_at": "2026-09-20T09:26:31.828774+00:00",
