@@ -1,12 +1,12 @@
-# 建筑工程实验室管理系统 · Next.js 全栈
+# Construction Engineering Laboratory Management System · Next.js Full Stack
 
-简体中文 | [繁體中文](README.zh-TW.md) | [English](README.en.md) | [日本語](README.ja.md)
+English | [简体中文](README.zh-CN.md) | [繁體中文](README.zh-TW.md) | [日本語](README.ja.md)
 
-建筑工程实验室管理系统的 Next.js 全栈前端（App Router）—— 前端 UI + API routes + schema emit infra。
+The Next.js full-stack frontend (App Router) of the construction engineering laboratory management system — frontend UI + API routes + schema emit infra.
 
-本仓为《Next.js 从入门到项目实战》案例一「建筑工程实验室管理系统」（第 28-34 章，另第 41 章测试策略跨仓取材本仓）的案例仓，书稿代码块挂本仓 source= 锚点（章节映射见下）。
+This repository is the companion repo for Case 1 of the book *Next.js: From Basics to Real-World Projects*, "Construction Engineering Laboratory Management System" (Chapters 28-34; Chapter 41 "Testing Strategy" also draws cross-repo material from this repo). The book's code blocks are anchored to this repo with `source=` anchors (chapter mapping below).
 
-## 快速开始
+## Quick Start
 
 ```bash
 npm install            # 安装依赖（提供 pg / drizzle / orval / next）
@@ -16,16 +16,16 @@ npm run dev            # 本地开发
 npm run build          # 生产构建
 ```
 
-## 功能特性
+## Features
 
-- **前端**：AppShell + SidebarNav（菜单来自 saas）+ M01 合同管理页面；orval(axios) 调后端
-- **后端**：`src/app/api/auth/*` M00 auth 路由 + `/api/contracts/*` 业务路由（msw fixtures 驱动）
-- **infra 副作用**：`scripts/emit-schema.mjs` 等 emit 链 + `generated/`（gitignored）
-- SSO 对接 SaaS 多租户多应用身份平台（SAAS_IDP_URL / SAAS_UI_BASE_URL 拆分）
+- **Frontend**: AppShell + SidebarNav (menus from the SaaS) + M01 contract management pages; calls the backend via orval (axios)
+- **Backend**: `src/app/api/auth/*` M00 auth routes + `/api/contracts/*` business routes (driven by msw fixtures)
+- **infra side effects**: emit chain such as `scripts/emit-schema.mjs` + `generated/` (gitignored)
+- SSO integration with the SaaS multi-tenant multi-app identity platform (SAAS_IDP_URL / SAAS_UI_BASE_URL split)
 
-## 技术栈
+## Tech Stack
 
-| 技术 | 版本 |
+| Technology | Version |
 | :--- | :--- |
 | Next.js | ^15.1.0 |
 | React | ^19.0.0 |
@@ -33,99 +33,99 @@ npm run build          # 生产构建
 | Drizzle ORM | ^0.36.4 |
 | postgres / pg | ^3.4.9 / ^8.23.0 |
 | jose | ^5.10.0 |
-| orval（axios client） | ^7.21.0 |
+| orval (axios client) | ^7.21.0 |
 | TypeScript | ^5.7.0 |
 | Vitest | ^4.0.0 |
 
-> 依赖版本与 `version-lock.json` 的 `version_lock` 一致，不引入 lock 外的库。
+> Dependency versions match the `version_lock` in `version-lock.json`; do not introduce libraries outside the lock.
 
-## 配套书籍及章节映射
+## Companion Books and Chapter Mapping
 
-> 同一案例仓后续接入其他书籍时，在此节下新增书籍小节。
+> When the same case repo is later connected to other books, add a book subsection under this section.
 
-### 书一《Next.js 从入门到项目实战》
+### Book 1: *Next.js: From Basics to Real-World Projects*
 
-- 书稿定位：案例一「建筑工程实验室管理系统」，第 28-34 章正文代码块挂本仓 source= 锚点；第 41 章「测试策略」跨仓取材本仓 vitest 体系；第 42 章为概念收官章（无摘码）
-- 书稿绑定 tag：`v0.3.86-20260926`（指向 xr-know-004 fn 源锚点提交 e10c075，src/ 与当前 HEAD 一致；正文 source= 锚点文件均在该 tag 内）
+- Book positioning: Case 1, "Construction Engineering Laboratory Management System"; code blocks in Chapters 28-34 are anchored to this repo with `source=` anchors; Chapter 41 "Testing Strategy" draws cross-repo material from this repo's vitest setup; Chapter 42 is the conceptual wrap-up chapter (no code excerpts)
+- Book binding tag: `v0.3.86-20260926` (points to xr-know-004 fn source anchor commit e10c075; src/ is identical to the current HEAD; all source= anchor files cited in the book are within that tag)
 
-| 章 | 书稿章节 | 主要取材 |
+| Chapter | Book Chapter | Main Material Drawn |
 | :--- | :--- | :--- |
-| 28 | 案例立项：建筑工程实验室管理系统的工程骨架 | app-shell / sidebar-nav、api/auth/menus、orval.config、src/db |
-| 29 | SSO 登录：OAuth 授权码流与会话管理 | api/auth/sso/{authorize,callback}、login、auth-context、api 客户端 |
-| 30 | 合同管理：第一个业务闭环 | src/api/contracts.ts、api/contracts/route.ts |
-| 31 | 接样登记：表单校验与三态过滤器 | features/receipts、api/receipts、flow-pipeline |
-| 32 | 任务分配：流程状态机的起点 | features/task-assignment、flow-stages、state/flowStore |
-| 33 | 数据录入：动态表单与检测记录 | features/data-entry、api/test-records |
-| 34 | 报告六阶段管线与汇总仪表盘 | features/reports、features/summary |
-| 41 | 测试策略（跨仓部分） | vitest.config、tests/fn*、tests/api/* |
+| 28 | Case kickoff: the engineering skeleton of the construction engineering laboratory management system | app-shell / sidebar-nav, api/auth/menus, orval.config, src/db |
+| 29 | SSO login: OAuth authorization code flow and session management | api/auth/sso/{authorize,callback}, login, auth-context, API client |
+| 30 | Contract management: the first business closed loop | src/api/contracts.ts, api/contracts/route.ts |
+| 31 | Sample intake registration: form validation and three-state filters | features/receipts, api/receipts, flow-pipeline |
+| 32 | Task assignment: the starting point of the workflow state machine | features/task-assignment, flow-stages, state/flowStore |
+| 33 | Data entry: dynamic forms and test records | features/data-entry, api/test-records |
+| 34 | The report six-stage pipeline and summary dashboard | features/reports, features/summary |
+| 41 | Testing strategy (cross-repo portion) | vitest.config, tests/fn*, tests/api/* |
 
-### 书二《Claude Code 从入门到项目实践》（卷三）
+### Book 2: *Claude Code: From Basics to Real-World Projects* (Volume 3)
 
-- 书稿定位：xr-know-002，第 27、28、29、30、31、32、33 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.3.86-20260926`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-002; code blocks in Chapters 27, 28, 29, 30, 31, 32, and 33 are anchored to this repo with `source=` anchors
+- Companion version: `v0.3.86-20260926` (registry frozen tag; code follows this tag)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 27 | 需求规约与项目初始化 | `src/components/app/app-shell.tsx` + `src/components/app/tenant-switcher.tsx` + `src/components/app/sidebar-nav.tsx` |
-| 28 | 架构决策与生成约束 | `src/api/legacy-client.ts` + `src/app/api/test-records/route.ts` |
-| 29 | 领域建模与数据库接入 | `src/features/inspection-capability/InspectionCapabilityFormModal.tsx` |
-| 30 | 任务拆解与核心编码 | `src/features/flow-pipeline/flow-stages.ts` + `src/features/reports/ReportReviewPage.tsx` + `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/reports/ReportApprovePage.tsx` + `src/features/reports/ReportIssuePage.tsx` + `src/features/reports/ReportArchivePage.tsx` |
-| 31 | 测试驱动与缺陷自动修复 | `src/features/receipts/ReceiptList.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/features/reports/ReportReviewPage.tsx` + `src/app/(console)/contracts/page.tsx` |
-| 32 | 版本控制与提交管理 | `src/features/summary/SummaryPage.tsx` |
-| 33 | 本地构建与交付复盘 | `src/features/receipts/ReceiptDetailPage.tsx` |
+| 27 | Requirements specification and project initialization | `src/components/app/app-shell.tsx` + `src/components/app/tenant-switcher.tsx` + `src/components/app/sidebar-nav.tsx` |
+| 28 | Architecture decisions and generation constraints | `src/api/legacy-client.ts` + `src/app/api/test-records/route.ts` |
+| 29 | Domain modeling and database integration | `src/features/inspection-capability/InspectionCapabilityFormModal.tsx` |
+| 30 | Task breakdown and core coding | `src/features/flow-pipeline/flow-stages.ts` + `src/features/reports/ReportReviewPage.tsx` + `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/reports/ReportApprovePage.tsx` + `src/features/reports/ReportIssuePage.tsx` + `src/features/reports/ReportArchivePage.tsx` |
+| 31 | Test-driven development and automated defect fixing | `src/features/receipts/ReceiptList.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/features/reports/ReportReviewPage.tsx` + `src/app/(console)/contracts/page.tsx` |
+| 32 | Version control and commit management | `src/features/summary/SummaryPage.tsx` |
+| 33 | Local build and delivery retrospective | `src/features/receipts/ReceiptDetailPage.tsx` |
 
-### 书三《Codex 从入门到项目实践》
+### Book 3: *Codex: From Basics to Real-World Projects*
 
-- 书稿定位：xr-know-003，第 28、29、30、31、32、33、34 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.3.86-20260926`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-003; code blocks in Chapters 28, 29, 30, 31, 32, 33, and 34 are anchored to this repo with `source=` anchors
+- Companion version: `v0.3.86-20260926` (registry frozen tag; code follows this tag)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 28 | 产品定位与首版范围 | `src/app/(console)/layout.tsx` + `src/app/api/auth/menus/route.ts` |
-| 29 | 功能蓝图与优先级 | — |
-| 30 | 数据骨架与核心模型 | `src/features/inspection-capability/CalculationMethodList.tsx` + `src/features/inspection-capability/TechnicalRequirementList.tsx` |
-| 31 | 基础数据先行 | `src/features/dicts/CategoryDictList.tsx` |
-| 32 | 检测能力从无到有 | `src/features/inspection-capability/InspectionCapabilityPage.tsx` |
-| 33 | 第一次端到端走通 | `src/features/data-entry/DataEntryPage.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowStore.ts` + `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/receipts/ReceiptDetailPage.tsx` |
-| 34 | 上线验收与产品复盘 | `src/features/inspection-capability/ParamInterfaceList.tsx` + `src/features/inspection-capability/ParamInterfacePreviewModal.tsx` |
+| 28 | Product positioning and first-release scope | `src/app/(console)/layout.tsx` + `src/app/api/auth/menus/route.ts` |
+| 29 | Feature blueprint and priorities | — |
+| 30 | Data skeleton and core models | `src/features/inspection-capability/CalculationMethodList.tsx` + `src/features/inspection-capability/TechnicalRequirementList.tsx` |
+| 31 | Foundational data first | `src/features/dicts/CategoryDictList.tsx` |
+| 32 | Building inspection capability from zero | `src/features/inspection-capability/InspectionCapabilityPage.tsx` |
+| 33 | The first end-to-end run | `src/features/data-entry/DataEntryPage.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowStore.ts` + `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/receipts/ReceiptDetailPage.tsx` |
+| 34 | Launch acceptance and product retrospective | `src/features/inspection-capability/ParamInterfaceList.tsx` + `src/features/inspection-capability/ParamInterfacePreviewModal.tsx` |
 
-### 书四《Pi 从入门到项目实践》
+### Book 4: *Pi: From Basics to Real-World Projects*
 
-- 书稿定位：xr-know-017，第 28、29、30、31、32、33、34、35、36 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.3.87-20261004`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-017; code blocks in Chapters 28, 29, 30, 31, 32, 33, 34, 35, and 36 are anchored to this repo with `source=` anchors
+- Companion version: `v0.3.87-20261004` (registry frozen tag; code follows this tag)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 28 | 七仓家族中的 lab 仓定位 | — |
-| 29 | schema 变更链 | `src/features/data-entry/SampleExtFieldsModal.tsx` |
-| 30 | 预约模块 | `src/features/receipts/ReceiptList.tsx` |
-| 31 | 资源管理与联动 | `src/features/dicts/CategoryDictList.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` |
-| 32 | 跨仓协同 | `src/api/legacy-client.ts` |
-| 33 | 复杂缺陷攻坚 | `src/app/api/test-records/route.ts` + `src/features/data-entry/DataEntryPage.tsx` |
-| 34 | 慢查询定位优化 | `src/features/summary/SummaryPage.tsx` |
-| 35 | 工程化沉淀 | — |
-| 36 | 双仓复盘与工作流 | — |
+| 28 | The lab repo's place in the seven-repo family | — |
+| 29 | The schema change chain | `src/features/data-entry/SampleExtFieldsModal.tsx` |
+| 30 | Appointment module | `src/features/receipts/ReceiptList.tsx` |
+| 31 | Resource management and linkage | `src/features/dicts/CategoryDictList.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` |
+| 32 | Cross-repo collaboration | `src/api/legacy-client.ts` |
+| 33 | Tackling complex defects | `src/app/api/test-records/route.ts` + `src/features/data-entry/DataEntryPage.tsx` |
+| 34 | Slow query diagnosis and optimization | `src/features/summary/SummaryPage.tsx` |
+| 35 | Engineering practices consolidated | — |
+| 36 | Two-repo retrospective and workflow | — |
 
-### 书五《OpenCode 从入门到项目实践》（卷四）
+### Book 5: *OpenCode: From Basics to Real-World Projects* (Volume 4)
 
-- 书稿定位：xr-know-018，第 25、26、27、28、29、30、31、32、33 章正文代码块挂本仓 `source=` 锚点
-- 配套版本：`v0.3.86-20260926`（registry 冻结 tag，代码以此为准）
+- Book positioning: xr-know-018; code blocks in Chapters 25, 26, 27, 28, 29, 30, 31, 32, and 33 are anchored to this repo with `source=` anchors
+- Companion version: `v0.3.86-20260926` (registry frozen tag; code follows this tag)
 
-| 章 | 章题 | 对应源文件 |
+| Chapter | Chapter Title | Source Files |
 | :--- | :--- | :--- |
-| 25 | 项目一启动 | `src/app/api/auth/menus/route.ts` + `src/components/app/sidebar-nav.tsx` |
-| 26 | 脚手架与数据模型落地 | `src/features/inspection-capability/InspectionCapabilityFormModal.tsx` |
-| 27 | 核心业务模块（一） | `src/app/(console)/contracts/page.tsx` + `src/api/legacy-client.ts` |
-| 28 | 核心业务模块（二） | `src/features/receipts/ReceiptList.tsx` + `src/components/app/app-shell.tsx` + `src/components/app/tenant-switcher.tsx` |
-| 29 | 前端组件体系与页面打磨 | `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/dicts/CategoryDictList.tsx` + `src/features/summary/SummaryPage.tsx` |
-| 30 | 用 OpenCode 建测试防线 | `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` + `src/features/flow-pipeline/FlowStagePage.tsx` |
-| 31 | 调试实战 | `src/app/(console)/layout.tsx` + `src/components/app/app-shell.tsx` |
-| 32 | 容器化与 CI 上线 | — |
-| 33 | 项目一收官 | — |
-## 快速链接
+| 25 | Project 1 kicks off | `src/app/api/auth/menus/route.ts` + `src/components/app/sidebar-nav.tsx` |
+| 26 | Scaffolding and data model landing | `src/features/inspection-capability/InspectionCapabilityFormModal.tsx` |
+| 27 | Core business modules (Part 1) | `src/app/(console)/contracts/page.tsx` + `src/api/legacy-client.ts` |
+| 28 | Core business modules (Part 2) | `src/features/receipts/ReceiptList.tsx` + `src/components/app/app-shell.tsx` + `src/components/app/tenant-switcher.tsx` |
+| 29 | Frontend component system and page polish | `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/dicts/CategoryDictList.tsx` + `src/features/summary/SummaryPage.tsx` |
+| 30 | Building a testing defense line with OpenCode | `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` + `src/features/flow-pipeline/FlowStagePage.tsx` |
+| 31 | Debugging in practice | `src/app/(console)/layout.tsx` + `src/components/app/app-shell.tsx` |
+| 32 | Containerization and CI launch | — |
+| 33 | Project 1 wraps up | — |
+## Quick Links
 
-- [CLAUDE.md](CLAUDE.md) — 入口、门禁、禁止事项
-- [系统架构.md](docs/ARCHITECTURE.md) — 结构 / 边界 / 数据流 / 决策
-- [功能规格.md](docs/functions/function-tree.md) — 功能名称、描述与验收标准
-- [未来开发计划](PLAN.md) — 待办与迭代方向
-- [更新日志](CHANGELOG.md) — 版本变更记录
+- [CLAUDE.md](CLAUDE.md) — Entry points, gates, and prohibited actions
+- [系统架构.md](docs/ARCHITECTURE.md) — Structure / boundaries / data flow / decisions
+- [功能规格.md](docs/functions/function-tree.md) — Feature names, descriptions, and acceptance criteria
+- [Future Development Plan](PLAN.md) — Todos and iteration direction
+- [Changelog](CHANGELOG.md) — Version change history

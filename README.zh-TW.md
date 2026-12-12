@@ -1,6 +1,6 @@
 # 建築工程實驗室管理系統 · Next.js 全棧
 
-[简体中文](README.md) | 繁體中文 | [English](README.en.md) | [日本語](README.ja.md)
+[English](README.md) | [简体中文](README.zh-CN.md) | 繁體中文 | [日本語](README.ja.md)
 
 建築工程實驗室管理系統的 Next.js 全棧前端（App Router）—— 前端 UI + API routes + schema emit infra。
 
