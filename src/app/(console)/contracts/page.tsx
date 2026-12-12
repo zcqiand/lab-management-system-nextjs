@@ -404,12 +404,12 @@ function ContractFormBody({
           onChange={(v) => patch("supervisorUnit", v)}
         />
         <Field
-          label="送样人"
+          label="送检人"
           value={body.inspectionPerson ?? ""}
           onChange={(v) => patch("inspectionPerson", v)}
         />
         <Field
-          label="送样人电话"
+          label="送检人电话"
           value={body.inspectionPhone ?? ""}
           onChange={(v) => patch("inspectionPhone", v)}
         />

@@ -61,7 +61,10 @@ const signer = new LabJwtSigner(
 );
 
 const TOKEN_DEMO = `Bearer ${signer.issue("USER-A", "acme")}`;
-const TOKEN_SSO = `Bearer ${signer.issue("USER-A", "00000000-0000-0000-0000-000000000001")}`;
+// SSO token 用文件专属租户 uuid（2026-12-12）：不复用 receipts-pg.test.ts 的
+// SSO 租户 00000000-…-0001——vitest 文件并行时对方自播种子会撞进本文件的
+// 「SSO 租户计零」断言（receiptCount 0 / rows 空），换独立租户即天然免撞
+const TOKEN_SSO = `Bearer ${signer.issue("USER-A", "22222222-2222-4222-8222-222222222222")}`;
 
 function req(url: string, authz?: string, init?: RequestInit): NextRequest {
   // 路由 handler 形参标注 NextRequest，但只消费 Request 面（url/headers/json）——

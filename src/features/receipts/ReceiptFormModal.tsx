@@ -387,8 +387,21 @@ export function ReceiptFormModal({
                       </p>
                     ) : (
                       <select
+                        aria-label="所属合同 *"
                         value={contractId}
-                        onChange={(e) => setContractId(e.target.value)}
+                        onChange={(e) => {
+                          const id = e.target.value;
+                          setContractId(id);
+                          // 2026-12-12 用户裁定：选合同后见证人/见证人电话/送检人/
+                          // 送检人电话按合同内容预填（仍可手改）
+                          const c = contracts.find((x) => x.id === id);
+                          if (c) {
+                            setWitness(c.witness ?? "");
+                            setWitnessPhone(c.witnessPhone ?? "");
+                            setInspector(c.inspectionPerson ?? "");
+                            setInspectorPhone(c.inspectionPhone ?? "");
+                          }
+                        }}
                         disabled={mode === "edit"}
                         className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
                       >
@@ -409,6 +422,7 @@ export function ReceiptFormModal({
                       报告名称 *
                     </label>
                     <select
+                      aria-label="报告名称 *"
                       value={categoryCode}
                       onChange={(e) => {
                         setCategoryCode(e.target.value);
@@ -525,6 +539,18 @@ export function ReceiptFormModal({
                       ))}
                     </select>
                   </div>
+                  <div>
+                    {/* 取样地点（2026-12-12 用户裁定：与复验方式同行，即本栅格第 4 格 */}
+                    <label className="block text-xs font-medium text-gray-600 mb-1">
+                      取样地点
+                    </label>
+                    <input
+                      aria-label="取样地点"
+                      value={samplingLocation}
+                      onChange={(e) => setSamplingLocation(e.target.value)}
+                      className="w-full border rounded px-2 py-1.5 text-sm"
+                    />
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3">
@@ -533,6 +559,7 @@ export function ReceiptFormModal({
                       见证人
                     </label>
                     <input
+                      aria-label="见证人"
                       value={witness}
                       onChange={(e) => setWitness(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -543,6 +570,7 @@ export function ReceiptFormModal({
                       见证人电话
                     </label>
                     <input
+                      aria-label="见证人电话"
                       value={witnessPhone}
                       onChange={(e) => setWitnessPhone(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -553,6 +581,7 @@ export function ReceiptFormModal({
                       送检人
                     </label>
                     <input
+                      aria-label="送检人"
                       value={inspector}
                       onChange={(e) => setInspector(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -563,6 +592,7 @@ export function ReceiptFormModal({
                       送检人电话
                     </label>
                     <input
+                      aria-label="送检人电话"
                       value={inspectorPhone}
                       onChange={(e) => setInspectorPhone(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -572,18 +602,7 @@ export function ReceiptFormModal({
 
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    取样地点
-                  </label>
-                  <input
-                    value={samplingLocation}
-                    onChange={(e) => setSamplingLocation(e.target.value)}
-                    className="w-full border rounded px-2 py-1.5 text-sm"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-medium text-gray-600 mb-1">
-                    判定依据（role=JUDGMENT 关联标准）
+                    判定依据
                   </label>
                   {standardCheckboxGrid(
                     judgmentBasis,
@@ -593,7 +612,7 @@ export function ReceiptFormModal({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    检测依据（role=TESTING 关联标准）
+                    检测依据
                   </label>
                   {standardCheckboxGrid(testingBasis, setTestingBasis, testingCandidates)}
                 </div>

@@ -43,9 +43,10 @@ try {
 
 const DATABASE_URL = process.env.DATABASE_URL;
 const SMOKE_SCHEMA = "lab_smoke";
-// 与 shared tests/drizzle.replay.test.ts 的 EXPECTED_TABLES 一致（24 张业务表；
-// audit_events 表已全链清理，2026-09-20，5.65）
-const EXPECTED_TABLES = 24;
+// 与 shared tests/drizzle.replay.test.ts 的 EXPECTED_TABLES 一致（26 张业务表；
+// 2026-12-10 shared 4bd07fc drizzle 全量 re-baseline 后 24→26——补 report_name_interfaces
+// (links) 与 param_interface 系；audit_events 已全链清理，2026-09-20，5.65）
+const EXPECTED_TABLES = 26;
 
 describe("DB smoke (PG)", () => {
   if (!pgModule || !DATABASE_URL) {
