@@ -8,7 +8,10 @@ import {
   catalogListModels,
   catalogListSpecs,
 } from "@/api/endpoints/inspection-catalog/inspection-catalog";
-import { reportNamesListReportNames } from "@/api/endpoints/report-names/report-names";
+import {
+  reportNamesListObjectReportNameLinks,
+  reportNamesListReportNames,
+} from "@/api/endpoints/report-names/report-names";
 import {
   samplesCreateSample,
   samplesDeleteSample,
@@ -174,7 +177,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
         setCategory(null);
       });
     // 旧实现按 categoryCode 过滤码表是后端忽略的 no-op（契约参数是 inspectionObjectCode，
-    // 语义也不同），迁移后不过滤、拉全量码表，行为与旧线上一致；跨对象重名去重保序。
+    // 语义也不同），迁移后不过滤、拉全量码表；跨对象重名去重保序。
     const toNames = (items: { name?: string }[]): string[] => {
       const seen = new Set<string>();
       for (const i of items) {
@@ -182,6 +185,10 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       }
       return [...seen];
     };
+    // 2026-12-12 用户裁定：四码表选项按检测报告过滤——报告→关联检测项目
+    // （links/object）→ catalog 行 inspectionObjectCode ∈ 关联集（契约参数正统语义）。
+    // links 拉取失败退化全量（null=不过滤）；成功但空集=空选项（该报告无关联项目，
+    // 过滤语义如实呈现）。
     Promise.all([
       catalogListModels({ page: 1, pageSize: 200 }).catch(() => ({
         items: [] as never[],
@@ -195,14 +202,32 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       catalogListBrands({ page: 1, pageSize: 200 }).catch(() => ({
         items: [] as never[],
       })),
-    ]).then(([models, specifications, grades, brands]) => {
+      reportNamesListObjectReportNameLinks({
+        reportNameCode: receipt.categoryCode,
+      }).catch(() => null),
+    ]).then(([models, specifications, grades, brands, links]) => {
       // alive guard：卸载/换类别后乱序 resolve 不得覆盖新一轮数据（fix round 1）
       if (!alive) return;
+      const linked = links
+        ? new Set(
+            (links.items ?? [])
+              .map((l) => l.inspectionObjectCode)
+              .filter((c): c is string => !!c),
+          )
+        : null;
+      const byLinks = <T extends { inspectionObjectCode?: string }>(
+        items: T[] | undefined,
+      ): T[] =>
+        linked
+          ? (items ?? []).filter(
+              (i) => !!i.inspectionObjectCode && linked.has(i.inspectionObjectCode),
+            )
+          : (items ?? []);
       setDicts({
-        models: toNames(models.items ?? []),
-        specifications: toNames(specifications.items ?? []),
-        grades: toNames(grades.items ?? []),
-        brands: toNames(brands.items ?? []),
+        models: toNames(byLinks(models.items)),
+        specifications: toNames(byLinks(specifications.items)),
+        grades: toNames(byLinks(grades.items)),
+        brands: toNames(byLinks(brands.items)),
       });
       // 四码表落定即解除下拉区门控（错误也算落定——规约 5：不停在永久加载）
       setDictsLoading(false);
@@ -353,7 +378,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
             <thead className="bg-gray-50 text-gray-600">
               <tr>
                 <th className="px-3 py-2 text-left">样品编号</th>
-                <th className="px-3 py-2 text-left min-w-32">规格/型号/等级/牌号</th>
+                <th className="px-3 py-2 text-left min-w-32">型号/规格/等级/牌号</th>
                 <th className="px-3 py-2 text-left min-w-28">生产厂家/产地</th>
                 <th className="px-3 py-2 text-left min-w-24">结构部位</th>
                 <th className="px-3 py-2 text-left min-w-20">代表数量</th>
@@ -380,7 +405,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                     <td className="px-3 py-2">{s.sampleCode}</td>
                     <td className="px-3 py-2">
                       <div>
-                        {[s.specification, s.model, s.grade, s.brand]
+                        {[s.model, s.specification, s.grade, s.brand]
                           .filter(Boolean)
                           .join(" / ") || "—"}
                       </div>
@@ -465,20 +490,21 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-3">
-                  {/* 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号 */}
-                  <DictSelect
-                    label="规格"
-                    value={form.specification}
-                    options={dicts.specifications}
-                    loading={dictsLoading}
-                    onChange={(v) => setForm({ ...form, specification: v })}
-                  />
+                  {/* 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号；
+                      2026-12-12 用户裁定推翻换位：型号→规格→等级→牌号 */}
                   <DictSelect
                     label="型号"
                     value={form.model}
                     options={dicts.models}
                     loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, model: v })}
+                  />
+                  <DictSelect
+                    label="规格"
+                    value={form.specification}
+                    options={dicts.specifications}
+                    loading={dictsLoading}
+                    onChange={(v) => setForm({ ...form, specification: v })}
                   />
                   <DictSelect
                     label="等级"

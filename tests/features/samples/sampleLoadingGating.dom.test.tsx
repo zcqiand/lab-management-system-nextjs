@@ -153,6 +153,17 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
         const items = receiptId === "rc-ld-a" ? [SAMPLE_ROW] : [];
         return HttpResponse.json({ items, page: 1, pageSize: 100, total: items.length });
       }),
+      // 2026-12-12 四码表按报告过滤裁定：本测只测加载门控，links 恒回 OBJ-X 关联
+      // （dictRow 全行 inspectionObjectCode=OBJ-X，过滤后选项不变）
+      http.get("*/api/report-names/links/object", async ({ request }) => {
+        const rn = new URL(request.url).searchParams.get("reportNameCode") ?? "";
+        return HttpResponse.json({
+          items: [{ inspectionObjectCode: "OBJ-X", reportNameCode: rn, remark: "" }],
+          page: 1,
+          pageSize: 1,
+          total: 1,
+        });
+      }),
       http.get("*/api/catalog/brands", async () => {
         if (dictMode.value === "hold") {
           await delay("infinite");
@@ -230,6 +241,16 @@ describe("SampleManagerModal 加载态（REQ-2026-040 T5）", () => {
           total: 2,
         }),
       ),
+      // resetHandlers 后 links handler 也被清——同批补回（2026-12-12 过滤裁定）
+      http.get("*/api/report-names/links/object", async ({ request }) => {
+        const rn = new URL(request.url).searchParams.get("reportNameCode") ?? "";
+        return HttpResponse.json({
+          items: [{ inspectionObjectCode: "OBJ-X", reportNameCode: rn, remark: "" }],
+          page: 1,
+          pageSize: 1,
+          total: 1,
+        });
+      }),
     );
     render(<SampleManagerModal receipt={receiptA} onClose={() => {}} />);
     fireEvent.click(await screen.findByRole("button", { name: "新建样品" }));

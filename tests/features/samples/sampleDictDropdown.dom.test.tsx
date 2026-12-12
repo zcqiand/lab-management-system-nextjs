@@ -2,7 +2,11 @@
 //  1. 型号/规格/等级/牌号四内建列 → select 下拉（选项=码表，渲染层空占位「——」，
 //     「——」不入字典/种子——gate defaultValue∈options 口径不动）
 //  2. 排版按 规格→型号→等级→牌号（表单字段序 + 列表列头/行序）
+//     **2026-12-12 用户裁定推翻：规格与型号换位 → 型号→规格→等级→牌号**
 //  3. 既有样品值不在码表时：select 追加「当前值」项显示（不静默清值）
+//  4. **2026-12-12 用户裁定新增：四码表选项按检测报告过滤——报告→关联检测项目
+//     （links/object）→ catalog 行 inspectionObjectCode ∈ 关联集**（catalog 契约参数
+//     inspectionObjectCode 的正统语义；旧 categoryCode 过滤是后端忽略的 no-op 已删）
 // RED 基线：现行 ComboInput 是 input+datalist（非 select）、字段序 型号→规格→等级→牌号。
 import { describe, expect, beforeEach } from "vitest";
 import { render, screen, waitFor, cleanup, fireEvent } from "@testing-library/react";
@@ -83,7 +87,7 @@ beforeEach(() => {
 
 /** 四字段 selects 按 DOM 顺序返回（类型断言=必须是 select） */
 function getDictSelects(): HTMLSelectElement[] {
-  return (["规格", "型号", "等级", "牌号"] as const).map((label) => {
+  return (["型号", "规格", "等级", "牌号"] as const).map((label) => {
     const el = screen.getByLabelText(label);
     expect(el.tagName).toBe("SELECT");
     return el as HTMLSelectElement;
@@ -93,8 +97,28 @@ function getDictSelects(): HTMLSelectElement[] {
 describe("样品界面四码表下拉（渲染层空占位「——」）", () => {
   fnTest(
     ["M03.F03.I02"],
-    "新建样品表单：四字段是 select，首项「——」，选项来自码表",
+    "新建样品表单：四字段是 select，首项「——」，选项按报告关联检测项目过滤",
     async () => {
+      let linksRequested = false;
+      server.use(
+        http.get("*/api/report-names/links/object", ({ request }) => {
+          const url = new URL(request.url);
+          expect(url.searchParams.get("reportNameCode")).toBe("RN-102-2");
+          linksRequested = true;
+          return HttpResponse.json({
+            items: [
+              {
+                inspectionObjectCode: "OBJ-SP01-P2",
+                reportNameCode: "RN-102-2",
+                remark: "",
+              },
+            ],
+            page: 1,
+            pageSize: 10,
+            total: 1,
+          });
+        }),
+      );
       render(<SampleManagerModal receipt={receipt} onClose={() => {}} />);
       await waitFor(() => {
         expect(screen.getByText("新建样品")).toBeInTheDocument();
@@ -107,36 +131,44 @@ describe("样品界面四码表下拉（渲染层空占位「——」）", () =
         expect(first.value).toBe("");
         expect(sel.value).toBe("");
       }
-      // 牌号选项来自码表（全量拉取，与现行线上语义一致）
+      // 过滤语义：牌号只含关联检测项目 OBJ-SP01-P2 的行（钢筋 HRB400 族），
+      // 未关联项目 OBJ-SP01-P1 的水泥行（32.5/42.5）不出现
       const brandSel = screen.getByLabelText("牌号") as HTMLSelectElement;
       const names = [...brandSel.options].map((o) => o.textContent);
       expect(names).toContain("热轧带肋 HRB400");
-      expect(names).toContain("32.5");
+      expect(names).toContain("热轧带肋 HRB400E");
+      expect(names).not.toContain("32.5");
+      expect(names).not.toContain("42.5");
+      expect(linksRequested).toBe(true);
     },
   );
 
-  fnTest(["M03.F03.I02"], "排版按 规格→型号→等级→牌号（表单字段序）", async () => {
-    render(<SampleManagerModal receipt={receipt} onClose={() => {}} />);
-    await waitFor(() => {
-      expect(screen.getByText("新建样品")).toBeInTheDocument();
-    });
-    await user_openCreate();
-    const [spec, model, grade, brand] = getDictSelects() as [
-      HTMLSelectElement,
-      HTMLSelectElement,
-      HTMLSelectElement,
-      HTMLSelectElement,
-    ];
-    expect(
-      spec.compareDocumentPosition(model) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      model.compareDocumentPosition(grade) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-    expect(
-      grade.compareDocumentPosition(brand) & Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
-  });
+  fnTest(
+    ["M03.F03.I02"],
+    "排版按 型号→规格→等级→牌号（表单字段序，2026-12-12 换位）",
+    async () => {
+      render(<SampleManagerModal receipt={receipt} onClose={() => {}} />);
+      await waitFor(() => {
+        expect(screen.getByText("新建样品")).toBeInTheDocument();
+      });
+      await user_openCreate();
+      const [model, spec, grade, brand] = getDictSelects() as [
+        HTMLSelectElement,
+        HTMLSelectElement,
+        HTMLSelectElement,
+        HTMLSelectElement,
+      ];
+      expect(
+        model.compareDocumentPosition(spec) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        spec.compareDocumentPosition(grade) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+      expect(
+        grade.compareDocumentPosition(brand) & Node.DOCUMENT_POSITION_FOLLOWING,
+      ).toBeTruthy();
+    },
+  );
 
   fnTest(
     ["M03.F03.I02"],
