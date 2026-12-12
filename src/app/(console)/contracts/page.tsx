@@ -10,7 +10,9 @@
 //   - 删除按钮 → confirm + 调 DELETE
 
 import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { getToken } from "@/api/backend-config";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,6 +35,28 @@ import {
 import { PageLoading } from "@/components/app/page-loading";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
+
+type SpecialtyOption = { code: string; name: string };
+
+// 检测专项下拉源（2026-12-12 用户裁定：文本框改下拉）：检测能力字典 specialties
+// 全量。软降级——字典拉不到（DB_UNAVAILABLE 等）就空选项，不拦合同主列表。
+function useInspectionSpecialtyOptions() {
+  return useQuery<SpecialtyOption[], Error>({
+    queryKey: ["inspection-specialties", "options"],
+    queryFn: async () => {
+      const token = getToken();
+      const res = await fetch("/api/inspection/specialties?page=1&pageSize=100", {
+        cache: "no-store",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = (await res.json()) as { items?: SpecialtyOption[] };
+      return Array.isArray(data.items) ? data.items : [];
+    },
+    staleTime: 30_000,
+    retry: false,
+  });
+}
 
 const EMPTY_BODY: Omit<Contract, "id" | "tenantId" | "createdAt" | "updatedAt"> = {
   contractCode: "",
@@ -59,6 +83,7 @@ export default function ContractsPage() {
   const remove = useDeleteContract();
 
   const items = list.data?.items ?? [];
+  const specialties = useInspectionSpecialtyOptions();
 
   const editingContract =
     mode.kind === "edit" ? (items.find((c) => c.id === mode.id) ?? null) : null;
@@ -86,6 +111,7 @@ export default function ContractsPage() {
             <DialogDescription>创建一条合同记录（带 * 字段必填）。</DialogDescription>
           </DialogHeader>
           <ContractFormBody
+            specialties={specialties.data ?? []}
             submitting={create.isPending}
             error={create.error?.message}
             onSubmit={(body) =>
@@ -118,6 +144,7 @@ export default function ContractsPage() {
           {editingContract && (
             <ContractFormBody
               initial={editingContract}
+              specialties={specialties.data ?? []}
               submitting={update.isPending}
               error={update.error?.message}
               onSubmit={(body) =>
@@ -163,7 +190,7 @@ export default function ContractsPage() {
                   <th className="px-4 py-2 text-left">委托单位</th>
                   <th className="px-4 py-2 text-left">见证人</th>
                   <th className="px-4 py-2 text-left">状态</th>
-                  <th className="px-4 py-2 text-left">委托日期</th>
+                  <th className="px-4 py-2 text-left">签订日期</th>
                   <th className="px-4 py-2 text-right">操作</th>
                 </tr>
               </thead>
@@ -298,11 +325,13 @@ type ContractBody = Omit<Contract, "id" | "tenantId" | "createdAt" | "updatedAt"
 
 function ContractFormBody({
   initial,
+  specialties,
   submitting,
   error,
   onSubmit,
 }: {
   initial?: Contract;
+  specialties: SpecialtyOption[];
   submitting: boolean;
   error?: string;
   onSubmit: (body: ContractBody) => void;
@@ -323,6 +352,27 @@ function ContractFormBody({
           value={body.contractCode}
           onChange={(v) => patch("contractCode", v)}
         />
+        {/* 2026-12-12 用户裁定：签订日期紧跟合同编号，检测专项（下拉）再跟其后 */}
+        <Field
+          label="签订日期 (YYYY-MM-DD)"
+          value={body.entrustedDate ?? ""}
+          onChange={(v) => patch("entrustedDate", v)}
+        />
+        <div>
+          <Label>检测专项</Label>
+          <select
+            className="border rounded h-9 px-2 text-sm bg-white w-full"
+            value={body.inspectionSpecialtyCode ?? ""}
+            onChange={(e) => patch("inspectionSpecialtyCode", e.target.value)}
+          >
+            <option value="">未选择</option>
+            {specialties.map((s) => (
+              <option key={s.code} value={s.code}>
+                {s.code} {s.name}
+              </option>
+            ))}
+          </select>
+        </div>
         <Field
           label="委托单位 *"
           value={body.clientUnit}
@@ -344,11 +394,6 @@ function ContractFormBody({
           onChange={(v) => patch("constructionUnit", v)}
         />
         <Field
-          label="检测专项"
-          value={body.inspectionSpecialtyCode ?? ""}
-          onChange={(v) => patch("inspectionSpecialtyCode", v)}
-        />
-        <Field
           label="建设单位"
           value={body.buildingUnit ?? ""}
           onChange={(v) => patch("buildingUnit", v)}
@@ -359,12 +404,12 @@ function ContractFormBody({
           onChange={(v) => patch("supervisorUnit", v)}
         />
         <Field
-          label="检测人"
+          label="送样人"
           value={body.inspectionPerson ?? ""}
           onChange={(v) => patch("inspectionPerson", v)}
         />
         <Field
-          label="检测人电话"
+          label="送样人电话"
           value={body.inspectionPhone ?? ""}
           onChange={(v) => patch("inspectionPhone", v)}
         />
@@ -392,11 +437,6 @@ function ContractFormBody({
           label="联系人电话"
           value={body.contactPhone ?? ""}
           onChange={(v) => patch("contactPhone", v)}
-        />
-        <Field
-          label="委托日期 (YYYY-MM-DD)"
-          value={body.entrustedDate ?? ""}
-          onChange={(v) => patch("entrustedDate", v)}
         />
         <div>
           <Label>状态</Label>
