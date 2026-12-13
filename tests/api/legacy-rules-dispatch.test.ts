@@ -63,7 +63,7 @@ describe("apiClient rules 域覆写 baseURL", () => {
     const { apiClient } = await loadLegacy();
     const cap = captureAdapter();
 
-    await apiClient.get("/api/inspection/objects", { adapter: cap.adapter });
+    await apiClient.get("/api/test-records", { adapter: cap.adapter });
 
     // 测试态 API base 为空串：未命中不引入 rules base
     expect(cap.seen()?.baseURL).toBe("");

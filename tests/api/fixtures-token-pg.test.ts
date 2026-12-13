@@ -3,9 +3,8 @@
 // 契约（与 aspnetcore 同语义）：
 //   租户过滤域（PG 行带 tenant_id）：samples / test-records / summary(+stats)
 //   —— GET 按 token 租户过滤、POST stamp claim
-//   认证但全局域（批6 R6-3：PG 表无租户列=平台级编目）：inspection links —— 只加 401 门
-//   （calculation-methods / technical-requirements / param-interfaces 三段已随
-//   rules 域 nextjs 路由删除退役，2026-11-23 Task 6——浏览器直连 5214）
+//   （inspection links 401 门测试已随 REQ-2026-044 批② M06/M04 路由摘除退役——
+//   浏览器直连 rules 5214，ADR-0061）
 // 直接 import 路由 handler + 构造 Request（同 test-records.dom.test.tsx 模式）。
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
 // B1 Phase3：全部 route 已翻 PG——本文件各域测试用 marker FK 链 PG 自播，
@@ -24,8 +23,8 @@ const FT_SAMPLE = FT_MARK + "S";
 let ftsql: ReturnType<typeof postgres> | null = null;
 
 // B1 Phase3 9a 批6：全域 route 已翻 PG——本文件各域测试用 marker FK 链 PG 自播
-//（contracts → inspection_report_names → sample_receipts → samples；tech-req 另有
-// inspection_objects/parameters/standards 父链），fixtures 数组不再是真源。
+//（contracts → inspection_report_names → sample_receipts → samples），
+// fixtures 数组不再是真源。
 beforeAll(async () => {
   ftsql = postgres(DATABASE_URL, { max: 1, connect_timeout: 5, onnotice: () => {} });
   await ftsql`select 1 as ok`;
@@ -181,15 +180,5 @@ describe("fixtures 域 token 化（BFF 全域 token 化 P3）", () => {
     ).json()) as Record<string, unknown>;
     expect(body["receiptCount"]).toBe(0);
     expect(body["funnelByStage"]).toBeDefined();
-  });
-
-  // ———— 认证但全局域：只加 401 门 ————
-
-  it("inspection links：匿名 401", async () => {
-    const { GET: linkGet } =
-      await import("@/app/api/inspection/links/object-parameter/route");
-    expect((await linkGet(req(`${BASE}/inspection/links/object-parameter`))).status).toBe(
-      401,
-    );
   });
 });

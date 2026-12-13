@@ -35,7 +35,7 @@ async function loadDispatch() {
 }
 
 describe("rules 直连判定（rules 域前缀清单）", () => {
-  it("前缀清单含全部十条具体路径", async () => {
+  it("前缀清单含八条（REQ-2026-044 批②后 inspection 整段收敛）", async () => {
     const { RULES_DOMAIN_PREFIXES } = await loadDispatch();
     expect(RULES_DOMAIN_PREFIXES).toEqual([
       "/api/calculation-methods",
@@ -45,9 +45,7 @@ describe("rules 直连判定（rules 域前缀清单）", () => {
       "/api/report-names",
       "/api/catalog/",
       "/api/calc/",
-      "/api/inspection/standards",
-      "/api/inspection/parameters",
-      "/api/inspection/links/standard-parameter",
+      "/api/inspection",
     ]);
   });
 
@@ -72,7 +70,7 @@ describe("rules 直连判定（rules 域前缀清单）", () => {
     );
   });
 
-  it("十条前缀及其子路径全部命中", async () => {
+  it("八条前缀及其子路径全部命中", async () => {
     process.env[RULES_KEY] = "http://localhost:5214";
     const { resolveRulesDispatch } = await loadDispatch();
     const hits = [
@@ -90,11 +88,11 @@ describe("rules 直连判定（rules 域前缀清单）", () => {
       "/api/catalog/models/M-1",
       "/api/calc/",
       "/api/calc/evaluate",
-      "/api/inspection/standards",
+      "/api/inspection",
       "/api/inspection/standards/std-1",
-      "/api/inspection/parameters",
       "/api/inspection/parameters/par-1",
-      "/api/inspection/links/standard-parameter",
+      "/api/inspection/specialties",
+      "/api/inspection/objects/obj-1",
       "/api/inspection/links/standard-parameter/bulk",
     ];
     for (const p of hits) {
@@ -106,10 +104,9 @@ describe("rules 直连判定（rules 域前缀清单）", () => {
     process.env[RULES_KEY] = "http://localhost:5214";
     const { resolveRulesDispatch } = await loadDispatch();
     const misses = [
-      "/api/inspection/objects",
-      "/api/inspection/specialties",
-      "/api/inspection/links/object-standard",
       "/api/samples",
+      "/api/contracts",
+      "/api/test-records",
       "/api/auth/me",
     ];
     for (const p of misses) {
@@ -122,8 +119,8 @@ describe("rules 直连判定（rules 域前缀清单）", () => {
     process.env[API_BASE_KEY] = "http://localhost:5201";
     const { resolveRequestUrl } = await loadDispatch();
     expect(resolveRequestUrl("/api/samples")).toBe("http://localhost:5201/api/samples");
-    expect(resolveRequestUrl("/api/inspection/objects")).toBe(
-      "http://localhost:5201/api/inspection/objects",
+    expect(resolveRequestUrl("/api/test-records")).toBe(
+      "http://localhost:5201/api/test-records",
     );
   });
 

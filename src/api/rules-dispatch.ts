@@ -6,9 +6,9 @@
 // 本模块是前缀判定的唯一 SSOT，Task 4 三 transport（http-client / legacy-client /
 // 直连 fetch）接线统一经 resolveRequestUrl 分流。
 //
-// 前缀清单是**具体路径**，禁用 /api/inspection 整段——inspection 域里 objects /
-// specialties / links/object-standard 仍归本仓，只有 standards / parameters /
-// links/standard-parameter 三组搬去 rules。带尾斜杠的前缀（/api/catalog/ 等）
+// 前缀清单：REQ-2026-044 批②（ADR-0061）后 inspection 域已整体归 rules
+// （specialties / objects / links 四 junction 路由随批②摘除），故 inspection
+// 收敛为无尾斜杠整段前缀。带尾斜杠的前缀（/api/catalog/ /api/calc/ 等）
 // 锁死边界，防止 /api/calculator 这类相邻路由被前缀粘连误命中。
 import { env } from "./env";
 import { getApiBaseUrl } from "./backend-config";
@@ -21,9 +21,7 @@ export const RULES_DOMAIN_PREFIXES: readonly string[] = [
   "/api/report-names",
   "/api/catalog/",
   "/api/calc/",
-  "/api/inspection/standards",
-  "/api/inspection/parameters",
-  "/api/inspection/links/standard-parameter",
+  "/api/inspection",
 ];
 
 /** path 命中 rules 域返回 rules base（"" = 同源），未命中返回 null。 */

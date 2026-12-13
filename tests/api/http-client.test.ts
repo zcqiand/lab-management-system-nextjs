@@ -172,7 +172,7 @@ describe("axios 拦截器 rules 域覆写 baseURL", () => {
     // 同上：先清场（陈旧拦截器会拿过期 env 快照覆写 baseURL）
     ax.interceptors.request.clear();
     installFresh(() => null);
-    await ax.get("/api/inspection/objects");
+    await ax.get("/api/test-records");
 
     // 测试态 API base 为空串：未命中不引入 rules base
     expect(captured?.baseURL).toBe("");
