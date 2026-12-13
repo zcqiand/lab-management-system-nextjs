@@ -4,9 +4,14 @@
 //
 // 真业务页在 lab-management-system-react / lab-management-system-vue。
 // 本路由只渲染 AppShell + 「业务页在此」说明卡片。
+//
+// /api/* 让路（REQ-2026-044 批② CT 定性普查实锤）：未知 /api/* 路径落到本页
+// 会渲染 HTML 壳并以 200 应答——家族指纹「catch-all HTML(200) 假红」。API 面
+// 未知路径必须 404，本页只服务页面路由（notFound() 客户端组件内合法，
+// 触发最近 not-found 边界并以 404 应答）。
 
 import { useMemo } from "react";
-import { useParams } from "next/navigation";
+import { notFound, useParams } from "next/navigation";
 import { useBackendMenus, type MenuNode } from "@/components/app/sidebar-nav";
 
 function findByPath(tree: MenuNode[], path: string): MenuNode | null {
@@ -29,6 +34,10 @@ function findByCode(tree: MenuNode[], code: string): MenuNode | null {
 
 export default function CatchAllPage() {
   const params = useParams<{ path: string[] }>();
+  // /api/* 让路：API 面未知路径 404，不落页面壳（见文件头注记）
+  if (params?.path?.[0] === "api") {
+    notFound();
+  }
   const { data: menus } = useBackendMenus();
 
   const path = useMemo(() => {
