@@ -43,4 +43,32 @@ export default defineConfig({
       },
     },
   },
+  // REQ-2026-044 批②（ADR-0061 2026-12-13 人裁）：M06/M04 域 SSOT 迁 rules 仓，
+  // 生成源切换双 entry——本 entry 后跑（clean 只挂 lab entry，本 entry 追加写），
+  // 产出 8 个 M06/M04 tag 目录（inspection-dictionary/inspection-catalog/
+  // technical-requirements/calculation-methods/report-names/param-interfaces/
+  // report-name-interfaces/calc），tag/operationId 与旧 shared 生成物同形状，
+  // 业务 import 零改动。rules 是本地源，freshness 由 rules 仓自身 gate 承担。
+  labRules: {
+    input: {
+      target: "../lab-management-system-rules/generated/openapi/openapi.yaml",
+      filters: {
+        mode: "exclude",
+        tags: ["frontend-bind-meta"],
+      },
+    },
+    output: {
+      mode: "tags-split",
+      target: "./src/api/endpoints",
+      schemas: "./src/api/endpoints/model",
+      client: "axios-functions",
+      override: {
+        useDates: false,
+        mutator: {
+          path: "./src/api/mutator/custom-fetch.ts",
+          name: "customFetch",
+        },
+      },
+    },
+  },
 });
