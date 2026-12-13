@@ -67,6 +67,11 @@ jobs:
       # multi-repo-family.md §2 强制 sibling 引用,不以包依赖 import
       - name: Checkout shared sibling
         run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
+      # rules sibling（REQ-2026-044 批② 2026-12-14：orval labRules 双 entry 读
+      # ../lab-management-system-rules/generated/openapi/openapi.yaml——CI 缺 rules
+      # sibling = gen:shared ENOENT 连红，49147947515 实锤指纹）
+      - name: Checkout rules sibling
+        run: git clone --depth 1 https://x-access-token:${GITHUB_TOKEN}@github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
       # msw 仓已删（msw 剔除 Phase 4 提前）：@lab/management-system-msw 走仓内 vendor/msw
       - name: Install dependencies
         run: npm ci
