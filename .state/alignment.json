@@ -871,8 +871,8 @@
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::必填校验: name 为空显示错误",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::必填校验: projectId 为空显示错误",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/SampleFormModal.dom.test.tsx::点取消触发 onCancel",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::排版按 规格→型号→等级→牌号（表单字段序）",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::新建样品表单：四字段是 select，首项「——」，选项来自码表",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::排版按 型号→规格→等级→牌号（表单字段序，2026-12-12 换位）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::新建样品表单：四字段是 select，首项「——」，选项按报告关联检测项目过滤",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleDictDropdown.dom.test.tsx::既有样品值不在码表：select 追加当前值项显示（不静默清值）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::createSample 失败后 error 填充",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/samples/sampleStore.dom.test.ts::createSample 成功后追加到 list"
