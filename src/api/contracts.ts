@@ -1,7 +1,8 @@
 // Contracts — TanStack Query 包装 + 客户端 store
 //
 // 不走 orval 端到端（@lab/management-system-msw 的 fixtures 在同进程；
-// 同源 fetch /api/contracts 比 axios 更直接）；axios 留作 lab-msw / 跨仓 fallback。
+// 手写 fetch 比 axios 更直接）；axios 留作 lab-msw / 跨仓 fallback。
+// 基址随后端切换器实时前置（2026-12-13 人裁：合同域不再恒同源）。
 
 import {
   useMutation,
@@ -9,7 +10,7 @@ import {
   useQueryClient,
   type UseQueryOptions,
 } from "@tanstack/react-query";
-import { getToken } from "./backend-config";
+import { getApiBaseUrl, getToken } from "./backend-config";
 
 export type Contract = {
   id: string;
@@ -61,8 +62,12 @@ function toQuery(filters: ContractFilters): string {
 
 async function fetchJson<T>(url: string, init?: RequestInit): Promise<T> {
   const token = getToken();
-  const res = await fetch(url, {
+  // 后端切换（2026-12-13 人裁）：合同域不再恒同源——基址随切换器实时读，
+  // 选 nextjs（""）时行为不变；跨源栈时打到对应后端。credentials 与
+  // http-client withCredentials 同语义（跨源 SSO state cookie 往返必需）。
+  const res = await fetch(`${getApiBaseUrl()}${url}`, {
     cache: "no-store",
+    credentials: "include",
     ...init,
     // BFF 全域 token 化（2026-09-23 P4）：无 token 时不带 Authorization 头，
     // BFF 401 信封走 !res.ok 抛错路径（ADR-0019：身份缺失不兜底）。

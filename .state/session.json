@@ -1,14 +1,18 @@
 {
-  "current_task": "REQ-2026-043 锚位重排镜像批收官（2026-12-05）",
+  "current_task": "OAuth 回跳 backend 参数接收端 + 合同域随后端切换批收官（2026-12-13 双人裁）",
   "done": [
-    "??→||（5b3a36f）+ UX toast catch（6994bd6）",
-    "树镜像 I11 新增 + I03 回活（830d284）",
-    "接样页锚位重排 + 新锚位守卫测试 3 例（c916174）：新建 I03/编辑 I04/删除 I05/过滤器 I11；store 挂 ID 翻转 create→I03/update→I04/delete→I05；form 弹窗 I02→I03",
-    "TRACE_MAP 再生 888/888 死引用 0，全门 exit 0；终审 PASS；CHANGELOG 09988d8"
+    "BackendBadge 水合同帧钉（12-13 实锤修复）：useState(getSelectedBackend()) 水合帧读 localStorage 撞 SSR 帧→React 19 整树重建→内存 token 归零→401 洪流踢 /login；修=首帧钉 DEFAULT_BACKEND_KEY + mount 后 effect 同步；tests/components/backend-badge-hydration.test.ts 源码级静态钉 2 例红先→绿；全门 L0-L5 exit 0",
+    "合同域随后端切换（12-13 人裁「/api/contracts 按后端切换方式处理」）：contracts.ts fetchJson 前置 getApiBaseUrl()（nextjs=空串行为不变）+ credentials include；tests/api/contracts-backend-switch.dom.test.tsx 2 例红先→绿；全门 L0-L5 exit 0；live 伴生发现=报告名称裸 code 是 5204 未起时 catch 静默清空查找表（刷新即愈，非映射缺陷）",
+    "合同域随后端切换（12-13 人裁「/api/contracts 按后端切换方式处理」）：contracts.ts fetchJson 前置 getApiBaseUrl()（nextjs=空串行为不变）+ credentials include；tests/api/contracts-backend-switch.dom.test.tsx 2 例红先→绿；全门 L0-L5 exit 0；live 伴生发现=报告名称裸 code 是 5204 未起时 catch 静默清空查找表（刷新即愈，非映射缺陷）",
+    "用户 2026-12-13 报告「后端选的是 aspnetcore，登录后实际还是访问 nextjs」（12-09 首报）根因闭环：lab 登录页 SSO orchestrator 秒跳 saas 自家切换器不可达，用户在 saas 登录页摸到的切换器写的是另一 origin 的 saas.api.backend，对 lab 零作用",
+    "接收端实现：callback 分支 state 校验通过后解析 ?backend=（无效 key 忽略/mismatch 不落地防伪造 URL）→ setSelectedBackend 落地 → 新鲜读基址走 SSO_FLOW_BACKEND_KEY 记账链自动对新后端重走；startAuthorize 改调用时新鲜读 getApiBaseUrl()；cleanCallbackParams 增删 backend",
+    "tests/api/login-page-backend-param.dom.test.tsx 3 例红先（L4 红证 levels=[L4]，取证轮撞 vitest worker 超时基建抖动在案）→绿；既有 login-page-sso.dom 7 例全绿；全门 L0-L5 exit 0",
+    "CHANGELOG [Unreleased] 首条 + 切换器总账 1.B㉓/1.C-5 登记"
   ],
-  "next": "无在批任务；F2 deferred（FlowStagePage 组件测试自传 props 挂 I06/I02 旧锚）与 design map 其余段洗行挂账另批",
+  "next": "1.C-5 镜像波挂账：lab-react/vue/angular 接收端回放 + 合同域 fetchJson 前置基址回放（发送端正典=saas-nextjs buildSsoReturnUrl，总账 _work/2026-12-07-switcher-seven-stack-sync-ledger.md ⑰）",
   "open_questions": [],
   "dont": [
-    "树变更禁私改；mirror 免批须引 REQ（本批锚=REQ-2026-043）"
+    "树变更禁私改；切换器面不挂功能 ID（1.A⑯/1.B㉒ 人裁先例：dev 诊断工具）",
+    "?backend= 必须在 state 校验通过后才落地——防伪造 URL 翻用户后端偏好（测试钉着）"
   ]
 }

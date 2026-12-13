@@ -25,7 +25,13 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useAuth } from "@/state/auth-context";
-import { getApiBaseUrl, getApiMode, setRefreshToken } from "@/api/backend-config";
+import {
+  SELECTABLE_BACKENDS,
+  getApiBaseUrl,
+  getApiMode,
+  setRefreshToken,
+  setSelectedBackend,
+} from "@/api/backend-config";
 import { BackendBadge } from "@/components/app/backend-badge";
 import { env } from "@/api/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
@@ -101,9 +107,11 @@ export default function LoginPage() {
     const url = new URL(window.location.href);
 
     const cleanCallbackParams = () => {
-      // 清掉 URL 上的 code/state（防 reload / effect 重跑重复触发）
+      // 清掉 URL 上的 code/state（防 reload / effect 重跑重复触发）；backend
+      // 参数同批清——落地即消费，残留在 URL 上 reload 会二次触发落地链
       url.searchParams.delete("code");
       url.searchParams.delete("state");
+      url.searchParams.delete("backend");
       window.history.replaceState(
         null,
         "",
@@ -117,10 +125,13 @@ export default function LoginPage() {
       // 第二次 setItem 会覆盖第一个 state → saas 回跳比对必失败。
       if (ssoStartedRef.current) return;
       ssoStartedRef.current = true;
+      // 调用时新鲜读基址（非渲染期闭包 baseUrl）：backend 回传落地 / 记账链
+      // 重走要求对新后端发起 authorize，闭包值是旧渲染快照会打回旧后端。
+      const authorizeBaseUrl = getApiBaseUrl();
       setStatus(`未登录，正在跳 saas（backend=${apiMode}）...`);
       const csrfState = generateOauthState();
       sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
-      sessionStorage.setItem(SSO_FLOW_BACKEND_KEY, baseUrl);
+      sessionStorage.setItem(SSO_FLOW_BACKEND_KEY, authorizeBaseUrl);
       authSsoAuthorize(
         {
           response_type: "code",
@@ -128,7 +139,7 @@ export default function LoginPage() {
           redirect_uri: computeRedirectUri(),
           state: csrfState,
         },
-        { baseURL: baseUrl },
+        { baseURL: authorizeBaseUrl },
       )
         .then((res) => {
           const data = res as { authorizeUrl?: string };
@@ -181,9 +192,21 @@ export default function LoginPage() {
         setStatus("state 校验失败（可能 session 过期或被攻击），请重新登录");
         return;
       }
+      // 跳板回传的后端选择（2026-12-13 人裁：回传 backend 参数接线）：saas 登录页
+      // 切换器选择随 OAuth 回跳以 ?backend= 带回。state 校验通过后才落地（防伪造
+      // URL 翻用户后端偏好）；无效 key 忽略。落地后走既有记账链：新旧基址不一致
+      // → 清残留对新后端重走 SSO。
+      const backendParam = url.searchParams.get("backend");
+      if (backendParam && SELECTABLE_BACKENDS.some((b) => b.key === backendParam)) {
+        setSelectedBackend(backendParam);
+        // 同值 React bail-out；真变化时刷新切换器显示与「正在跳 saas」文案
+        setApiMode(backendParam);
+      }
+      // 落地后新鲜读基址——闭包 baseUrl 是渲染期快照，拿不到刚落地的选择
+      const effectiveBaseUrl = getApiBaseUrl();
       if (
         flowBackend !== null &&
-        flowBackend !== baseUrl &&
+        flowBackend !== effectiveBaseUrl &&
         !callbackStartedRef.current
       ) {
         // 后端已切换：旧 code 只与旧后端的 authorize 配对（cookie 也是旧后端的
@@ -205,7 +228,7 @@ export default function LoginPage() {
           // RFC 6749 §4.1.3 + shared 契约四字段：state 原样回传（后端 cookie 校验 CSRF）
           state: stateParam,
         },
-        { baseURL: baseUrl },
+        { baseURL: effectiveBaseUrl },
       )
         .then((resp) => {
           const data = resp as { token?: string; refreshToken?: string };

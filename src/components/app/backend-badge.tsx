@@ -7,7 +7,7 @@
 // variant="sidebar"：深色侧边栏 footer 用白字样式；variant="plain"：浅色背景默认 ghost。
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, ChevronsUpDown, Server } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +28,15 @@ import {
 import { useAuth } from "@/state/auth-context";
 
 export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "plain" }) {
-  const [selected, setSelected] = useState(getSelectedBackend());
+  // SSR 水合同帧钉（2026-12-13 实锤）：初始化器直接读 localStorage 会让客户端
+  // 水合帧与服务端帧文本不一致（SSR 渲染 env 默认、水合帧读 storage 实值），
+  // React 19 抛 hydration mismatch 整树重建 → auth-context 内存 token 归零 →
+  // 401 洪流踢回 /login。首帧钉 env 稳定默认，mount 后再同步 storage 选择
+  // （同 login-page apiMode 双帧规避形状）。
+  const [selected, setSelected] = useState<string>(DEFAULT_BACKEND_KEY);
+  useEffect(() => {
+    setSelected(getSelectedBackend());
+  }, []);
   const { clearToken } = useAuth();
   const current = SELECTABLE_BACKENDS.find((b) => b.key === selected);
 
