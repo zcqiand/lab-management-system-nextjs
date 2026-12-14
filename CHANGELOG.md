@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- docs(tree): **镜像 descope 提案 81 行批准落盘收口（REQ-2026-044 批②⑤，ADR-0061 凭证，2026-12-14）**——M06 F01-F10 + M04 F06-F09 全部镜像行状态列翻 `已废弃`（废弃人裁项，用户「继续」批准，凭证=ADR-0061「ADR-0061 即凭证」），`docs/functions/function-tree.md` 字节级验讫（sha16 b1634f294742bb15，含坏写修复 16 段令牌小步 Edit：首写 453 行整文件落盘发生采样级 CJK 坏写——长 CJK 表格生成退化指纹——以每段提案→批准→单次 Edit、磁盘转录禁记忆重排修复，终态与验证过的 candidate 字节相等；`已废弃` 行数 29→112）。
+
 - fix(deploy): **Dockerfile 补 clone rules sibling——批② labRules orval entry 的 Docker build 前置件（REQ-2026-044，v0.3.98 首航实锤 run 49200222659）**——orval.config.ts 批② 起 labRules entry 读 `../lab-management-system-rules/generated/openapi/openapi.yaml`（生成物已入库 clone 即得），而 Dockerfile builder 段此前只 clone shared 一个 sibling → deploy job docker build 内 `npm run build`（prebuild gen:shared）orval ENOENT exit 1 deploy 红。修=shared clone 后追加 rules sibling clone（vue/react 同款同 commit 落地）。**兄弟仓同步清单**：lab-vue / lab-react（同 commit 各自落地）。
 
 - fix(login): **state mismatch 冻结——StrictMode 重入把「校验拒绝」误判成「全新登录」根修（2026-12-14 e2e login AC-2 回归实证）**——login/page.tsx mismatch 分支此前保留 `cleanCallbackParams()`（清 URL code/state/backend）：dev StrictMode 双调 effect 的第二跑看到「无 code」走全新进入分支 → 重启 authorize 跳 saas，把攻击/过期信号掩盖掉（e2e login.spec AC-2「应停留显示 state 校验失败」实证：页面被跳走）。历史脉络：8bb45be 自愈版 mismatch→restart；7071253（5.124②）翻转回「停留」但漏拆清参，本批收口。修=新增 `ssoRejectedRef` 生命周期冻结：拒绝即置位，后续 effect 重跑（StrictMode 第二跑/依赖变化）一律静默返回停留错误页；与 `callbackStartedRef`（防在途 callback 重入）、`ssoStartedRef`（防 authorize 重入）同族三闸。**e2e**：login.spec nextjs 3/3 绿（23.5s）实证。**兄弟仓同步清单**：lab-react/vue 登录页同款 mismatch 分支自查（无 cleanCallbackParams+StrictMode 组合则无需动作）。

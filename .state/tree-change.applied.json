@@ -1,16 +1,20 @@
 {
   "schema": 1,
   "approved": false,
-  "base_sha": "d76fcbd99e27aebd",
-  "summary": "补第二行：I01 行已随首次批准写入（2026-11-28），本提案只差 M05.F01.I05 见证取样跟踪一行改「已废弃」——令牌一写即焚，首令牌被 I01 行消费，本提案续完 I05。内容与已批提案同批（用户已批两行废弃，--report 交互输出在案）。",
+  "base_sha": "5c27c6ff6f0639c4",
+  "summary": "REQ-2026-044 批② 树镜像 descope 坏写修复（16/16）：M06.F10.I01/I02 行文回修 + 尾换行收口，无语义变更",
   "changes": [
     {
-      "id": "M05.F01.I05",
-      "action": "废弃",
-      "name": "见证取样跟踪",
-      "reason": "2026-11-28 用户指令：仪表盘退役见证取样跟踪块（landing 圈除后 /summary /dashboard 共用页一并摘除）。UI 已退役（nextjs 9577089）；witnessStats 扩展与 lib/summary-witness 内核暂留，数据面回收另裁。"
+      "id": "M06.F10.I01",
+      "action": "变更",
+      "reason": "REQ-2026-044 批② 坏写修复 16/16 行文回修"
+    },
+    {
+      "id": "M06.F10.I02",
+      "action": "变更",
+      "reason": "REQ-2026-044 批② 坏写修复 16/16 行文回修"
     }
   ],
   "sync_files": [],
-  "applied_at": "2026-11-28T00:31:20+0800"
+  "applied_at": "2026-12-14T13:40:36+0800"
 }

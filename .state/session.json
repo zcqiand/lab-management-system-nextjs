@@ -1,18 +1,22 @@
 {
-  "current_task": "OAuth 回跳 backend 参数接收端 + 合同域随后端切换批收官（2026-12-13 双人裁）",
+  "schema": 1,
+  "project": "lab-management-system-nextjs",
+  "updated_at": "2026-12-14",
+  "current_task": "REQ-2026-044 批②⑤ 镜像 descope 落盘收口",
   "done": [
-    "BackendBadge 水合同帧钉（12-13 实锤修复）：useState(getSelectedBackend()) 水合帧读 localStorage 撞 SSR 帧→React 19 整树重建→内存 token 归零→401 洪流踢 /login；修=首帧钉 DEFAULT_BACKEND_KEY + mount 后 effect 同步；tests/components/backend-badge-hydration.test.ts 源码级静态钉 2 例红先→绿；全门 L0-L5 exit 0",
-    "合同域随后端切换（12-13 人裁「/api/contracts 按后端切换方式处理」）：contracts.ts fetchJson 前置 getApiBaseUrl()（nextjs=空串行为不变）+ credentials include；tests/api/contracts-backend-switch.dom.test.tsx 2 例红先→绿；全门 L0-L5 exit 0；live 伴生发现=报告名称裸 code 是 5204 未起时 catch 静默清空查找表（刷新即愈，非映射缺陷）",
-    "合同域随后端切换（12-13 人裁「/api/contracts 按后端切换方式处理」）：contracts.ts fetchJson 前置 getApiBaseUrl()（nextjs=空串行为不变）+ credentials include；tests/api/contracts-backend-switch.dom.test.tsx 2 例红先→绿；全门 L0-L5 exit 0；live 伴生发现=报告名称裸 code 是 5204 未起时 catch 静默清空查找表（刷新即愈，非映射缺陷）",
-    "用户 2026-12-13 报告「后端选的是 aspnetcore，登录后实际还是访问 nextjs」（12-09 首报）根因闭环：lab 登录页 SSO orchestrator 秒跳 saas 自家切换器不可达，用户在 saas 登录页摸到的切换器写的是另一 origin 的 saas.api.backend，对 lab 零作用",
-    "接收端实现：callback 分支 state 校验通过后解析 ?backend=（无效 key 忽略/mismatch 不落地防伪造 URL）→ setSelectedBackend 落地 → 新鲜读基址走 SSO_FLOW_BACKEND_KEY 记账链自动对新后端重走；startAuthorize 改调用时新鲜读 getApiBaseUrl()；cleanCallbackParams 增删 backend",
-    "tests/api/login-page-backend-param.dom.test.tsx 3 例红先（L4 红证 levels=[L4]，取证轮撞 vitest worker 超时基建抖动在案）→绿；既有 login-page-sso.dom 7 例全绿；全门 L0-L5 exit 0",
-    "CHANGELOG [Unreleased] 首条 + 切换器总账 1.B㉓/1.C-5 登记"
+    "REQ-2026-044 批② 摘面 L0-L5(d4a9f9e)",
+    "v0.3.98 部署红=orval ENOENT 实锤→Dockerfile 补 clone rules sibling(1252529)",
+    "v0.3.99-20261214 复航 tag 已推，盯守中",
+    "批②⑤ 镜像 descope 81 行批准落盘（16 段令牌小步修复 CJK 坏写，byte-equal b1634f294742bb15）"
   ],
-  "next": "1.C-5 镜像波挂账：lab-react/vue/angular 接收端回放 + 合同域 fetchJson 前置基址回放（发送端正典=saas-nextjs buildSsoReturnUrl，总账 _work/2026-12-07-switcher-seven-stack-sync-ledger.md ⑰）",
-  "open_questions": [],
-  "dont": [
-    "树变更禁私改；切换器面不挂功能 ID（1.A⑯/1.B㉒ 人裁先例：dev 诊断工具）",
-    "?backend= 必须在 state 校验通过后才落地——防伪造 URL 翻用户后端偏好（测试钉着）"
-  ]
+  "next": [
+    "本 commit push 后 v0.3.99 盯守收口",
+    "REQ §6 补探活注记（deploy 绿后）",
+    "七消费仓同款 descope 落盘排队（react/vue/angular/aspnetcore/…）"
+  ],
+  "open_questions": [
+    "M01.F05.I06 盘面日期 2026-09-28 与记忆 2026-09-13 分叉——盘面为准已忠实保留，是否订正待人裁"
+  ],
+  "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批",
+  "last_gate_passed_at": "2026-12-14"
 }
