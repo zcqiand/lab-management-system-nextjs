@@ -101,9 +101,15 @@ export default function LoginPage() {
   // effect / 依赖重跑会走「state 缺失」分支 —— 若此时首发的 callback 还在途，
   // 不能自愈重启（会跳转 saas 打断在途登录），静默返回即可。
   const callbackStartedRef = useRef(false);
+  // state 校验已拒绝（本页生命周期内）。mismatch 分支会清 URL 上的 code/state
+  // ——StrictMode dev 双调 effect 的第二跑此时看到「无 code」会误判为全新登录
+  // 重启 authorize 跳 saas，把攻击/过期信号掩盖掉（e2e login AC-2 实证回归）。
+  // 拒绝即冻结：后续 effect 重跑一律静默返回，停留错误页。
+  const ssoRejectedRef = useRef(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
+    if (ssoRejectedRef.current) return;
     const url = new URL(window.location.href);
 
     const cleanCallbackParams = () => {
@@ -184,6 +190,7 @@ export default function LoginPage() {
       const flowBackend = sessionStorage.getItem(SSO_FLOW_BACKEND_KEY);
       if (!expectedState || expectedState !== stateParam) {
         if (callbackStartedRef.current) return;
+        ssoRejectedRef.current = true;
         // state 不匹配 = session 过期或 state 被偷换（CSRF 语义）——与 react/vue
         // 同语义：停留 /login 显示错误让人重登，不静默自愈重启跳 saas
         //（自动重启会把攻击/过期信号掩盖掉，e2e login AC-2 实证）。
