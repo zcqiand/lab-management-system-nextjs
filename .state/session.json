@@ -7,16 +7,14 @@
     "REQ-2026-044 批② 摘面 L0-L5(d4a9f9e)",
     "v0.3.98 部署红=orval ENOENT 实锤→Dockerfile 补 clone rules sibling(1252529)",
     "v0.3.99-20261214 复航 tag 已推，盯守中",
-    "批②⑤ 镜像 descope 81 行批准落盘（16 段令牌小步修复 CJK 坏写，byte-equal b1634f294742bb15）"
+    "批②⑤ 镜像 descope 81 行批准落盘（16 段令牌小步修复 CJK 坏写，byte-equal b1634f294742bb15）",
+    "M01.F05.I06 伪分叉判定收官（2026-12-14 人裁：盘面 09-28 有 springboot/shared-tsp 双记忆旁证，09-13 系串记伪忆）"
   ],
   "next": [
     "本 commit push 后 v0.3.99 盯守收口",
-    "REQ §6 补探活注记（deploy 绿后）",
-    "M01.F05.I06 日期分叉待人裁（见 open_questions）"
+    "REQ §6 补探活注记（deploy 绿后）"
   ],
-  "open_questions": [
-    "M01.F05.I06 盘面日期 2026-09-28 与记忆 2026-09-13 分叉——盘面为准已忠实保留，是否订正待人裁"
-  ],
+  "open_questions": [],
   "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批",
   "last_gate_passed_at": "2026-12-14"
 }
