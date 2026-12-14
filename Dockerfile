@@ -40,6 +40,11 @@ RUN apt-get update \
 # shared: npm run gen:shared emit-openapi 读 ../lab-management-system-shared
 RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-shared.git ../lab-management-system-shared
 
+# rules sibling（REQ-2026-044 批② labRules orval entry 读
+# ../lab-management-system-rules/generated/openapi/openapi.yaml——生成物已入库，
+# clone 即得。v0.3.98 首航实锤漏 clone=Docker build orval ENOENT deploy 红）
+RUN git clone --depth 1 https://github.com/zcqiand/lab-management-system-rules.git ../lab-management-system-rules
+
 # vendor/msw 必须先 COPY 进容器：package.json 的 file:vendor/msw 依赖在
 # `npm install` 阶段就要解析；COPY . . 是后续步骤（line 56 起），会把
 # vendor/msw 也带进去但 npm install 早跑完了——ENOENT path /app/vendor/msw/package.json
