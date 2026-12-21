@@ -4,6 +4,8 @@
 
 ## [Unreleased]
 
+- chore(env): **.env.example LAB_CORS_ALLOWED_ORIGINS 白名单补 `http://localhost:5212`（截图审核批① 前置件 2026-12-21）**——lab-angular 补 serve target（ng serve）后 dev origin 进白名单，家族 CORS 治理同款（saas-nextjs 0f230b9 先例）。`.env.local` 本地真值同批（不入库）。**兄弟仓同步清单**：无（仅本仓配置面）。
+
 - chore(orval): **labRules entry 退役——M06/M04 SSOT 回归 shared 全量 spec（REQ-2026-044 批④ ADR-0062，2026-12-14）**——shared `6b5b6a4` 全量 spec 复活 M06/M04 面，主 lab entry 直吃全量 spec 重新覆盖 8 个 M06/M04 tag 目录（endpoints 零 diff 实证）；`orval.config.ts` 摘 labRules entry（其源 rules 仓 generated/openapi/openapi.yaml 随批④ SSOT 回归已物理删除）。**M06→rules 调用地址分流不变**：transport 层 rules-dispatch（服务端 fetch 按路径前缀分流，`src/api/rules-dispatch.ts` SSOT）对生成面无感知。`.state/last-gen-shared.json` marker 推进 `6b5b6a4`；`.state/alignment.json` 随批② 镜像 descope 收账。gate L0-L5 全绿。**兄弟仓同步清单**：lab-react（2e0d031）/ lab-vue（20881f4）/ lab-angular（4f606b1）/ lab-react-native（623e142）同批收官；swift/android/harmonyos 消费全量 spec 零 diff 不进本波。**挂账**：仓内 rules sibling clone 的 **build 期步骤**（Dockerfile，批② labRules 前置件）随本 entry 退役摘除——**CI test job 的 rules sibling clone 保留**（rules 域直连镜像批 bc68603 起 global-setup 以 rules :5214 活体为测试前置，兄弟仓在位仍是硬依赖，撤了=spawn ENOENT 连红前科）。
 
 - docs(tree): **镜像 descope 提案 81 行批准落盘收口（REQ-2026-044 批②⑤，ADR-00161 凭证，2026-12-14）**——M06 F01-F10 + M04 F06-F09 全部镜像行状态列翻 `已废弃`（废弃人裁项，用户「继续」批准，凭证=ADR-0061「ADR-0061 即凭证」），`docs/functions/function-tree.md` 字节级验讫（sha16 b1634f294742bb15，含坏写修复 16 段令牌小步 Edit：首写 453 行整文件落盘发生采样级 CJK 坏写——长 CJK 表格生成退化指纹——以每段提案→批准→单次 Edit、磁盘转录禁记忆重排修复，终态与验证过的 candidate 字节相等；`已废弃` 行数 29→112）。
