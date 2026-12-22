@@ -4,6 +4,7 @@
 
 ## [Unreleased]
 
+- chore(gen-shared): marker 刷至 shared ec07ab2（2026-12-22 CT SSOT §3 staleness 零 diff 收账批）——落后 1 commit（ec07ab2=门禁状态落账非契约），gen 复跑生成物零 diff，仅补 marker 同步账。本仓门 2026-12-22 收工 --all run3 轮 rc=0（树字节不变）。本笔只提交 .state/last-gen-shared.json；同仓 .state/alignment.json 运行件脏态非本批面不混提交。
 - docs(screenshots): **截图审核批①正式件入库（27 张，2026-12-21）**——按功能子项编号+序号命名（M03.F01.I01-01.png 形；dashboard/inspection-calculation-rules 树未挂编号回退 slug），来源=lab-management-system-e2e ui-review 截图 tour 分发（teardown copyShotsToRepos，白名单=manifest 桩）；再生=跑 e2e 仓截图 tour。书/课件天然素材。
 
 - chore(env): **.env.example LAB_CORS_ALLOWED_ORIGINS 白名单补 `http://localhost:5212`（截图审核批① 前置件 2026-12-21）**——lab-angular 补 serve target（ng serve）后 dev origin 进白名单，家族 CORS 治理同款（saas-nextjs 0f230b9 先例）。`.env.local` 本地真值同批（不入库）。**兄弟仓同步清单**：六后端仓（aspnetcore/fastapi/go/kotlin/rails/springboot）已于同日回放补齐 `localhost:5212`（各仓 2026-12-21 chore(env) 批，L0.5 家族 synced key 同值契约）。
