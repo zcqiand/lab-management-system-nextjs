@@ -122,6 +122,46 @@ npm run build          # 生产构建
 | 31 | 调试实战 | `src/app/(console)/layout.tsx` + `src/components/app/app-shell.tsx` |
 | 32 | 容器化与 CI 上线 | — |
 | 33 | 项目一收官 | — |
+
+### 书六《Grok Build 从入门到项目实践》（卷一—卷二—卷三—卷四—卷五）
+
+- 书稿定位：xr-know-034，第 1、2、3、4、5、6、7、8、9、10、11、12、13、14、15、16、17、18、19、20、21、22、23、24、25、26、27、28、29、30、31、32 章正文代码块挂本仓 `source=` 锚点
+- 配套版本：`v0.3.100-20261215`（registry 冻结 tag，代码以此为准）
+
+| 章 | 章题 | 对应源文件 |
+| :--- | :--- | :--- |
+| 1 | Grok Build 是什么：AI 编码智能体与换牌血统 | — |
+| 2 | 安装与首次运行：Agents Window 与 grok CLI | — |
+| 3 | 界面与核心概念全景 | — |
+| 4 | 第一次对话到第一次代码修改 | — |
+| 5 | Grok Build vs Cursor vs Claude Code：同源与差异 | — |
+| 6 | 模型与订阅：grok-code-fast-1 与定价档位 | — |
+| 7 | Plan Mode：先问后做的计划式开发 | — |
+| 8 | Agent 模式：自主多步任务执行 | — |
+| 9 | Ask/Debug/Design/Max：四模式分工 | — |
+| 10 | Tab 补全与 Side chats：行级效率 | — |
+| 11 | Terminal 工具与命令执行 | — |
+| 12 | Browser 与 Search：让智能体看网页 | — |
+| 13 | Canvases 与 Worktrees：草稿与并行分支 | `src/app/(console)/contracts/page.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` |
+| 14 | Rules：项目规范注入 | — |
+| 15 | Skills 与 Plugins：能力包机制 | — |
+| 16 | Hooks：流程自动化挂点 | — |
+| 17 | MCP：外部工具协议接入 | — |
+| 18 | Subagents：子智能体编排 | — |
+| 19 | Extensions 与生态 | — |
+| 20 | Find Issues：逐行审查与拦截 | — |
+| 21 | Multi-agent：多臂并行开发 | — |
+| 22 | Background Agents：后台长任务 | — |
+| 23 | Cloud Agents：云端执行 | — |
+| 24 | headless：grok CLI 脚本化与 CI 集成 | `src/app/api/auth/menus/route.ts` + `src/app/(console)/contracts/page.tsx` + `src/features/receipts/ReceiptList.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` + `src/features/summary/SummaryPage.tsx` |
+| 25 | Agent Client Protocol 与外部集成 | — |
+| 26 | 企业控制：SSO/SCIM/Privacy Mode 与安全 | — |
+| 27 | 实战一（saas 案例）：从需求到功能上线 | — |
+| 28 | 实战二（lab 案例）：存量项目重构 | `src/features/flow-pipeline/FlowStagePage.tsx` + `src/features/receipts/ReceiptDetailPage.tsx` + `src/features/data-entry/DataEntryPage.tsx` |
+| 29 | 实战三：测试与修 bug 工作流 | `src/components/app/user-menu.tsx` + `src/components/app/tenant-switcher.tsx` + `src/api/legacy-client.ts` + `src/app/api/auth/sso/authorize/route.ts` + `src/app/api/auth/sso/callback/route.ts` + `src/app/login/page.tsx` + `src/state/authStore.ts` |
+| 30 | 实战四：Cursor 项目迁移到 Grok Build | `src/components/app/user-menu.tsx` + `src/components/app/tenant-switcher.tsx` + `src/app/api/auth/menus/route.ts` + `src/app/(console)/layout.tsx` + `src/app/(console)/contracts/page.tsx` + `src/features/receipts/ReceiptList.tsx` |
+| 31 | 团队协作与规范化落地 | `src/components/app/user-menu.tsx` + `src/app/api/auth/menus/route.ts` + `src/app/(console)/layout.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` |
+| 32 | 时效对冲：文档快照与版本维护策略 | — |
 ## 快速链接
 
 - [CLAUDE.md](CLAUDE.md) — 入口、门禁、禁止事项
