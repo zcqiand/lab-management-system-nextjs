@@ -1,0 +1,10 @@
+﻿agy patrol run @ 20261226-101211
+agy path: C:\Users\Administrator\AppData\Local\agy\bin\agy.exe
+[version] exit=0 lines=1 args=--version
+[usage-text] exit=0 lines=1 args=usage
+[usage-json] exit=0 lines=1 args=usage --json
+[models] exit=0 lines=8 args=models
+[agents] exit=0 lines=0 args=agents
+[changelog] exit=0 lines=1969 args=changelog
+usage-verbatim: Gemini Models	Weekly Limit Remaining	67%	2027-01-01T08:07:42Z
+conversations-tail: 

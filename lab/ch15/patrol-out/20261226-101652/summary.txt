@@ -1,0 +1,3 @@
+﻿conversations single-run verification @ 20261226-101652 (post-BOM-fix)
+[conversations] exit=0 lines=8 args=conversations list --limit 5 --sort size
+conversations-tail: Showing 5 of 18 conversations (use --limit 0 to show all).

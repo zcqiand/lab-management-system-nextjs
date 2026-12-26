@@ -122,7 +122,14 @@ npm run build          # 生产构建
 | 31 | 除錯實戰 | `src/app/(console)/layout.tsx` + `src/components/app/app-shell.tsx` |
 | 32 | 容器化與 CI 上線 | — |
 | 33 | 專案一收官 | — |
-## 快速連結
+## 章級驗證工程（lab/chNN）
+
+《Antigravity 从入门到项目实践》的章級驗證工程落在本仓 `lab/chNN/` 目錄：每章一个目錄，可按書中標註的版本对照复跑：
+
+- `lab/ch15/` — 巡检链腳本（`patrol_chain.ps1`、`turbo_batch_demo.ps1`）与按时间戳歸檔的運行回執 `patrol-out/`（Windows PowerShell）。
+- `lab/ch19/` — 回归對賬腳本（`inspect_static.py`、`run_dynamic.py`）、對賬記錄 `reconciliation-record.md` 与 `before/`、`after/` 證據快照。
+
+## ## 快速連結
 
 - [CLAUDE.md](CLAUDE.md) — 入口、門禁、禁止事項
 - [系統架構.md](docs/ARCHITECTURE.md) — 結構 / 邊界 / 資料流 / 決策

@@ -1,0 +1,170 @@
+========================================================================
+TP-A 静态清单巡检（沿第 15 章巡检链方法；只读；零 agy）
+worktree: D:\qiand-life\1-projects\xr-knowledge-suite\output\xr-know-033\_work\ch17-lab\saas-tpa-wt
+（HEAD 与 status 由 run_dynamic.py 的 git 态命令逐字记录，本脚本只管静态清单）
+========================================================================
+
+[A] API 路由清单+计数
+[A] 全量 route.ts = 31 个
+[A]   health/route.ts
+[A]   v1/admin/clients/[clientId]/route.ts
+[A]   v1/admin/clients/[clientId]/status/route.ts
+[A]   v1/admin/clients/route.ts
+[A]   v1/admin/tenants/[id]/route.ts
+[A]   v1/admin/tenants/route.ts
+[A]   v1/admin/users/route.ts
+[A]   v1/auth/login/route.ts
+[A]   v1/auth/logout/route.ts
+[A]   v1/clients/[clientId]/menus/[menuId]/parent/route.ts
+[A]   v1/clients/[clientId]/menus/[menuId]/reorder/route.ts
+[A]   v1/clients/[clientId]/menus/[menuId]/route.ts
+[A]   v1/clients/[clientId]/menus/route.ts
+[A]   v1/clients/[clientId]/route.ts
+[A]   v1/me/menus/route.ts
+[A]   v1/me/route.ts
+[A]   v1/me/tenants/[tenantId]/switch/route.ts
+[A]   v1/me/tenants/route.ts
+[A]   v1/oauth/authorize/route.ts
+[A]   v1/oauth/token/route.ts
+[A]   v1/tenants/[tenantId]/applications/[clientId]/route.ts
+[A]   v1/tenants/[tenantId]/applications/route.ts
+[A]   v1/tenants/[tenantId]/audit-logs/route.ts
+[A]   v1/tenants/[tenantId]/compliance-report/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/roles/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/status/route.ts
+[A]   v1/tenants/[tenantId]/members/route.ts
+[A]   v1/tenants/[tenantId]/roles/[roleId]/menus/route.ts
+[A]   v1/tenants/[tenantId]/roles/[roleId]/route.ts
+[A]   v1/tenants/[tenantId]/roles/route.ts
+[A] 其中 tenants/[tenantId] 子树 = 11 个
+[A]   v1/tenants/[tenantId]/applications/[clientId]/route.ts
+[A]   v1/tenants/[tenantId]/applications/route.ts
+[A]   v1/tenants/[tenantId]/audit-logs/route.ts
+[A]   v1/tenants/[tenantId]/compliance-report/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/roles/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/route.ts
+[A]   v1/tenants/[tenantId]/members/[userId]/status/route.ts
+[A]   v1/tenants/[tenantId]/members/route.ts
+[A]   v1/tenants/[tenantId]/roles/[roleId]/menus/route.ts
+[A]   v1/tenants/[tenantId]/roles/[roleId]/route.ts
+[A]   v1/tenants/[tenantId]/roles/route.ts
+
+[B] drizzle 表清单+计数（src/db/schema.ts pgTable 导出）= 14 张
+[B]   drizzleMigrations      -> __drizzle_migrations
+[B]   oauthAccessToken       -> oauth_access_token
+[B]   oauthClient            -> oauth_client
+[B]   oauthCode              -> oauth_code
+[B]   oauthRefreshToken      -> oauth_refresh_token
+[B]   sysMenu                -> sys_menu
+[B]   sysRole                -> sys_role
+[B]   sysRoleMenu            -> sys_role_menu
+[B]   sysUser                -> sys_user
+[B]   tenant                 -> tenant
+[B]   tenantApplication      -> tenant_application
+[B]   tenantMember           -> tenant_member
+[B]   tenantMemberRole       -> tenant_member_role
+[B]   tenantAuditLog         -> tenant_audit_log
+
+[C] 测试件清单+计数
+[C] tests/** 全量 = 39 件
+[C]   db.smoke.test.ts
+[C]   integration/admin-clients-update.test.ts
+[C]   integration/admin-users-page.test.tsx
+[C]   integration/admin-users-search.test.ts
+[C]   integration/app-menus-page.test.tsx
+[C]   integration/app-switch.test.tsx
+[C]   integration/audit-logs-page.test.tsx
+[C]   integration/audit-logs-query.test.ts
+[C]   integration/audit-member-roles.test.ts
+[C]   integration/auth-login.test.ts
+[C]   integration/auth-logout.test.ts
+[C]   integration/backend-badge.test.tsx
+[C]   integration/breadcrumb.test.tsx
+[C]   integration/client-list.test.tsx
+[C]   integration/compliance-report-page.test.tsx
+[C]   integration/compliance-report.test.ts
+[C]   integration/http-client-install.test.ts
+[C]   integration/login-sso-return-backend.test.tsx
+[C]   integration/login.test.tsx
+[C]   integration/members-create-relink.test.ts
+[C]   integration/middleware-cors.test.ts
+[C]   integration/nav-modules.test.tsx
+[C]   integration/oauth-authorize.test.ts
+[C]   integration/oauth-token-race.test.ts
+[C]   integration/oauth-token.test.ts
+[C]   integration/role-list.test.tsx
+[C]   integration/role-menu-grant.test.tsx
+[C]   integration/role-menus-set.test.ts
+[C]   integration/seed-three-way-alignment.test.ts
+[C]   integration/sso-return-url.test.ts
+[C]   integration/tenant-applications-list.test.tsx
+[C]   integration/tenant-list.test.tsx
+[C]   integration/tenant-switch.test.tsx
+[C]   integration/user-list.test.tsx
+[C]   integration/user-menu.test.tsx
+[C]   seed-db-no-fallback.test.ts
+[C]   tenant-guard.test.ts
+[C]   tenant-status-mapping.test.ts
+[C]   unit/backend-config.test.ts
+[C] tests/integration = 34 件
+[C]   integration/admin-clients-update.test.ts
+[C]   integration/admin-users-page.test.tsx
+[C]   integration/admin-users-search.test.ts
+[C]   integration/app-menus-page.test.tsx
+[C]   integration/app-switch.test.tsx
+[C]   integration/audit-logs-page.test.tsx
+[C]   integration/audit-logs-query.test.ts
+[C]   integration/audit-member-roles.test.ts
+[C]   integration/auth-login.test.ts
+[C]   integration/auth-logout.test.ts
+[C]   integration/backend-badge.test.tsx
+[C]   integration/breadcrumb.test.tsx
+[C]   integration/client-list.test.tsx
+[C]   integration/compliance-report-page.test.tsx
+[C]   integration/compliance-report.test.ts
+[C]   integration/http-client-install.test.ts
+[C]   integration/login-sso-return-backend.test.tsx
+[C]   integration/login.test.tsx
+[C]   integration/members-create-relink.test.ts
+[C]   integration/middleware-cors.test.ts
+[C]   integration/nav-modules.test.tsx
+[C]   integration/oauth-authorize.test.ts
+[C]   integration/oauth-token-race.test.ts
+[C]   integration/oauth-token.test.ts
+[C]   integration/role-list.test.tsx
+[C]   integration/role-menu-grant.test.tsx
+[C]   integration/role-menus-set.test.ts
+[C]   integration/seed-three-way-alignment.test.ts
+[C]   integration/sso-return-url.test.ts
+[C]   integration/tenant-applications-list.test.tsx
+[C]   integration/tenant-list.test.tsx
+[C]   integration/tenant-switch.test.tsx
+[C]   integration/user-list.test.tsx
+[C]   integration/user-menu.test.tsx
+
+[D] src 下 audit / compliance-report 词面文件清单 = 6 件
+[D]   app/api/v1/tenants/[tenantId]/audit-logs/route.ts
+[D]   app/api/v1/tenants/[tenantId]/compliance-report/route.ts
+[D]   app/tenants/[tenantId]/audit-logs/page.tsx
+[D]   app/tenants/[tenantId]/compliance-report/page.tsx
+[D]   lib/audit.ts
+[D]   seeds/tenant_audit_log.json
+
+[seeds] 先数键: manifest.json 顶层键 = ['version', 'extracted_at', 'source', 'tables', 'notes']（5 个）
+[seeds] 先数键: manifest.tables 条目数 = 8
+[seeds] 再数件: src/seeds 实件 json（不含 manifest.json）= 8 件: ['oauth_client.json', 'sys_menu.json', 'sys_role.json', 'sys_role_menu.json', 'sys_user.json', 'tenant.json', 'tenant_audit_log.json', 'tenant_member.json']
+[seeds] 再数件: manifest 登记件 = 8 件: ['oauth_client.json', 'sys_menu.json', 'sys_role.json', 'sys_role_menu.json', 'sys_user.json', 'tenant.json', 'tenant_audit_log.json', 'tenant_member.json']
+[seeds] 对齐: manifest 登记但无实件 = []；实件但未登记 = []
+[seeds] 后读数: 逐件实际元素数 vs manifest 声明 count
+[seeds]   oauth_client.json        实际=4      声明=4      OK
+[seeds]   sys_menu.json            实际=42     声明=42     OK
+[seeds]   sys_role.json            实际=4      声明=4      OK
+[seeds]   sys_role_menu.json       实际=3      声明=3      OK
+[seeds]   sys_user.json            实际=5      声明=5      OK
+[seeds]   tenant.json              实际=3      声明=3      OK
+[seeds]   tenant_audit_log.json    实际=10     声明=10     OK
+[seeds]   tenant_member.json       实际=6      声明=6      OK
+[seeds] scripts/seed-db.mjs 引用 tenant_audit_log = 有(命中 1 处以上)
+
+[F] src/lib 文件清单 = 11 件: ['audit.ts', 'client-resolver.ts', 'jwt.ts', 'login-lockout.ts', 'member-roles.ts', 'oauth-store.ts', 'sso-return-url.ts', 'status.ts', 'tenant-guard.ts', 'updated-at.ts', 'utils.ts']

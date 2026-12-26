@@ -162,7 +162,42 @@ npm run build          # 生产构建
 | 30 | 实战四：Cursor 项目迁移到 Grok Build | `src/components/app/user-menu.tsx` + `src/components/app/tenant-switcher.tsx` + `src/app/api/auth/menus/route.ts` + `src/app/(console)/layout.tsx` + `src/app/(console)/contracts/page.tsx` + `src/features/receipts/ReceiptList.tsx` |
 | 31 | 团队协作与规范化落地 | `src/components/app/user-menu.tsx` + `src/app/api/auth/menus/route.ts` + `src/app/(console)/layout.tsx` + `src/features/task-assignment/TaskAssignmentPage.tsx` + `src/state/flowReducer.ts` + `src/state/flowStore.ts` + `src/state/transitions.ts` |
 | 32 | 时效对冲：文档快照与版本维护策略 | — |
-## 快速链接
+
+### 书七《Antigravity 从入门到项目实践》（卷一—卷二—卷三—卷四）
+
+- 书稿定位：xr-know-033，第 1、2、3、4、5、6、7、8、9、10、11、12、13、14、15、16、17、18、19、20 章正文按冻结 tag 实录引用本仓（正文摘码不挂 `source=` 锚点）
+- 配套版本：`v0.3.100-20261215`（registry 冻结 tag，代码以此为准）
+
+| 章 | 章题 | 对应源文件 |
+| :--- | :--- | :--- |
+| 1 | Antigravity 是什么：从补全工具到 agent 平台 | — |
+| 2 | 装好并登进去：安装、认证与环境工程第一课 | — |
+| 3 | 第一个 agent 任务：从提示词到验收回执 | — |
+| 4 | 双入口地图：CLI 与 IDE 扩展怎么分工 | — |
+| 5 | Projects 与工作区：agent 的边界与权限 | `src/components/app/user-menu.tsx` + `src/components/app/tenant-switcher.tsx` |
+| 6 | 会话管理：执行模式与权限预设 | — |
+| 7 | 看 agent 干活：artifact 回看与 diff 审查链 | — |
+| 8 | 终端沙箱与命令安全 | — |
+| 9 | 上下文工程：rules、@引用与知识供给 | — |
+| 10 | 多 agent 协作：swarms 拆解大任务 | — |
+| 11 | 验收工作流：IDE Review 与 CLI /diff 双路径 | — |
+| 12 | agy CLI 全解：工程师的主力执行面 | — |
+| 13 | CLI 执行模式与 diff 审查 | — |
+| 14 | IDE 扩展：把 agent 装进主力编辑器 | — |
+| 15 | 自动化雏形：CLI 脚本化与批处理 | — |
+| 16 | 贯穿项目选型：什么样的项目值得打穿双入口 | — |
+| 17 | 项目骨架：合约先行的任务拆解 | — |
+| 18 | 命令行实现：CLI 内核心功能开发 | — |
+| 19 | 回归与自动化对账：CLI 脚本化巡检 | — |
+| 20 | 项目收束：从开发到交付的双表面工程链复盘 | — |
+## 章级验证工程（lab/chNN）
+
+《Antigravity 从入门到项目实践》的章级验证工程落在本仓 `lab/chNN/` 目录：每章一个目录，可按书中标注的版本对照复跑：
+
+- `lab/ch15/` — 巡检链脚本（`patrol_chain.ps1`、`turbo_batch_demo.ps1`）与按时间戳归档的运行回执 `patrol-out/`（Windows PowerShell）。
+- `lab/ch19/` — 回归对账脚本（`inspect_static.py`、`run_dynamic.py`）、对账记录 `reconciliation-record.md` 与 `before/`、`after/` 证据快照。
+
+## ## 快速链接
 
 - [CLAUDE.md](CLAUDE.md) — 入口、门禁、禁止事项
 - [系统架构.md](docs/ARCHITECTURE.md) — 结构 / 边界 / 数据流 / 决策

@@ -122,7 +122,14 @@ npm run build          # 生产构建
 | 31 | Debugging in practice | `src/app/(console)/layout.tsx` + `src/components/app/app-shell.tsx` |
 | 32 | Containerization and CI launch | — |
 | 33 | Project 1 wraps up | — |
-## Quick Links
+## Chapter Labs (lab/chNN)
+
+Chapter-level verification projects for the book 《Antigravity 从入门到项目实践》 live under `lab/chNN/` — one directory per chapter, rerunnable against the versions noted in the book:
+
+- `lab/ch15/` — patrol-chain scripts (`patrol_chain.ps1`, `turbo_batch_demo.ps1`) plus timestamped run receipts under `patrol-out/` (Windows PowerShell).
+- `lab/ch19/` — reconciliation scripts (`inspect_static.py`, `run_dynamic.py`), the reconciliation record (`reconciliation-record.md`), and `before/` + `after/` evidence snapshots.
+
+## ## Quick Links
 
 - [CLAUDE.md](CLAUDE.md) — Entry points, gates, and prohibited actions
 - [系统架构.md](docs/ARCHITECTURE.md) — Structure / boundaries / data flow / decisions
