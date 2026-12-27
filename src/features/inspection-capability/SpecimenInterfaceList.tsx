@@ -23,6 +23,7 @@ import { ParamInterfacePreviewModal } from "./ParamInterfacePreviewModal";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 const PAGE_SIZE = 50;
 /** 拉全量关联用的大页。 */
@@ -38,8 +39,8 @@ const emptyForm = {
 };
 
 const TAB_LABELS: Record<TabKey, string> = {
-  basic: "基础信息",
-  reportNames: "关联报告名称",
+  basic: "iface.tab.basic",
+  reportNames: "specimen.tab.reportNames",
 };
 
 const TAB_ORDER: TabKey[] = ["basic", "reportNames"];
@@ -47,18 +48,24 @@ const TAB_ORDER: TabKey[] = ["basic", "reportNames"];
 /** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断，完整清单放 title。 */
 const AGG_LIMIT = 5;
 function AggregateList({ items, emptyText }: { items: string[]; emptyText: string }) {
+  const { t } = useI18n();
   if (items.length === 0) return <span className="text-gray-400">{emptyText}</span>;
   const shown = items.slice(0, AGG_LIMIT);
   const rest = items.length - shown.length;
-  const text = rest > 0 ? `${shown.join("、")} 等 ${items.length} 项` : shown.join("、");
+  const sep = t("list.separator");
+  const text =
+    rest > 0
+      ? t("list.moreItems", { shown: shown.join(sep), total: items.length })
+      : shown.join(sep);
   return (
-    <span title={items.join("、")} className="block max-w-md truncate">
+    <span title={items.join(sep)} className="block max-w-md truncate">
       {text}
     </span>
   );
 }
 
 export function SpecimenInterfaceList() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<InspectionReportNameInterface[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -98,7 +105,7 @@ export function SpecimenInterfaceList() {
         setTotal(0);
         setLoadError(
           (err as { response?: { data?: { message?: string } } })?.response?.data
-            ?.message ?? "加载失败",
+            ?.message ?? "common.loadFailed",
         );
       })
       .finally(() => setLoading(false));
@@ -158,7 +165,7 @@ export function SpecimenInterfaceList() {
       try {
         configParsed = JSON.parse(form.config ?? "");
       } catch {
-        setError("config 非合法 JSON");
+        setError("iface.error.configJson");
         return;
       }
     }
@@ -188,7 +195,7 @@ export function SpecimenInterfaceList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败",
+          ?.message ?? "common.saveFailed",
       );
     }
   };
@@ -200,7 +207,7 @@ export function SpecimenInterfaceList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "删除失败",
+          ?.message ?? "common.deleteFailed",
       );
     }
   };
@@ -221,19 +228,19 @@ export function SpecimenInterfaceList() {
   return (
     <div className="space-y-4" data-fn="M06.F09.I01">
       <header className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">样品界面</h2>
+        <h2 className="text-2xl font-bold">{t("preview.specimenLabel")}</h2>
         <button
           type="button"
           onClick={openCreate}
           data-fn="M06.F09.I03"
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
         >
-          新建样品界面
+          {t("iface.newTitle", { label: t("preview.specimenLabel") })}
         </button>
       </header>
       {loadError && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {loadError}
+          {t(loadError)}
         </div>
       )}
       {loading ? (
@@ -244,17 +251,17 @@ export function SpecimenInterfaceList() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="px-4 py-2 text-left">编码</th>
-                  <th className="px-4 py-2 text-left">界面名称</th>
-                  <th className="px-4 py-2 text-left">关联报告名称</th>
-                  <th className="px-4 py-2 text-left">操作</th>
+                  <th className="px-4 py-2 text-left">{t("cap.field.code")}</th>
+                  <th className="px-4 py-2 text-left">{t("iface.col.name")}</th>
+                  <th className="px-4 py-2 text-left">{t("capList.reportNames")}</th>
+                  <th className="px-4 py-2 text-left">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={4} className="px-4 py-8 text-center text-gray-400">
-                      暂无数据
+                      {t("common.noData")}
                     </td>
                   </tr>
                 )}
@@ -272,28 +279,28 @@ export function SpecimenInterfaceList() {
                           type="button"
                           onClick={() => setPreviewRow(r)}
                           data-fn="M06.F09.I02"
-                          aria-label={`预览 ${r.code}`}
+                          aria-label={t("iface.previewAria", { code: r.code })}
                           className="text-gray-600 hover:underline mr-3"
                         >
-                          预览
+                          {t("iface.preview")}
                         </button>
                         <button
                           type="button"
                           onClick={() => openEdit(r)}
                           data-fn="M06.F09.I04"
-                          aria-label={`编辑 ${r.code}`}
+                          aria-label={t("capList.editAria", { id: r.code })}
                           className="text-blue-600 hover:underline mr-3"
                         >
-                          编辑
+                          {t("common.edit")}
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(r.code)}
                           data-fn="M06.F09.I05"
-                          aria-label={`删除 ${r.code}`}
+                          aria-label={t("capList.deleteAria", { id: r.code })}
                           className="text-red-600 hover:underline"
                         >
-                          删除
+                          {t("common.delete")}
                         </button>
                       </td>
                     </tr>
@@ -303,28 +310,26 @@ export function SpecimenInterfaceList() {
             </table>
           </div>
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>共 {total} 条</span>
+            <span>{t("common.totalCount", { total })}</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="上一页"
+                aria-label={t("common.previousPage")}
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                上一页
+                {t("common.previousPage")}
               </button>
-              <span>
-                第 {page} / {totalPages} 页
-              </span>
+              <span>{t("common.pageOf", { page, totalPages })}</span>
               <button
                 type="button"
-                aria-label="下一页"
+                aria-label={t("common.nextPage")}
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                下一页
+                {t("common.nextPage")}
               </button>
             </div>
           </div>
@@ -350,7 +355,12 @@ export function SpecimenInterfaceList() {
               className="flex items-center justify-between cursor-move select-none shrink-0"
             >
               <h3 className="text-lg font-semibold">
-                {editId ? `编辑样品界面 — ${savedCode}` : "新建样品界面"}
+                {editId
+                  ? t("iface.editTitle", {
+                      label: t("preview.specimenLabel"),
+                      code: savedCode ?? "",
+                    })
+                  : t("iface.newTitle", { label: t("preview.specimenLabel") })}
               </h3>
               <DialogHeaderActions
                 onClose={closeForm}
@@ -379,7 +389,7 @@ export function SpecimenInterfaceList() {
                       data-fn={k === "basic" ? "M06.F09.I03" : "M06.F09.I06"}
                       className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
                     >
-                      {TAB_LABELS[k]}
+                      {t(TAB_LABELS[k])}
                     </button>
                   );
                 })}
@@ -387,16 +397,16 @@ export function SpecimenInterfaceList() {
 
               {error && (
                 <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
               {activeTab === "basic" && (
                 <div id="tab-panel-basic" role="tabpanel" className="space-y-3">
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">编码</span>
+                    <span className="text-xs text-gray-600">{t("cap.field.code")}</span>
                     <input
-                      aria-label="编码"
+                      aria-label={t("cap.field.code")}
                       value={form.code}
                       disabled={!!editId}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -404,16 +414,18 @@ export function SpecimenInterfaceList() {
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">界面名称</span>
+                    <span className="text-xs text-gray-600">{t("iface.col.name")}</span>
                     <input
-                      aria-label="界面名称"
+                      aria-label={t("iface.col.name")}
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">config（JSON，空合法）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("iface.field.configLabel")}
+                    </span>
                     <textarea
                       aria-label="config"
                       value={form.config}
@@ -423,9 +435,11 @@ export function SpecimenInterfaceList() {
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">描述（可选）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("iface.field.descOptional")}
+                    </span>
                     <input
-                      aria-label="描述"
+                      aria-label={t("iface.field.description")}
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
@@ -437,14 +451,14 @@ export function SpecimenInterfaceList() {
                       onClick={closeForm}
                       className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
-                      关闭
+                      {t("common.close")}
                     </button>
                     <button
                       type="button"
                       onClick={save}
                       className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      保存
+                      {t("common.save")}
                     </button>
                   </div>
                 </div>
@@ -453,11 +467,14 @@ export function SpecimenInterfaceList() {
               {activeTab === "reportNames" && savedCode && (
                 <div id="tab-panel-reportNames" role="tabpanel" className="space-y-3">
                   <AssociationManager
-                    ariaLabel={`${savedCode} 关联报告名称`}
+                    ariaLabel={t("iface.assocAria", {
+                      code: savedCode,
+                      label: t("capList.reportName"),
+                    })}
                     endpoint="/inspection-report-name-interfaces"
                     parentParam="reportNameInterfaceCode"
                     parentCode={savedCode}
-                    targetLabel="报告名称"
+                    targetLabel={t("capList.reportName")}
                     targetEndpoint="/report-names"
                     targetParam="reportNameCode"
                     targetValueKey="code"
@@ -469,7 +486,7 @@ export function SpecimenInterfaceList() {
 
               {activeTab !== "basic" && !savedCode && (
                 <div className="text-sm text-gray-400 py-8 text-center">
-                  请先在「基础信息」页签保存后再设置关联。
+                  {t("iface.saveFirst")}
                 </div>
               )}
             </div>
@@ -482,7 +499,7 @@ export function SpecimenInterfaceList() {
           row={previewRow}
           onClose={() => setPreviewRow(null)}
           fnId="M06.F09.I02"
-          label="样品界面"
+          label={t("preview.specimenLabel")}
         />
       )}
     </div>

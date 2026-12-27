@@ -33,6 +33,7 @@ import {
   type Contract,
 } from "@/api/contracts";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
 
 type Mode = { kind: "idle" } | { kind: "create" } | { kind: "edit"; id: string };
 
@@ -69,6 +70,7 @@ const EMPTY_BODY: Omit<Contract, "id" | "tenantId" | "createdAt" | "updatedAt"> 
 };
 
 export default function ContractsPage() {
+  const { t } = useI18n();
   const [status, setStatus] = useState("");
   const [keyword, setKeyword] = useState("");
   const [mode, setMode] = useState<Mode>({ kind: "idle" });
@@ -107,8 +109,8 @@ export default function ContractsPage() {
       >
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
-            <DialogTitle>新建合同</DialogTitle>
-            <DialogDescription>创建一条合同记录（带 * 字段必填）。</DialogDescription>
+            <DialogTitle>{t("contracts.createTitle")}</DialogTitle>
+            <DialogDescription>{t("contracts.createDesc")}</DialogDescription>
           </DialogHeader>
           <ContractFormBody
             specialties={specialties.data ?? []}
@@ -117,7 +119,7 @@ export default function ContractsPage() {
             onSubmit={(body) =>
               create.mutate(body, {
                 onSuccess: () => {
-                  toast.success("合同已创建");
+                  toast.success(t("contracts.toastCreated"));
                   setMode({ kind: "idle" });
                 },
                 onError: (err) => toast.error(err.message),
@@ -137,9 +139,11 @@ export default function ContractsPage() {
         <DialogContent className="sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>
-              {editingContract ? `编辑合同 ${editingContract.contractCode}` : "编辑合同"}
+              {editingContract
+                ? t("contracts.editTitleWithCode", { code: editingContract.contractCode })
+                : t("contracts.editTitle")}
             </DialogTitle>
-            <DialogDescription>修改合同字段后保存。</DialogDescription>
+            <DialogDescription>{t("contracts.editDesc")}</DialogDescription>
           </DialogHeader>
           {editingContract && (
             <ContractFormBody
@@ -150,7 +154,7 @@ export default function ContractsPage() {
               onSubmit={(body) =>
                 update.mutate(body, {
                   onSuccess: () => {
-                    toast.success("合同已更新");
+                    toast.success(t("contracts.toastUpdated"));
                     setMode({ kind: "idle" });
                   },
                   onError: (err) => toast.error(err.message),
@@ -178,27 +182,29 @@ export default function ContractsPage() {
         <Card className="mt-4">
           <CardHeader className="flex flex-row items-center justify-between">
             <CardTitle className="text-base">
-              合同列表（{list.data?.total ?? "…"}）
+              {t("contracts.listTitle", { total: list.data?.total ?? "…" })}
             </CardTitle>
           </CardHeader>
           <CardContent className="p-0">
             <table className="w-full text-sm">
               <thead className="bg-slate-50 text-xs uppercase text-slate-500">
                 <tr>
-                  <th className="px-4 py-2 text-left">合同编号</th>
-                  <th className="px-4 py-2 text-left">项目名称</th>
-                  <th className="px-4 py-2 text-left">委托单位</th>
-                  <th className="px-4 py-2 text-left">见证人</th>
-                  <th className="px-4 py-2 text-left">状态</th>
-                  <th className="px-4 py-2 text-left">签订日期</th>
-                  <th className="px-4 py-2 text-right">操作</th>
+                  <th className="px-4 py-2 text-left">{t("contracts.col.code")}</th>
+                  <th className="px-4 py-2 text-left">
+                    {t("contracts.col.projectName")}
+                  </th>
+                  <th className="px-4 py-2 text-left">{t("contracts.col.clientUnit")}</th>
+                  <th className="px-4 py-2 text-left">{t("contracts.col.witness")}</th>
+                  <th className="px-4 py-2 text-left">{t("common.status")}</th>
+                  <th className="px-4 py-2 text-left">{t("contracts.col.signedDate")}</th>
+                  <th className="px-4 py-2 text-right">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {items.length === 0 && (
                   <tr>
                     <td colSpan={7} className="px-4 py-8 text-center text-slate-400">
-                      （无数据）
+                      {t("contracts.noData")}
                     </td>
                   </tr>
                 )}
@@ -227,7 +233,7 @@ export default function ContractsPage() {
                           setMode({ kind: "edit", id: c.id });
                         }}
                       >
-                        编辑
+                        {t("common.edit")}
                       </Button>
                       <Button
                         variant="outline"
@@ -236,17 +242,21 @@ export default function ContractsPage() {
                         data-fn="M02.F01.I05"
                         onClick={(e) => {
                           e.stopPropagation();
-                          if (confirm(`确认删除合同 ${c.contractCode}？`)) {
+                          if (
+                            confirm(
+                              t("contracts.deleteConfirm", { code: c.contractCode }),
+                            )
+                          ) {
                             remove.mutate(c.id, {
                               onSuccess: () => {
-                                toast.success("合同已删除");
+                                toast.success(t("contracts.toastDeleted"));
                               },
                               onError: (err) => toast.error(err.message),
                             });
                           }
                         }}
                       >
-                        删除
+                        {t("common.delete")}
                       </Button>
                     </td>
                   </tr>
@@ -261,14 +271,15 @@ export default function ContractsPage() {
 }
 
 function ContractsHeader({ onNew }: { onNew: () => void }) {
+  const { t } = useI18n();
   return (
     <div className="mb-4 flex items-center justify-between">
       <div>
-        <h1 className="text-2xl font-semibold">合同管理</h1>
-        <p className="text-sm text-slate-500">M02.F01 合同 CRUD 与工程信息维护</p>
+        <h1 className="text-2xl font-semibold">{t("contracts.title")}</h1>
+        <p className="text-sm text-slate-500">{t("contracts.subtitle")}</p>
       </div>
       <Button onClick={onNew} data-fn="M02.F01.I02">
-        新建合同
+        {t("contracts.new")}
       </Button>
     </div>
   );
@@ -285,6 +296,7 @@ function ContractsFilters({
   onStatusChange: (v: string) => void;
   onKeywordChange: (v: string) => void;
 }) {
+  const { t } = useI18n();
   return (
     <div className="mb-4 flex gap-2">
       <select
@@ -292,13 +304,13 @@ function ContractsFilters({
         value={status}
         onChange={(e) => onStatusChange(e.target.value)}
       >
-        <option value="">全部状态</option>
-        <option value="active">在用</option>
-        <option value="archived">已归档</option>
+        <option value="">{t("contracts.filters.allStatuses")}</option>
+        <option value="active">{t("contracts.filters.active")}</option>
+        <option value="archived">{t("contracts.filters.archived")}</option>
       </select>
       <Input
         className="max-w-sm"
-        placeholder="按合同编号 / 项目名称搜索"
+        placeholder={t("contracts.filters.searchPlaceholder")}
         value={keyword}
         onChange={(e) => onKeywordChange(e.target.value)}
       />
@@ -307,16 +319,17 @@ function ContractsFilters({
 }
 
 function StatusBadge({ status }: { status: "active" | "archived" }) {
+  const { t } = useI18n();
   if (status === "active") {
     return (
       <span className="inline-block rounded bg-green-100 px-2 py-0.5 text-xs text-green-700">
-        在用
+        {t("contracts.status.active")}
       </span>
     );
   }
   return (
     <span className="inline-block rounded bg-slate-200 px-2 py-0.5 text-xs text-slate-600">
-      已归档
+      {t("contracts.status.archived")}
     </span>
   );
 }
@@ -337,6 +350,7 @@ function ContractFormBody({
   onSubmit: (body: ContractBody) => void;
 }) {
   // tenantId 不进表单 body：BFF 按 token claim stamp（ADR-0019），body 传入值被忽略
+  const { t } = useI18n();
   const [body, setBody] = useState<ContractBody>(initial ?? EMPTY_BODY);
 
   function patch<K extends keyof ContractBody>(key: K, value: ContractBody[K]) {
@@ -345,27 +359,31 @@ function ContractFormBody({
 
   return (
     <>
-      {error && <p className="text-sm text-red-600 mb-2">提交失败：{error}</p>}
+      {error && (
+        <p className="text-sm text-red-600 mb-2">
+          {t("contracts.submitFailed", { message: error })}
+        </p>
+      )}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-[60vh] overflow-y-auto">
         <Field
-          label="合同编号 *"
+          label={t("contracts.field.code")}
           value={body.contractCode}
           onChange={(v) => patch("contractCode", v)}
         />
         {/* 2026-12-12 用户裁定：签订日期紧跟合同编号，检测专项（下拉）再跟其后 */}
         <Field
-          label="签订日期 (YYYY-MM-DD)"
+          label={t("contracts.field.entrustedDate")}
           value={body.entrustedDate ?? ""}
           onChange={(v) => patch("entrustedDate", v)}
         />
         <div>
-          <Label>检测专项</Label>
+          <Label>{t("contracts.field.specialty")}</Label>
           <select
             className="border rounded h-9 px-2 text-sm bg-white w-full"
             value={body.inspectionSpecialtyCode ?? ""}
             onChange={(e) => patch("inspectionSpecialtyCode", e.target.value)}
           >
-            <option value="">未选择</option>
+            <option value="">{t("contracts.field.notSelected")}</option>
             {specialties.map((s) => (
               <option key={s.code} value={s.code}>
                 {s.code} {s.name}
@@ -374,85 +392,89 @@ function ContractFormBody({
           </select>
         </div>
         <Field
-          label="委托单位 *"
+          label={t("contracts.field.clientUnit")}
           value={body.clientUnit}
           onChange={(v) => patch("clientUnit", v)}
         />
         <Field
-          label="项目名称 *"
+          label={t("contracts.field.projectName")}
           value={body.projectName}
           onChange={(v) => patch("projectName", v)}
         />
         <Field
-          label="项目地点"
+          label={t("contracts.field.projectLocation")}
           value={body.projectLocation ?? ""}
           onChange={(v) => patch("projectLocation", v)}
         />
         <Field
-          label="施工单位 *"
+          label={t("contracts.field.constructionUnit")}
           value={body.constructionUnit}
           onChange={(v) => patch("constructionUnit", v)}
         />
         <Field
-          label="建设单位"
+          label={t("contracts.field.buildingUnit")}
           value={body.buildingUnit ?? ""}
           onChange={(v) => patch("buildingUnit", v)}
         />
         <Field
-          label="监理单位"
+          label={t("contracts.field.supervisorUnit")}
           value={body.supervisorUnit ?? ""}
           onChange={(v) => patch("supervisorUnit", v)}
         />
         <Field
-          label="送检人"
+          label={t("contracts.field.inspectionPerson")}
           value={body.inspectionPerson ?? ""}
           onChange={(v) => patch("inspectionPerson", v)}
         />
         <Field
-          label="送检人电话"
+          label={t("contracts.field.inspectionPhone")}
           value={body.inspectionPhone ?? ""}
           onChange={(v) => patch("inspectionPhone", v)}
         />
         <Field
-          label="见证单位 *"
+          label={t("contracts.field.witnessUnit")}
           value={body.witnessUnit}
           onChange={(v) => patch("witnessUnit", v)}
         />
         <Field
-          label="见证人 *"
+          label={t("contracts.field.witness")}
           value={body.witness}
           onChange={(v) => patch("witness", v)}
         />
         <Field
-          label="见证人电话"
+          label={t("contracts.field.witnessPhone")}
           value={body.witnessPhone ?? ""}
           onChange={(v) => patch("witnessPhone", v)}
         />
         <Field
-          label="联系人"
+          label={t("contracts.field.contactPerson")}
           value={body.contactPerson ?? ""}
           onChange={(v) => patch("contactPerson", v)}
         />
         <Field
-          label="联系人电话"
+          label={t("contracts.field.contactPhone")}
           value={body.contactPhone ?? ""}
           onChange={(v) => patch("contactPhone", v)}
         />
         <div>
-          <Label>状态</Label>
+          <Label>{t("common.status")}</Label>
           <select
             className="border rounded h-9 px-2 text-sm bg-white w-full"
             value={body.status}
             onChange={(e) => patch("status", e.target.value as "active" | "archived")}
           >
-            <option value="active">在用</option>
-            <option value="archived">已归档</option>
+            <option value="active">{t("contracts.status.active")}</option>
+            <option value="archived">{t("contracts.status.archived")}</option>
           </select>
         </div>
       </div>
       <DialogFooter>
         <Button type="button" disabled={submitting} onClick={() => onSubmit(body)}>
-          {submitting ? "提交中…" : initial ? "保存" : "创建"}
+          {submitting
+            ? t("common.submitting")
+            : initial
+              ? t("common.save")
+              : t("common.create")}
         </Button>
       </DialogFooter>
     </>

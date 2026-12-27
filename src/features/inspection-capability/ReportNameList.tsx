@@ -36,6 +36,7 @@ import { ReportNamePreviewModal } from "./ReportNamePreviewModal";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 type ReportName = InspectionReportName;
 
@@ -55,10 +56,10 @@ const emptyForm = {
 };
 
 const TAB_LABELS: Record<TabKey, string> = {
-  basic: "基础信息",
-  objects: "关联检测项目",
-  standards: "关联检测标准",
-  parameters: "关联检测参数",
+  basic: "iface.tab.basic",
+  objects: "cap.tab.assocObject",
+  standards: "cap.tab.assocStandard",
+  parameters: "cap.tab.assocParameter",
 };
 
 const TAB_ORDER: TabKey[] = ["basic", "objects", "standards", "parameters"];
@@ -95,15 +96,18 @@ export function completenessOf(
   verdicts: ParamCardVerdict[],
   templatePath: string | null | undefined,
   loaded: boolean,
+  t: (key: string, params?: Record<string, string | number>) => string,
 ): { complete: boolean; missing: string[]; pending: boolean } {
   if (!loaded) return { complete: false, missing: [], pending: true };
   const notImported = verdicts.filter((v) => v === "not-imported").length;
   const defaultCard = verdicts.filter((v) => v === "default-card").length;
   const missing: string[] = [];
-  if (params.length === 0) missing.push("缺参数");
-  if (notImported > 0) missing.push(`缺导入 ${notImported}`);
-  if (defaultCard > 0) missing.push(`缺专属卡 ${defaultCard}`);
-  if (!templatePath) missing.push("缺模板");
+  if (params.length === 0) missing.push(t("reportName.missing.noParams"));
+  if (notImported > 0)
+    missing.push(t("reportName.missing.missingImport", { count: notImported }));
+  if (defaultCard > 0)
+    missing.push(t("reportName.missing.noDedicatedCard", { count: defaultCard }));
+  if (!templatePath) missing.push(t("reportName.missing.noTemplate"));
   return { complete: missing.length === 0, missing, pending: false };
 }
 
@@ -113,15 +117,17 @@ export function completenessOf(
  * max-w-md truncate 把徽标一并 CSS 省略掉（长编码清单「等 15 项」不可见）。 */
 const AGG_LIMIT = 5;
 function AggregateList({ items, emptyText }: { items: string[]; emptyText: string }) {
+  const { t } = useI18n();
   if (items.length === 0) return <span className="text-gray-400">{emptyText}</span>;
   const shown = items.slice(0, AGG_LIMIT);
   const rest = items.length - shown.length;
+  const sep = t("list.separator");
   return (
-    <span title={items.join("、")} className="flex max-w-md items-baseline">
-      <span className="min-w-0 truncate">{shown.join("、")}</span>
+    <span title={items.join(sep)} className="flex max-w-md items-baseline">
+      <span className="min-w-0 truncate">{shown.join(sep)}</span>
       {rest > 0 && (
         <span className="ml-1 shrink-0 whitespace-nowrap text-gray-500">
-          等 {items.length} 项
+          {t("list.moreBadge", { total: items.length })}
         </span>
       )}
     </span>
@@ -129,6 +135,7 @@ function AggregateList({ items, emptyText }: { items: string[]; emptyText: strin
 }
 
 export function ReportNameList() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<ReportName[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -177,7 +184,7 @@ export function ReportNameList() {
         setTotal(0);
         setLoadError(
           (err as { response?: { data?: { message?: string } } })?.response?.data
-            ?.message ?? "加载失败",
+            ?.message ?? "common.loadFailed",
         );
       })
       .finally(() => setLoading(false));
@@ -304,7 +311,7 @@ export function ReportNameList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败",
+          ?.message ?? "common.saveFailed",
       );
     }
   };
@@ -316,7 +323,7 @@ export function ReportNameList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "删除失败",
+          ?.message ?? "common.deleteFailed",
       );
     }
   };
@@ -338,19 +345,19 @@ export function ReportNameList() {
   return (
     <div className="space-y-4" data-fn="M06.F07.I01">
       <header className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">报告名称</h2>
+        <h2 className="text-2xl font-bold">{t("capList.reportName")}</h2>
         <button
           type="button"
           onClick={openCreate}
           data-fn="M06.F07.I02"
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
         >
-          新建报告名称
+          {t("iface.newTitle", { label: t("capList.reportName") })}
         </button>
       </header>
       {loadError && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {loadError}
+          {t(loadError)}
         </div>
       )}
       {loading ? (
@@ -361,19 +368,19 @@ export function ReportNameList() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="px-4 py-2 text-left">编码</th>
-                  <th className="px-4 py-2 text-left">简称</th>
-                  <th className="px-4 py-2 text-left">检测标准</th>
-                  <th className="px-4 py-2 text-left">检测参数</th>
-                  <th className="px-4 py-2 text-left">完成度</th>
-                  <th className="px-4 py-2 text-left">操作</th>
+                  <th className="px-4 py-2 text-left">{t("cap.field.code")}</th>
+                  <th className="px-4 py-2 text-left">{t("iface.col.shortName")}</th>
+                  <th className="px-4 py-2 text-left">{t("cap.standard")}</th>
+                  <th className="px-4 py-2 text-left">{t("cap.parameter")}</th>
+                  <th className="px-4 py-2 text-left">{t("iface.col.completeness")}</th>
+                  <th className="px-4 py-2 text-left">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
-                      暂无数据
+                      {t("common.noData")}
                     </td>
                   </tr>
                 )}
@@ -410,18 +417,19 @@ export function ReportNameList() {
                             verdicts,
                             r.templatePath,
                             assocLoaded,
+                            t,
                           );
                           if (verdict.pending)
                             return <span className="text-gray-400">…</span>;
                           if (verdict.complete)
                             return (
                               <span className="text-green-600 whitespace-nowrap">
-                                已完成
+                                {t("reportName.done")}
                               </span>
                             );
                           return (
                             <span className="text-amber-600 whitespace-nowrap">
-                              {verdict.missing.join("、")}
+                              {verdict.missing.join(t("list.separator"))}
                             </span>
                           );
                         })()}
@@ -431,10 +439,10 @@ export function ReportNameList() {
                           type="button"
                           onClick={() => openEdit(r)}
                           data-fn="M06.F07.I02"
-                          aria-label={`编辑 ${r.code}`}
+                          aria-label={t("capList.editAria", { id: r.code })}
                           className="text-blue-600 hover:underline mr-3"
                         >
-                          编辑
+                          {t("common.edit")}
                         </button>
                         <button
                           type="button"
@@ -442,16 +450,16 @@ export function ReportNameList() {
                           data-fn="M06.F09.I02"
                           className="text-blue-600 hover:underline mr-3"
                         >
-                          预览
+                          {t("iface.preview")}
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(r.code)}
                           data-fn="M06.F07.I05"
-                          aria-label={`删除 ${r.code}`}
+                          aria-label={t("capList.deleteAria", { id: r.code })}
                           className="text-red-600 hover:underline"
                         >
-                          删除
+                          {t("common.delete")}
                         </button>
                       </td>
                     </tr>
@@ -461,28 +469,26 @@ export function ReportNameList() {
             </table>
           </div>
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>共 {total} 条</span>
+            <span>{t("common.totalCount", { total })}</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="上一页"
+                aria-label={t("common.previousPage")}
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                上一页
+                {t("common.previousPage")}
               </button>
-              <span>
-                第 {page} / {totalPages} 页
-              </span>
+              <span>{t("common.pageOf", { page, totalPages })}</span>
               <button
                 type="button"
-                aria-label="下一页"
+                aria-label={t("common.nextPage")}
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                下一页
+                {t("common.nextPage")}
               </button>
             </div>
           </div>
@@ -508,7 +514,12 @@ export function ReportNameList() {
               className="flex items-center justify-between cursor-move select-none shrink-0"
             >
               <h3 className="text-lg font-semibold">
-                {editId ? `编辑报告名称 — ${savedCode}` : "新建报告名称"}
+                {editId
+                  ? t("iface.editTitle", {
+                      label: t("capList.reportName"),
+                      code: savedCode ?? "",
+                    })
+                  : t("iface.newTitle", { label: t("capList.reportName") })}
               </h3>
               <DialogHeaderActions
                 onClose={closeForm}
@@ -545,7 +556,7 @@ export function ReportNameList() {
                       }
                       className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
                     >
-                      {TAB_LABELS[k]}
+                      {t(TAB_LABELS[k])}
                     </button>
                   );
                 })}
@@ -553,16 +564,16 @@ export function ReportNameList() {
 
               {error && (
                 <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
               {activeTab === "basic" && (
                 <div id="tab-panel-basic" role="tabpanel" className="space-y-3">
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">编码</span>
+                    <span className="text-xs text-gray-600">{t("cap.field.code")}</span>
                     <input
-                      aria-label="编码"
+                      aria-label={t("cap.field.code")}
                       value={form.code}
                       disabled={!!editId}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -570,45 +581,55 @@ export function ReportNameList() {
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">简称（主显示名）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("reportName.field.shortNameMain")}
+                    </span>
                     <input
-                      aria-label="简称"
+                      aria-label={t("iface.col.shortName")}
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">全称（可选）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("reportName.field.fullNameOptional")}
+                    </span>
                     <input
-                      aria-label="全称"
+                      aria-label={t("reportName.field.fullName")}
                       value={form.fullName}
                       onChange={(e) => setForm({ ...form, fullName: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">模板路径（可选）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("reportName.field.templatePathOptional")}
+                    </span>
                     <input
-                      aria-label="模板路径"
+                      aria-label={t("reportName.field.templatePath")}
                       value={form.templatePath}
                       onChange={(e) => setForm({ ...form, templatePath: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5 font-mono text-xs"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">描述（可选）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("iface.field.descOptional")}
+                    </span>
                     <input
-                      aria-label="描述"
+                      aria-label={t("iface.field.description")}
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">排序</span>
+                    <span className="text-xs text-gray-600">
+                      {t("cap.field.sortOrder")}
+                    </span>
                     <input
-                      aria-label="排序"
+                      aria-label={t("cap.field.sortOrder")}
                       type="number"
                       value={form.sortOrder}
                       onChange={(e) => setForm({ ...form, sortOrder: e.target.value })}
@@ -621,14 +642,14 @@ export function ReportNameList() {
                       onClick={closeForm}
                       className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
-                      关闭
+                      {t("common.close")}
                     </button>
                     <button
                       type="button"
                       onClick={save}
                       className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      保存
+                      {t("common.save")}
                     </button>
                   </div>
                 </div>
@@ -637,11 +658,14 @@ export function ReportNameList() {
               {activeTab === "objects" && savedCode && (
                 <div id="tab-panel-objects" role="tabpanel" className="space-y-3">
                   <AssociationManager
-                    ariaLabel={`${savedCode} 关联检测项目`}
+                    ariaLabel={t("iface.assocAria", {
+                      code: savedCode,
+                      label: t("cap.object"),
+                    })}
                     endpoint="/inspection-object-report-names"
                     parentParam="reportNameCode"
                     parentCode={savedCode}
-                    targetLabel="检测项目"
+                    targetLabel={t("cap.object")}
                     targetEndpoint="/inspection-objects"
                     targetParam="inspectionObjectCode"
                     targetValueKey="code"
@@ -653,16 +677,16 @@ export function ReportNameList() {
 
               {activeTab === "standards" && savedCode && (
                 <div id="tab-panel-standards" role="tabpanel" className="space-y-3">
-                  <p className="text-xs text-gray-500">
-                    role 字段区分检测依据 / 判定依据；同一 (报告名称, 标准)
-                    可同时存两条不同 role 的记录。
-                  </p>
+                  <p className="text-xs text-gray-500">{t("reportName.roleHint")}</p>
                   <AssociationManager
-                    ariaLabel={`${savedCode} 关联检测标准`}
+                    ariaLabel={t("iface.assocAria", {
+                      code: savedCode,
+                      label: t("cap.standard"),
+                    })}
                     endpoint="/inspection-report-name-standards"
                     parentParam="reportNameCode"
                     parentCode={savedCode}
-                    targetLabel="检测标准"
+                    targetLabel={t("cap.standard")}
                     targetEndpoint="/inspection-standards"
                     targetParam="inspectionStandardCode"
                     targetValueKey="code"
@@ -671,10 +695,13 @@ export function ReportNameList() {
                     extraFields={[
                       {
                         name: "role",
-                        label: "角色",
+                        label: t("iface.field.role"),
                         type: "select",
                         options: ["TESTING", "JUDGMENT"],
-                        valueLabels: { TESTING: "检测依据", JUDGMENT: "判定依据" },
+                        valueLabels: {
+                          TESTING: t("cap.role.TESTING"),
+                          JUDGMENT: t("cap.role.JUDGMENT"),
+                        },
                         groupBy: true, // 按 role 分组显示（"检测依据" / "判定依据" 各自一段）
                       },
                     ]}
@@ -687,18 +714,21 @@ export function ReportNameList() {
               {activeTab === "parameters" && savedCode && (
                 <div id="tab-panel-parameters" role="tabpanel" className="space-y-3">
                   <AssociationManager
-                    ariaLabel={`${savedCode} 关联检测参数`}
+                    ariaLabel={t("iface.assocAria", {
+                      code: savedCode,
+                      label: t("cap.parameter"),
+                    })}
                     endpoint="/inspection-report-name-parameters"
                     parentParam="reportNameCode"
                     parentCode={savedCode}
-                    targetLabel="检测参数"
+                    targetLabel={t("cap.parameter")}
                     targetEndpoint="/inspection-parameters"
                     targetParam="inspectionParameterCode"
                     targetValueKey="code"
                     targetTextKey="name"
                     targetExtraTextKey="unit" // 显示 name · unit（如「凝结时间 · min」）
                     prefilter={{
-                      label: "检测项目",
+                      label: t("cap.object"),
                       endpoint: "/inspection-objects",
                       valueKey: "code",
                       textKey: "name",
@@ -714,7 +744,7 @@ export function ReportNameList() {
 
               {activeTab !== "basic" && !savedCode && (
                 <div className="text-sm text-gray-400 py-8 text-center">
-                  请先在「基础信息」页签保存后再设置关联。
+                  {t("iface.saveFirst")}
                 </div>
               )}
             </div>

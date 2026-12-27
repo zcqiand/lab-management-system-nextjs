@@ -15,6 +15,7 @@ import { receiptsActFlowDataEntry } from "@/api/endpoints/receipts/receipts";
 import { receiptsActFlowIssuance } from "@/api/endpoints/receipts/receipts";
 import { receiptsActFlowReceiving } from "@/api/endpoints/receipts/receipts";
 import { receiptsActFlowReview } from "@/api/endpoints/receipts/receipts";
+import { t as defaultT } from "@/i18n";
 
 /** 流程阶段顺序（前进 = 提交，后退 = 退回/撤回） */
 export const FLOW_STAGE_ORDER: FlowStatus[] = [
@@ -28,7 +29,7 @@ export const FLOW_STAGE_ORDER: FlowStatus[] = [
   "completed",
 ];
 
-/** 流程阶段中文名 */
+/** 流程阶段中文名（兼容旧消费方；新代码请用 flowStageLabel 走六语目录） */
 export const FLOW_STAGE_LABELS: Record<FlowStatus, string> = {
   receiving: "接样中",
   task_assignment: "分配中",
@@ -39,6 +40,14 @@ export const FLOW_STAGE_LABELS: Record<FlowStatus, string> = {
   archived: "归档中",
   completed: "已归档",
 };
+
+/** 流程阶段显示名（六语目录，2026-12-27 内页波）。 */
+export function flowStageLabel(
+  status: FlowStatus,
+  translate: (key: string) => string = defaultT,
+): string {
+  return translate(`flow.stage.${status}`);
+}
 
 /** 7 阶段 act 端点生成函数签名（body/response 与契约 FlowActionRequest/FlowActionResult 对齐） */
 type ActFn = (body: FlowActionRequest) => Promise<FlowActionResult[]>;

@@ -33,8 +33,11 @@ import {
   setSelectedBackend,
 } from "@/api/backend-config";
 import { BackendBadge } from "@/components/app/backend-badge";
+import { LanguageSwitcher } from "@/components/app/language-switcher";
 import { env } from "@/api/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
+import { isLocale, setLocale, withLocaleParam } from "@/i18n";
+import { useI18n } from "@/i18n/use-i18n";
 
 // OAuth 2.0 client_id：lab 在 saas 注册的应用标识（apps.client_id）。
 // 2026-08-28 V014/V015 seed 把 apps.client_id 从字符串 'lab-management' 收敛为固定 UUID
@@ -81,8 +84,18 @@ function computeRedirectUri(): string {
   return `${window.location.origin}/login`;
 }
 
+type LoginStatus =
+  | { kind: "plain"; key: string; params?: Record<string, string | number> }
+  | {
+      kind: "restart";
+      reasonKey: string;
+      reasonParams?: Record<string, string | number>;
+      limit: boolean;
+    };
+
 export default function LoginPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const { token, setToken } = useAuth();
   const baseUrl = getApiBaseUrl();
   // hydration：getApiMode() 读 localStorage，SSR 拿不到 → 服务端渲染 env 默认、
@@ -92,7 +105,10 @@ export default function LoginPage() {
   useEffect(() => {
     setApiMode(getApiMode());
   }, []);
-  const [status, setStatus] = useState<string>("检查登录态...");
+  const [status, setStatus] = useState<LoginStatus>({
+    kind: "plain",
+    key: "login.status.checking",
+  });
   // SSO authorize 防重入：StrictMode dev 双调 effect、依赖（apiMode/token）变化都会
   // 重跑下方 effect；第二次 setItem 会覆盖第一个 state → saas 回跳比对必失败
   // （「state 校验失败（可能 session 过期或被攻击）」）。一次登录流程只发一次。
@@ -118,6 +134,7 @@ export default function LoginPage() {
       url.searchParams.delete("code");
       url.searchParams.delete("state");
       url.searchParams.delete("backend");
+      url.searchParams.delete("locale");
       window.history.replaceState(
         null,
         "",
@@ -134,7 +151,11 @@ export default function LoginPage() {
       // 调用时新鲜读基址（非渲染期闭包 baseUrl）：backend 回传落地 / 记账链
       // 重走要求对新后端发起 authorize，闭包值是旧渲染快照会打回旧后端。
       const authorizeBaseUrl = getApiBaseUrl();
-      setStatus(`未登录，正在跳 saas（backend=${apiMode}）...`);
+      setStatus({
+        kind: "plain",
+        key: "login.status.redirecting",
+        params: { backend: apiMode },
+      });
       const csrfState = generateOauthState();
       sessionStorage.setItem(SSO_STATE_STORAGE_KEY, csrfState);
       sessionStorage.setItem(SSO_FLOW_BACKEND_KEY, authorizeBaseUrl);
@@ -152,16 +173,20 @@ export default function LoginPage() {
           const authorizeUrl = data?.authorizeUrl;
           console.log("[lab/login] authorizeUrl=", authorizeUrl);
           if (authorizeUrl) {
-            window.location.href = authorizeUrl;
+            window.location.href = withLocaleParam(authorizeUrl);
           } else {
-            setStatus("authorizeUrl 缺失，请检查 msw / saas 配置");
+            setStatus({ kind: "plain", key: "login.status.authorizeUrlMissing" });
             sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
             ssoStartedRef.current = false;
           }
         })
         .catch((err: unknown) => {
           console.error("[lab/login] authSsoAuthorize failed:", err);
-          setStatus(`authorize 调用失败（${apiMode}）：${(err as Error).message}`);
+          setStatus({
+            kind: "plain",
+            key: "login.status.authorizeFailed",
+            params: { backend: apiMode, message: (err as Error).message },
+          });
           sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
           ssoStartedRef.current = false; // 失败后允许重试
         });
@@ -169,15 +194,19 @@ export default function LoginPage() {
 
     // 自愈：陈旧流程（后端切换 / state 过期 / 换 token 失败）不挂死，
     // 清掉残留 code/state 直接重走一次（上限 SSO_MAX_RESTARTS 防循环）。
-    const restartAuthorize = (reason: string) => {
+    // 原因存 key+params，切换语言后状态文案跟随重译。
+    const restartAuthorize = (
+      reasonKey: string,
+      reasonParams?: Record<string, string | number>,
+    ) => {
       const n = Number(sessionStorage.getItem(SSO_RESTART_COUNT_KEY) ?? "0");
       if (n >= SSO_MAX_RESTARTS) {
         sessionStorage.removeItem(SSO_RESTART_COUNT_KEY);
-        setStatus(`${reason}；自动重试已达上限，请重新登录`);
+        setStatus({ kind: "restart", reasonKey, reasonParams, limit: true });
         return;
       }
       sessionStorage.setItem(SSO_RESTART_COUNT_KEY, String(n + 1));
-      setStatus(`${reason}，正在重新发起登录...`);
+      setStatus({ kind: "restart", reasonKey, reasonParams, limit: false });
       startAuthorize();
     };
 
@@ -196,7 +225,7 @@ export default function LoginPage() {
         //（自动重启会把攻击/过期信号掩盖掉，e2e login AC-2 实证）。
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         cleanCallbackParams();
-        setStatus("state 校验失败（可能 session 过期或被攻击），请重新登录");
+        setStatus({ kind: "plain", key: "login.status.stateInvalid" });
         return;
       }
       // 跳板回传的后端选择（2026-12-13 人裁：回传 backend 参数接线）：saas 登录页
@@ -209,6 +238,13 @@ export default function LoginPage() {
         // 同值 React bail-out；真变化时刷新切换器显示与「正在跳 saas」文案
         setApiMode(backendParam);
       }
+      // 跳板回传的语言选择（2026-12-26 六语试点）：saas 登录页切换器选择随
+      // OAuth 回跳以 ?locale=<code> 带回；state 校验通过后才落地（防伪造 URL
+      // 翻语言偏好）；无效值忽略。
+      const localeParam = url.searchParams.get("locale");
+      if (isLocale(localeParam)) {
+        setLocale(localeParam);
+      }
       // 落地后新鲜读基址——闭包 baseUrl 是渲染期快照，拿不到刚落地的选择
       const effectiveBaseUrl = getApiBaseUrl();
       if (
@@ -220,13 +256,13 @@ export default function LoginPage() {
         // —— cookie 按 host 共享不分端口），POST 新后端必 INVALID_GRANT。
         sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
         cleanCallbackParams();
-        restartAuthorize("检测到后端已切换");
+        restartAuthorize("login.status.reason.backendChanged");
         return;
       }
       // state 一次性：验证通过立即清掉（也兜住 StrictMode 双调不二次 POST）
       sessionStorage.removeItem(SSO_STATE_STORAGE_KEY);
       callbackStartedRef.current = true;
-      setStatus("拿到 saas code，正在换 token...");
+      setStatus({ kind: "plain", key: "login.status.exchangingToken" });
       authSsoCallback(
         {
           grant_type: "authorization_code",
@@ -251,10 +287,10 @@ export default function LoginPage() {
             cleanCallbackParams();
             router.replace(fromParam ?? "/");
           } else {
-            restartAuthorize("code 换 token 失败：响应无 token");
+            restartAuthorize("login.status.reason.noToken");
           }
         })
-        .catch(() => restartAuthorize("code 换 token 失败"));
+        .catch(() => restartAuthorize("login.status.reason.exchangeFailed"));
       return;
     }
 
@@ -263,7 +299,7 @@ export default function LoginPage() {
 
     // 2. 已有 token → 跳 /
     if (token) {
-      setStatus("已登录，正在跳转...");
+      setStatus({ kind: "plain", key: "login.status.loggedInRedirecting" });
       router.replace("/");
       return;
     }
@@ -271,6 +307,14 @@ export default function LoginPage() {
     // 3. 调 SSO authorize → 跳 saas
     startAuthorize();
   }, [apiMode, baseUrl, router, setToken, token]);
+
+  const statusText =
+    status.kind === "plain"
+      ? t(status.key, status.params)
+      : t(status.limit ? "login.status.restartLimit" : "login.status.restarting", {
+          reason: t(status.reasonKey, status.reasonParams),
+        });
+  const saasBaseUrl = process.env.NEXT_PUBLIC_SAAS_BASE_URL ?? "";
 
   return (
     <div
@@ -280,25 +324,26 @@ export default function LoginPage() {
     >
       <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="space-y-2">
-          <CardTitle className="text-lg">建筑工程实验室管理系统-Next.js</CardTitle>
-          <CardDescription>SSO 登录（OAuth 2.0 授权码模式）</CardDescription>
+          <CardTitle className="break-words text-lg">{t("app.title")}</CardTitle>
+          <CardDescription className="break-words">{t("login.subtitle")}</CardDescription>
+          {/* 2026-12-26 多语言试点：登录页选语言（六语，默认 zh-CN） */}
+          <div className="pt-1">
+            <LanguageSwitcher />
+          </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-slate-600">
-          <p>{status}</p>
-          <p className="text-xs text-slate-400">
-            流程：lab /login → saas /authorize → saas 登录 → 带 code 回 lab /login → lab
-            后端换 token
-          </p>
-          <p className="text-xs text-slate-400">
-            demo 后端：<span className="font-medium">{apiMode}</span> · SaaS
-            多租户多应用身份平台：
-            {process.env.NEXT_PUBLIC_SAAS_BASE_URL}
+          <p className="break-words">{statusText}</p>
+          <p className="break-words text-xs text-slate-400">{t("login.flowHint")}</p>
+          <p className="break-words text-xs text-slate-400">
+            {t("login.demoBackend")}
+            <span className="font-medium">{apiMode}</span>
+            {t("login.platformSuffix", { saasBaseUrl })}
           </p>
           {/* 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤） */}
           <BackendBadge variant="plain" />
           <div className="pt-2 border-t">
             <a href="/" className="text-blue-600 hover:underline text-xs">
-              返回首页
+              {t("login.backHome")}
             </a>
           </div>
         </CardContent>

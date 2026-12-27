@@ -14,9 +14,20 @@ import type {
   ReceiptsListReceiptsParams,
   SampleReceipt,
 } from "@/api/endpoints/model";
-import { ACT_BY_STAGE, FLOW_STAGE_LABELS, FLOW_STAGE_ORDER } from "./flow-stages";
+import { ACT_BY_STAGE, FLOW_STAGE_ORDER, flowStageLabel } from "./flow-stages";
+import { useI18n } from "@/i18n/use-i18n";
 
 const PAGE_SIZE = 10;
+
+const LEGACY_CATEGORY_CODES = [
+  "steel",
+  "cement",
+  "concrete",
+  "sand",
+  "gravel",
+  "rebar_mech",
+  "rebar_weld",
+] as const;
 
 /**
  * receipts list 的查询参数（shared 契约 ReceiptsListReceiptsParams 之外的后端支持项）：
@@ -29,8 +40,11 @@ type ReceiptListQuery = ReceiptsListReceiptsParams & {
 };
 
 function ResultLabel({ result }: { result?: string }) {
-  if (result === "pass") return <span className="text-green-600">合格</span>;
-  if (result === "fail") return <span className="text-red-600">不合格</span>;
+  const { t } = useI18n();
+  if (result === "pass")
+    return <span className="text-green-600">{t("flow.result.pass")}</span>;
+  if (result === "fail")
+    return <span className="text-red-600">{t("flow.result.fail")}</span>;
   return <span className="text-gray-400">—</span>;
 }
 
@@ -98,6 +112,7 @@ export function FlowStagePage({
   viewDataFn,
   actionDataFn,
 }: FlowStagePageProps) {
+  const { t } = useI18n();
   const user = useAuthStore((s) => s.user);
   // operator 取登录态（id/username 二选一）；缺失不兜底字面量（ADR-0019）——
   // runFlow 入口 fail-fast 提示，按钮照常可点但动作被拦。
@@ -149,22 +164,15 @@ export function FlowStagePage({
       .catch(() => setContracts([]));
   }, []);
   // 老种子数据 categoryCode 仍是 MaterialType 编码（steel/concrete/...），非 RN-xxx，
-  // 查不到 report-name 时用这套中文回退，保证列显示中文简称。
-  const LEGACY_CATEGORY_LABEL: Record<string, string> = {
-    steel: "钢材",
-    cement: "水泥",
-    concrete: "混凝土",
-    sand: "建设用砂",
-    gravel: "碎石",
-    rebar_mech: "钢筋机械连接",
-    rebar_weld: "钢筋焊接接头",
-  };
+  // 查不到 report-name 时按六语目录回退，保证列显示本地化简称。
+  const legacyCategoryLabel = (code: string): string | undefined =>
+    (LEGACY_CATEGORY_CODES as readonly string[]).includes(code)
+      ? t(`flow.category.${code}`)
+      : undefined;
   const reportNameLabel = (code?: string) => {
     if (!code) return "—";
     return (
-      reportNames.find((r) => r.code === code)?.name ??
-      LEGACY_CATEGORY_LABEL[code] ??
-      code
+      reportNames.find((r) => r.code === code)?.name ?? legacyCategoryLabel(code) ?? code
     );
   };
   const contractCode = (id?: string) =>
@@ -187,12 +195,12 @@ export function FlowStagePage({
         setList(Array.isArray(res?.items) ? res.items : []);
         setTotal(res?.total ?? 0);
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : "加载失败");
+        setError(e instanceof Error ? e.message : t("common.loadFailed"));
       } finally {
         setLoading(false);
       }
     },
-    [stage, filter],
+    [stage, filter, t],
   );
 
   const fetchSubmitted = useCallback(async () => {
@@ -240,7 +248,7 @@ export function FlowStagePage({
   const runFlow = async (action: FlowAction, ids: string[]) => {
     if (ids.length === 0) return;
     if (!operator) {
-      setError("未登录：缺少操作人身份，无法执行流程操作");
+      setError(t("flow.notLoggedIn"));
       return;
     }
     setProcessing(true);
@@ -256,13 +264,13 @@ export function FlowStagePage({
       const results = await act({ action, ids, operator });
       const failed = results.filter((r) => !r.ok);
       const okCount = results.length - failed.length;
-      const actionLabel =
-        action === "submit" ? "提交" : action === "return" ? "退回" : "撤回";
-      if (okCount > 0) setNotice(`已${actionLabel} ${okCount} 条`);
+      const actionLabel = t(`flow.action.${action}`);
+      if (okCount > 0)
+        setNotice(t("flow.actionNotice", { action: actionLabel, count: okCount }));
       if (failed.length > 0) setError(failed.map((f) => f.message).join("；"));
       await refresh();
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "操作失败");
+      setError(e instanceof Error ? e.message : t("common.operationFailed"));
     } finally {
       setProcessing(false);
     }
@@ -281,7 +289,7 @@ export function FlowStagePage({
   };
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
-  const finalSubmitLabel = submitLabel ?? "提交";
+  const finalSubmitLabel = submitLabel ?? t("flow.action.submit");
   const colSpan = 11 + extraColumns.length;
 
   return (
@@ -307,12 +315,12 @@ export function FlowStagePage({
           data-fn={filterDataFn}
           className="border rounded px-2 py-1.5 text-sm"
         >
-          <option value="all">全部</option>
-          <option value="not_yet">未提交</option>
-          <option value="submitted">已提交</option>
+          <option value="all">{t("flow.filter.all")}</option>
+          <option value="not_yet">{t("flow.filter.notYet")}</option>
+          <option value="submitted">{t("flow.filter.submitted")}</option>
         </select>
         <input
-          placeholder="搜索委托书编号/报告编号/接样人"
+          placeholder={t("flow.searchPlaceholder")}
           value={keyword}
           onChange={(e) => setKeyword(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
@@ -322,7 +330,7 @@ export function FlowStagePage({
           onClick={handleSearch}
           className="px-4 py-1.5 bg-gray-700 text-white rounded text-sm hover:bg-gray-800"
         >
-          搜索
+          {t("common.search")}
         </button>
       </div>
 
@@ -339,14 +347,16 @@ export function FlowStagePage({
 
       {(allowSubmit || allowReturn) && (
         <div className="flex items-center gap-2 bg-white p-3 rounded shadow-sm text-sm">
-          <span className="text-gray-600">已选 {selected.size} 条</span>
+          <span className="text-gray-600">
+            {t("flow.selectedCount", { count: selected.size })}
+          </span>
           {allowSubmit && (
             <button
               disabled={selected.size === 0 || processing}
               onClick={() => runFlow("submit", [...selected])}
               className="px-3 py-1.5 bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
             >
-              批量{finalSubmitLabel}
+              {t("flow.batchSubmit", { label: finalSubmitLabel })}
             </button>
           )}
           {allowReturn && (
@@ -355,7 +365,7 @@ export function FlowStagePage({
               onClick={() => runFlow("return", [...selected])}
               className="px-3 py-1.5 bg-orange-500 text-white rounded hover:bg-orange-600 disabled:opacity-50"
             >
-              批量退回
+              {t("flow.batchReturn")}
             </button>
           )}
         </div>
@@ -376,33 +386,35 @@ export function FlowStagePage({
                   <th className="px-3 py-2 text-left w-8">
                     <input
                       type="checkbox"
-                      aria-label="全选"
+                      aria-label={t("common.selectAll")}
                       checked={allChecked}
                       onChange={toggleAll}
                     />
                   </th>
-                  <th className="px-4 py-2 text-left">委托日期</th>
-                  <th className="px-4 py-2 text-left">报告名称</th>
-                  <th className="px-4 py-2 text-left">合同编号</th>
-                  <th className="px-4 py-2 text-left">委托书编号</th>
-                  <th className="px-4 py-2 text-left">报告编号</th>
-                  <th className="px-4 py-2 text-left">检测类别</th>
-                  <th className="px-4 py-2 text-left">接样人</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.commissionDate")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.reportName")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.contractCode")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.commissionCode")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.reportCode")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.testCategory")}</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.receivedBy")}</th>
                   {extraColumns.map((c) => (
                     <th key={c.header} className="px-4 py-2 text-left">
                       {c.header}
                     </th>
                   ))}
-                  <th className="px-4 py-2 text-left">检测结果</th>
-                  <th className="px-4 py-2 text-left">状态</th>
-                  <th className="px-4 py-2 text-right">操作</th>
+                  <th className="px-4 py-2 text-left">{t("flow.col.result")}</th>
+                  <th className="px-4 py-2 text-left">{t("common.status")}</th>
+                  <th className="px-4 py-2 text-right">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {list.length === 0 && (
                   <tr>
                     <td colSpan={colSpan} className="px-4 py-8 text-center text-gray-400">
-                      暂无「{stage ? FLOW_STAGE_LABELS[stage] : "全部"}」环节的单据
+                      {t("flow.emptyStage", {
+                        stage: stage ? flowStageLabel(stage, t) : t("flow.filter.all"),
+                      })}
                     </td>
                   </tr>
                 )}
@@ -411,7 +423,7 @@ export function FlowStagePage({
                     <td className="px-3 py-2">
                       <input
                         type="checkbox"
-                        aria-label={`选择 ${r.commissionCode}`}
+                        aria-label={t("common.selectRow", { name: r.commissionCode })}
                         checked={selected.has(r.id)}
                         onChange={() => toggle(selected, r.id, setSelected)}
                       />
@@ -437,14 +449,14 @@ export function FlowStagePage({
                     <td className="px-4 py-2">
                       <ResultLabel result={r.result} />
                     </td>
-                    <td className="px-4 py-2">{FLOW_STAGE_LABELS[r.flowStatus]}</td>
+                    <td className="px-4 py-2">{flowStageLabel(r.flowStatus, t)}</td>
                     <td className="px-4 py-2 text-right space-x-2 whitespace-nowrap">
                       <button
                         onClick={() => navigate.push(`/receipts/${r.id}`)}
                         data-fn={viewDataFn}
                         className="px-2 py-1 text-gray-600 hover:underline"
                       >
-                        查看详情
+                        {t("common.viewDetail")}
                       </button>
                       {rowActions?.(r, refresh)}
                       {allowSubmit && (
@@ -463,7 +475,7 @@ export function FlowStagePage({
                           onClick={() => runFlow("return", [r.id])}
                           className="px-2 py-1 text-orange-600 hover:underline"
                         >
-                          退回
+                          {t("flow.action.return")}
                         </button>
                       )}
                     </td>
@@ -474,14 +486,14 @@ export function FlowStagePage({
           </div>
 
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>共 {total} 条</span>
+            <span>{t("common.totalCount", { total })}</span>
             <div className="space-x-2">
               <button
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="px-3 py-1 border rounded disabled:opacity-50"
               >
-                上一页
+                {t("common.previousPage")}
               </button>
               <span>
                 {page} / {totalPages}
@@ -491,7 +503,7 @@ export function FlowStagePage({
                 onClick={() => setPage((p) => p + 1)}
                 className="px-3 py-1 border rounded disabled:opacity-50"
               >
-                下一页
+                {t("common.nextPage")}
               </button>
             </div>
           </div>
@@ -503,11 +515,10 @@ export function FlowStagePage({
           <div className="flex items-center justify-between px-4 py-3 border-b bg-gray-50">
             <div>
               <span className="text-sm font-semibold text-gray-700">
-                我提交的（可撤回）
+                {t("flow.submitted.title")}
               </span>
               <span className="text-xs text-gray-500 ml-2">
-                已提交至「{FLOW_STAGE_LABELS[nextStage]}
-                」且未被处理的单据，可由提交人主动撤回
+                {t("flow.submitted.desc", { stage: flowStageLabel(nextStage, t) })}
               </span>
             </div>
             <button
@@ -515,7 +526,7 @@ export function FlowStagePage({
               onClick={() => runFlow("withdraw", [...submittedSelected])}
               className="px-3 py-1.5 bg-gray-600 text-white rounded text-sm hover:bg-gray-700 disabled:opacity-50"
             >
-              批量撤回（{submittedSelected.size}）
+              {t("flow.batchWithdraw", { count: submittedSelected.size })}
             </button>
           </div>
           <table className="w-full text-sm">
@@ -531,7 +542,7 @@ export function FlowStagePage({
                   {submittedList.length === 0 && (
                     <tr>
                       <td className="px-4 py-4 text-center text-gray-400">
-                        暂无可撤回的单据
+                        {t("flow.submitted.none")}
                       </td>
                     </tr>
                   )}
@@ -540,7 +551,9 @@ export function FlowStagePage({
                       <td className="px-4 py-2 w-8">
                         <input
                           type="checkbox"
-                          aria-label={`选择可撤回 ${r.commissionCode}`}
+                          aria-label={t("common.selectWithdrawable", {
+                            name: r.commissionCode,
+                          })}
                           checked={submittedSelected.has(r.id)}
                           onChange={() =>
                             toggle(submittedSelected, r.id, setSubmittedSelected)
@@ -550,7 +563,9 @@ export function FlowStagePage({
                       <td className="px-4 py-2">{r.commissionCode}</td>
                       <td className="px-4 py-2">{r.reportCode ?? "—"}</td>
                       <td className="px-4 py-2 text-gray-500">
-                        当前：{FLOW_STAGE_LABELS[r.flowStatus]}
+                        {t("flow.submitted.current", {
+                          stage: flowStageLabel(r.flowStatus, t),
+                        })}
                       </td>
                       <td className="px-4 py-2 text-right">
                         <button
@@ -558,7 +573,7 @@ export function FlowStagePage({
                           onClick={() => runFlow("withdraw", [r.id])}
                           className="px-2 py-1 text-gray-600 hover:underline"
                         >
-                          撤回
+                          {t("flow.action.withdraw")}
                         </button>
                       </td>
                     </tr>

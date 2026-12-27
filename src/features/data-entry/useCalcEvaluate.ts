@@ -11,6 +11,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { getToken } from "@/api/backend-config";
+import { t } from "@/i18n";
 import { ApiError, apiRequest } from "@/api/http-client";
 import type { CalcEvaluationResult } from "@/api/endpoints/model/calcEvaluationResult";
 
@@ -47,7 +48,7 @@ export interface CalcEvaluateState {
 }
 
 const DEBOUNCE_MS = 300;
-const UNREACHABLE = "计算服务不可达";
+const UNREACHABLE = "calc.unreachable";
 
 export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvaluateState {
   const [state, setState] = useState<CalcEvaluateState>({
@@ -105,7 +106,9 @@ export function useCalcEvaluate(input: CalcEvaluateInput | undefined): CalcEvalu
             e.body &&
             typeof e.body === "object" &&
             "code" in e.body
-              ? `计算失败（${String((e.body as { code: unknown }).code)}）`
+              ? t("calc.failedWithCode", {
+                  code: String((e.body as { code: unknown }).code),
+                })
               : UNREACHABLE;
           setState({ data: null, error: msg, pending: false });
         });

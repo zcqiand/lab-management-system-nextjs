@@ -16,6 +16,7 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { useI18n } from "@/i18n/use-i18n";
 import {
   catalogCreateBrand,
   catalogCreateGrade,
@@ -89,6 +90,14 @@ interface CatalogApi {
   remove: (code: string) => Promise<void>;
 }
 
+const ENTITY_KEY: Record<"/models" | "/specifications" | "/grades" | "/brands", string> =
+  {
+    "/models": "dict.entity.models",
+    "/specifications": "dict.entity.specifications",
+    "/grades": "dict.entity.grades",
+    "/brands": "dict.entity.brands",
+  };
+
 const CATALOG_API: Record<
   "/models" | "/specifications" | "/grades" | "/brands",
   CatalogApi
@@ -153,6 +162,7 @@ export function CategoryDictList({
   editDataFn,
   deleteDataFn,
 }: Props) {
+  const { t } = useI18n();
   const [objects, setObjects] = useState<InspectionObject[]>([]);
   // 2026-12-02 用户指令：左树两级化——父节点=检测专项，叶子=检测项目
   // （父子归属真源=specialty-object 关联表；无关联项目落「未分类」兜底组）
@@ -211,13 +221,13 @@ export function CategoryDictList({
       })
       .catch(() => {
         // T7 R2：树源失败不静默——置错误态供错误条渲染（禁降级为「暂无检测项目」）
-        setObjectsError("检测项目树加载失败，检测项目列表不可用");
+        setObjectsError(t("dict.objectsLoadFailed"));
       })
       .finally(() => {
         // B6 加载态：树就绪即落定（树与列表都到齐才出界面）；失败也要解除门控
         setObjectsReady(true);
       });
-  }, []);
+  }, [t]);
 
   const api = CATALOG_API[endpoint];
 
@@ -291,13 +301,13 @@ export function CategoryDictList({
     if (unlinked.length > 0) {
       out.push({
         code: UNLINKED_GROUP,
-        name: "未分类",
+        name: t("dict.unlinked"),
         objects: unlinked,
         total: unlinked.reduce((s, o) => s + (counts[o.code] ?? 0), 0),
       });
     }
     return out;
-  }, [specialties, objects, links, counts]);
+  }, [specialties, objects, links, counts, t]);
 
   // 展开集合初始化：首拿到分组即全展开（节点可见性与旧平铺行为等价）
   useEffect(() => {
@@ -337,11 +347,11 @@ export function CategoryDictList({
     } catch (e: unknown) {
       // REQ-2026-040 §2 裁定 3：错误时显示既有错误条，不得停在永久加载（错误不算数据）
       setList([]);
-      setLoadError(e instanceof Error ? e.message : "加载失败");
+      setLoadError(e instanceof Error ? e.message : t("common.loadFailed"));
     } finally {
       setLoading(false);
     }
-  }, [api, selectedCode]);
+  }, [api, selectedCode, t]);
 
   useEffect(() => {
     fetchList();
@@ -389,7 +399,7 @@ export function CategoryDictList({
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? "保存失败");
+      setError(msg ?? t("common.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -406,7 +416,7 @@ export function CategoryDictList({
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? "删除失败");
+      setError(msg ?? t("common.deleteFailed"));
     } finally {
       setDeleting(false);
     }
@@ -428,7 +438,7 @@ export function CategoryDictList({
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? "排序保存失败");
+      setError(msg ?? t("dict.sortSaveFailed"));
       // 失败时回滚到服务端顺序
       await fetchList();
     }
@@ -447,7 +457,7 @@ export function CategoryDictList({
           disabled={!selectedCode && objects.length === 0}
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          新建
+          {t("common.new")}
         </button>
       </div>
 
@@ -477,13 +487,13 @@ export function CategoryDictList({
           {/* 左侧：检测专项→检测项目 两级树（2026-12-02 用户指令） */}
           <aside className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
             <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b shrink-0">
-              检测项目
+              {t("dict.objectsHeader")}
             </div>
             <ul className="flex-1 overflow-y-auto min-h-0">
               {/* T7 R2：树源失败时禁静默降级为空态——空态文案只在无错误时渲染 */}
               {objects.length === 0 && !objectsError && (
                 <li className="px-3 py-4 text-sm text-gray-400 text-center">
-                  暂无检测项目
+                  {t("dict.noObjects")}
                 </li>
               )}
               {groups.map((g) => {
@@ -549,17 +559,17 @@ export function CategoryDictList({
                     <span className="text-gray-400">▸</span> {selectedObject.name}
                   </>
                 ) : (
-                  "请选择左侧检测项目"
+                  t("dict.selectObject")
                 )}
               </span>
               {list.length > 1 && (
-                <span className="text-gray-400 font-normal">拖拽行调整顺序</span>
+                <span className="text-gray-400 font-normal">{t("dict.dragToSort")}</span>
               )}
             </div>
 
             {list.length === 0 && (
               <div className="px-4 py-8 text-center text-sm text-gray-400">
-                {selectedCode ? "暂无数据" : "请先选择左侧检测项目"}
+                {selectedCode ? t("dict.noData") : t("dict.selectObjectFirst")}
               </div>
             )}
 
@@ -597,13 +607,15 @@ export function CategoryDictList({
 
       <ConfirmModal
         open={formOpen}
-        title={`${editing ? "编辑" : "新建"}${title.replace(/(管理|维护)/, "")}`}
+        title={t(editing ? "dict.dialog.edit" : "dict.dialog.create", {
+          entity: t(ENTITY_KEY[endpoint]),
+        })}
         widthClass="w-[768px]"
         message={
           <div className="space-y-3 text-left text-sm">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                检测项目
+                {t("dict.objectField")}
               </label>
               <select
                 value={formObject}
@@ -619,7 +631,9 @@ export function CategoryDictList({
               </select>
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">名称</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                {t("dict.name")}
+              </label>
               <input
                 value={formName}
                 onChange={(e) => setFormName(e.target.value)}
@@ -627,7 +641,9 @@ export function CategoryDictList({
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-gray-600 mb-1">备注</label>
+              <label className="block text-xs font-medium text-gray-600 mb-1">
+                {t("dict.remark")}
+              </label>
               {/* 2026-12-02 用户指令「备注改成多行，对话框宽一点」——溯源备注长，
                   input 换 textarea 多行 + 弹窗 w-[768px] 加宽 */}
               <textarea
@@ -639,7 +655,7 @@ export function CategoryDictList({
             </div>
           </div>
         }
-        confirmText="保存"
+        confirmText={t("common.save")}
         loading={saving}
         onConfirm={handleSave}
         onCancel={() => setFormOpen(false)}
@@ -647,9 +663,9 @@ export function CategoryDictList({
 
       <ConfirmModal
         open={deleteTarget !== null}
-        title="删除确认"
-        message={`确定删除「${deleteTarget?.name ?? ""}」？`}
-        confirmText="确认"
+        title={t("dict.deleteTitle")}
+        message={t("dict.deleteMessage", { name: deleteTarget?.name ?? "" })}
+        confirmText={t("common.confirm")}
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
@@ -672,6 +688,7 @@ function SortableRow({
   onEdit: (item: DictItem) => void;
   onDelete: (item: DictItem) => void;
 }) {
+  const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({
       id: item.code,
@@ -694,7 +711,7 @@ function SortableRow({
         type="button"
         {...attributes}
         {...listeners}
-        aria-label="拖拽手柄"
+        aria-label={t("dict.dragHandle")}
         data-testid={`drag-handle-${item.code}`}
         className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 mr-2 select-none"
       >
@@ -714,14 +731,14 @@ function SortableRow({
           data-fn={editDataFn}
           className="px-2 py-1 text-blue-600 hover:underline"
         >
-          编辑
+          {t("common.edit")}
         </button>
         <button
           onClick={() => onDelete(item)}
           data-fn={deleteDataFn}
           className="px-2 py-1 text-red-600 hover:underline"
         >
-          删除
+          {t("common.delete")}
         </button>
       </div>
     </li>

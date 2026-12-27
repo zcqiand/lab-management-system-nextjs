@@ -8,21 +8,22 @@ import { AssociationManager } from "./AssociationManager";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
+import { useI18n } from "@/i18n/use-i18n";
 
 type Resource = "specialties" | "objects" | "parameters" | "standards";
 
 const TITLES: Record<Resource, string> = {
-  specialties: "新建检测专项",
-  objects: "新建检测项目",
-  parameters: "新建检测参数",
-  standards: "新建检测标准",
+  specialties: "cap.new.specialties",
+  objects: "cap.new.objects",
+  parameters: "cap.new.parameters",
+  standards: "cap.new.standards",
 };
 
 const EDIT_TITLES: Record<Resource, string> = {
-  specialties: "编辑检测专项",
-  objects: "编辑检测项目",
-  parameters: "编辑检测参数",
-  standards: "编辑检测标准",
+  specialties: "cap.edit.specialties",
+  objects: "cap.edit.objects",
+  parameters: "cap.edit.parameters",
+  standards: "cap.edit.standards",
 };
 
 /** REF PATHS 键 → lab-msw 路由（API_ROUTES 查表；键集合封闭，必有命中）。 */
@@ -36,63 +37,117 @@ const ROUTES: Record<Resource, string> = {
 type FieldType = "text" | "number" | "select" | "checkbox";
 interface Field {
   name: string;
+  /** i18n 键（cap.field.*），渲染时经 t() */
   label: string;
   type?: FieldType; // 缺省 text
   options?: string[]; // select 用
   required?: boolean;
   placeholder?: string;
+  /** 需翻译占位符的 i18n 键（cap.placeholder.*）；缺省用字面 placeholder */
+  placeholderKey?: string;
   default?: boolean; // checkbox 新建态默认值（缺省 false）
 }
 
 const FIELDS: Record<Resource, Field[]> = {
   specialties: [
-    { name: "code", label: "编码", required: true, placeholder: "SP10" },
-    { name: "officialNo", label: "官方序号", placeholder: "十" },
-    { name: "name", label: "名称", required: true },
-    { name: "isOfficial", label: "官方", type: "checkbox" },
-    { name: "enabled", label: "启用", type: "checkbox", default: true },
-    { name: "sortOrder", label: "排序", type: "number", placeholder: "999" },
+    { name: "code", label: "cap.field.code", required: true, placeholder: "SP10" },
+    {
+      name: "officialNo",
+      label: "cap.field.officialNo",
+      placeholderKey: "cap.placeholder.officialNo",
+    },
+    { name: "name", label: "cap.field.name", required: true },
+    { name: "isOfficial", label: "cap.field.isOfficial", type: "checkbox" },
+    { name: "enabled", label: "cap.field.enabled", type: "checkbox", default: true },
+    {
+      name: "sortOrder",
+      label: "cap.field.sortOrder",
+      type: "number",
+      placeholder: "999",
+    },
   ],
   objects: [
-    { name: "code", label: "编码", required: true, placeholder: "OBJ-SP01-P24" },
+    {
+      name: "code",
+      label: "cap.field.code",
+      required: true,
+      placeholder: "OBJ-SP01-P24",
+    },
     {
       name: "inspectionSpecialtyCode",
-      label: "检测专项编码",
+      label: "cap.field.inspectionSpecialtyCode",
       required: true,
       placeholder: "SP01",
     },
-    { name: "sourceProjectNo", label: "来源行号", placeholder: "24" },
-    { name: "sourceProjectName", label: "来源行名称", placeholder: "自定义项目" },
-    { name: "name", label: "名称", required: true },
-    { name: "isOptionalForQualification", label: "资质可选", type: "checkbox" },
-    { name: "isOfficial", label: "官方", type: "checkbox" },
-    { name: "enabled", label: "启用", type: "checkbox", default: true },
-    { name: "sortOrder", label: "排序", type: "number", placeholder: "999" },
+    {
+      name: "sourceProjectNo",
+      label: "cap.field.sourceProjectNo",
+      placeholder: "24",
+    },
+    {
+      name: "sourceProjectName",
+      label: "cap.field.sourceProjectName",
+      placeholderKey: "cap.placeholder.sourceProjectName",
+    },
+    { name: "name", label: "cap.field.name", required: true },
+    {
+      name: "isOptionalForQualification",
+      label: "cap.field.isOptionalForQualification",
+      type: "checkbox",
+    },
+    { name: "isOfficial", label: "cap.field.isOfficial", type: "checkbox" },
+    { name: "enabled", label: "cap.field.enabled", type: "checkbox", default: true },
+    {
+      name: "sortOrder",
+      label: "cap.field.sortOrder",
+      type: "number",
+      placeholder: "999",
+    },
   ],
   parameters: [
-    { name: "code", label: "编码", required: true, placeholder: "IP-CUSTOM-1" },
-    { name: "name", label: "名称", required: true },
-    { name: "unit", label: "单位", placeholder: "MPa" },
+    {
+      name: "code",
+      label: "cap.field.code",
+      required: true,
+      placeholder: "IP-CUSTOM-1",
+    },
+    { name: "name", label: "cap.field.name", required: true },
+    { name: "unit", label: "cap.field.unit", placeholder: "MPa" },
     {
       name: "sourceType",
-      label: "来源类型",
+      label: "cap.field.sourceType",
       type: "select",
       options: ["official", "custom"],
     },
-    { name: "sortOrder", label: "排序", type: "number", placeholder: "999" },
+    {
+      name: "sortOrder",
+      label: "cap.field.sortOrder",
+      type: "number",
+      placeholder: "999",
+    },
   ],
   standards: [
-    { name: "code", label: "编码", required: true, placeholder: "GB/T CUSTOM-2026" },
-    { name: "name", label: "名称", required: true },
-    { name: "version", label: "版本", placeholder: "2026" },
+    {
+      name: "code",
+      label: "cap.field.code",
+      required: true,
+      placeholder: "GB/T CUSTOM-2026",
+    },
+    { name: "name", label: "cap.field.name", required: true },
+    { name: "version", label: "cap.field.version", placeholder: "2026" },
     {
       name: "status",
-      label: "状态",
+      label: "cap.field.status",
       type: "select",
       options: ["active", "superseded", "draft"],
     },
-    { name: "sourceDocumentId", label: "来源文件" },
-    { name: "sortOrder", label: "排序", type: "number", placeholder: "999" },
+    { name: "sourceDocumentId", label: "cap.field.sourceDocumentId" },
+    {
+      name: "sortOrder",
+      label: "cap.field.sortOrder",
+      type: "number",
+      placeholder: "999",
+    },
   ],
 };
 
@@ -109,18 +164,18 @@ type TabKey = "basic" | "assocObject" | "assocStandard" | "assocParameter";
 // 编辑态可用页签：基本信息 + 该资源可维护的关联；新建态仅 basic
 const ASSOC_TABS: Record<Resource, Array<{ key: TabKey; label: string }>> = {
   specialties: [
-    { key: "basic", label: "基本信息" },
-    { key: "assocObject", label: "关联检测项目" },
+    { key: "basic", label: "cap.tab.basic" },
+    { key: "assocObject", label: "cap.tab.assocObject" },
   ],
   objects: [
-    { key: "basic", label: "基本信息" },
-    { key: "assocStandard", label: "关联检测标准" },
-    { key: "assocParameter", label: "关联检测参数" },
+    { key: "basic", label: "cap.tab.basic" },
+    { key: "assocStandard", label: "cap.tab.assocStandard" },
+    { key: "assocParameter", label: "cap.tab.assocParameter" },
   ],
-  parameters: [{ key: "basic", label: "基本信息" }],
+  parameters: [{ key: "basic", label: "cap.tab.basic" }],
   standards: [
-    { key: "basic", label: "基本信息" },
-    { key: "assocParameter", label: "关联检测参数" },
+    { key: "basic", label: "cap.tab.basic" },
+    { key: "assocParameter", label: "cap.tab.assocParameter" },
   ],
 };
 
@@ -131,6 +186,7 @@ export function InspectionCapabilityFormModal({
   onSaved,
   editing = null,
 }: Props) {
+  const { t } = useI18n();
   const fields = FIELDS[resource];
   const initialValues: Record<string, string> = {};
   for (const f of fields) {
@@ -202,7 +258,7 @@ export function InspectionCapabilityFormModal({
         ? await apiClient.put(`${ROUTES[resource]}/${editing.id}`, payload)
         : await apiClient.post(ROUTES[resource], payload);
       if (!res.data || typeof res.data !== "object") {
-        setError("服务端返回异常");
+        setError("cap.error.serverAbnormal");
       } else if ("message" in (res.data as { message?: string })) {
         setError((res.data as { message: string }).message);
       } else {
@@ -212,7 +268,7 @@ export function InspectionCapabilityFormModal({
     } catch (err: unknown) {
       const message =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败";
+          ?.message ?? "common.saveFailed";
       setError(message);
     } finally {
       setSubmitting(false);
@@ -239,36 +295,36 @@ export function InspectionCapabilityFormModal({
             onPointerDown={onHeaderPointerDown}
             className="text-lg font-semibold cursor-move select-none"
           >
-            {editing ? EDIT_TITLES[resource] : TITLES[resource]}
+            {t(editing ? EDIT_TITLES[resource] : TITLES[resource])}
           </h3>
           <DialogHeaderActions
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
-            onRefresh={() => setFormResetTick((t) => t + 1)}
+            onRefresh={() => setFormResetTick((n) => n + 1)}
           />
         </div>
         <div className="flex-1 min-h-0 overflow-y-auto space-y-3">
           {error && (
             <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-              {error}
+              {t(error)}
             </div>
           )}
           {editing && (
             <div className="flex gap-2 border-b" role="tablist">
-              {ASSOC_TABS[resource].map((t) => (
+              {ASSOC_TABS[resource].map((tabDef) => (
                 <button
-                  key={t.key}
+                  key={tabDef.key}
                   type="button"
-                  aria-label={t.label}
-                  onClick={() => setTab(t.key)}
+                  aria-label={t(tabDef.label)}
+                  onClick={() => setTab(tabDef.key)}
                   className={`px-3 py-1.5 text-sm ${
-                    tab === t.key
+                    tab === tabDef.key
                       ? "border-b-2 border-blue-600 text-blue-600"
                       : "text-gray-500"
                   }`}
                 >
-                  {t.label}
+                  {t(tabDef.label)}
                 </button>
               ))}
             </div>
@@ -282,7 +338,7 @@ export function InspectionCapabilityFormModal({
                     <label key={f.name} className="text-sm flex items-center gap-2">
                       <input
                         type="checkbox"
-                        aria-label={f.label}
+                        aria-label={t(f.label)}
                         checked={values[f.name] === "true"}
                         onChange={(e) =>
                           setValues({
@@ -292,16 +348,20 @@ export function InspectionCapabilityFormModal({
                         }
                         disabled={!!editing && f.name === "code"}
                       />
-                      <span className="text-xs font-medium text-gray-600">{f.label}</span>
+                      <span className="text-xs font-medium text-gray-600">
+                        {t(f.label)}
+                      </span>
                     </label>
                   );
                 }
                 if (ftype === "select") {
                   return (
                     <label key={f.name} className="block text-sm">
-                      <span className="text-xs font-medium text-gray-600">{f.label}</span>
+                      <span className="text-xs font-medium text-gray-600">
+                        {t(f.label)}
+                      </span>
                       <select
-                        aria-label={f.label}
+                        aria-label={t(f.label)}
                         value={values[f.name] ?? ""}
                         onChange={(e) =>
                           setValues({ ...values, [f.name]: e.target.value })
@@ -321,15 +381,15 @@ export function InspectionCapabilityFormModal({
                 return (
                   <label key={f.name} className="block text-sm">
                     <span className="text-xs font-medium text-gray-600">
-                      {f.label}
+                      <span>{t(f.label)}</span>
                       {f.required ? " *" : ""}
                     </span>
                     <input
-                      aria-label={f.label}
+                      aria-label={t(f.label)}
                       type={f.type === "number" ? "number" : "text"}
                       value={values[f.name] ?? ""}
                       onChange={(e) => setValues({ ...values, [f.name]: e.target.value })}
-                      placeholder={f.placeholder}
+                      placeholder={f.placeholderKey ? t(f.placeholderKey) : f.placeholder}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                       required={f.required}
                       disabled={!!editing && f.name === "code"}
@@ -342,11 +402,11 @@ export function InspectionCapabilityFormModal({
           {editing && tab === "assocObject" && resource === "specialties" && (
             // @entry M06.F02.I05 关联检测专项（专项↔项目多对多）
             <AssociationManager
-              ariaLabel="关联检测项目"
+              ariaLabel={t("cap.tab.assocObject")}
               endpoint="/inspection-specialty-objects"
               parentParam="inspectionSpecialtyCode"
               parentCode={String((editing as Record<string, unknown>).code ?? "")}
-              targetLabel="检测项目"
+              targetLabel={t("cap.object")}
               targetEndpoint="/inspection-objects"
               targetParam="inspectionObjectCode"
               targetValueKey="code"
@@ -357,11 +417,11 @@ export function InspectionCapabilityFormModal({
           {editing && tab === "assocStandard" && resource === "objects" && (
             // @entry M06.F01.I05 关联检测依据(role=TESTING) / 关联判定依据(role=JUDGMENT)
             <AssociationManager
-              ariaLabel="关联检测标准"
+              ariaLabel={t("cap.tab.assocStandard")}
               endpoint="/inspection-object-standards"
               parentParam="inspectionObjectCode"
               parentCode={String((editing as Record<string, unknown>).code ?? "")}
-              targetLabel="检测标准"
+              targetLabel={t("cap.standard")}
               targetEndpoint="/inspection-standards"
               targetParam="inspectionStandardCode"
               targetValueKey="code"
@@ -370,10 +430,13 @@ export function InspectionCapabilityFormModal({
               extraFields={[
                 {
                   name: "role",
-                  label: "标准性质",
+                  label: t("cap.field.standardRole"),
                   type: "select",
                   options: ["TESTING", "JUDGMENT"],
-                  valueLabels: { TESTING: "检测依据", JUDGMENT: "判定依据" },
+                  valueLabels: {
+                    TESTING: t("cap.role.TESTING"),
+                    JUDGMENT: t("cap.role.JUDGMENT"),
+                  },
                   groupBy: true, // 按 role 分组显示（"检测依据" / "判定依据" 各自一段）
                 },
               ]}
@@ -385,11 +448,11 @@ export function InspectionCapabilityFormModal({
             // prefilter 设计：项目上下文天然按 inspectionObjectCode 过滤参数列表，与"先选检测项目→过滤参数"等效；
             // 故未启用组件层 prefilter。详见 REQ-2026-011 §「没把握的地方」#5。
             <AssociationManager
-              ariaLabel="关联检测参数"
+              ariaLabel={t("cap.tab.assocParameter")}
               endpoint="/inspection-object-parameters"
               parentParam="inspectionObjectCode"
               parentCode={String((editing as Record<string, unknown>).code ?? "")}
-              targetLabel="检测参数"
+              targetLabel={t("cap.parameter")}
               targetEndpoint="/inspection-parameters"
               targetParam="inspectionParameterCode"
               targetValueKey="code"
@@ -398,10 +461,13 @@ export function InspectionCapabilityFormModal({
               extraFields={[
                 {
                   name: "qualificationLevel",
-                  label: "资质级别",
+                  label: t("cap.field.qualificationLevel"),
                   type: "select",
                   options: ["QUALIFIED", "RESTRICTED"],
-                  valueLabels: { QUALIFIED: "必备", RESTRICTED: "可选" },
+                  valueLabels: {
+                    QUALIFIED: t("cap.level.QUALIFIED"),
+                    RESTRICTED: t("cap.level.RESTRICTED"),
+                  },
                   rowPrefix: { QUALIFIED: "*", RESTRICTED: "" },
                 },
               ]}
@@ -411,18 +477,18 @@ export function InspectionCapabilityFormModal({
           {editing && tab === "assocParameter" && resource === "standards" && (
             // @entry M06.F04.I04 检测标准-检测参数关联（prefilter：先选检测项目→过滤参数，UX 见 REQ-2026-011）
             <AssociationManager
-              ariaLabel="关联检测参数"
+              ariaLabel={t("cap.tab.assocParameter")}
               endpoint="/inspection-standard-parameters"
               parentParam="inspectionStandardCode"
               parentCode={String((editing as Record<string, unknown>).code ?? "")}
-              targetLabel="检测参数"
+              targetLabel={t("cap.parameter")}
               targetEndpoint="/inspection-parameters"
               targetParam="inspectionParameterCode"
               targetValueKey="code"
               targetTextKey="name"
               targetExtraTextKey="unit" // 显示 name · unit
               prefilter={{
-                label: "检测项目",
+                label: t("cap.object"),
                 endpoint: "/inspection-objects",
                 valueKey: "code",
                 textKey: "name",
@@ -441,14 +507,14 @@ export function InspectionCapabilityFormModal({
             className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
             disabled={submitting}
           >
-            取消
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={submitting}
             className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
           >
-            {submitting ? "保存中..." : "保存"}
+            {submitting ? t("cap.saving") : t("common.save")}
           </button>
         </div>
       </form>

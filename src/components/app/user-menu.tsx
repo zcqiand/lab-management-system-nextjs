@@ -18,6 +18,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function UserMenu({
   user,
@@ -26,6 +27,7 @@ export function UserMenu({
   user?: { displayName?: string; username?: string } | null;
   onLogout: () => void;
 }) {
+  const { t } = useI18n();
   // 菜单标签用与触发器同源的名字（回退链一致）
   const name = user?.displayName || user?.username || "…";
 
@@ -62,7 +64,7 @@ export function UserMenu({
           className="cursor-pointer"
         >
           <LogOut className="h-4 w-4 mr-2 text-slate-500" />
-          登出
+          {t("shell.logout")}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

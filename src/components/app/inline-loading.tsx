@@ -1,4 +1,7 @@
+"use client";
+
 import { Loader2 } from "lucide-react";
+import { useI18n } from "@/i18n/use-i18n";
 
 // InlineLoading — 行内加载态（2026-11-17 用户需求：加载中只有文字没有图片，统一补 spinner）。
 //
@@ -11,10 +14,11 @@ export function InlineLoading({
 }: {
   className?: string;
 }) {
+  const { t } = useI18n();
   return (
     <span className={`inline-flex items-center gap-1.5 ${className}`} role="status">
       <Loader2 className="h-3.5 w-3.5 shrink-0 animate-spin" aria-hidden="true" />
-      <span>加载中...</span>
+      <span>{t("common.loadingDots")}</span>
     </span>
   );
 }

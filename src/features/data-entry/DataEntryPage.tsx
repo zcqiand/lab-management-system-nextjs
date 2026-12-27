@@ -46,6 +46,7 @@ import type { FormulaInput } from "./models/types";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** 数据录入——流程线第三环节（flowStatus='data_entry'）。
  * 列表用 FlowStagePage；点「录入结果」打开双栏弹窗：左样品 / 右该样品全部检测参数平铺。
@@ -57,13 +58,14 @@ function EntryRowAction({
   receipt: SampleReceipt;
   onEntry: (r: SampleReceipt) => void;
 }) {
+  const { t } = useI18n();
   return (
     <button
       onClick={() => onEntry(receipt)}
       data-fn="M03.F03.I03"
       className="px-2 py-1 text-blue-600 hover:underline"
     >
-      录入结果
+      {t("dataEntry.entryResult")}
     </button>
   );
 }
@@ -77,6 +79,7 @@ export function EntryModal({
   receipt: SampleReceipt;
   onClose: () => void;
 }) {
+  const { t } = useI18n();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [records, setRecords] = useState<TestRecord[]>([]);
   const [parameters, setParameters] = useState<InspectionParameter[]>([]);
@@ -191,7 +194,7 @@ export function EntryModal({
       setCalcMethods(calcRes);
       setSelectedId((prev) => prev || (sampList[0]?.id ?? ""));
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "加载失败");
+      setError(e instanceof Error ? e.message : "common.loadFailed");
     } finally {
       setLoading(false);
     }
@@ -433,7 +436,7 @@ export function EntryModal({
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? (e instanceof Error ? e.message : "保存失败"));
+      setError(msg ?? (e instanceof Error ? e.message : "common.saveFailed"));
     } finally {
       setSaving(false);
     }
@@ -467,7 +470,7 @@ export function EntryModal({
       if (selectedId === deleteTarget.id) setSelectedId("");
       setDeleteTarget(null);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "删除失败");
+      setError(e instanceof Error ? e.message : "common.deleteFailed");
     } finally {
       setDeleting(false);
     }
@@ -489,7 +492,7 @@ export function EntryModal({
             className="flex items-center justify-between px-5 py-3 border-b cursor-move"
           >
             <h2 className="text-base font-semibold">
-              录入检测结果 — {receipt.commissionCode}
+              {t("dataEntry.modalTitle", { code: receipt.commissionCode })}
             </h2>
             {/* 统一对话框头按钮组（2026-11-27）：刷新（沿用 WS-2026-F0003
                 load() 九端点周期、加载中禁用防连点）+ 最大化/恢复 + 关闭 */}
@@ -504,7 +507,7 @@ export function EntryModal({
           </header>
 
           {error && (
-            <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{error}</div>
+            <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{t(error)}</div>
           )}
 
           {loading ? (
@@ -512,10 +515,10 @@ export function EntryModal({
             <div className="flex-1 flex flex-col items-center justify-center gap-3 py-16">
               <div
                 role="status"
-                aria-label="加载中"
+                aria-label={t("dataEntry.loadingAria")}
                 className="w-10 h-10 border-4 border-blue-200 border-t-blue-600 rounded-full animate-spin"
               />
-              <p className="text-sm text-gray-500">加载中，请稍候...</p>
+              <p className="text-sm text-gray-500">{t("dataEntry.loadingText")}</p>
             </div>
           ) : (
             <>
@@ -523,7 +526,9 @@ export function EntryModal({
                 {/* 左栏：样品列表 */}
                 <div className="w-44 border-r overflow-y-auto p-2 space-y-1">
                   {samples.length === 0 && (
-                    <p className="text-xs text-gray-400 p-2">暂无样品</p>
+                    <p className="text-xs text-gray-400 p-2">
+                      {t("dataEntry.noSamples")}
+                    </p>
                   )}
                   {samples.map((s) => {
                     const hasEntry = records.some((r) => r.sampleId === s.id);
@@ -541,10 +546,12 @@ export function EntryModal({
                           }`}
                         >
                           <div className="font-medium truncate">
-                            {s.sampleCode ?? "(未编号)"}
+                            {s.sampleCode ?? t("dataEntry.unnumbered")}
                           </div>
                           {!hasEntry && !selected && (
-                            <span className="text-orange-500">未录入</span>
+                            <span className="text-orange-500">
+                              {t("dataEntry.notEntered")}
+                            </span>
                           )}
                         </button>
                         <button
@@ -555,7 +562,9 @@ export function EntryModal({
                             setDeleteTarget(s);
                           }}
                           data-fn="M03.F03.I10"
-                          title={`删除样品 ${s.sampleCode ?? s.id}`}
+                          title={t("dataEntry.deleteSampleTitle", {
+                            code: s.sampleCode ?? s.id,
+                          })}
                           className="absolute top-0.5 right-0.5 px-1 text-red-500 hover:text-red-700 opacity-0 group-hover:opacity-100"
                         >
                           ×
@@ -568,7 +577,7 @@ export function EntryModal({
                 {/* 右栏：选中样品的全部检测参数平铺 */}
                 <div className="flex-1 overflow-y-auto p-4 space-y-3">
                   {!selectedSample && (
-                    <p className="text-sm text-gray-400">请选择左侧样品</p>
+                    <p className="text-sm text-gray-400">{t("dataEntry.selectSample")}</p>
                   )}
                   {selectedSample && (
                     <>
@@ -576,52 +585,86 @@ export function EntryModal({
                           显示；检测依据不出现在录入面（留在接样单详情页）；复验方式
                           也不显示（2026-11-11 追加裁定——详情页已可查） */}
                       <div className="text-xs text-gray-500 leading-relaxed">
-                        判定依据：
+                        {t("dataEntry.judgmentBasis")}
                         {standardLabels(receipt.judgmentBasis, standards)}
                       </div>
                       <div className="text-xs text-gray-500 leading-relaxed">
-                        检测参数：
+                        {t("dataEntry.testParameters")}
                         {parameters
                           .map((p) => paramLabel(p.code, parameters))
-                          .join("、") || "—"}
+                          .join(t("list.separator")) || "—"}
                       </div>
                       <div className="text-xs text-gray-500 leading-relaxed">
-                        当前样品：<b>{selectedSample.sampleCode ?? "—"}</b>
+                        {t("dataEntry.currentSample")}
+                        <b>{selectedSample.sampleCode ?? "—"}</b>
                         {selectedSample.sampleName &&
-                          ` / 样品名称：${selectedSample.sampleName}`}
-                        {selectedSample.brand && ` / 牌号：${selectedSample.brand}`}
-                        {selectedSample.model && ` / 型号：${selectedSample.model}`}
+                          t("dataEntry.sampleField.sampleName", {
+                            value: selectedSample.sampleName,
+                          })}
+                        {selectedSample.brand &&
+                          t("dataEntry.sampleField.brand", {
+                            value: selectedSample.brand,
+                          })}
+                        {selectedSample.model &&
+                          t("dataEntry.sampleField.model", {
+                            value: selectedSample.model,
+                          })}
                         {selectedSample.specification &&
-                          ` / 规格：${selectedSample.specification}`}
-                        {selectedSample.grade && ` / 等级：${selectedSample.grade}`}
+                          t("dataEntry.sampleField.specification", {
+                            value: selectedSample.specification,
+                          })}
+                        {selectedSample.grade &&
+                          t("dataEntry.sampleField.grade", {
+                            value: selectedSample.grade,
+                          })}
                         {selectedSample.manufacturer &&
-                          ` / 厂家：${selectedSample.manufacturer}`}
+                          t("dataEntry.sampleField.manufacturer", {
+                            value: selectedSample.manufacturer,
+                          })}
                         {selectedSample.structuralPart &&
-                          ` / 部位：${selectedSample.structuralPart}`}
+                          t("dataEntry.sampleField.structuralPart", {
+                            value: selectedSample.structuralPart,
+                          })}
                         {selectedSample.representQuantity &&
-                          ` / 代表数量：${selectedSample.representQuantity}`}
+                          t("dataEntry.sampleField.representQuantity", {
+                            value: selectedSample.representQuantity,
+                          })}
                         {selectedSample.sampleQuantity &&
-                          ` / 样品数量：${selectedSample.sampleQuantity}`}
+                          t("dataEntry.sampleField.sampleQuantity", {
+                            value: selectedSample.sampleQuantity,
+                          })}
                         {selectedSample.batchNumber &&
-                          ` / 批号：${selectedSample.batchNumber}`}
+                          t("dataEntry.sampleField.batchNumber", {
+                            value: selectedSample.batchNumber,
+                          })}
                         {selectedSample.supplyUnit &&
-                          ` / 供销：${selectedSample.supplyUnit}`}
+                          t("dataEntry.sampleField.supplyUnit", {
+                            value: selectedSample.supplyUnit,
+                          })}
                         {selectedSample.arrivalDate &&
-                          ` / 进场：${selectedSample.arrivalDate}`}
+                          t("dataEntry.sampleField.arrivalDate", {
+                            value: selectedSample.arrivalDate,
+                          })}
                         {selectedSample.samplingDate &&
-                          ` / 取样：${selectedSample.samplingDate}`}
-                        {selectedSample.remark && ` / 备注：${selectedSample.remark}`}
+                          t("dataEntry.sampleField.samplingDate", {
+                            value: selectedSample.samplingDate,
+                          })}
+                        {selectedSample.remark &&
+                          t("dataEntry.sampleField.remark", {
+                            value: selectedSample.remark,
+                          })}
                         {/* 扩展属性（按报告名称界面 schema 顺序显示；ext_fields 已退役） */}
                         {rnInterfaceFields.map((f) => {
                           const v = selectedSample.ext?.[f.field];
                           if (v === undefined || v === null || v === "") return null;
-                          return ` / ${f.label}：${String(v)}`;
+                          return t("dataEntry.extField", {
+                            label: f.label,
+                            value: String(v),
+                          });
                         })}
                       </div>
                       {parameters.length === 0 && (
-                        <p className="text-sm text-gray-400">
-                          无可录入的检测参数（接样单未关联参数）
-                        </p>
+                        <p className="text-sm text-gray-400">{t("dataEntry.noParams")}</p>
                       )}
                       {parameters.map((p) => {
                         const rec = recordByParam.get(p.code);
@@ -719,12 +762,18 @@ export function EntryModal({
                 <div className="px-5 py-3 grid grid-cols-3 gap-3 text-xs border-b">
                   {(
                     [
-                      { k: "testEnvironment", label: "检测环境" },
-                      { k: "mainEquipment", label: "主要设备" },
-                      { k: "testOperator", label: "检测人员" },
-                      { k: "originalRecordNo", label: "原始记录单号" },
-                      { k: "testStartDate", label: "开始日期" },
-                      { k: "testEndDate", label: "结束日期" },
+                      {
+                        k: "testEnvironment",
+                        label: t("dataEntry.info.testEnvironment"),
+                      },
+                      { k: "mainEquipment", label: t("dataEntry.info.mainEquipment") },
+                      { k: "testOperator", label: t("dataEntry.info.testOperator") },
+                      {
+                        k: "originalRecordNo",
+                        label: t("dataEntry.info.originalRecordNo"),
+                      },
+                      { k: "testStartDate", label: t("dataEntry.info.testStartDate") },
+                      { k: "testEndDate", label: t("dataEntry.info.testEndDate") },
                     ] as const
                   ).map(({ k, label }) => (
                     <div key={k}>
@@ -741,7 +790,7 @@ export function EntryModal({
                 </div>
                 <div className="flex items-center justify-between px-5 py-3">
                   <span className="text-xs text-gray-500">
-                    已录入 {records.length} 项
+                    {t("dataEntry.enteredCount", { count: records.length })}
                   </span>
                   <div className="flex items-center gap-2">
                     <button
@@ -751,7 +800,7 @@ export function EntryModal({
                       data-fn="M03.F09.I03"
                       className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
-                      报告预览
+                      {t("dataEntry.reportPreview")}
                     </button>
                     <button
                       // @entry M03.F03.I02 检测数据保存（footer「保存」按钮 → saveAll → sampleStore.createSample/updateSample）
@@ -760,13 +809,13 @@ export function EntryModal({
                       data-fn="M03.F03.I02"
                       className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60"
                     >
-                      {saving ? "保存中..." : "保存"}
+                      {saving ? t("dataEntry.saveProgress") : t("common.save")}
                     </button>
                     <button
                       onClick={onClose}
                       className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
-                      关闭
+                      {t("common.close")}
                     </button>
                   </div>
                 </div>
@@ -784,18 +833,21 @@ export function EntryModal({
       )}
       <ConfirmModal
         open={deleteTarget !== null}
-        title={`删除样品 — ${deleteTarget?.sampleCode ?? ""}`}
+        title={t("dataEntry.deleteConfirmTitle", {
+          code: deleteTarget?.sampleCode ?? "",
+        })}
         danger
         message={
           <div className="text-sm">
-            <p>确定删除该样品及其全部检测项？</p>
+            <p>{t("dataEntry.deleteConfirmQuestion")}</p>
             <p className="text-xs text-gray-500 mt-2">
-              级联删除 {records.filter((r) => r.sampleId === deleteTarget?.id).length} 条
-              testRecord。
+              {t("dataEntry.deleteConfirmCascade", {
+                count: records.filter((r) => r.sampleId === deleteTarget?.id).length,
+              })}
             </p>
           </div>
         }
-        confirmText="删除"
+        confirmText={t("common.delete")}
         loading={deleting}
         onConfirm={handleDeleteSample}
         onCancel={() => setDeleteTarget(null)}
@@ -805,6 +857,7 @@ export function EntryModal({
 }
 
 export function DataEntryPage() {
+  const { t } = useI18n();
   const [entryTarget, setEntryTarget] = useState<SampleReceipt | null>(null);
 
   const rowAction = useCallback(
@@ -817,9 +870,9 @@ export function DataEntryPage() {
     // @entry M03.F03.I07
     <>
       <FlowStagePage
-        title="数据录入"
+        title={t("dataEntry.title")}
         stage="data_entry"
-        submitLabel="提交审核"
+        submitLabel={t("dataEntry.submit")}
         canReturn
         dataFn="M03.F03.I01"
         filterDataFn="M03.F03.I07"

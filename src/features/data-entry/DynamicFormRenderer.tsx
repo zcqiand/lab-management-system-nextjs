@@ -7,6 +7,7 @@
 // 本地注册表同键算法仅保留给纯 node 测试路径；formulaInput 缺位（无 calc 行）
 // 时回退本地算法（数据面降级，不静默）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useI18n } from "@/i18n/use-i18n";
 import type { TestRecord } from "@/api/endpoints/model";
 import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
@@ -92,18 +93,19 @@ function GenericParamCard({
   onChange,
   readOnly = false,
 }: ParamModelProps) {
+  const { t } = useI18n();
   // 检测依据下拉已除（2026-11-11 用户裁定）——依据选择留在接样单/详情面，
   // 记录侧 standardCode 不再由采集卡设置（schema 卡此前也不设置，口径一致）。
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
   const inputVal = rec?.result ?? "";
   const reqVal = rec?.requirement ?? "";
   const passLabel = () => {
-    if (!rec) return <span className="text-gray-400">未录入</span>;
+    if (!rec) return <span className="text-gray-400">{t("dynamicForm.notEntered")}</span>;
     if (rec.verdict === "合格" || rec.verdict === "符合")
       return <span className="text-green-600">{rec.verdict}</span>;
     if (rec.verdict === "不合格" || rec.verdict === "不符合")
       return <span className="text-red-600">{rec.verdict}</span>;
-    return <span className="text-gray-400">未评定</span>;
+    return <span className="text-gray-400">{t("dynamicForm.unrated")}</span>;
   };
   return (
     <div className="border rounded p-3 space-y-2">
@@ -119,10 +121,12 @@ function GenericParamCard({
           {/* 技术要求标签带单位和冒号（2026-11-18 用户裁定③④：「技术要求 (MPa)：」；
               无单位参数退「技术要求：」。表格内既有「标准要求」列头不在此列） */}
           <label className="block text-gray-500 mb-0.5">
-            技术要求{p.unit ? ` (${p.unit})` : ""}：
+            {t("dynamicForm.techReqLabel", {
+              unit: p.unit ? ` (${p.unit})` : "",
+            })}
           </label>
           <select
-            aria-label="技术要求"
+            aria-label={t("dynamicForm.techReqAria")}
             value={reqVal}
             onChange={(e) => onChange({ requirement: e.target.value })}
             disabled={readOnly}
@@ -140,12 +144,14 @@ function GenericParamCard({
         <div>
           {/* 检测结果与技术要求同单位口径（2026-11-20 收敛批人裁） */}
           <label className="block text-gray-500 mb-0.5">
-            检测结果{p.unit ? ` (${p.unit})` : ""}
+            {t("dynamicForm.resultLabel", {
+              unit: p.unit ? ` (${p.unit})` : "",
+            })}
           </label>
           <input
             value={inputVal}
             onChange={(e) => onChange({ result: e.target.value })}
-            placeholder="录入检测结果"
+            placeholder={t("dynamicForm.resultPlaceholder")}
             readOnly={readOnly}
             className={txtCls}
           />
@@ -178,6 +184,7 @@ function SchemaForm({
   onChange,
   readOnly = false,
 }: SchemaFormProps) {
+  const { t } = useI18n();
   void _standards;
   void _stdParams;
   const init = useMemo(
@@ -422,9 +429,11 @@ function SchemaForm({
       }
       const { strengths, mean, errors, verdict } = calcResult.data;
       if (errors.length > 0 || mean === null) {
-        const msg = errors[0]?.message ?? "求值失败";
+        const msg = errors[0]?.message ?? t("dynamicForm.evalFailed");
         const warning =
-          errors[0]?.code === "CONTEXT_KEY_MISSING" ? `待依赖参数录入：${msg}` : msg;
+          errors[0]?.code === "CONTEXT_KEY_MISSING"
+            ? t("dynamicForm.pendingDeps", { msg })
+            : msg;
         return { data: {}, display: "—", warning };
       }
       const verdictOut = verdict === "合格" || verdict === "不合格" ? verdict : undefined;
@@ -456,7 +465,7 @@ function SchemaForm({
         needsTechReq: true,
       };
     },
-    [calcResult, schema, attrReq],
+    [calcResult, schema, attrReq, t],
   );
 
   // R3 服务端求值回填（挂账 58 预填语义升级；2026-11-24 用户裁定修订）：成功响应
@@ -769,7 +778,10 @@ function SchemaForm({
                   type="number"
                   step="0.01"
                   placeholder={f.label}
-                  aria-label={`试件 ${i + 1} ${f.label}`}
+                  aria-label={t("dynamicForm.specimenAria", {
+                    index: i + 1,
+                    label: f.label,
+                  })}
                   value={numToInput(arr[i] ?? 0)}
                   onChange={(e) =>
                     updateSeries(
@@ -816,7 +828,10 @@ function SchemaForm({
                   key={i}
                   type="text"
                   placeholder={f.label}
-                  aria-label={`试件 ${i + 1} ${f.label}`}
+                  aria-label={t("dynamicForm.specimenAria", {
+                    index: i + 1,
+                    label: f.label,
+                  })}
                   value={arr[i] ?? ""}
                   onChange={(e) => updateSeries(f.field, i, e.target.value)}
                   readOnly={readOnly}
@@ -838,7 +853,10 @@ function SchemaForm({
               {Array.from({ length: n }, (_, i) => (
                 <select
                   key={i}
-                  aria-label={`试件 ${i + 1} ${f.label}`}
+                  aria-label={t("dynamicForm.specimenAria", {
+                    index: i + 1,
+                    label: f.label,
+                  })}
                   value={arr[i] ?? opts[0] ?? ""}
                   onChange={(e) => updateSeries(f.field, i, e.target.value)}
                   disabled={readOnly}
@@ -1075,7 +1093,7 @@ function SchemaForm({
                   <thead className="text-gray-500">
                     <tr>
                       <th className="border border-gray-300 px-2 py-1 text-center">
-                        序号
+                        {t("dynamicForm.seq")}
                       </th>
                       {sCols.map((c) => (
                         <th
@@ -1112,7 +1130,10 @@ function SchemaForm({
                                 <input
                                   type="number"
                                   step="0.1"
-                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  aria-label={t("dynamicForm.rowColAria", {
+                                    row: ri + 1,
+                                    col: c.label,
+                                  })}
                                   value={numToInput(numAt(c.field, ri))}
                                   readOnly
                                   className="w-20 border rounded px-1 py-0.5 text-center read-only:bg-gray-50 read-only:text-gray-500"
@@ -1129,7 +1150,10 @@ function SchemaForm({
                               >
                                 <input
                                   type="text"
-                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  aria-label={t("dynamicForm.rowColAria", {
+                                    row: ri + 1,
+                                    col: c.label,
+                                  })}
                                   value={
                                     typeof bag[c.field]?.[ri] === "string"
                                       ? (bag[c.field]?.[ri] as string)
@@ -1152,7 +1176,10 @@ function SchemaForm({
                                 className="border border-gray-300 px-1 py-1 text-center"
                               >
                                 <select
-                                  aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                  aria-label={t("dynamicForm.rowColAria", {
+                                    row: ri + 1,
+                                    col: c.label,
+                                  })}
                                   value={
                                     typeof bag[c.field]?.[ri] === "string"
                                       ? (bag[c.field]?.[ri] as string)
@@ -1214,7 +1241,10 @@ function SchemaForm({
                               <input
                                 type="number"
                                 step="0.1"
-                                aria-label={`第 ${ri + 1} 行 ${c.label}`}
+                                aria-label={t("dynamicForm.rowColAria", {
+                                  row: ri + 1,
+                                  col: c.label,
+                                })}
                                 value={numToInput(numAt(c.field, ri))}
                                 onChange={(e) =>
                                   setStructuredCell(
@@ -1247,7 +1277,9 @@ function SchemaForm({
               <table className="w-full text-xs border-collapse">
                 <thead className="text-gray-500">
                   <tr>
-                    <th className="border border-gray-300 px-2 py-1 text-left">序号</th>
+                    <th className="border border-gray-300 px-2 py-1 text-left">
+                      {t("dynamicForm.seq")}
+                    </th>
                     {cols.map((c) => (
                       <th
                         key={c}
@@ -1280,7 +1312,10 @@ function SchemaForm({
                           <input
                             type="number"
                             step="0.1"
-                            aria-label={`第 ${ri + 1} 行 ${c}`}
+                            aria-label={t("dynamicForm.rowColAria", {
+                              row: ri + 1,
+                              col: c,
+                            })}
                             value={numToInput(row.cells[ci] ?? 0)}
                             onChange={(e) => {
                               const cells = [...row.cells];
@@ -1302,7 +1337,10 @@ function SchemaForm({
                           <input
                             type="number"
                             step="1"
-                            aria-label={`第 ${ri + 1} 行 ${ex.label}`}
+                            aria-label={t("dynamicForm.rowColAria", {
+                              row: ri + 1,
+                              col: ex.label,
+                            })}
                             value={numToInput(row.extras[ex.field] ?? 0)}
                             onChange={(e) => {
                               const nextExtras = {
@@ -1378,7 +1416,7 @@ function SchemaForm({
         {/* 参照派生卡判定未出（含服务端空集）⇒ 显「——」不评定（2026-11-24
             查找式裁定 3）；观察直映型判定未出 ⇒ 显「未评定」（旧样）。 */}
         <span className={`text-xs ${verdictClass}`}>
-          {verdictShown || (referenceBased ? "——" : "未评定")}
+          {verdictShown || (referenceBased ? "——" : t("dynamicForm.unrated"))}
         </span>
       </div>
 
@@ -1391,7 +1429,9 @@ function SchemaForm({
         <div className="text-xs flex items-center gap-3 bg-gray-50 rounded p-2">
           <span className="text-gray-500">
             {/* 同通用卡：标签带单位和冒号（2026-11-18 用户裁定③④） */}
-            技术要求{p.unit ? ` (${p.unit})` : ""}：
+            {t("dynamicForm.techReqLabel", {
+              unit: p.unit ? ` (${p.unit})` : "",
+            })}
             <span className="text-gray-700">
               {attrReq ? requirementEchoLabel(attrReq, reqMultiStd) : "——"}
             </span>
@@ -1402,11 +1442,17 @@ function SchemaForm({
               {label}：<span className="font-medium text-gray-900">{display}</span>
             </span>
           ))}
-          {warning && <span className="text-red-500">（{warning}）</span>}
+          {warning && (
+            <span className="text-red-500">
+              {t("dynamicForm.warningWrap", { warning: t(warning) })}
+            </span>
+          )}
         </div>
       )}
       {warning && !needsTechReq && (
-        <div className="text-xs text-red-500">（{warning}）</div>
+        <div className="text-xs text-red-500">
+          {t("dynamicForm.warningWrap", { warning: t(warning) })}
+        </div>
       )}
 
       {blockComputed.map(([c, o]) => {

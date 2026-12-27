@@ -25,6 +25,7 @@ import { InlineLoading } from "@/components/app/inline-loading";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 type InterfaceRow = PreviewInterfaceRow & { code: string };
 
@@ -47,6 +48,7 @@ export function ReportNamePreviewModal({
   /** data-fn 锚点（缺省样品界面链数据源行） */
   fnId?: string;
 }) {
+  const { t } = useI18n();
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [specimenRows, setSpecimenRows] = useState<InterfaceRow[]>([]);
@@ -139,7 +141,7 @@ export function ReportNamePreviewModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`报告名称界面预览 — ${name ?? code}`}
+      aria-label={t("preview.reportAria", { name: name ?? code })}
       data-fn={fnId}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
     >
@@ -157,13 +159,13 @@ export function ReportNamePreviewModal({
         >
           <h3 className="text-lg font-semibold">
             {/* 2026-11-18 用户裁定：名称与码分离（「钢筋力学性能RN-102-1」连排不合规） */}
-            {`预览 — ${name ?? code}（${code}）`}
+            {t("preview.reportTitle", { name: name ?? code, code })}
           </h3>
           <DialogHeaderActions
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
-            onRefresh={() => setReloadTick((t) => t + 1)}
+            onRefresh={() => setReloadTick((n) => n + 1)}
           />
         </div>
         {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
@@ -180,23 +182,27 @@ export function ReportNamePreviewModal({
           ) : (
             <>
               {/* 样品界面段 */}
-              <section aria-label="样品界面">
+              <section aria-label={t("preview.specimenLabel")}>
                 <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
-                  样品界面
+                  {t("preview.specimenLabel")}
                 </h4>
                 {specimenRows.length === 0 ? (
-                  <div className="text-xs text-gray-400 py-2">未绑定样品界面</div>
+                  <div className="text-xs text-gray-400 py-2">
+                    {t("preview.noSpecimen")}
+                  </div>
                 ) : (
                   specimenRows.map((r) => <InterfaceCard key={r.code} row={r} />)
                 )}
               </section>
               {/* 参数界面段 */}
-              <section aria-label="参数界面">
+              <section aria-label={t("preview.paramLabel")}>
                 <h4 className="text-sm font-semibold text-gray-700 border-b pb-1 mb-2">
-                  参数界面
+                  {t("preview.paramLabel")}
                 </h4>
                 {paramEntries.length === 0 ? (
-                  <div className="text-xs text-gray-400 py-2">未关联检测参数</div>
+                  <div className="text-xs text-gray-400 py-2">
+                    {t("preview.noParams")}
+                  </div>
                 ) : (
                   <>
                     {paramEntries
@@ -219,7 +225,7 @@ export function ReportNamePreviewModal({
                       ))}
                     {missing > 0 && (
                       <div className="text-xs text-gray-400 py-2">
-                        {missing} 个参数未配置参数界面
+                        {t("preview.missingParams", { count: missing })}
                       </div>
                     )}
                   </>
@@ -234,7 +240,7 @@ export function ReportNamePreviewModal({
             onClick={onClose}
             className="px-3 py-1.5 text-sm border rounded hover:bg-gray-50"
           >
-            关闭
+            {t("common.close")}
           </button>
         </div>
       </div>
@@ -245,11 +251,12 @@ export function ReportNamePreviewModal({
 /** 单张界面卡（2026-11-18 用户裁定：外层壳 code · vN 头+外框摘除，只留内层界面卡；
  * 序号仅参数界面段（2026-11-19 用户裁定：样品段无序号）——参数段自 1 连续编号） */
 function InterfaceCard({ row, seq }: { row: InterfaceRow; seq?: number }) {
+  const { t } = useI18n();
   return (
     <div className="mb-3 flex items-start gap-2">
       {seq !== undefined && (
         <span
-          aria-label={`界面序号 ${seq}`}
+          aria-label={t("preview.seqAria", { seq })}
           className="text-xs text-gray-400 mt-1 shrink-0 w-5 text-right"
         >
           {seq}.

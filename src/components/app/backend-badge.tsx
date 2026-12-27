@@ -26,8 +26,10 @@ import {
   setSelectedBackend,
 } from "@/api/backend-config";
 import { useAuth } from "@/state/auth-context";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "plain" }) {
+  const { t } = useI18n();
   // SSR 水合同帧钉（2026-12-13 实锤）：初始化器直接读 localStorage 会让客户端
   // 水合帧与服务端帧文本不一致（SSR 渲染 env 默认、水合帧读 storage 实值），
   // React 19 抛 hydration mismatch 整树重建 → auth-context 内存 token 归零 →
@@ -75,7 +77,7 @@ export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "p
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="start" className="w-80">
-          <DropdownMenuLabel>切换后端</DropdownMenuLabel>
+          <DropdownMenuLabel>{t("backend.switch")}</DropdownMenuLabel>
           <DropdownMenuSeparator />
           {SELECTABLE_BACKENDS.map((b) => (
             <DropdownMenuItem

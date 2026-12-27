@@ -17,8 +17,10 @@ import {
 import { useAuth } from "@/state/auth-context";
 import { toApiError } from "@/api/http-client";
 import { toast } from "sonner";
+import { useI18n } from "@/i18n/use-i18n";
 
 export function TenantSwitcher() {
+  const { t } = useI18n();
   const { tenants, currentTenantId, switchTenant } = useAuth();
   const current = tenants.find((t) => t.tenantId === currentTenantId);
 
@@ -29,8 +31,8 @@ export function TenantSwitcher() {
       const apiErr = toApiError(err);
       toast.error(
         apiErr.status === 404
-          ? "该租户不存在或你不是其成员"
-          : `切换失败：${apiErr.message}`,
+          ? t("tenant.notFound")
+          : t("tenant.switchFailed", { message: apiErr.message }),
       );
     }
   }
@@ -46,12 +48,14 @@ export function TenantSwitcher() {
           data-fn="M00.F02.I01"
         >
           <Building2 className="h-4 w-4 text-slate-500" />
-          <span className="font-medium">{current ? current.name : "选择租户"}</span>
+          <span className="font-medium">
+            {current ? current.name : t("tenant.select")}
+          </span>
           <ChevronsUpDown className="h-3.5 w-3.5 text-slate-400" />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64">
-        <DropdownMenuLabel>切换租户</DropdownMenuLabel>
+        <DropdownMenuLabel>{t("tenant.switch")}</DropdownMenuLabel>
         <DropdownMenuSeparator />
         {tenants.map((t) => (
           <DropdownMenuItem

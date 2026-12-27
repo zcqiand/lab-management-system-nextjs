@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { InlineLoading } from "@/components/app/inline-loading";
 import { useAuthStore } from "@/state/authStore";
+import { useI18n } from "@/i18n/use-i18n";
 import { SampleManagerModal } from "@/features/samples/SampleManagerModal";
 import type {
   Contract,
@@ -22,7 +23,7 @@ import {
   reportNamesListReportNameStandardLinks,
   reportNamesListReportNames,
 } from "@/api/endpoints/report-names/report-names";
-import { RETEST_MODE_LABELS } from "./retestMode";
+import { RETEST_MODE_LABELS, retestModeLabel } from "./retestMode";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
@@ -68,6 +69,17 @@ interface ReceiptFormModalProps {
 
 const SAMPLE_SOURCES = ["施工送检", "现场抽样", "监督抽查"];
 const TEST_CATEGORIES = ["委托检验", "见证取样", "监督抽查"];
+// 取值（落库中文）保持不变，仅显示标签走六语目录。
+const SAMPLE_SOURCE_LABEL_KEYS: Record<string, string> = {
+  施工送检: "receipts.sampleSource.construction",
+  现场抽样: "receipts.sampleSource.site",
+  监督抽查: "receipts.sampleSource.supervision",
+};
+const TEST_CATEGORY_LABEL_KEYS: Record<string, string> = {
+  委托检验: "receipts.testCategory.entrust",
+  见证取样: "receipts.testCategory.witness",
+  监督抽查: "receipts.testCategory.supervision",
+};
 
 /** 接样表单（全量字段）——参考 v2.0-006，类型映射到现行 inspection 模型。
  * 报告名称 = InspectionReportName；判定/检测依据按 role=JUDGMENT/TESTING 从报告名称关联取；
@@ -82,6 +94,7 @@ export function ReceiptFormModal({
   onCancel,
   loading = false,
 }: ReceiptFormModalProps) {
+  const { t } = useI18n();
   const currentUser = useAuthStore((s) => s.user);
   // REQ-2026-040 T5：弹窗体数据区来源（报告名称/标准/参数）加载中——初始 true，
   // 三源落定（含各自 catch→空数组）才 false；标题与关闭/取消按钮不受门控。
@@ -130,14 +143,14 @@ export function ReceiptFormModal({
   // 报告名称 / 全部标准 / 全部参数（启动加载一次；三源到齐才解除数据区门控）
   // REQ-2026-040 T7 R5：三源任一失败置合并错误态——role=alert 错误条提示来源缺失，
   // 表单仍可用（错误不阻塞表单，也不停在加载态）
-  const [sourcesError, setSourcesError] = useState<string | null>(null);
+  const [sourcesError, setSourcesError] = useState(false);
   // 刷新钮（2026-11-27 统一对话框头三钮全量覆盖）：bump 重拉三源字典。
   // 字段值全在 React state，重拉只回填下拉选项不冲掉编辑中输入。
   const [sourcesTick, setSourcesTick] = useState(0);
   useEffect(() => {
     let alive = true;
     setSourcesLoading(true);
-    setSourcesError(null);
+    setSourcesError(false);
     let failed = false;
     const markFail = () => {
       failed = true;
@@ -163,7 +176,7 @@ export function ReceiptFormModal({
       setReportNames((reportNameRows ?? []) as InspectionReportName[]);
       setAllStandards((standardRows ?? []) as InspectionStandard[]);
       setAllParameters((parameterRows ?? []) as InspectionParameter[]);
-      if (failed) setSourcesError("来源数据加载失败，部分选项可能缺失");
+      if (failed) setSourcesError(true);
       setSourcesLoading(false);
     });
     return () => {
@@ -276,9 +289,10 @@ export function ReceiptFormModal({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     const nextErrors: typeof errors = {};
-    if (!contractId) nextErrors.contractId = "请选择合同";
-    if (!categoryCode) nextErrors.categoryCode = "请选择报告名称";
-    if (!commissionCode.trim()) nextErrors.commissionCode = "委托书编号必填";
+    if (!contractId) nextErrors.contractId = "receipts.form.errContract";
+    if (!categoryCode) nextErrors.categoryCode = "receipts.form.errReportName";
+    if (!commissionCode.trim())
+      nextErrors.commissionCode = "receipts.form.errCommissionCode";
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
     onSubmit({
@@ -318,7 +332,9 @@ export function ReceiptFormModal({
   ) => (
     <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto border rounded p-2 bg-gray-50">
       {candidates.length === 0 && (
-        <span className="text-xs text-gray-400">（该报告名称未关联标准）</span>
+        <span className="text-xs text-gray-400">
+          {t("receipts.form.noLinkedStandards")}
+        </span>
       )}
       {candidates.map((s) => (
         <label key={s.code} className="flex items-center gap-1 text-xs">
@@ -347,7 +363,9 @@ export function ReceiptFormModal({
       >
         <header className="flex items-center justify-between px-5 py-3 border-b">
           <h2 className="text-base font-semibold">
-            {mode === "create" ? "新建接样单" : "编辑接样单"}
+            {mode === "create"
+              ? t("receipts.form.createTitle")
+              : t("receipts.form.editTitle")}
           </h2>
           {/* 刷新钮：重拉报告名称/标准/参数三源字典（只回填下拉选项，
               表单输入值全在 state 不受影响；加载期间禁用防连点） */}
@@ -364,7 +382,7 @@ export function ReceiptFormModal({
             {/* REQ-2026-040 T7 R5：三源任一失败错误条（先于加载门控渲染，不阻塞表单可用） */}
             {sourcesError && (
               <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {sourcesError}
+                {t("receipts.form.sourcesError")}
               </div>
             )}
             {/* REQ-2026-040 T5：来源加载期间弹窗体数据区行内加载中；
@@ -378,7 +396,7 @@ export function ReceiptFormModal({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      所属合同 *
+                      {t("receipts.form.contract")}
                     </label>
                     {/* 合同来源（store）加载期间下拉区行内加载中（REQ-2026-040 T5） */}
                     {contractsLoading ? (
@@ -387,7 +405,7 @@ export function ReceiptFormModal({
                       </p>
                     ) : (
                       <select
-                        aria-label="所属合同 *"
+                        aria-label={t("receipts.form.contract")}
                         value={contractId}
                         onChange={(e) => {
                           const id = e.target.value;
@@ -405,7 +423,7 @@ export function ReceiptFormModal({
                         disabled={mode === "edit"}
                         className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
                       >
-                        <option value="">请选择合同</option>
+                        <option value="">{t("receipts.form.selectContract")}</option>
                         {contracts.map((c) => (
                           <option key={c.id} value={c.id}>
                             {c.contractCode}　{c.projectName}
@@ -414,15 +432,17 @@ export function ReceiptFormModal({
                       </select>
                     )}
                     {errors.contractId && (
-                      <p className="text-xs text-red-500 mt-0.5">{errors.contractId}</p>
+                      <p className="text-xs text-red-500 mt-0.5">
+                        {t(errors.contractId)}
+                      </p>
                     )}
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      报告名称 *
+                      {t("receipts.form.reportName")}
                     </label>
                     <select
-                      aria-label="报告名称 *"
+                      aria-label={t("receipts.form.reportName")}
                       value={categoryCode}
                       onChange={(e) => {
                         setCategoryCode(e.target.value);
@@ -433,7 +453,7 @@ export function ReceiptFormModal({
                       disabled={mode === "edit"}
                       className="w-full border rounded px-2 py-1.5 text-sm disabled:bg-gray-100"
                     >
-                      <option value="">请选择报告名称</option>
+                      <option value="">{t("receipts.form.selectReportName")}</option>
                       {reportNames.map((r) => (
                         <option key={r.code} value={r.code}>
                           {r.name}
@@ -441,42 +461,62 @@ export function ReceiptFormModal({
                       ))}
                     </select>
                     {errors.categoryCode && (
-                      <p className="text-xs text-red-500 mt-0.5">{errors.categoryCode}</p>
+                      <p className="text-xs text-red-500 mt-0.5">
+                        {t(errors.categoryCode)}
+                      </p>
                     )}
                   </div>
                 </div>
 
                 {contract && (
                   <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 bg-gray-50 border rounded p-3">
-                    <div>工程名称：{contract.projectName}</div>
-                    <div>委托单位：{contract.clientUnit ?? "—"}</div>
-                    <div>建设单位：{contract.buildingUnit ?? "—"}</div>
-                    <div>监理单位：{contract.supervisorUnit ?? "—"}</div>
-                    <div>施工单位：{contract.constructionUnit ?? "—"}</div>
-                    <div>见证单位：{contract.witnessUnit ?? "—"}</div>
+                    <div>
+                      {t("receipts.form.projectName")}
+                      {contract.projectName}
+                    </div>
+                    <div>
+                      {t("receipts.form.clientUnit")}
+                      {contract.clientUnit ?? "—"}
+                    </div>
+                    <div>
+                      {t("receipts.form.buildingUnit")}
+                      {contract.buildingUnit ?? "—"}
+                    </div>
+                    <div>
+                      {t("receipts.form.supervisorUnit")}
+                      {contract.supervisorUnit ?? "—"}
+                    </div>
+                    <div>
+                      {t("receipts.form.constructionUnit")}
+                      {contract.constructionUnit ?? "—"}
+                    </div>
+                    <div>
+                      {t("receipts.form.witnessUnit")}
+                      {contract.witnessUnit ?? "—"}
+                    </div>
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      委托书编号 *
+                      {t("receipts.form.commissionCode")}
                     </label>
                     <input
                       value={commissionCode}
                       onChange={(e) => setCommissionCode(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
-                      placeholder="如 WT-2024-0801-01"
+                      placeholder={t("receipts.form.commissionCodePlaceholder")}
                     />
                     {errors.commissionCode && (
                       <p className="text-xs text-red-500 mt-0.5">
-                        {errors.commissionCode}
+                        {t(errors.commissionCode)}
                       </p>
                     )}
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      委托日期
+                      {t("receipts.form.commissionDate")}
                     </label>
                     <input
                       type="date"
@@ -490,7 +530,7 @@ export function ReceiptFormModal({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      样品来源
+                      {t("receipts.form.sampleSource")}
                     </label>
                     <select
                       value={sampleSource}
@@ -499,14 +539,14 @@ export function ReceiptFormModal({
                     >
                       {SAMPLE_SOURCES.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {t(SAMPLE_SOURCE_LABEL_KEYS[s] ?? s)}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      检测类别
+                      {t("receipts.form.testCategory")}
                     </label>
                     <select
                       value={testCategory}
@@ -515,7 +555,7 @@ export function ReceiptFormModal({
                     >
                       {TEST_CATEGORIES.map((s) => (
                         <option key={s} value={s}>
-                          {s}
+                          {t(TEST_CATEGORY_LABEL_KEYS[s] ?? s)}
                         </option>
                       ))}
                     </select>
@@ -524,17 +564,17 @@ export function ReceiptFormModal({
                     {/* 复验方式（2026-11-11 用户裁定「增加复验」）：值域=RetestMode 契约枚举，
                     double 时录入/详情侧界面 config 翻倍（rows/count ×2，2026-11-20 收敛批） */}
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      复验方式
+                      {t("receipts.form.retestMode")}
                     </label>
                     <select
-                      aria-label="复验方式"
+                      aria-label={t("receipts.form.retestMode")}
                       value={retestMode}
                       onChange={(e) => setRetestMode(e.target.value as RetestMode)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
                     >
-                      {Object.entries(RETEST_MODE_LABELS).map(([v, label]) => (
+                      {Object.keys(RETEST_MODE_LABELS).map((v) => (
                         <option key={v} value={v}>
-                          {label}
+                          {retestModeLabel(v, t)}
                         </option>
                       ))}
                     </select>
@@ -542,10 +582,10 @@ export function ReceiptFormModal({
                   <div>
                     {/* 取样地点（2026-12-12 用户裁定：与复验方式同行，即本栅格第 4 格 */}
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      取样地点
+                      {t("receipts.form.samplingLocation")}
                     </label>
                     <input
-                      aria-label="取样地点"
+                      aria-label={t("receipts.form.samplingLocation")}
                       value={samplingLocation}
                       onChange={(e) => setSamplingLocation(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -556,10 +596,10 @@ export function ReceiptFormModal({
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      见证人
+                      {t("receipts.form.witness")}
                     </label>
                     <input
-                      aria-label="见证人"
+                      aria-label={t("receipts.form.witness")}
                       value={witness}
                       onChange={(e) => setWitness(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -567,10 +607,10 @@ export function ReceiptFormModal({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      见证人电话
+                      {t("receipts.form.witnessPhone")}
                     </label>
                     <input
-                      aria-label="见证人电话"
+                      aria-label={t("receipts.form.witnessPhone")}
                       value={witnessPhone}
                       onChange={(e) => setWitnessPhone(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -578,10 +618,10 @@ export function ReceiptFormModal({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      送检人
+                      {t("receipts.form.inspector")}
                     </label>
                     <input
-                      aria-label="送检人"
+                      aria-label={t("receipts.form.inspector")}
                       value={inspector}
                       onChange={(e) => setInspector(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -589,10 +629,10 @@ export function ReceiptFormModal({
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      送检人电话
+                      {t("receipts.form.inspectorPhone")}
                     </label>
                     <input
-                      aria-label="送检人电话"
+                      aria-label={t("receipts.form.inspectorPhone")}
                       value={inspectorPhone}
                       onChange={(e) => setInspectorPhone(e.target.value)}
                       className="w-full border rounded px-2 py-1.5 text-sm"
@@ -602,7 +642,7 @@ export function ReceiptFormModal({
 
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    判定依据
+                    {t("receipts.form.judgmentBasis")}
                   </label>
                   {standardCheckboxGrid(
                     judgmentBasis,
@@ -612,22 +652,24 @@ export function ReceiptFormModal({
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    检测依据
+                    {t("receipts.form.testingBasis")}
                   </label>
                   {standardCheckboxGrid(testingBasis, setTestingBasis, testingCandidates)}
                 </div>
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    检测参数
+                    {t("receipts.form.testParameters")}
                     {selectedParamCodes.size === 0
                       ? reportParamCodes.size > 0
-                        ? "（未选标准时显示报告关联参数）"
-                        : "（未选标准时显示全部）"
+                        ? t("receipts.form.paramHintReport")
+                        : t("receipts.form.paramHintAll")
                       : ""}
                   </label>
                   <div className="grid grid-cols-2 gap-1 max-h-32 overflow-y-auto border rounded p-2 bg-gray-50">
                     {filteredParameters.length === 0 && (
-                      <span className="text-xs text-gray-400">（无参数）</span>
+                      <span className="text-xs text-gray-400">
+                        {t("receipts.form.noParams")}
+                      </span>
                     )}
                     {filteredParameters.map((p) => (
                       <label key={p.code} className="flex items-center gap-1 text-xs">
@@ -652,7 +694,7 @@ export function ReceiptFormModal({
 
                 <div>
                   <label className="block text-xs font-medium text-gray-600 mb-1">
-                    备注
+                    {t("receipts.form.remark")}
                   </label>
                   <input
                     value={remark}
@@ -679,14 +721,14 @@ export function ReceiptFormModal({
               onClick={onCancel}
               className="px-4 py-1.5 text-sm border rounded hover:bg-gray-100"
             >
-              取消
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={loading}
               className="px-4 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-60"
             >
-              {loading ? "保存中..." : "保存"}
+              {loading ? t("receipts.form.saving") : t("receipts.form.save")}
             </button>
           </footer>
         </form>

@@ -27,6 +27,7 @@ import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInt
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface TestRecord {
   id: string;
@@ -78,6 +79,7 @@ export function ReceiptDetail({
   categoryCode,
   retestMode,
 }: ReceiptDetailProps) {
+  const { t } = useI18n();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [testItems, setTestRecords] = useState<TestRecord[]>([]);
   const [parameters, setParameters] = useState<TestParameter[]>([]);
@@ -139,7 +141,7 @@ export function ReceiptDetail({
       }
     } catch (e: unknown) {
       // REQ-2026-040 规约 5：错误终态显示既有错误条，不停在加载态
-      setError(e instanceof Error ? e.message : "加载失败");
+      setError(e instanceof Error ? e.message : "loadFailed");
     } finally {
       setLoading(false);
     }
@@ -179,7 +181,7 @@ export function ReceiptDetail({
       {/* error 条排门控之前（REQ-2026-040 §2 裁定 3：错误不算数据，加载态随之结束） */}
       {error && (
         <p role="alert" className="text-sm text-red-600 py-2">
-          {error}
+          {error === "loadFailed" ? t("sampleDetail.loadFailed") : error}
         </p>
       )}
 
@@ -207,81 +209,97 @@ export function ReceiptDetail({
           {activeSample && (
             <>
               <div>
-                <h4 className="text-sm font-semibold text-gray-600 mb-2">样品信息</h4>
+                <h4 className="text-sm font-semibold text-gray-600 mb-2">
+                  {t("sampleDetail.title")}
+                </h4>
                 <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
                   {/* 基本信息 */}
                   <div>
-                    <span className="text-gray-500">样品编号：</span>
+                    <span className="text-gray-500">{t("sampleDetail.code")}</span>
                     {activeSample.sampleCode ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">样品名称：</span>
+                    <span className="text-gray-500">{t("sampleDetail.name")}</span>
                     {activeSample.sampleName ?? "—"}
                   </div>
                   {/* 规格信息 */}
                   <div>
-                    <span className="text-gray-500">型号：</span>
+                    <span className="text-gray-500">{t("sampleDetail.model")}</span>
                     {activeSample.model ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">规格：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.specification")}
+                    </span>
                     {activeSample.specification ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">等级：</span>
+                    <span className="text-gray-500">{t("sampleDetail.grade")}</span>
                     {activeSample.grade ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">牌号：</span>
+                    <span className="text-gray-500">{t("sampleDetail.brand")}</span>
                     {activeSample.brand ?? "—"}
                   </div>
                   {/* 生产信息 */}
                   <div>
-                    <span className="text-gray-500">出厂编号/批号：</span>
+                    <span className="text-gray-500">{t("sampleDetail.batchNumber")}</span>
                     {activeSample.batchNumber ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">生产厂家/产地：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.manufacturer")}
+                    </span>
                     {activeSample.manufacturer ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">供销单位：</span>
+                    <span className="text-gray-500">{t("sampleDetail.supplyUnit")}</span>
                     {activeSample.supplyUnit ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">进场日期：</span>
+                    <span className="text-gray-500">{t("sampleDetail.arrivalDate")}</span>
                     {activeSample.arrivalDate ?? "—"}
                   </div>
                   {/* 施工信息 */}
                   <div>
-                    <span className="text-gray-500">结构部位：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.structuralPart")}
+                    </span>
                     {activeSample.structuralPart ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">取（制）样日期：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.samplingDate")}
+                    </span>
                     {activeSample.samplingDate ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">养护条件：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.curingCondition")}
+                    </span>
                     {activeSample.ext?.["curingCondition"] ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">龄期：</span>
+                    <span className="text-gray-500">{t("sampleDetail.age")}</span>
                     {activeSample.ext?.["age"] ?? "—"}
                   </div>
                   {/* 数量 */}
                   <div>
-                    <span className="text-gray-500">代表数量：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.representQuantity")}
+                    </span>
                     {activeSample.representQuantity ?? "—"}
                   </div>
                   <div>
-                    <span className="text-gray-500">样品数量：</span>
+                    <span className="text-gray-500">
+                      {t("sampleDetail.sampleQuantity")}
+                    </span>
                     {activeSample.sampleQuantity ?? "—"}
                   </div>
                   {/* 备注 */}
                   {activeSample.remark && (
                     <div className="col-span-4">
-                      <span className="text-gray-500">备注：</span>
+                      <span className="text-gray-500">{t("sampleDetail.remark")}</span>
                       {activeSample.remark}
                     </div>
                   )}
@@ -300,9 +318,13 @@ export function ReceiptDetail({
               </div>
 
               <div>
-                <h4 className="text-sm font-semibold text-gray-600 mb-2">检测数据</h4>
+                <h4 className="text-sm font-semibold text-gray-600 mb-2">
+                  {t("sampleDetail.testData")}
+                </h4>
                 {activeItems.length === 0 ? (
-                  <p className="text-sm text-gray-400 text-center py-2">暂无检测数据</p>
+                  <p className="text-sm text-gray-400 text-center py-2">
+                    {t("sampleDetail.noTestData")}
+                  </p>
                 ) : (
                   <div className="space-y-3">
                     {activeItems.map((rec) => {

@@ -1,4 +1,7 @@
+"use client";
+
 import { type ReactNode } from "react";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface ConfirmModalProps {
   /** 是否打开 */
@@ -11,13 +14,13 @@ interface ConfirmModalProps {
   onConfirm: () => void;
   /** 取消回调（点取消按钮或遮罩层触发） */
   onCancel: () => void;
-  /** 确认按钮文本，默认"确认" */
+  /** 确认按钮文本，默认走目录（确认/Confirm） */
   confirmText?: string;
-  /** 取消按钮文本，默认"取消" */
+  /** 取消按钮文本，默认走目录（取消/Cancel） */
   cancelText?: string;
   /** 确认中 loading 状态（禁用按钮 + 文本变化） */
   loading?: boolean;
-  /** loading 时确认按钮文本，默认"处理中..." */
+  /** loading 时确认按钮文本，默认走目录（处理中.../Processing...） */
   loadingText?: string;
   /** 确认按钮危险样式（红色），默认 true */
   danger?: boolean;
@@ -36,14 +39,19 @@ export function ConfirmModal({
   message,
   onConfirm,
   onCancel,
-  confirmText = "确认",
-  cancelText = "取消",
+  confirmText,
+  cancelText,
   loading = false,
-  loadingText = "处理中...",
+  loadingText,
   danger = true,
   widthClass = "w-96",
 }: ConfirmModalProps) {
+  const { t } = useI18n();
   if (!open) return null;
+
+  const confirmLabel = confirmText ?? t("common.confirm");
+  const cancelLabel = cancelText ?? t("common.cancel");
+  const loadingLabel = loadingText ?? t("common.processing");
 
   return (
     <div
@@ -67,7 +75,7 @@ export function ConfirmModal({
             disabled={loading}
             className="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            {cancelText}
+            {cancelLabel}
           </button>
           <button
             type="button"
@@ -77,7 +85,7 @@ export function ConfirmModal({
               danger ? "bg-red-600 hover:bg-red-700" : "bg-blue-600 hover:bg-blue-700"
             }`}
           >
-            {loading ? loadingText : confirmText}
+            {loading ? loadingLabel : confirmLabel}
           </button>
         </div>
       </div>

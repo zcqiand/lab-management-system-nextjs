@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import type { Sample } from "@/api/endpoints/model";
+import { useI18n } from "@/i18n/use-i18n";
 
 export interface SampleFormValues {
   id?: string;
@@ -39,6 +40,7 @@ export function SampleFormModal({
   onCancel,
   loading = false,
 }: SampleFormModalProps) {
+  const { t } = useI18n();
   const [projectId, setProjectId] = useState("");
   const [name, setName] = useState("");
   const [code, setCode] = useState("");
@@ -69,13 +71,13 @@ export function SampleFormModal({
 
   if (!open) return null;
 
-  const title = mode === "create" ? "新建样品" : "编辑样品";
+  const title = mode === "create" ? t("sampleForm.create") : t("sampleForm.edit");
 
   const validate = (): boolean => {
     const next: typeof errors = {};
-    if (!projectId.trim()) next.projectId = "请输入所属项目";
-    if (!name.trim()) next.name = "请输入样品名称";
-    if (!code.trim()) next.code = "请输入样品编号";
+    if (!projectId.trim()) next.projectId = "sampleForm.errProject";
+    if (!name.trim()) next.name = "sampleForm.errName";
+    if (!code.trim()) next.code = "sampleForm.errCode";
     setErrors(next);
     return Object.keys(next).length === 0;
   };
@@ -107,7 +109,7 @@ export function SampleFormModal({
         <div className="px-6 py-4 space-y-4">
           <div>
             <label htmlFor="sample-project" className="block text-sm mb-1 font-medium">
-              所属项目
+              {t("sampleForm.project")}
             </label>
             <input
               id="sample-project"
@@ -116,13 +118,13 @@ export function SampleFormModal({
               className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
             />
             {errors.projectId && (
-              <p className="text-red-600 text-xs mt-1">{errors.projectId}</p>
+              <p className="text-red-600 text-xs mt-1">{t(errors.projectId)}</p>
             )}
           </div>
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label htmlFor="sample-name" className="block text-sm mb-1 font-medium">
-                样品名称
+                {t("sampleForm.name")}
               </label>
               <input
                 id="sample-name"
@@ -130,11 +132,13 @@ export function SampleFormModal({
                 onChange={(e) => setName(e.target.value)}
                 className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              {errors.name && <p className="text-red-600 text-xs mt-1">{errors.name}</p>}
+              {errors.name && (
+                <p className="text-red-600 text-xs mt-1">{t(errors.name)}</p>
+              )}
             </div>
             <div>
               <label htmlFor="sample-code" className="block text-sm mb-1 font-medium">
-                样品编号
+                {t("sampleForm.code")}
               </label>
               <input
                 id="sample-code"
@@ -142,43 +146,45 @@ export function SampleFormModal({
                 onChange={(e) => setCode(e.target.value)}
                 className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
-              {errors.code && <p className="text-red-600 text-xs mt-1">{errors.code}</p>}
+              {errors.code && (
+                <p className="text-red-600 text-xs mt-1">{t(errors.code)}</p>
+              )}
             </div>
           </div>
           <div className="grid grid-cols-3 gap-4">
             <div>
               <label htmlFor="sample-mfr" className="block text-sm mb-1 font-medium">
-                生产厂家
+                {t("sampleForm.manufacturer")}
               </label>
               <input
                 id="sample-mfr"
                 value={manufacturer}
                 onChange={(e) => setManufacturer(e.target.value)}
-                placeholder="如：沙钢集团"
+                placeholder={t("sampleForm.manufacturerPlaceholder")}
                 className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label htmlFor="sample-struct" className="block text-sm mb-1 font-medium">
-                结构部位
+                {t("sampleForm.structuralPart")}
               </label>
               <input
                 id="sample-struct"
                 value={structuralPart}
                 onChange={(e) => setStructuralPart(e.target.value)}
-                placeholder="如：一层柱A-3"
+                placeholder={t("sampleForm.structuralPartPlaceholder")}
                 className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
             <div>
               <label htmlFor="sample-rep-qty" className="block text-sm mb-1 font-medium">
-                代表数量
+                {t("sampleForm.representQuantity")}
               </label>
               <input
                 id="sample-rep-qty"
                 value={representQuantity}
                 onChange={(e) => setRepresentQuantity(e.target.value)}
-                placeholder="如：60t、200个"
+                placeholder={t("sampleForm.representQuantityPlaceholder")}
                 className="w-full border rounded px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
             </div>
@@ -191,14 +197,14 @@ export function SampleFormModal({
             disabled={loading}
             className="px-4 py-2 text-sm rounded border border-gray-300 text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            取消
+            {t("common.cancel")}
           </button>
           <button
             type="submit"
             disabled={loading}
             className="px-4 py-2 text-sm rounded text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-50"
           >
-            {loading ? "保存中..." : "保存"}
+            {loading ? t("receipts.form.saving") : t("common.save")}
           </button>
         </div>
       </form>

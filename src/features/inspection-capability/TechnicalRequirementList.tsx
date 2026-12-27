@@ -27,6 +27,7 @@ import type {
   UpdateTechnicalRequirementRequest,
 } from "@/api/endpoints/model";
 import { ConfirmModal } from "@/components/ConfirmModal";
+import { useI18n } from "@/i18n/use-i18n";
 import {
   TwoLevelObjectStandardTree,
   type TreeListItem,
@@ -125,6 +126,7 @@ export function TechnicalRequirementList({
   editDataFn?: string;
   deleteDataFn?: string;
 } = {}) {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   // 编辑中的原始行：PUT 复合键寻址用行内三段键，不再持有 derived id。
   const [editRow, setEditRow] = useState<TechRow | null>(null);
@@ -183,7 +185,7 @@ export function TechnicalRequirementList({
           grades: asRows(grades),
           brands: asRows(brands),
         });
-        if (failed) setSourcesError("表单下拉数据源加载失败，部分选项可能缺失");
+        if (failed) setSourcesError("techReq.sourcesError");
         setSourcesLoading(false);
       },
     );
@@ -271,7 +273,7 @@ export function TechnicalRequirementList({
     const paramCode = form.inspectionParameterCode ?? "";
     const stdCode = form.judgmentStandardCode ?? "";
     if (!editRow && (!objectCode || !paramCode || !stdCode)) {
-      setError("检测项目、检测参数与检测依据为必填");
+      setError("techReq.validation.required");
       return;
     }
     try {
@@ -315,13 +317,13 @@ export function TechnicalRequirementList({
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败",
+          ?.message ?? "common.saveFailed",
       );
     }
   };
 
   const remove = async (row: TechRow) => {
-    if (!confirm("确定删除？")) return;
+    if (!confirm(t("techReq.confirmDelete"))) return;
     await technicalRequirementsDeleteTechnicalRequirement(
       row.inspectionObjectCode,
       row.inspectionParameterCode,
@@ -336,7 +338,7 @@ export function TechnicalRequirementList({
       {/* @entry M06.F06.I02 技术要求新建/编辑按钮（TwoLevelObjectStandardTree 内"新建"+"编辑"） */}
       {/* @entry M06.F06.I05 技术要求删除按钮（TwoLevelObjectStandardTree 内行"删除"） */}
       <TwoLevelObjectStandardTree<TechRow>
-        title="技术要求"
+        title={t("techReq.title")}
         dataFn={dataFn}
         listName="technical-requirements"
         // 2026-11-11 用户裁定（推翻旧「不按选中标准过滤」决策）：右列按选中
@@ -358,7 +360,7 @@ export function TechnicalRequirementList({
         columns={[
           {
             key: "inspectionParameterCode",
-            label: "检测参数",
+            label: t("techReq.col.parameter"),
             width: "w-32",
             // 显示参数名称（行内 parameterName 缺省时查字典映射，再回退 code）
             render: (it) =>
@@ -367,13 +369,28 @@ export function TechnicalRequirementList({
               it.inspectionParameterCode,
           },
           // 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号
-          { key: "spec", label: "规格", width: "w-24" },
-          { key: "model", label: "型号", width: "w-20" },
-          { key: "grade", label: "等级", width: "w-16" },
-          { key: "brand", label: "牌号", width: "w-24" },
-          { key: "comparison", label: "判定方式", width: "w-20", align: "center" },
-          { key: "maxValue", label: "上限", width: "w-20", align: "right" },
-          { key: "minValue", label: "下限", width: "w-20", align: "right" },
+          { key: "spec", label: t("techReq.col.spec"), width: "w-24" },
+          { key: "model", label: t("techReq.col.model"), width: "w-20" },
+          { key: "grade", label: t("techReq.col.grade"), width: "w-16" },
+          { key: "brand", label: t("techReq.col.brand"), width: "w-24" },
+          {
+            key: "comparison",
+            label: t("techReq.col.comparison"),
+            width: "w-20",
+            align: "center",
+          },
+          {
+            key: "maxValue",
+            label: t("techReq.col.maxValue"),
+            width: "w-20",
+            align: "right",
+          },
+          {
+            key: "minValue",
+            label: t("techReq.col.minValue"),
+            width: "w-20",
+            align: "right",
+          },
         ]}
         reloadSignal={listVersion}
         // REQ-2026-039：技术要求页只看判定挂链——方法标准（GB/T 1346-2024 等
@@ -389,29 +406,29 @@ export function TechnicalRequirementList({
 
       <ConfirmModal
         open={open}
-        title={editRow ? "编辑技术要求" : "新建技术要求"}
+        title={editRow ? t("techReq.editTitle") : t("techReq.newTitle")}
         message={
           <div className="space-y-3 text-left text-sm">
             {error && (
               <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {error}
+                {t(error)}
               </div>
             )}
             {/* REQ-2026-040 T7 R1：下拉源加载失败错误条（先于加载门控渲染） */}
             {sourcesError && (
               <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                {sourcesError}
+                {t(sourcesError)}
               </div>
             )}
             <label className="block">
-              <span className="text-xs text-gray-600">检测项目</span>
+              <span className="text-xs text-gray-600">{t("techReq.field.object")}</span>
               {sourcesLoading ? (
                 <span className="mt-1 block">
                   <InlineLoading className="text-xs text-gray-400" />
                 </span>
               ) : (
                 <select
-                  aria-label="检测项目"
+                  aria-label={t("techReq.field.object")}
                   value={form.inspectionObjectCode}
                   disabled={Boolean(editRow)}
                   onChange={(e) =>
@@ -419,7 +436,7 @@ export function TechnicalRequirementList({
                   }
                   className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
                 >
-                  <option value="">选择检测项目</option>
+                  <option value="">{t("techReq.selectObject")}</option>
                   {objects.map((o) => (
                     <option key={o.code} value={o.code}>
                       {o.name}
@@ -429,14 +446,16 @@ export function TechnicalRequirementList({
               )}
             </label>
             <label className="block">
-              <span className="text-xs text-gray-600">检测参数</span>
+              <span className="text-xs text-gray-600">
+                {t("techReq.field.parameter")}
+              </span>
               {sourcesLoading ? (
                 <span className="mt-1 block">
                   <InlineLoading className="text-xs text-gray-400" />
                 </span>
               ) : (
                 <select
-                  aria-label="检测参数"
+                  aria-label={t("techReq.field.parameter")}
                   value={form.inspectionParameterCode}
                   disabled={Boolean(editRow)}
                   onChange={(e) =>
@@ -444,7 +463,7 @@ export function TechnicalRequirementList({
                   }
                   className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
                 >
-                  <option value="">选择检测参数</option>
+                  <option value="">{t("techReq.selectParameter")}</option>
                   {params.map((p) => (
                     <option key={p.code} value={p.code}>
                       {p.name}
@@ -454,43 +473,43 @@ export function TechnicalRequirementList({
               )}
             </label>
             <label className="block">
-              <span className="text-xs text-gray-600">判定标准</span>
+              <span className="text-xs text-gray-600">{t("techReq.field.standard")}</span>
               <input
-                aria-label="判定标准"
+                aria-label={t("techReq.field.standard")}
                 value={form.judgmentStandardCode}
                 disabled={Boolean(editRow)}
                 onChange={(e) =>
                   setForm({ ...form, judgmentStandardCode: e.target.value })
                 }
                 className="mt-1 w-full border rounded px-2 py-1.5 font-mono disabled:bg-gray-100"
-                placeholder="如 GB/T 228.1-2021"
+                placeholder={t("techReq.placeholder.standard")}
               />
             </label>
             <div className="grid grid-cols-2 gap-2">
               {/* 2026-11-14 用户裁定：四字段下拉化（按检测项目过滤）+ 排版 规格→型号→等级→牌号 */}
               <DictSelect
-                label="规格"
+                label={t("techReq.field.spec")}
                 value={form.spec ?? ""}
                 options={dictOptions("specs")}
                 loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, spec: v })}
               />
               <DictSelect
-                label="型号"
+                label={t("techReq.field.model")}
                 value={form.model ?? ""}
                 options={dictOptions("models")}
                 loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, model: v })}
               />
               <DictSelect
-                label="等级"
+                label={t("techReq.field.grade")}
                 value={form.grade ?? ""}
                 options={dictOptions("grades")}
                 loading={sourcesLoading}
                 onChange={(v) => setForm({ ...form, grade: v })}
               />
               <DictSelect
-                label="牌号"
+                label={t("techReq.field.brand")}
                 value={form.brand ?? ""}
                 options={dictOptions("brands")}
                 loading={sourcesLoading}
@@ -499,9 +518,11 @@ export function TechnicalRequirementList({
             </div>
             <div className="grid grid-cols-3 gap-2">
               <label className="block">
-                <span className="text-xs text-gray-600">判定方式</span>
+                <span className="text-xs text-gray-600">
+                  {t("techReq.field.comparison")}
+                </span>
                 <select
-                  aria-label="判定方式"
+                  aria-label={t("techReq.field.comparison")}
                   value={form.comparison}
                   onChange={(e) => setForm({ ...form, comparison: e.target.value })}
                   className="mt-1 w-full border rounded px-2 py-1.5"
@@ -514,9 +535,11 @@ export function TechnicalRequirementList({
                 </select>
               </label>
               <label className="block">
-                <span className="text-xs text-gray-600">下限</span>
+                <span className="text-xs text-gray-600">
+                  {t("techReq.field.minValue")}
+                </span>
                 <input
-                  aria-label="下限"
+                  aria-label={t("techReq.field.minValue")}
                   type="number"
                   value={form.minValue}
                   onChange={(e) => setForm({ ...form, minValue: e.target.value })}
@@ -524,9 +547,11 @@ export function TechnicalRequirementList({
                 />
               </label>
               <label className="block">
-                <span className="text-xs text-gray-600">上限</span>
+                <span className="text-xs text-gray-600">
+                  {t("techReq.field.maxValue")}
+                </span>
                 <input
-                  aria-label="上限"
+                  aria-label={t("techReq.field.maxValue")}
                   type="number"
                   value={form.maxValue}
                   onChange={(e) => setForm({ ...form, maxValue: e.target.value })}
@@ -535,9 +560,9 @@ export function TechnicalRequirementList({
               </label>
             </div>
             <label className="block">
-              <span className="text-xs text-gray-600">备注</span>
+              <span className="text-xs text-gray-600">{t("techReq.field.remark")}</span>
               <input
-                aria-label="备注"
+                aria-label={t("techReq.field.remark")}
                 value={form.remark}
                 onChange={(e) => setForm({ ...form, remark: e.target.value })}
                 className="mt-1 w-full border rounded px-2 py-1.5"
@@ -545,7 +570,7 @@ export function TechnicalRequirementList({
             </label>
           </div>
         }
-        confirmText="保存"
+        confirmText={t("common.save")}
         loading={false}
         onConfirm={save}
         onCancel={() => setOpen(false)}

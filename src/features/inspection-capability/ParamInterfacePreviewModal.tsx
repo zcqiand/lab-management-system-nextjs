@@ -6,6 +6,7 @@ import { buildPreviewProps, type PreviewInterfaceRow } from "./previewSampleMock
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 /**
  * 界面预览弹窗：按行的 config schema 渲染动态表单渲染器，
@@ -17,7 +18,7 @@ export function ParamInterfacePreviewModal({
   row,
   onClose,
   fnId = "M06.F08.I06",
-  label = "参数界面",
+  label,
 }: {
   row: PreviewInterfaceRow;
   onClose: () => void;
@@ -26,6 +27,8 @@ export function ParamInterfacePreviewModal({
   /** 界面类型名（标题回退 + aria-label 前缀，如「参数界面」/「样品界面」） */
   label?: string;
 }) {
+  const { t } = useI18n();
+  const labelText = label ?? t("preview.paramLabel");
   const props = buildPreviewProps(row);
   // 标题栏拖拽（2026-11-18 用户需求）+ 最大化/恢复（2026-11-27 用户需求）
   const { panelStyle: dragStyle, onHeaderPointerDown } = useDialogDrag();
@@ -36,7 +39,7 @@ export function ParamInterfacePreviewModal({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label={`${label}预览`}
+      aria-label={t("preview.paramAria", { label: labelText })}
       data-fn={fnId}
       className="fixed inset-0 z-[60] flex items-center justify-center bg-black/40 p-4"
     >
@@ -53,7 +56,7 @@ export function ParamInterfacePreviewModal({
           className="flex items-center justify-between cursor-move select-none shrink-0"
         >
           <h3 className="text-lg font-semibold">
-            预览 — {row.name ?? label}
+            {t("preview.title", { name: row.name ?? labelText })}
             <span className="ml-2 font-mono text-xs text-gray-500">
               v{row.version ?? 1}
             </span>
@@ -62,7 +65,7 @@ export function ParamInterfacePreviewModal({
             onClose={onClose}
             maximized={maximized}
             onToggleMaximize={toggleMaximize}
-            onRefresh={() => setRenderTick((t) => t + 1)}
+            onRefresh={() => setRenderTick((n) => n + 1)}
           />
         </div>
         {/* 内容区自滚，标题栏/底栏固定（2026-11-27 用户反馈：滚动条只滚内容不滚标题栏） */}
@@ -77,7 +80,7 @@ export function ParamInterfacePreviewModal({
             onClick={onClose}
             className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
           >
-            关闭
+            {t("common.close")}
           </button>
         </div>
       </div>

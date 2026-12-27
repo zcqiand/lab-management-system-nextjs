@@ -18,28 +18,29 @@ import { SidebarNav, useSaasApp, useBackendMenus } from "@/components/app/sideba
 import { TenantSwitcher } from "@/components/app/tenant-switcher";
 import { UserMenu } from "@/components/app/user-menu";
 import { useAuth } from "@/state/auth-context";
+import { useI18n } from "@/i18n/use-i18n";
 
 const APP_CODE = process.env.NEXT_PUBLIC_LAB_APP_CODE ?? "lab-management";
 
 // 菜单加载错误态（demo 兜底删除后，菜单拉不到 → 错误而非 sidebar 全白）。
 function MenuLoadError({ error }: { error: Error }) {
+  const { t } = useI18n();
   return (
     <aside
       className="w-64 shrink-0 border-r bg-white flex flex-col items-center justify-center p-6 text-center"
       data-testid="appshell-menu-error"
     >
       <AlertCircle className="h-8 w-8 text-rose-700 mb-3" />
-      <h2 className="text-base font-semibold text-rose-700 mb-2">菜单加载失败</h2>
+      <h2 className="text-base font-semibold text-rose-700 mb-2">
+        {t("shell.menuLoadError.title")}
+      </h2>
       <p
         className="text-xs text-slate-600 mb-4 break-all"
         data-testid="appshell-menu-error-msg"
       >
         {error.message}
       </p>
-      <p className="text-xs text-slate-500">
-        后端 /api/auth/menus miss（503 MENUS_UNAVAILABLE）；demo
-        兜底已删除，请重登或联系管理员。
-      </p>
+      <p className="text-xs text-slate-500">{t("shell.menuLoadError.desc")}</p>
     </aside>
   );
 }
@@ -64,6 +65,7 @@ export class AppShellErrorBoundary extends React.Component<
 }
 
 export function AppShell({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const { token, user, clearToken } = useAuth();
   const { data: menus, loading: menusLoading } = useBackendMenus();
   // 应用名来自 saas 公共应用目录（/api/v1/clients/<clientId>），不写死在客户端
@@ -82,7 +84,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="w-64 shrink-0 border-r bg-white flex items-center justify-center"
           data-testid="appshell-menu-loading"
         >
-          <span className="text-xs text-slate-500">菜单加载中…</span>
+          <span className="text-xs text-slate-500">{t("shell.menuLoading")}</span>
         </aside>
       ) : (
         <SidebarNav menus={menus ?? []} appCode={APP_CODE} appName={app?.name} />
@@ -90,7 +92,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main className="flex-1 flex flex-col min-w-0">
         <header className="h-14 bg-white border-b flex items-center px-6 gap-4">
           <h1 className="text-base font-semibold" data-testid="appshell-app-name">
-            {app?.name ?? "建筑工程实验室管理系统"}
+            {app?.name ?? t("shell.appNameFallback")}
           </h1>
           <div className="ml-auto flex items-center gap-3 text-xs text-slate-500">
             {token ? (
@@ -103,7 +105,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </>
             ) : (
               <Button variant="outline" size="sm" asChild>
-                <Link href="/login">去登录</Link>
+                <Link href="/login">{t("shell.goLogin")}</Link>
               </Button>
             )}
           </div>
@@ -118,12 +120,13 @@ export function MenuStatusBanner() {
   // 仅展示加载态；失败语义由 ErrorBoundary 兜（demo 兜底删除后，
   // 不再静默回退静态树——useBackendMenus render 时抛错，此处故意不读 error
   // 避免 Banner 自身触发抛错，破坏 AppShell 错误态渲染）。
+  const { t } = useI18n();
   const { loading } = useBackendMenus();
   if (loading) {
     return (
       <div className="rounded-md bg-blue-50 border border-blue-200 p-3 text-xs text-blue-700 flex items-center gap-2">
         <Loader2 className="h-4 w-4 animate-spin" />
-        正在拉菜单…
+        {t("shell.bannerLoading")}
       </div>
     );
   }

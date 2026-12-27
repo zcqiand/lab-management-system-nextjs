@@ -23,6 +23,7 @@ import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface Props {
   receipt: SampleReceipt;
@@ -106,6 +107,7 @@ const emptyForm = {
  * 型号/规格/等级/牌号可输入可选择（选项来自对应码表，按报告类别过滤）。
  */
 export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props) {
+  const { t } = useI18n();
   const [category, setCategory] = useState<InspectionReportName | null>(null);
   // 标题栏拖拽（2026-11-18 用户需求）——外层主弹窗 + 内层新建/编辑样品弹窗各一份；
   // inline 嵌入形态不参与拖拽。最大化/恢复（2026-11-27 用户需求）两弹窗独立状态。
@@ -154,7 +156,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
       });
       setSamples(res.items);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "加载失败");
+      setError(e instanceof Error ? e.message : "loadFailed");
     } finally {
       setLoading(false);
     }
@@ -291,7 +293,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? "保存失败");
+      setError(msg ?? "saveFailed");
     } finally {
       setSaving(false);
     }
@@ -340,10 +342,12 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
         >
           <div>
             <h3 className="text-base font-semibold">
-              样品管理 — {receipt.commissionCode}
+              {t("samples.manager.title", { code: receipt.commissionCode })}
             </h3>
             <p className="text-xs text-gray-500 mt-0.5">
-              报告类别：{category?.name ?? receipt.categoryCode}
+              {t("samples.manager.reportCategory", {
+                name: category?.name ?? receipt.categoryCode,
+              })}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -353,7 +357,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 onClick={openCreate}
                 className="px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
               >
-                新建样品
+                {t("samples.manager.form.create")}
               </button>
             )}
             {!inline && (
@@ -370,19 +374,33 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
         <div className="p-5 space-y-3 text-sm flex-1 min-h-0 overflow-y-auto">
           {error && (
             <div role="alert" className="text-red-600 bg-red-50 p-2 rounded">
-              {error}
+              {error === "loadFailed"
+                ? t("common.loadFailed")
+                : error === "saveFailed"
+                  ? t("samples.manager.saveFailed")
+                  : error}
             </div>
           )}
 
           <table className="w-full text-sm border rounded overflow-hidden">
             <thead className="bg-gray-50 text-gray-600">
               <tr>
-                <th className="px-3 py-2 text-left">样品编号</th>
-                <th className="px-3 py-2 text-left min-w-32">型号/规格/等级/牌号</th>
-                <th className="px-3 py-2 text-left min-w-28">生产厂家/产地</th>
-                <th className="px-3 py-2 text-left min-w-24">结构部位</th>
-                <th className="px-3 py-2 text-left min-w-20">代表数量</th>
-                {!readOnly && <th className="px-3 py-2 text-right">操作</th>}
+                <th className="px-3 py-2 text-left">{t("samples.col.code")}</th>
+                <th className="px-3 py-2 text-left min-w-32">
+                  {t("samples.col.specGroup")}
+                </th>
+                <th className="px-3 py-2 text-left min-w-28">
+                  {t("samples.col.manufacturer")}
+                </th>
+                <th className="px-3 py-2 text-left min-w-24">
+                  {t("samples.col.structuralPart")}
+                </th>
+                <th className="px-3 py-2 text-left min-w-20">
+                  {t("samples.col.representQuantity")}
+                </th>
+                {!readOnly && (
+                  <th className="px-3 py-2 text-right">{t("common.actions")}</th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -396,7 +414,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
               ) : samples.length === 0 ? (
                 <tr>
                   <td colSpan={5} className="px-3 py-6 text-center text-gray-400">
-                    暂无样品，请新建
+                    {t("samples.manager.empty")}
                   </td>
                 </tr>
               ) : (
@@ -420,14 +438,14 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                           onClick={() => openEdit(s)}
                           className="px-2 py-1 text-blue-600 hover:underline"
                         >
-                          编辑
+                          {t("common.edit")}
                         </button>
                         <button
                           type="button"
                           onClick={() => setDeleteTarget(s)}
                           className="px-2 py-1 text-red-600 hover:underline"
                         >
-                          删除
+                          {t("common.delete")}
                         </button>
                       </td>
                     )}
@@ -457,7 +475,9 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
               >
                 <h3 className="text-lg font-semibold">
-                  {editing ? "编辑样品" : "新建样品"}
+                  {editing
+                    ? t("samples.manager.form.edit")
+                    : t("samples.manager.form.create")}
                 </h3>
                 <DialogHeaderActions
                   onClose={() => setFormOpen(false)}
@@ -470,7 +490,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      样品编号 *
+                      {t("sample.field.code")}
                     </label>
                     <input
                       value={form.sampleCode}
@@ -480,7 +500,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      样品名称
+                      {t("sample.field.name")}
                     </label>
                     <input
                       value={form.sampleName}
@@ -493,28 +513,28 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   {/* 2026-11-14 用户裁定：排版按 规格→型号→等级→牌号；
                       2026-12-12 用户裁定推翻换位：型号→规格→等级→牌号 */}
                   <DictSelect
-                    label="型号"
+                    label={t("sample.field.model")}
                     value={form.model}
                     options={dicts.models}
                     loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, model: v })}
                   />
                   <DictSelect
-                    label="规格"
+                    label={t("sample.field.specification")}
                     value={form.specification}
                     options={dicts.specifications}
                     loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, specification: v })}
                   />
                   <DictSelect
-                    label="等级"
+                    label={t("sample.field.grade")}
                     value={form.grade}
                     options={dicts.grades}
                     loading={dictsLoading}
                     onChange={(v) => setForm({ ...form, grade: v })}
                   />
                   <DictSelect
-                    label="牌号"
+                    label={t("sample.field.brand")}
                     value={form.brand}
                     options={dicts.brands}
                     loading={dictsLoading}
@@ -522,68 +542,68 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   />
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      生产厂家/产地
+                      {t("sample.field.manufacturer")}
                     </label>
                     <input
                       value={form.manufacturer}
                       onChange={(e) => setForm({ ...form, manufacturer: e.target.value })}
-                      placeholder="如：沙钢集团、海螺水泥"
+                      placeholder={t("sample.field.manufacturerPlaceholder")}
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      结构部位
+                      {t("sample.field.structuralPart")}
                     </label>
                     <input
                       value={form.structuralPart}
                       onChange={(e) =>
                         setForm({ ...form, structuralPart: e.target.value })
                       }
-                      placeholder="如：一层柱A-3"
+                      placeholder={t("sample.field.structuralPartPlaceholder")}
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      代表数量
+                      {t("sample.field.representQuantity")}
                     </label>
                     <input
                       value={form.representQuantity}
                       onChange={(e) =>
                         setForm({ ...form, representQuantity: e.target.value })
                       }
-                      placeholder="如：60t、200个"
+                      placeholder={t("sample.field.representQuantityPlaceholder")}
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      样品数量
+                      {t("sample.field.sampleQuantity")}
                     </label>
                     <input
                       value={form.sampleQuantity}
                       onChange={(e) =>
                         setForm({ ...form, sampleQuantity: e.target.value })
                       }
-                      placeholder="如 1 组 / 3 根"
+                      placeholder={t("sample.field.sampleQuantityPlaceholder")}
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      出厂编号/批号
+                      {t("sample.field.batchNumber")}
                     </label>
                     <input
                       value={form.batchNumber}
                       onChange={(e) => setForm({ ...form, batchNumber: e.target.value })}
-                      placeholder="如 GB2024-0832"
+                      placeholder={t("sample.field.batchNumberPlaceholder")}
                       className="w-full border rounded px-2 py-1.5"
                     />
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      供销单位
+                      {t("sample.field.supplyUnit")}
                     </label>
                     <input
                       value={form.supplyUnit}
@@ -593,7 +613,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      进场日期
+                      {t("sample.field.arrivalDate")}
                     </label>
                     <input
                       type="date"
@@ -604,7 +624,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                   <div>
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      取（制）样日期
+                      {t("sample.field.samplingDate")}
                     </label>
                     <input
                       type="date"
@@ -615,7 +635,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   </div>
                   <div className="col-span-2">
                     <label className="block text-xs font-medium text-gray-600 mb-1">
-                      备注
+                      {t("sample.field.remark")}
                     </label>
                     <input
                       value={form.remark}
@@ -636,7 +656,9 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   extDefs.length > 0 && (
                     <div className="border-t pt-3">
                       <p className="text-xs font-semibold text-gray-700 mb-2">
-                        扩展属性（由报告名称界面「{category?.name}」定义）
+                        {t("samples.manager.extTitle", {
+                          name: category?.name ?? "",
+                        })}
                       </p>
                       <div className="grid grid-cols-2 gap-3">
                         {extDefs.map((f) => (
@@ -681,7 +703,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   onClick={() => setFormOpen(false)}
                   className="px-4 py-2 text-sm border rounded hover:bg-gray-100"
                 >
-                  取消
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="button"
@@ -689,7 +711,7 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
                   disabled={saving || !form.sampleCode.trim()}
                   className="px-4 py-2 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-50"
                 >
-                  {saving ? "保存中..." : "保存"}
+                  {saving ? t("receipts.form.saving") : t("common.save")}
                 </button>
               </div>
             </div>
@@ -698,9 +720,11 @@ export function SampleManagerModal({ receipt, onClose, readOnly, inline }: Props
 
         <ConfirmModal
           open={deleteTarget !== null}
-          title="删除确认"
-          message={`确定删除样品「${deleteTarget?.sampleCode ?? ""}」？其下检测记录将一并删除。`}
-          confirmText="确认"
+          title={t("samples.deleteTitle")}
+          message={t("samples.manager.deleteConfirm", {
+            name: deleteTarget?.sampleCode ?? "",
+          })}
+          confirmText={t("common.confirm")}
           loading={deleting}
           onConfirm={handleDelete}
           onCancel={() => setDeleteTarget(null)}

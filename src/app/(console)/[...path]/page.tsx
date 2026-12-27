@@ -13,6 +13,7 @@
 import { useMemo } from "react";
 import { notFound, useParams } from "next/navigation";
 import { useBackendMenus, type MenuNode } from "@/components/app/sidebar-nav";
+import { useI18n } from "@/i18n/use-i18n";
 
 function findByPath(tree: MenuNode[], path: string): MenuNode | null {
   for (const n of tree) {
@@ -33,6 +34,7 @@ function findByCode(tree: MenuNode[], code: string): MenuNode | null {
 }
 
 export default function CatchAllPage() {
+  const { t } = useI18n();
   const params = useParams<{ path: string[] }>();
   // /api/* 让路：API 面未知路径 404，不落页面壳（见文件头注记）
   if (params?.path?.[0] === "api") {
@@ -51,23 +53,24 @@ export default function CatchAllPage() {
     <div className="space-y-4 max-w-3xl">
       <div className="rounded-lg border bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold mb-1">
-          {node ? node.name : `未找到：${path}`}
+          {node ? node.name : t("catchall.notFound", { path })}
         </h2>
         <p className="text-sm text-slate-500">
-          这是 lab-management-system-nextjs 的 wiring 层路由。
+          {t("catchall.body1")}
           {node
-            ? `菜单 code=${node.code}，path=${node.path ?? "(无)"}，type=${node.type}。`
-            : "该路径不在 saas 菜单树里。"}
+            ? t("catchall.menuInfo", {
+                code: node.code,
+                path: node.path ?? t("catchall.noPath"),
+                type: node.type,
+              })
+            : t("catchall.notInMenu")}
         </p>
         <p className="text-xs text-slate-400 mt-3 leading-relaxed">
-          业务实现：合同 / 接样 / 报告 / M06 检测能力 等页面在{" "}
-          <code className="font-mono">lab-management-system-react</code> /
-          <code className="font-mono">lab-management-system-vue</code>。 本仓按 CLAUDE.md
-          §3 禁业务，只做 SSO + 菜单 + 4-backend 切换接线层。
+          {t("catchall.body2")}
         </p>
         <div className="mt-4">
           <a href="/" className="text-blue-600 hover:underline text-sm">
-            ← 返回 建筑工程实验室管理系统
+            {t("catchall.backHome")}
           </a>
         </div>
       </div>

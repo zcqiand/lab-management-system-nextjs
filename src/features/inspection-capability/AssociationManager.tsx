@@ -6,6 +6,7 @@
 // 不感知迁移）。unlink 按 SSOT 走 @body（不再带 query 双发）。
 import { useEffect, useState } from "react";
 import { InlineLoading } from "@/components/app/inline-loading";
+import { useI18n } from "@/i18n/use-i18n";
 import {
   inspectionDictionaryLinkObjectParameter,
   inspectionDictionaryLinkObjectStandard,
@@ -306,6 +307,7 @@ export function AssociationManager(props: Props) {
     showParameterObjects = false,
     fnId,
   } = props;
+  const { t } = useI18n();
   const [rows, setRows] = useState<Row[]>([]);
   // REQ-2026-040：junction list 加载门控——未决渲染行内「加载中...」，
   // 数据/错误到达才渲染（「暂无关联」空态替身不再抢跑，B6 语义收口）
@@ -327,7 +329,7 @@ export function AssociationManager(props: Props) {
   // 作用域字段行渲染：解析主表名称；未绑（空/缺键）=通用
   const scopeDisplay = (f: ExtraField, r: Row) => {
     const code = r[f.name];
-    if (!code) return "通用";
+    if (!code) return t("assoc.common");
     const hit = (scopeMasterRows[f.sourceEndpoint ?? ""] ?? []).find(
       (t) => String(t.code ?? "") === code,
     );
@@ -337,7 +339,7 @@ export function AssociationManager(props: Props) {
   const loadAll = () => {
     const junction = JUNCTION_API[endpoint];
     if (!junction) {
-      setError(`未知关联端点：${endpoint}`);
+      setError(t("assoc.error.unknownEndpoint", { endpoint }));
       setRows([]);
       setRowsLoading(false);
       return;
@@ -348,7 +350,7 @@ export function AssociationManager(props: Props) {
     junction
       .list(parentCode)
       .then((items) => setRows(items))
-      .catch(() => setError("加载失败"))
+      .catch(() => setError("common.loadFailed"))
       .finally(() => setRowsLoading(false));
     const listTargets = MASTER_LIST[targetEndpoint];
     if (listTargets) {
@@ -440,7 +442,7 @@ export function AssociationManager(props: Props) {
         setAllowedTargetCodes(codes);
         setSelected(""); // 过滤集变了，target 选中清空
       })
-      .catch(() => setError("加载过滤集合失败"));
+      .catch(() => setError("assoc.error.filterSetFailed"));
   }, [
     prefilterSelected,
     prefilter?.filterEndpoint,
@@ -455,7 +457,7 @@ export function AssociationManager(props: Props) {
     setError(null);
     const junction = JUNCTION_API[endpoint];
     if (!junction) {
-      setError(`未知关联端点：${endpoint}`);
+      setError(t("assoc.error.unknownEndpoint", { endpoint }));
       setBusy(false);
       return;
     }
@@ -484,7 +486,7 @@ export function AssociationManager(props: Props) {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "添加失败",
+          ?.message ?? "assoc.error.addFailed",
       );
     } finally {
       setBusy(false);
@@ -496,7 +498,7 @@ export function AssociationManager(props: Props) {
     setError(null);
     const junction = JUNCTION_API[endpoint];
     if (!junction) {
-      setError(`未知关联端点：${endpoint}`);
+      setError(t("assoc.error.unknownEndpoint", { endpoint }));
       setBusy(false);
       return;
     }
@@ -517,7 +519,7 @@ export function AssociationManager(props: Props) {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "移除失败",
+          ?.message ?? "assoc.error.removeFailed",
       );
     } finally {
       setBusy(false);
@@ -528,7 +530,7 @@ export function AssociationManager(props: Props) {
     <div data-fn={fnId} aria-label={ariaLabel} className="space-y-3">
       {error && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {error}
+          {t(error)}
         </div>
       )}
       <ul className="text-sm divide-y">
@@ -538,7 +540,9 @@ export function AssociationManager(props: Props) {
           </li>
         ) : (
           <>
-            {rows.length === 0 && <li className="px-1 py-2 text-gray-400">暂无关联</li>}
+            {rows.length === 0 && (
+              <li className="px-1 py-2 text-gray-400">{t("assoc.empty")}</li>
+            )}
             {(() => {
               // 找出第一个声明 groupBy 的字段（通常只一个：role）
               const groupingField = extraFields.find((f) => f.groupBy);
@@ -599,12 +603,12 @@ export function AssociationManager(props: Props) {
                         </span>
                         <button
                           type="button"
-                          aria-label={`移除 ${code}`}
+                          aria-label={t("assoc.removeAria", { code })}
                           disabled={busy}
                           onClick={() => remove(code, r)}
                           className="text-red-600 hover:underline disabled:opacity-40"
                         >
-                          移除
+                          {t("assoc.remove")}
                         </button>
                       </li>,
                     );
@@ -647,12 +651,12 @@ export function AssociationManager(props: Props) {
                     </span>
                     <button
                       type="button"
-                      aria-label={`移除 ${code}`}
+                      aria-label={t("assoc.removeAria", { code })}
                       disabled={busy}
                       onClick={() => remove(code, r)}
                       className="text-red-600 hover:underline disabled:opacity-40"
                     >
-                      移除
+                      {t("assoc.remove")}
                     </button>
                   </li>
                 );
@@ -666,12 +670,14 @@ export function AssociationManager(props: Props) {
           <label className="text-sm">
             <span className="text-xs text-gray-600">{prefilter.label}</span>
             <select
-              aria-label={`选择${prefilter.label}`}
+              aria-label={t("assoc.selectPrefilterAria", { label: prefilter.label })}
               value={prefilterSelected}
               onChange={(e) => setPrefilterSelected(e.target.value)}
               className="ml-1 border rounded px-2 py-1"
             >
-              <option value="">选择{prefilter.label}</option>
+              <option value="">
+                {t("assoc.selectPrefilter", { label: prefilter.label })}
+              </option>
               {prefilterOptions.map((o) => (
                 <option
                   key={o[prefilter.valueKey] ?? ""}
@@ -693,10 +699,10 @@ export function AssociationManager(props: Props) {
           >
             <option value="">
               {!prefilter
-                ? `选择${targetLabel}`
+                ? t("assoc.selectTarget", { label: targetLabel })
                 : prefilterSelected
-                  ? `选择${targetLabel}`
-                  : `请先选择${prefilter.label}`}
+                  ? t("assoc.selectTarget", { label: targetLabel })
+                  : t("assoc.selectPrefilterFirst", { label: prefilter.label })}
             </option>
             {targets
               .filter(
@@ -724,7 +730,7 @@ export function AssociationManager(props: Props) {
                 onChange={(e) => setExtra({ ...extra, [f.name]: e.target.value })}
                 className="ml-1 border rounded px-2 py-1"
               >
-                <option value="">不限</option>
+                <option value="">{t("assoc.any")}</option>
                 {(scopeMasterRows[f.sourceEndpoint] ?? []).map((o) => (
                   <option key={String(o.code ?? "")} value={String(o.code ?? "")}>
                     {String(o.name ?? o.code ?? "")}
@@ -737,7 +743,7 @@ export function AssociationManager(props: Props) {
                 onChange={(e) => setExtra({ ...extra, [f.name]: e.target.value })}
                 className="ml-1 border rounded px-2 py-1"
               >
-                <option value="">（选）</option>
+                <option value="">{t("assoc.pick")}</option>
                 {(f.options ?? []).map((o) => (
                   <option key={o} value={o}>
                     {f.valueLabels?.[o] ?? o}
@@ -759,7 +765,7 @@ export function AssociationManager(props: Props) {
           disabled={busy || !selected}
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700 disabled:opacity-40"
         >
-          添加
+          {t("assoc.add")}
         </button>
       </div>
     </div>

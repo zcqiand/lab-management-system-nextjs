@@ -29,6 +29,7 @@ import type {
 } from "@/api/endpoints/model";
 import { PageLoading } from "@/components/app/page-loading";
 import { InlineLoading } from "@/components/app/inline-loading";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** 检测项目节点（1 级） */
 export interface ObjectNode {
@@ -146,6 +147,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     standardRoleFilter,
   } = props;
 
+  const { t } = useI18n();
   const sortKeys = sortBy && sortBy.length > 0 ? sortBy : ["sortOrder"];
   const dragEnabled = sortKeys.length === 1 && sortKeys[0] === "sortOrder";
 
@@ -225,7 +227,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     Promise.all([stdsP, linksP])
       .then(([items, roleSet]) => {
         if (roleSet === null) {
-          setError("标准挂链加载失败，已回退仅按项目关联过滤");
+          setError("tree.error.roleLinksFallback");
         }
         const filtered =
           roleSet === null ? items : items.filter((s) => roleSet.has(s.code));
@@ -305,7 +307,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
         onListLoaded?.(items);
       })
       .catch((e: unknown) => {
-        setError(e instanceof Error ? e.message : "加载失败");
+        setError(e instanceof Error ? e.message : "common.loadFailed");
         onListLoaded?.([]);
       })
       .finally(() => setLoading(false));
@@ -344,7 +346,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
     } catch (e: unknown) {
       const msg = (e as { response?: { data?: { message?: string } } })?.response?.data
         ?.message;
-      setError(msg ?? "排序保存失败");
+      setError(msg ?? "tree.error.sortSaveFailed");
     }
   };
 
@@ -362,13 +364,13 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
           disabled={!selectedStandard}
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm disabled:opacity-50 disabled:cursor-not-allowed"
         >
-          新建
+          {t("common.new")}
         </button>
       </div>
 
       {error && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {error}
+          {t(error)}
         </div>
       )}
 
@@ -376,12 +378,12 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
         {/* 左侧 2 级树 */}
         <aside className="bg-white rounded shadow overflow-hidden flex flex-col min-h-0">
           <div className="px-3 py-2 text-xs font-semibold text-gray-500 bg-gray-50 border-b shrink-0">
-            检测项目
+            {t("cap.object")}
           </div>
           <ul className="flex-1 overflow-y-auto min-h-0">
             {objects.length === 0 && (
               <li className="px-3 py-4 text-sm text-gray-400 text-center">
-                暂无检测项目
+                {t("tree.noObjects")}
               </li>
             )}
             {objects.map((o) => {
@@ -412,7 +414,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                       )}
                       {allStds !== undefined && stds.length === 0 && (
                         <li className="px-3 py-1.5 text-xs text-gray-400 pl-8">
-                          暂无关联标准
+                          {t("tree.noLinkedStandards")}
                         </li>
                       )}
                       {stds.map((s) => {
@@ -438,7 +440,9 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                                 <span
                                   data-testid={`std-count-${s.code}`}
                                   className="ml-auto shrink-0 tabular-nums text-[10px] text-gray-400"
-                                  title={standardCountTitle ?? "技术要求条数"}
+                                  title={
+                                    standardCountTitle ?? t("tree.standardCountTitle")
+                                  }
                                 >
                                   {count}
                                 </span>
@@ -465,11 +469,11 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                   <span className="font-mono">{selectedStandardObj.code}</span>
                 </>
               ) : (
-                "请先选择左侧检测项目下的检测标准"
+                t("tree.selectStandardHint")
               )}
             </span>
             {list.length > 1 && (
-              <span className="text-gray-400 font-normal">拖拽行调整顺序</span>
+              <span className="text-gray-400 font-normal">{t("tree.dragHint")}</span>
             )}
           </div>
 
@@ -483,7 +487,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
           )}
           {!loading && list.length === 0 && (
             <div className="px-4 py-8 text-center text-sm text-gray-400">
-              {selectedStandard ? "暂无数据" : "请先选择左侧检测标准"}
+              {selectedStandard ? t("tree.emptyData") : t("tree.selectStandardFirst")}
             </div>
           )}
 
@@ -512,7 +516,7 @@ export function TwoLevelObjectStandardTree<T extends TreeListItem>(props: Props<
                         {c.label}
                       </span>
                     ))}
-                    <span className="ml-auto pl-3 shrink-0">操作</span>
+                    <span className="ml-auto pl-3 shrink-0">{t("common.actions")}</span>
                   </div>
                   <ul data-testid={`${listName}-list`} className="min-w-max">
                     {list.map((item, idx) => (
@@ -571,6 +575,7 @@ function SortableRow<T extends TreeListItem>({
   /** 非拖拽模式 # 列展示行号（1..n）；拖拽模式缺省渲染 sortOrder */
   displayIndex?: number;
 }) {
+  const { t } = useI18n();
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
     useSortable({ id: getItemId(item) });
   const style: React.CSSProperties = {
@@ -593,7 +598,7 @@ function SortableRow<T extends TreeListItem>({
           type="button"
           {...attributes}
           {...listeners}
-          aria-label="拖拽手柄"
+          aria-label={t("tree.dragHandle")}
           data-testid={`drag-handle-${id}`}
           className="cursor-grab active:cursor-grabbing text-gray-400 hover:text-gray-600 mr-2 select-none shrink-0"
         >
@@ -636,14 +641,14 @@ function SortableRow<T extends TreeListItem>({
           data-fn={editDataFn}
           className="px-2 py-1 text-blue-600 hover:underline"
         >
-          编辑
+          {t("common.edit")}
         </button>
         <button
           onClick={() => onDelete(item)}
           data-fn={deleteDataFn}
           className="px-2 py-1 text-red-600 hover:underline"
         >
-          删除
+          {t("common.delete")}
         </button>
       </div>
     </li>

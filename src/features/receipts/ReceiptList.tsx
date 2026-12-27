@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { useContractStore } from "@/state/contractStore";
+import { useI18n } from "@/i18n/use-i18n";
 import { ReceiptFormModal, type ReceiptFormValues } from "./ReceiptFormModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
@@ -31,6 +32,7 @@ function ReceiptRowActions({
   onEdit: (r: SampleReceipt) => void;
   onDelete: (r: SampleReceipt) => void;
 }) {
+  const { t } = useI18n();
   return (
     <>
       <button
@@ -38,20 +40,21 @@ function ReceiptRowActions({
         data-fn="M03.F01.I04"
         className="px-2 py-1 text-blue-600 hover:underline"
       >
-        编辑
+        {t("common.edit")}
       </button>
       <button
         onClick={() => onDelete(receipt)}
         data-fn="M03.F01.I05"
         className="px-2 py-1 text-red-600 hover:underline"
       >
-        删除
+        {t("common.delete")}
       </button>
     </>
   );
 }
 
 export function ReceiptList() {
+  const { t } = useI18n();
   const {
     list: contracts,
     loading: contractsLoading,
@@ -112,7 +115,7 @@ export function ReceiptList() {
       // 2026-12-05 人裁 UX 缺口修复：保存失败须有反馈（基线 try/finally 无
       // catch → 静默）；弹窗不关留原态，用户可改后重试。react 同批镜像
       // （react 侧测试钉 toast spy，receiptsList.dom.test 保存/删除失败用例）。
-      toast.error(`保存失败：${errMsg(e)}`);
+      toast.error(t("receipts.saveFailed", { message: errMsg(e) }));
     } finally {
       setSubmitting(false);
     }
@@ -127,54 +130,60 @@ export function ReceiptList() {
       await refreshRef.current?.();
     } catch (e) {
       // 同上：删除失败 toast 反馈，确认弹窗留原态可重试。
-      toast.error(`删除失败：${errMsg(e)}`);
+      toast.error(t("receipts.deleteFailed", { message: errMsg(e) }));
     } finally {
       setDeleting(false);
     }
   };
 
-  const toolbarAction = useCallback((refresh: () => Promise<void>) => {
-    refreshRef.current = refresh;
-    return (
-      <button
-        onClick={() => {
-          setFormMode("create");
-          setEditing(null);
-          setFormOpen(true);
-        }}
-        data-fn="M03.F01.I03"
-        className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
-      >
-        新建接样
-      </button>
-    );
-  }, []);
-
-  const rowActions = useCallback((r: SampleReceipt) => {
-    if (r.flowStatus === "receiving") {
+  const toolbarAction = useCallback(
+    (refresh: () => Promise<void>) => {
+      refreshRef.current = refresh;
       return (
-        <ReceiptRowActions
-          receipt={r}
-          onEdit={(r) => {
-            setFormMode("edit");
-            setEditing(r);
+        <button
+          onClick={() => {
+            setFormMode("create");
+            setEditing(null);
             setFormOpen(true);
           }}
-          onDelete={setDeleteTarget}
-        />
+          data-fn="M03.F01.I03"
+          className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
+        >
+          {t("receipts.new")}
+        </button>
       );
-    }
-    return <span className="text-gray-400 text-xs">已提交</span>;
-  }, []);
+    },
+    [t],
+  );
+
+  const rowActions = useCallback(
+    (r: SampleReceipt) => {
+      if (r.flowStatus === "receiving") {
+        return (
+          <ReceiptRowActions
+            receipt={r}
+            onEdit={(r) => {
+              setFormMode("edit");
+              setEditing(r);
+              setFormOpen(true);
+            }}
+            onDelete={setDeleteTarget}
+          />
+        );
+      }
+      return <span className="text-gray-400 text-xs">{t("receipts.submitted")}</span>;
+    },
+    [t],
+  );
 
   return (
     // @entry M03.F01.I01
     // @entry M03.F01.I11
     <>
       <FlowStagePage
-        title="接样管理"
+        title={t("receipts.title")}
         stage="receiving"
-        submitLabel="提交"
+        submitLabel={t("common.submit")}
         dataFn="M03.F01.I01"
         filterDataFn="M03.F01.I11"
         toolbar={toolbarAction}
@@ -194,9 +203,11 @@ export function ReceiptList() {
 
       <ConfirmModal
         open={deleteTarget !== null}
-        title="删除确认"
-        message={`确定删除接样「${deleteTarget?.commissionCode ?? ""}」？其下样品与检测记录将一并删除。`}
-        confirmText="确认"
+        title={t("receipts.deleteTitle")}
+        message={t("receipts.deleteConfirm", {
+          code: deleteTarget?.commissionCode ?? "",
+        })}
+        confirmText={t("common.confirm")}
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}

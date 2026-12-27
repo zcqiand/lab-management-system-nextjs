@@ -4,6 +4,7 @@ import { SampleFormModal, type SampleFormValues } from "./SampleFormModal";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { InlineLoading } from "@/components/app/inline-loading";
 import type { Sample } from "@/api/endpoints/model";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** 样品状态（原 @/types SampleStatus = string；UI 筛选值，后端无该过滤参数） */
 type SampleStatus = string;
@@ -11,6 +12,7 @@ type SampleStatus = string;
 const PAGE_SIZE = 10;
 
 export function SampleList() {
+  const { t } = useI18n();
   const {
     list,
     total,
@@ -100,42 +102,42 @@ export function SampleList() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">样品管理</h2>
+        <h2 className="text-2xl font-bold">{t("samples.title")}</h2>
         <button
           onClick={openCreate}
           className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 text-sm"
         >
-          新增样品
+          {t("samples.new")}
         </button>
       </div>
 
       <div className="flex items-center gap-2 bg-white p-3 rounded shadow-sm">
         <input
-          placeholder="搜索样品名称/编号"
+          placeholder={t("samples.searchPlaceholder")}
           value={keyword}
           onChange={(e) => setSearchKeyword(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && handleSearch()}
           className="border rounded px-3 py-1.5 text-sm flex-1"
         />
         <label className="text-sm text-gray-600 flex items-center gap-1">
-          状态筛选
+          {t("samples.statusFilter")}
           <select
             value={status}
             onChange={(e) => handleStatusChange(e.target.value as SampleStatus | "")}
             className="border rounded px-2 py-1.5 text-sm"
           >
-            <option value="">全部</option>
-            <option value="pending">待检</option>
-            <option value="testing">检测中</option>
-            <option value="completed">已完成</option>
-            <option value="rejected">已拒收</option>
+            <option value="">{t("common.all")}</option>
+            <option value="pending">{t("samples.status.pending")}</option>
+            <option value="testing">{t("samples.status.testing")}</option>
+            <option value="completed">{t("samples.status.completed")}</option>
+            <option value="rejected">{t("samples.status.rejected")}</option>
           </select>
         </label>
         <button
           onClick={handleSearch}
           className="px-4 py-1.5 bg-gray-700 text-white rounded text-sm hover:bg-gray-800"
         >
-          搜索
+          {t("common.search")}
         </button>
       </div>
 
@@ -149,11 +151,17 @@ export function SampleList() {
         <table className="w-full text-sm min-w-200">
           <thead className="bg-gray-50 text-gray-600">
             <tr>
-              <th className="px-4 py-2 text-left">型号/规格/等级/牌号</th>
-              <th className="px-4 py-2 text-left min-w-30">生产厂家/产地</th>
-              <th className="px-4 py-2 text-left min-w-25">结构部位</th>
-              <th className="px-4 py-2 text-left min-w-20">代表数量</th>
-              <th className="px-4 py-2 text-right">操作</th>
+              <th className="px-4 py-2 text-left">{t("samples.col.specGroup")}</th>
+              <th className="px-4 py-2 text-left min-w-30">
+                {t("samples.col.manufacturer")}
+              </th>
+              <th className="px-4 py-2 text-left min-w-25">
+                {t("samples.col.structuralPart")}
+              </th>
+              <th className="px-4 py-2 text-left min-w-20">
+                {t("samples.col.representQuantity")}
+              </th>
+              <th className="px-4 py-2 text-right">{t("common.actions")}</th>
             </tr>
           </thead>
           <tbody>
@@ -168,7 +176,7 @@ export function SampleList() {
             ) : list.length === 0 ? (
               <tr>
                 <td colSpan={5} className="px-4 py-8 text-center text-gray-400">
-                  暂无数据
+                  {t("dict.noData")}
                 </td>
               </tr>
             ) : (
@@ -190,13 +198,13 @@ export function SampleList() {
                       onClick={() => openEdit(s)}
                       className="px-2 py-1 text-blue-600 hover:underline"
                     >
-                      编辑
+                      {t("common.edit")}
                     </button>
                     <button
                       onClick={() => setDeleteTarget(s)}
                       className="px-2 py-1 text-red-600 hover:underline"
                     >
-                      删除
+                      {t("common.delete")}
                     </button>
                   </td>
                 </tr>
@@ -207,14 +215,14 @@ export function SampleList() {
       </div>
 
       <div className="flex items-center justify-between text-sm text-gray-600">
-        <span>共 {total} 条</span>
+        <span>{t("common.totalCount", { total })}</span>
         <div className="space-x-2">
           <button
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
             className="px-3 py-1 border rounded disabled:opacity-50"
           >
-            上一页
+            {t("common.previousPage")}
           </button>
           <span>
             {page} / {totalPages}
@@ -224,7 +232,7 @@ export function SampleList() {
             onClick={() => setPage((p) => p + 1)}
             className="px-3 py-1 border rounded disabled:opacity-50"
           >
-            下一页
+            {t("common.nextPage")}
           </button>
         </div>
       </div>
@@ -240,9 +248,11 @@ export function SampleList() {
 
       <ConfirmModal
         open={deleteTarget !== null}
-        title="删除确认"
-        message={`确定删除样品「${deleteTarget?.sampleName ?? ""}」？此操作不可撤销。`}
-        confirmText="确认"
+        title={t("samples.deleteTitle")}
+        message={t("samples.deleteConfirm", {
+          name: deleteTarget?.sampleName ?? "",
+        })}
+        confirmText={t("common.confirm")}
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}

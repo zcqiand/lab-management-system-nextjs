@@ -17,6 +17,7 @@ import { SpecialtyObjectTree } from "./SpecialtyObjectTree";
 import type { TreeGroup } from "./SpecialtyObjectTree";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
 
 const PAGE_SIZE = 50;
 // rules 域直连（终审修2）：standards/parameters 两页一次拉全量（rules 契约
@@ -88,17 +89,17 @@ function aggColumn(
 type ResourceKey = "specialties" | "objects" | "parameters" | "standards";
 
 const TITLES: Record<ResourceKey, string> = {
-  specialties: "检测专项",
-  objects: "检测项目",
-  parameters: "检测参数",
-  standards: "检测标准",
+  specialties: "cap.specialty",
+  objects: "cap.object",
+  parameters: "cap.parameter",
+  standards: "cap.standard",
 };
 
 const CREATE_LABELS: Record<ResourceKey, string> = {
-  specialties: "新建专项",
-  objects: "新建项目",
-  parameters: "新建参数",
-  standards: "新建标准",
+  specialties: "capList.create.specialties",
+  objects: "capList.create.objects",
+  parameters: "capList.create.parameters",
+  standards: "capList.create.standards",
 };
 
 /** REF PATHS 键 → lab-msw 路由（API_ROUTES 查表；键集合封闭，必有命中）。 */
@@ -181,10 +182,10 @@ export interface InspectionCapabilityPageProps {
   resource?: ResourceKey;
 }
 
-const STANDARD_STATUS_CN: Record<string, string> = {
-  active: "现行",
-  superseded: "被替代",
-  draft: "草案",
+const STANDARD_STATUS_KEYS: Record<string, string> = {
+  active: "capList.standardStatus.active",
+  superseded: "capList.standardStatus.superseded",
+  draft: "capList.standardStatus.draft",
 };
 
 interface AggRow {
@@ -214,38 +215,48 @@ const aggCell = (v?: string): ReactNode => (
   </span>
 );
 
-const COLUMNS: Record<ResourceKey, Column[]> = {
-  specialties: [
-    { header: "编码", cell: codeCell },
-    { header: "名称", cell: (i) => i.name },
-    { header: "状态", cell: (i) => (i.enabled ? "启用" : "停用") },
-  ],
-  objects: [
-    { header: "编码", cell: codeCell },
-    { header: "名称", cell: (i) => i.name },
-    { header: "检测参数", cell: (i) => aggCell(i.parameterNames) },
-    { header: "检测标准", cell: (i) => aggCell(i.standardCodes) },
-    { header: "状态", cell: (i) => (i.enabled ? "启用" : "停用") },
-  ],
-  parameters: [
-    { header: "编码", cell: codeCell },
-    { header: "名称", cell: (i) => i.name },
-    { header: "单位", cell: (i) => i.unit || "-" },
-    { header: "检测项目", cell: (i) => aggCell(i.objectNames) },
-    { header: "检测标准", cell: (i) => aggCell(i.standardCodes) },
-  ],
-  standards: [
-    { header: "编码", cell: codeCell },
-    { header: "名称", cell: (i) => i.name },
-    {
-      header: "状态",
-      cell: (i) => STANDARD_STATUS_CN[i.status ?? ""] ?? i.status ?? "-",
-    },
-    { header: "检测参数", cell: (i) => aggCell(i.parameterNames) },
-  ],
-};
+type Translate = (key: string, params?: Record<string, string | number>) => string;
+
+function buildColumns(t: Translate): Record<ResourceKey, Column[]> {
+  const enabledCell = (i: AggRow) =>
+    t(i.enabled ? "capList.status.enabled" : "capList.status.disabled");
+  return {
+    specialties: [
+      { header: t("cap.field.code"), cell: codeCell },
+      { header: t("cap.field.name"), cell: (i) => i.name },
+      { header: t("cap.field.status"), cell: enabledCell },
+    ],
+    objects: [
+      { header: t("cap.field.code"), cell: codeCell },
+      { header: t("cap.field.name"), cell: (i) => i.name },
+      { header: t("cap.parameter"), cell: (i) => aggCell(i.parameterNames) },
+      { header: t("cap.standard"), cell: (i) => aggCell(i.standardCodes) },
+      { header: t("cap.field.status"), cell: enabledCell },
+    ],
+    parameters: [
+      { header: t("cap.field.code"), cell: codeCell },
+      { header: t("cap.field.name"), cell: (i) => i.name },
+      { header: t("cap.field.unit"), cell: (i) => i.unit || "-" },
+      { header: t("cap.object"), cell: (i) => aggCell(i.objectNames) },
+      { header: t("cap.standard"), cell: (i) => aggCell(i.standardCodes) },
+    ],
+    standards: [
+      { header: t("cap.field.code"), cell: codeCell },
+      { header: t("cap.field.name"), cell: (i) => i.name },
+      {
+        header: t("cap.field.status"),
+        cell: (i) => {
+          const k = STANDARD_STATUS_KEYS[i.status ?? ""];
+          return k ? t(k) : (i.status ?? "-");
+        },
+      },
+      { header: t("cap.parameter"), cell: (i) => aggCell(i.parameterNames) },
+    ],
+  };
+}
 
 export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = {}) {
+  const { t } = useI18n();
   const key = (props.resource ?? "specialties") as ResourceKey;
   const [state, setState] = useState<ResourceState>({
     items: [],
@@ -282,7 +293,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     } catch (err: unknown) {
       const msg =
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "删除失败";
+          ?.message ?? "common.deleteFailed";
       setDeleteError(msg);
     } finally {
       setDeletingBusy(false);
@@ -332,7 +343,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           items: [],
           total: 0,
           loading: false,
-          error: err instanceof Error ? err.message : "加载失败",
+          error: err instanceof Error ? err.message : "common.loadFailed",
         });
       };
       const malformed = () => {
@@ -341,7 +352,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           items: [],
           total: 0,
           loading: false,
-          error: "加载失败：响应格式异常",
+          error: "capList.error.malformed",
         });
       };
       if (key === "standards") {
@@ -441,7 +452,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           items: Array.isArray(res.data?.items) ? res.data.items : [],
           total: typeof res.data?.total === "number" ? res.data.total : 0,
           loading: false,
-          error: Array.isArray(res.data?.items) ? null : "加载失败：响应格式异常",
+          error: Array.isArray(res.data?.items) ? null : "capList.error.malformed",
         }),
       )
       .catch((err: unknown) => {
@@ -450,7 +461,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           items: [],
           total: 0,
           loading: false,
-          error: err instanceof Error ? err.message : "加载失败",
+          error: err instanceof Error ? err.message : "common.loadFailed",
         });
       });
     return () => controller.abort();
@@ -652,7 +663,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
       }));
       treeGroups.push({
         code: UNLINKED_GROUP,
-        name: "未分类",
+        name: t("capList.uncategorized"),
         total: leaves.reduce((sum, l) => sum + l.count, 0),
         leaves,
       });
@@ -799,24 +810,25 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
 
   // REQ-2026-040：chrome（标题/筛选工具栏）可先渲染，数据区（表格+分页）由
   // loading 真值门控——首载与 refetch 期间一律 PageLoading；error 分支在其之前
+  const columns = buildColumns(t);
   return (
     <div className="space-y-4" data-fn={FN_ID[key]}>
       <header className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">{TITLES[key]}</h2>
+        <h2 className="text-2xl font-bold">{t(TITLES[key])}</h2>
         <div className="flex items-center gap-2">
           <input
-            aria-label="搜索"
+            aria-label={t("common.search")}
             value={keyword}
             onChange={(e) => {
               setKeyword(e.target.value);
               setPage(1);
             }}
-            placeholder="搜索编码/名称"
+            placeholder={t("capList.searchPlaceholder")}
             className="px-2 py-1.5 text-sm border rounded"
           />
           {key !== "specialties" && (
             <select
-              aria-label="检测专项筛选"
+              aria-label={t("capList.filter.specialty")}
               value={specialtyFilter}
               onChange={(e) => {
                 setSpecialtyFilter(e.target.value);
@@ -826,7 +838,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               }}
               className="px-2 py-1.5 text-sm border rounded"
             >
-              <option value="">全部专项</option>
+              <option value="">{t("capList.filter.allSpecialties")}</option>
               {specialtyOptions.map((s) => (
                 <option key={s.code} value={s.code}>
                   {s.name}
@@ -836,7 +848,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           )}
           {(key === "standards" || key === "parameters") && (
             <select
-              aria-label="检测项目筛选"
+              aria-label={t("capList.filter.object")}
               value={objectFilter}
               onChange={(e) => {
                 setObjectFilter(e.target.value);
@@ -845,7 +857,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               }}
               className="px-2 py-1.5 text-sm border rounded"
             >
-              <option value="">全部项目</option>
+              <option value="">{t("capList.filter.allObjects")}</option>
               {objectOptions.map((o) => (
                 <option key={o.code} value={o.code}>
                   {o.name}
@@ -855,7 +867,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           )}
           {key === "parameters" && (
             <select
-              aria-label="检测标准筛选"
+              aria-label={t("capList.filter.standard")}
               value={standardFilter}
               onChange={(e) => {
                 setStandardFilter(e.target.value);
@@ -863,7 +875,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               }}
               className="px-2 py-1.5 text-sm border rounded"
             >
-              <option value="">全部标准</option>
+              <option value="">{t("capList.filter.allStandards")}</option>
               {standardOptions.map((s) => (
                 <option key={s.code} value={s.code}>
                   {s.code}
@@ -877,13 +889,13 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
             data-fn={FN_CREATE[key]}
             className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
           >
-            {CREATE_LABELS[key]}
+            {t(CREATE_LABELS[key])}
           </button>
         </div>
       </header>
       {state.error && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {state.error}
+          {t(state.error)}
         </div>
       )}
       {state.loading ? (
@@ -896,9 +908,13 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
         >
           {showTree && (
             <SpecialtyObjectTree
-              title={key === "objects" ? "检测专项" : "检测专项 / 检测项目"}
+              title={
+                key === "objects"
+                  ? t("capList.tree.specialtyOnly")
+                  : t("capList.tree.specialtyAndObject")
+              }
               groups={treeGroups}
-              emptyText="暂无检测专项"
+              emptyText={t("capList.tree.emptySpecialty")}
               selectedSpecialty={specialtyFilter}
               selectedObject={key === "parameters" ? objectFilter : undefined}
               onSpecialty={handleTreeSpecialty}
@@ -910,22 +926,22 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               <table className="w-full text-sm">
                 <thead className="bg-gray-50 text-gray-600">
                   <tr>
-                    {COLUMNS[key].map((c) => (
+                    {columns[key].map((c) => (
                       <th key={c.header} className="px-4 py-2 text-left">
                         {c.header}
                       </th>
                     ))}
-                    <th className="px-4 py-2 text-left">操作</th>
+                    <th className="px-4 py-2 text-left">{t("common.actions")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {viewRows.length === 0 && (
                     <tr>
                       <td
-                        colSpan={COLUMNS[key].length + 1}
+                        colSpan={columns[key].length + 1}
                         className="px-4 py-8 text-center text-gray-400"
                       >
-                        暂无数据
+                        {t("common.noData")}
                       </td>
                     </tr>
                   )}
@@ -934,7 +950,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                       key={(item as { code: string }).code}
                       className="border-t hover:bg-gray-50"
                     >
-                      {COLUMNS[key].map((c) => (
+                      {columns[key].map((c) => (
                         <td key={c.header} className="px-4 py-2 align-top">
                           {c.cell(item as AggRow)}
                         </td>
@@ -944,10 +960,12 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                           type="button"
                           onClick={() => setEditing(item)}
                           data-fn={FN_CREATE[key]}
-                          aria-label={`编辑 ${(item as { code: string }).code}`}
+                          aria-label={t("capList.editAria", {
+                            id: (item as { code: string }).code,
+                          })}
                           className="text-blue-600 hover:underline disabled:opacity-40 mr-3"
                         >
-                          编辑
+                          {t("common.edit")}
                         </button>
                         <button
                           type="button"
@@ -956,11 +974,13 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                             setDeleteError(null);
                           }}
                           data-fn={FN_DELETE[key]}
-                          aria-label={`删除 ${(item as { code: string }).code}`}
+                          aria-label={t("capList.deleteAria", {
+                            id: (item as { code: string }).code,
+                          })}
                           disabled={isOfficialRow(key, item)}
                           className="text-red-600 hover:underline disabled:opacity-40"
                         >
-                          删除
+                          {t("common.delete")}
                         </button>
                       </td>
                     </tr>
@@ -969,28 +989,30 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               </table>
             </div>
             <div className="flex items-center justify-between text-sm text-gray-600">
-              <span>共 {isRulesDict ? derivedTotal : state.total} 条</span>
+              <span>
+                {t("common.totalCount", {
+                  total: isRulesDict ? derivedTotal : state.total,
+                })}
+              </span>
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  aria-label="上一页"
+                  aria-label={t("common.previousPage")}
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                   className="px-2 py-1 border rounded disabled:opacity-40"
                 >
-                  上一页
+                  {t("common.previousPage")}
                 </button>
-                <span>
-                  第 {page} / {totalPages} 页
-                </span>
+                <span>{t("common.pageOf", { page, totalPages })}</span>
                 <button
                   type="button"
-                  aria-label="下一页"
+                  aria-label={t("common.nextPage")}
                   disabled={page >= totalPages}
                   onClick={() => setPage((p) => p + 1)}
                   className="px-2 py-1 border rounded disabled:opacity-40"
                 >
-                  下一页
+                  {t("common.nextPage")}
                 </button>
               </div>
             </div>
@@ -1015,14 +1037,15 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
       />
       <ConfirmModal
         open={deleting !== null}
-        title={`删除${TITLES[key]}`}
+        title={t("capList.delete.title", { name: t(TITLES[key]) })}
         message={
           <>
-            确定删除 {(deleting as { code?: string } | null)?.code ?? ""}？
-            官方数据与被引用数据不可删除。
+            {t("capList.delete.message", {
+              code: (deleting as { code?: string } | null)?.code ?? "",
+            })}
             {deleteError && (
               <div role="alert" className="mt-2 text-red-600">
-                {deleteError}
+                {t(deleteError)}
               </div>
             )}
           </>

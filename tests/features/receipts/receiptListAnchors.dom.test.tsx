@@ -23,7 +23,7 @@ const src = () => readSrc("src/features/receipts/ReceiptList.tsx");
 describe("ReceiptList 页面锚位（2026-12-05 REQ-2026-043 重排）", () => {
   fnTest(["M03.F01.I03"], "toolbar 新建接样挂 I03（创建接口），旧 I02 假锚退役", () => {
     const s = src();
-    expect(s).toMatch(/data-fn="M03\.F01\.I03"[\s\S]{0,300}新建接样/);
+    expect(s).toMatch(/data-fn="M03\.F01\.I03"[\s\S]{0,300}t\("receipts\.new"\)/);
     expect(s).not.toMatch(/data-fn="M03\.F01\.I02"/);
   });
 
@@ -32,8 +32,8 @@ describe("ReceiptList 页面锚位（2026-12-05 REQ-2026-043 重排）", () => {
     "行操作 编辑挂 I04（更新接口）/ 删除挂 I05（删除接口）",
     () => {
       const s = src();
-      expect(s).toMatch(/data-fn="M03\.F01\.I04"[\s\S]{0,300}编辑/);
-      expect(s).toMatch(/data-fn="M03\.F01\.I05"[\s\S]{0,300}删除/);
+      expect(s).toMatch(/data-fn="M03\.F01\.I04"[\s\S]{0,300}t\("common\.edit"\)/);
+      expect(s).toMatch(/data-fn="M03\.F01\.I05"[\s\S]{0,300}t\("common\.delete"\)/);
     },
   );
 

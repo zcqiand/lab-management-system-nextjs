@@ -25,6 +25,7 @@ import { InlineLoading } from "@/components/app/inline-loading";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 import {
   TwoLevelObjectStandardTree,
   type TreeListItem,
@@ -62,6 +63,7 @@ const emptyForm = {
 };
 
 export function CalculationMethodList() {
+  const { t } = useI18n();
   const [open, setOpen] = useState(false);
   // 编辑中的原始行：PUT 复合键寻址用行内 inspectionObjectCode/ParameterCode，
   // 不再持有 derived id。
@@ -131,7 +133,7 @@ export function CalculationMethodList() {
       });
     void Promise.all([objectsP, paramsP]).then(() => {
       if (!alive) return;
-      if (failed) setSourcesError("下拉数据源加载失败");
+      if (failed) setSourcesError("calcMethod.sourcesError");
       setSourcesLoading(false);
     });
     return () => {
@@ -175,7 +177,7 @@ export function CalculationMethodList() {
     const objectCode = form.inspectionObjectCode ?? "";
     const paramCode = form.inspectionParameterCode ?? "";
     if (!editRow && (!objectCode || !paramCode)) {
-      setError("检测项目与检测参数为必填");
+      setError("calcMethod.validation.required");
       return;
     }
     try {
@@ -209,13 +211,13 @@ export function CalculationMethodList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败",
+          ?.message ?? "common.saveFailed",
       );
     }
   };
 
   const remove = async (row: CalcRow) => {
-    if (!confirm("确定删除？")) return;
+    if (!confirm(t("calcMethod.confirmDelete"))) return;
     await calculationMethodsDeleteCalculationMethod(
       row.inspectionObjectCode,
       row.inspectionParameterCode,
@@ -228,13 +230,13 @@ export function CalculationMethodList() {
       {/* @entry M06.F05.I02 计算方法新建/编辑按钮（TwoLevelObjectStandardTree 内"新建"+"编辑"） */}
       {/* @entry M06.F05.I05 计算方法删除按钮（TwoLevelObjectStandardTree 内行"删除"） */}
       <TwoLevelObjectStandardTree<CalcRow>
-        title="计算方法"
+        title={t("calcMethod.title")}
         dataFn="M06.F05.I01"
         // REQ-2026-039（用户四裁）：计算方法页按检测依据（TESTING）过滤标准树，
         // 与技术要求页（JUDGMENT）对称；树组件内 links 失败回退聚合列过滤。
         standardRoleFilter="TESTING"
         standardCounts={stdCounts}
-        standardCountTitle="计算方法条数"
+        standardCountTitle={t("calcMethod.standardCountTitle")}
         listName="calculation-methods"
         listFn={(standardCode) => {
           // 契约参数集只有 inspectionObjectCode/inspectionParameterCode；
@@ -254,24 +256,29 @@ export function CalculationMethodList() {
         columns={[
           {
             key: "inspectionParameterCode",
-            label: "检测参数",
+            label: t("calcMethod.col.parameter"),
             width: "w-32",
             render: (it) =>
               paramNameById.get(it.inspectionParameterCode) ??
               it.parameterName ??
               it.inspectionParameterCode,
           },
-          { key: "spec", label: "规格", width: "w-24" },
-          { key: "model", label: "型号", width: "w-20" },
-          { key: "brand", label: "牌号", width: "w-24" },
-          { key: "grade", label: "等级", width: "w-16" },
-          { key: "algorithmType", label: "判定方式", width: "w-28", align: "center" },
+          { key: "spec", label: t("calcMethod.col.spec"), width: "w-24" },
+          { key: "model", label: t("calcMethod.col.model"), width: "w-20" },
+          { key: "brand", label: t("calcMethod.col.brand"), width: "w-24" },
+          { key: "grade", label: t("calcMethod.col.grade"), width: "w-16" },
+          {
+            key: "algorithmType",
+            label: t("calcMethod.col.algorithmType"),
+            width: "w-28",
+            align: "center",
+          },
           // 2026-12-02 用户指令「网格列表增加说明，即放预览内容」：备注 Markdown
           // 以预览内容上列（MarkdownRemark 行内公式，同编辑弹窗预览面）——翻案
           // 2026-11-18「列表不挂备注列」裁；空备注行走树组件空占位「——」
           {
             key: "remark",
-            label: "说明",
+            label: t("calcMethod.col.remark"),
             width: "flex-1 min-w-40",
             render: (it) => <MarkdownRemark text={it.remark ?? ""} className="text-sm" />,
           },
@@ -303,7 +310,7 @@ export function CalculationMethodList() {
               className="flex items-center justify-between cursor-move select-none shrink-0"
             >
               <h3 className="text-lg font-semibold">
-                {editRow ? "编辑计算方法" : "新建计算方法"}
+                {editRow ? t("calcMethod.editTitle") : t("calcMethod.newTitle")}
               </h3>
               <DialogHeaderActions
                 onClose={() => setOpen(false)}
@@ -321,7 +328,7 @@ export function CalculationMethodList() {
                     role="alert"
                     className="text-red-600 text-sm bg-red-50 p-2 rounded"
                   >
-                    {error}
+                    {t(error)}
                   </div>
                 )}
                 {/* REQ-2026-040：下拉源加载失败错误条（先于加载门控渲染） */}
@@ -330,18 +337,20 @@ export function CalculationMethodList() {
                     role="alert"
                     className="text-red-600 text-sm bg-red-50 p-2 rounded"
                   >
-                    {sourcesError}
+                    {t(sourcesError)}
                   </div>
                 )}
                 <label className="block">
-                  <span className="text-xs text-gray-600">检测项目</span>
+                  <span className="text-xs text-gray-600">
+                    {t("calcMethod.field.object")}
+                  </span>
                   {sourcesLoading ? (
                     <span className="mt-1 block">
                       <InlineLoading className="text-xs text-gray-400" />
                     </span>
                   ) : (
                     <select
-                      aria-label="检测项目"
+                      aria-label={t("calcMethod.field.object")}
                       value={form.inspectionObjectCode}
                       disabled={Boolean(editRow)}
                       onChange={(e) =>
@@ -349,7 +358,7 @@ export function CalculationMethodList() {
                       }
                       className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
                     >
-                      <option value="">选择检测项目</option>
+                      <option value="">{t("calcMethod.selectObject")}</option>
                       {objects.map((o) => (
                         <option key={o.code} value={o.code}>
                           {o.name}
@@ -359,14 +368,16 @@ export function CalculationMethodList() {
                   )}
                 </label>
                 <label className="block">
-                  <span className="text-xs text-gray-600">检测参数</span>
+                  <span className="text-xs text-gray-600">
+                    {t("calcMethod.field.parameter")}
+                  </span>
                   {sourcesLoading ? (
                     <span className="mt-1 block">
                       <InlineLoading className="text-xs text-gray-400" />
                     </span>
                   ) : (
                     <select
-                      aria-label="检测参数"
+                      aria-label={t("calcMethod.field.parameter")}
                       value={form.inspectionParameterCode}
                       disabled={Boolean(editRow)}
                       onChange={(e) =>
@@ -374,7 +385,7 @@ export function CalculationMethodList() {
                       }
                       className="mt-1 w-full border rounded px-2 py-1.5 disabled:bg-gray-100"
                     >
-                      <option value="">选择检测参数</option>
+                      <option value="">{t("calcMethod.selectParameter")}</option>
                       {params.map((p) => (
                         <option key={p.code} value={p.code}>
                           {p.name}
@@ -384,21 +395,25 @@ export function CalculationMethodList() {
                   )}
                 </label>
                 <label className="block">
-                  <span className="text-xs text-gray-600">检测标准</span>
+                  <span className="text-xs text-gray-600">
+                    {t("calcMethod.field.standard")}
+                  </span>
                   <input
-                    aria-label="检测标准"
+                    aria-label={t("calcMethod.field.standard")}
                     value={form.testingStandardCode}
                     onChange={(e) =>
                       setForm({ ...form, testingStandardCode: e.target.value })
                     }
                     className="mt-1 w-full border rounded px-2 py-1.5 font-mono"
-                    placeholder="如 GB/T 228.1-2021"
+                    placeholder={t("calcMethod.placeholder.standard")}
                   />
                 </label>
                 <label className="block">
-                  <span className="text-xs text-gray-600">算法类型</span>
+                  <span className="text-xs text-gray-600">
+                    {t("calcMethod.field.algorithmType")}
+                  </span>
                   <select
-                    aria-label="算法类型"
+                    aria-label={t("calcMethod.field.algorithmType")}
                     value={form.algorithmType}
                     onChange={(e) => setForm({ ...form, algorithmType: e.target.value })}
                     className="mt-1 w-full border rounded px-2 py-1.5"
@@ -411,19 +426,23 @@ export function CalculationMethodList() {
                   </select>
                 </label>
                 <label className="block">
-                  <span className="text-xs text-gray-600">备注</span>
+                  <span className="text-xs text-gray-600">
+                    {t("calcMethod.field.remark")}
+                  </span>
                   <textarea
-                    aria-label="备注"
+                    aria-label={t("calcMethod.field.remark")}
                     value={form.remark}
                     rows={4}
                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                    placeholder="支持 Markdown 与公式：$...$ 行内，$$...$$ 独立块（下方实时预览）"
+                    placeholder={t("calcMethod.placeholder.remark")}
                     className="mt-1 w-full border rounded px-2 py-1.5"
                   />
                 </label>
                 {(form.remark ?? "").trim() !== "" && (
                   <div className="border rounded px-2 py-1.5 bg-gray-50">
-                    <span className="text-xs text-gray-400">预览</span>
+                    <span className="text-xs text-gray-400">
+                      {t("calcMethod.preview")}
+                    </span>
                     <MarkdownRemark text={form.remark ?? ""} className="text-sm mt-1" />
                   </div>
                 )}
@@ -435,14 +454,14 @@ export function CalculationMethodList() {
                   onClick={() => setOpen(false)}
                   className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
                 >
-                  取消
+                  {t("common.cancel")}
                 </button>
                 <button
                   type="button"
                   onClick={save}
                   className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
                 >
-                  保存
+                  {t("common.save")}
                 </button>
               </div>
             </div>

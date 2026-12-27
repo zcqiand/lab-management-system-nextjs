@@ -9,27 +9,32 @@ import { useEffect, useState } from "react";
 import type { DashboardStats } from "@/api/endpoints/model";
 import { summaryGetDashboardStats } from "@/api/endpoints/summary/summary";
 import { PageLoading } from "@/components/app/page-loading";
+import { useI18n } from "@/i18n/use-i18n";
 
-const FUNNEL_LABELS: Array<{
+function funnelLabels(translate: (key: string) => string): Array<{
   key: keyof DashboardStats["funnelByStage"];
   label: string;
-}> = [
-  { key: "pending_collect", label: "待取样" },
-  { key: "received", label: "已收样" },
-  { key: "testing", label: "试验中" },
-  { key: "reporting", label: "报告编制" },
-  { key: "reviewing", label: "待审核" },
-  { key: "issued", label: "已签发" },
-];
+}> {
+  return [
+    { key: "pending_collect", label: translate("dash.stage.pending_collect") },
+    { key: "received", label: translate("dash.stage.received") },
+    { key: "testing", label: translate("dash.stage.testing") },
+    { key: "reporting", label: translate("dash.stage.reporting") },
+    { key: "reviewing", label: translate("dash.stage.reviewing") },
+    { key: "issued", label: translate("dash.stage.issued") },
+  ];
+}
 
-const MATERIAL_LABELS: Array<{
+function materialLabels(translate: (key: string) => string): Array<{
   key: keyof DashboardStats["qualifiedRateByMaterial"];
   label: string;
-}> = [
-  { key: "concrete", label: "混凝土" },
-  { key: "rebar", label: "钢筋" },
-  { key: "sand", label: "砂石" },
-];
+}> {
+  return [
+    { key: "concrete", label: translate("dash.material.concrete") },
+    { key: "rebar", label: translate("dash.material.rebar") },
+    { key: "sand", label: translate("dash.material.sand") },
+  ];
+}
 
 export function pct(n: number): string {
   return `${(n * 100).toFixed(1)}%`;
@@ -37,6 +42,8 @@ export function pct(n: number): string {
 
 /** 展示段（受控）：I03 核心指标 + I04 任务漏斗。stats 未就绪时漏斗显示载入中。 */
 export function DashboardOverview({ stats }: { stats: DashboardStats | null }) {
+  const { t } = useI18n();
+  const materials = materialLabels(t);
   return (
     <>
       {/* —— M05.F01.I03 核心指标卡 —— */}
@@ -45,28 +52,31 @@ export function DashboardOverview({ stats }: { stats: DashboardStats | null }) {
         data-testid="dashboard-metrics"
         className="space-y-3"
       >
-        <h2 className="text-base font-semibold">核心指标</h2>
+        <h2 className="text-base font-semibold">{t("dash.metricsTitle")}</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <MetricCard
             testid="metric-today-tests"
-            label="今日试验总数"
+            label={t("dash.todayTests")}
             value={stats?.todayTestCount ?? "—"}
-            unit="项"
+            unit={t("dash.unit")}
           />
           <MetricCard
             testid="metric-output"
-            label="报告产出量"
+            label={t("dash.reportOutput")}
             customValue={
               stats ? (
                 <div className="text-sm" data-testid="metric-output-detail">
                   <div>
-                    已生成：<b>{stats.reportOutputByStatus.generated}</b>
+                    {t("dash.generated")}
+                    <b>{stats.reportOutputByStatus.generated}</b>
                   </div>
                   <div>
-                    待审核：<b>{stats.reportOutputByStatus.pending}</b>
+                    {t("dash.pendingReview")}
+                    <b>{stats.reportOutputByStatus.pending}</b>
                   </div>
                   <div>
-                    已签发：<b>{stats.reportOutputByStatus.issued}</b>
+                    {t("dash.issued")}
+                    <b>{stats.reportOutputByStatus.issued}</b>
                   </div>
                 </div>
               ) : (
@@ -76,11 +86,11 @@ export function DashboardOverview({ stats }: { stats: DashboardStats | null }) {
           />
           <MetricCard
             testid="metric-qualified-rate"
-            label="检测合格率"
+            label={t("dash.qualifiedRate")}
             customValue={
               stats ? (
                 <ul className="text-sm space-y-1" data-testid="metric-qualified-detail">
-                  {MATERIAL_LABELS.map((m) => {
+                  {materials.map((m) => {
                     const e = stats.qualifiedRateByMaterial[m.key];
                     return (
                       <li key={m.key}>
@@ -102,11 +112,11 @@ export function DashboardOverview({ stats }: { stats: DashboardStats | null }) {
 
       {/* —— M05.F01.I04 任务状态漏斗 —— */}
       <section data-fn="M05.F01.I04" data-testid="dashboard-funnel" className="space-y-3">
-        <h2 className="text-base font-semibold">试验任务状态</h2>
+        <h2 className="text-base font-semibold">{t("dash.funnelTitle")}</h2>
         {stats ? (
           <FunnelChart counts={stats.funnelByStage} />
         ) : (
-          <div className="text-sm text-slate-500">载入中…</div>
+          <div className="text-sm text-slate-500">{t("dash.loading")}</div>
         )}
       </section>
     </>
@@ -115,6 +125,7 @@ export function DashboardOverview({ stats }: { stats: DashboardStats | null }) {
 
 /** 自拉面板：landing `/` 用——自己拉 stats，失败显错误条（规约 5：不静默）。 */
 export function DashboardOverviewPanel() {
+  const { t } = useI18n();
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -143,7 +154,7 @@ export function DashboardOverviewPanel() {
           role="alert"
           className="text-sm text-red-600 border border-red-300 bg-red-50 rounded p-2"
         >
-          错误：{error}
+          {t("dash.error", { message: error })}
         </div>
       ) : null}
       {loading && !error ? <PageLoading /> : <DashboardOverview stats={stats} />}
@@ -182,22 +193,24 @@ function MetricCard({
 
 // ——— FunnelChart 子组件（水平条形 + 累计计数）———
 function FunnelChart({ counts }: { counts: DashboardStats["funnelByStage"] }) {
-  const total = FUNNEL_LABELS.reduce((acc, s) => acc + counts[s.key], 0);
+  const { t } = useI18n();
+  const labels = funnelLabels(t);
+  const total = labels.reduce((acc, s) => acc + counts[s.key], 0);
   if (total === 0) {
     return (
       <div
         data-testid="funnel-empty"
         className="text-sm text-slate-500 border rounded p-4 bg-white"
       >
-        当前无任务
+        {t("dash.noTasks")}
       </div>
     );
   }
   // 漏斗视觉：按段比例画水平条，宽度逐段递减
-  const stageCount = FUNNEL_LABELS.length;
+  const stageCount = labels.length;
   return (
     <div data-testid="funnel-bars" className="border rounded bg-white p-4 space-y-2">
-      {FUNNEL_LABELS.map((s, i) => {
+      {labels.map((s, i) => {
         const count = counts[s.key];
         // 漏斗宽度：从 100% 线性递减到 50%（视觉漏斗感）
         const widthPct = 100 - (i * 50) / (stageCount - 1);
@@ -215,13 +228,15 @@ function FunnelChart({ counts }: { counts: DashboardStats["funnelByStage"] }) {
                 style={{ width: `${(ratio * widthPct).toFixed(2)}%` }}
               />
               <div className="absolute inset-0 flex items-center justify-end pr-2 text-xs tabular-nums">
-                {count} 项
+                {t("common.itemsCount", { count })}
               </div>
             </div>
           </div>
         );
       })}
-      <div className="text-xs text-slate-500 pt-1">合计 {total} 项</div>
+      <div className="text-xs text-slate-500 pt-1">
+        {t("dash.total", { count: total })}
+      </div>
     </div>
   );
 }

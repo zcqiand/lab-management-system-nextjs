@@ -16,8 +16,10 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AppShell } from "@/components/app/app-shell";
 import { useAuth } from "@/state/auth-context";
+import { useI18n } from "@/i18n/use-i18n";
 
 export default function ConsoleLayout({ children }: { children: React.ReactNode }) {
+  const { t } = useI18n();
   const router = useRouter();
   const { token } = useAuth();
   const [hydrated, setHydrated] = useState(false);
@@ -39,7 +41,7 @@ export default function ConsoleLayout({ children }: { children: React.ReactNode 
         data-testid="console-layout-guard"
         className="min-h-screen flex items-center justify-center text-sm text-slate-500"
       >
-        未登录，跳 /login 中...
+        {t("console.guard")}
       </main>
     );
   }

@@ -21,6 +21,7 @@ import { getToken } from "@/api/backend-config";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** 报告编号(RN) → 模板文件名。B1 Phase3 9b：RN 主数据（templatePath）改经
  *  initReportTemplateData（SDK 取数）装载。未 init / 无 templatePath 的类别返回
@@ -47,7 +48,7 @@ export function pickTemplateUrl(categoryCode: string): string | null {
 // 错误面：print 不可达/5xx/体不可解析 → 显式「打印服务不可达」；print 语义错误体
 //（{code,message}，401/403/400/404）message 原样上浮弹窗。
 
-const PRINT_SERVICE_UNREACHABLE = "打印服务不可达";
+const PRINT_SERVICE_UNREACHABLE = "reportPreview.error.printUnreachable";
 
 /** 带登录 token 的 print 代理 fetch（同源 /api/print/*；BFF token 化同款形状）。 */
 function printFetch(url: string, init?: RequestInit): Promise<Response> {
@@ -90,7 +91,7 @@ async function renderPdfViaPrintService(opts: {
   await assertPrintOk(manifestRes);
   const manifest = (await manifestRes.json()) as PrintTemplateManifestItem[];
   const templateCode = resolveTemplateCode(`${opts.basename}.docx`, manifest);
-  if (!templateCode) throw new Error("模板未登记");
+  if (!templateCode) throw new Error("reportPreview.error.templateUnregistered");
   if (opts.isCancelled()) return null;
 
   const schemaRes = await printFetch(
@@ -178,7 +179,7 @@ async function renderPreview({
   const basename = registeredBasename(categoryCode);
   // docx 兜底退役（2026-12-03 人裁「模板交给 print」）：登记面外模板显式报错，
   // 禁静默降级——docx 文件已删，此路径无渲染手段（ADR-0019 同款 fail-fast 口径）。
-  if (!basename) throw new Error("模板未登记");
+  if (!basename) throw new Error("reportPreview.error.templateUnregistered");
   const flat = flattenForDocx(categoryCode, basename, data, displaySamples, records);
   // 成品 PDF 由 print 渲染服务产出，经同源薄代理取 blob；flat（数据装配单一
   // 来源）投影到 schema fieldKeys 后作 fields 载荷。
@@ -195,6 +196,7 @@ async function renderPreview({
  *  模板面（版式/AcroForm）归 print 仓 TemplateRegistry；前端只装数据。
  *  当前报告类别无模板或未登记时，显式提示。 */
 export function ReportPreviewModal({ open, receipt, onClose }: Props) {
+  const { t } = useI18n();
   // 打印专用 iframe（PDF 分支）：随 pdfUrl 挂载，打印钮分流到 contentWindow.print()
   const printIframeRef = useRef<HTMLIFrameElement>(null);
   // REQ-2026-040 T6：初始即加载中（首帧不闪空 A4 壳；弹窗未开时本组件渲染 null，无代价）
@@ -279,7 +281,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           isCancelled: () => cancelled,
         });
       } catch (e: unknown) {
-        if (!cancelled) setError(e instanceof Error ? e.message : "预览失败");
+        if (!cancelled)
+          setError(e instanceof Error ? e.message : "reportPreview.error.previewFailed");
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -344,7 +347,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           className="flex items-center justify-between px-5 py-3 border-b cursor-move select-none"
           onPointerDown={onHeaderPointerDown}
         >
-          <h2 className="text-base font-semibold">报告预览</h2>
+          <h2 className="text-base font-semibold">{t("reportPreview.title")}</h2>
           <DialogHeaderActions
             onClose={onClose}
             maximized={maximized}
@@ -356,15 +359,16 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
 
         {noTemplate ? (
           <div className="p-10 text-center text-gray-500">
-            当前报告类别（{receipt.categoryCode || "—"}）暂无报告模板。
+            {t("reportPreview.noTemplate.line1", {
+              code: receipt.categoryCode || "—",
+            })}
             <br />
-            模板版式与 AcroForm 域归 print 渲染服务登记面（PDF_TEMPLATES 与 print 仓
-            TemplateRegistry 一一对应），增删模板先落 print 仓再回前端改名单。
+            {t("reportPreview.noTemplate.line2")}
           </div>
         ) : (
           <>
             {error && (
-              <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{error}</div>
+              <div className="px-5 py-2 text-sm text-red-600 bg-red-50">{t(error)}</div>
             )}
 
             {/* 2026-11-30 用户反馈：PDF 预览贴满窗体（数据区零内边距，iframe
@@ -375,7 +379,9 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
               {/* REQ-2026-040 T6：A4 预览数据区严格门控——数据未到只显示行内提示，
                   正文不渲染旧数据/空壳；外壳/标题栏钮在门控之外不动 */}
               {loading ? (
-                <div className="text-sm text-gray-500 p-4">生成预览中...</div>
+                <div className="text-sm text-gray-500 p-4">
+                  {t("reportPreview.generating")}
+                </div>
               ) : pdfUrl ? (
                 // PDF 填域分支（105 试点）：成品 PDF 直接 iframe 贴满数据区。
                 // 2026-11-30 用户反馈：内置查看器工具栏（缩放/下载/打印）仍需要，
@@ -387,7 +393,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
                 <div id="report-print-wrap" className="absolute inset-0 bg-white">
                   <iframe
                     src={pdfUrl}
-                    title="报告预览 PDF"
+                    title={t("reportPreview.iframePreviewTitle")}
                     className="block"
                     style={{ width: "100%", height: "100%", border: "none" }}
                   />
@@ -401,7 +407,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
                 <iframe
                   ref={printIframeRef}
                   src={pdfUrl}
-                  title="报告打印 PDF"
+                  title={t("reportPreview.iframePrintTitle")}
                   aria-hidden="true"
                   tabIndex={-1}
                   style={{

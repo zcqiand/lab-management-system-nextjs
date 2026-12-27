@@ -28,6 +28,7 @@ import { ParamInterfacePreviewModal } from "./ParamInterfacePreviewModal";
 import { useDialogDrag } from "@/hooks/use-dialog-drag";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
+import { useI18n } from "@/i18n/use-i18n";
 
 type ParamInterfaceParameterLink = ParamInterfaceLink;
 
@@ -45,8 +46,8 @@ const emptyForm = {
 };
 
 const TAB_LABELS: Record<TabKey, string> = {
-  basic: "基础信息",
-  parameters: "关联检测参数",
+  basic: "iface.tab.basic",
+  parameters: "cap.tab.assocParameter",
 };
 
 const TAB_ORDER: TabKey[] = ["basic", "parameters"];
@@ -54,18 +55,24 @@ const TAB_ORDER: TabKey[] = ["basic", "parameters"];
 /** 聚合单元格：逗号分隔展示，超过 LIMIT 条截断为 "+N"，完整清单放 title。 */
 const AGG_LIMIT = 5;
 function AggregateList({ items, emptyText }: { items: string[]; emptyText: string }) {
+  const { t } = useI18n();
   if (items.length === 0) return <span className="text-gray-400">{emptyText}</span>;
   const shown = items.slice(0, AGG_LIMIT);
   const rest = items.length - shown.length;
-  const text = rest > 0 ? `${shown.join("、")} 等 ${items.length} 项` : shown.join("、");
+  const sep = t("list.separator");
+  const text =
+    rest > 0
+      ? t("list.moreItems", { shown: shown.join(sep), total: items.length })
+      : shown.join(sep);
   return (
-    <span title={items.join("、")} className="block max-w-md truncate">
+    <span title={items.join(sep)} className="block max-w-md truncate">
       {text}
     </span>
   );
 }
 
 export function ParamInterfaceList() {
+  const { t } = useI18n();
   const [rows, setRows] = useState<InspectionParamInterface[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -109,7 +116,7 @@ export function ParamInterfaceList() {
         setTotal(0);
         setLoadError(
           (err as { response?: { data?: { message?: string } } })?.response?.data
-            ?.message ?? "加载失败",
+            ?.message ?? "common.loadFailed",
         );
       })
       .finally(() => setLoading(false));
@@ -202,7 +209,7 @@ export function ParamInterfaceList() {
       try {
         configParsed = JSON.parse(form.config ?? "");
       } catch {
-        setError("config 非合法 JSON");
+        setError("iface.error.configJson");
         return;
       }
     }
@@ -232,7 +239,7 @@ export function ParamInterfaceList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "保存失败",
+          ?.message ?? "common.saveFailed",
       );
     }
   };
@@ -244,7 +251,7 @@ export function ParamInterfaceList() {
     } catch (err: unknown) {
       setError(
         (err as { response?: { data?: { message?: string } } })?.response?.data
-          ?.message ?? "删除失败",
+          ?.message ?? "common.deleteFailed",
       );
     }
   };
@@ -264,7 +271,7 @@ export function ParamInterfaceList() {
       return (
         <AggregateList items={scopedCodes.map((c) => nameByCode[c] ?? c)} emptyText="-" />
       );
-    if (hasLinks) return <span className="text-gray-500">通用</span>;
+    if (hasLinks) return <span className="text-gray-500">{t("common.generic")}</span>;
     return <AggregateList items={[]} emptyText="-" />;
   };
 
@@ -280,19 +287,19 @@ export function ParamInterfaceList() {
   return (
     <div className="space-y-4" data-fn="M06.F08.I01">
       <header className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">参数界面</h2>
+        <h2 className="text-2xl font-bold">{t("preview.paramLabel")}</h2>
         <button
           type="button"
           onClick={openCreate}
           data-fn="M06.F08.I02"
           className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
         >
-          新建参数界面
+          {t("iface.newTitle", { label: t("preview.paramLabel") })}
         </button>
       </header>
       {loadError && (
         <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-          {loadError}
+          {t(loadError)}
         </div>
       )}
       {loading ? (
@@ -303,19 +310,25 @@ export function ParamInterfaceList() {
             <table className="w-full text-sm">
               <thead className="bg-gray-50 text-gray-600">
                 <tr>
-                  <th className="px-4 py-2 text-left">编码</th>
-                  <th className="px-4 py-2 text-left">界面名称</th>
-                  <th className="px-4 py-2 text-left">关联参数</th>
-                  <th className="px-4 py-2 text-left">关联标准</th>
-                  <th className="px-4 py-2 text-left">关联报告</th>
-                  <th className="px-4 py-2 text-left">操作</th>
+                  <th className="px-4 py-2 text-left">{t("cap.field.code")}</th>
+                  <th className="px-4 py-2 text-left">{t("iface.col.name")}</th>
+                  <th className="px-4 py-2 text-left">
+                    {t("capList.col.relatedParams")}
+                  </th>
+                  <th className="px-4 py-2 text-left">
+                    {t("capList.col.relatedStandards")}
+                  </th>
+                  <th className="px-4 py-2 text-left">
+                    {t("capList.col.relatedReports")}
+                  </th>
+                  <th className="px-4 py-2 text-left">{t("common.actions")}</th>
                 </tr>
               </thead>
               <tbody>
                 {pageRows.length === 0 && (
                   <tr>
                     <td colSpan={6} className="px-4 py-8 text-center text-gray-400">
-                      暂无数据
+                      {t("common.noData")}
                     </td>
                   </tr>
                 )}
@@ -342,28 +355,28 @@ export function ParamInterfaceList() {
                           type="button"
                           onClick={() => setPreviewRow(r)}
                           data-fn="M06.F08.I05"
-                          aria-label={`预览 ${r.code}`}
+                          aria-label={t("iface.previewAria", { code: r.code })}
                           className="text-gray-600 hover:underline mr-3"
                         >
-                          预览
+                          {t("iface.preview")}
                         </button>
                         <button
                           type="button"
                           onClick={() => openEdit(r)}
                           data-fn="M06.F08.I02"
-                          aria-label={`编辑 ${r.code}`}
+                          aria-label={t("capList.editAria", { id: r.code })}
                           className="text-blue-600 hover:underline mr-3"
                         >
-                          编辑
+                          {t("common.edit")}
                         </button>
                         <button
                           type="button"
                           onClick={() => remove(r.code)}
                           data-fn="M06.F08.I05"
-                          aria-label={`删除 ${r.code}`}
+                          aria-label={t("capList.deleteAria", { id: r.code })}
                           className="text-red-600 hover:underline"
                         >
-                          删除
+                          {t("common.delete")}
                         </button>
                       </td>
                     </tr>
@@ -373,28 +386,26 @@ export function ParamInterfaceList() {
             </table>
           </div>
           <div className="flex items-center justify-between text-sm text-gray-600">
-            <span>共 {total} 条</span>
+            <span>{t("common.totalCount", { total })}</span>
             <div className="flex items-center gap-2">
               <button
                 type="button"
-                aria-label="上一页"
+                aria-label={t("common.previousPage")}
                 disabled={page <= 1}
                 onClick={() => setPage((p) => Math.max(1, p - 1))}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                上一页
+                {t("common.previousPage")}
               </button>
-              <span>
-                第 {page} / {totalPages} 页
-              </span>
+              <span>{t("common.pageOf", { page, totalPages })}</span>
               <button
                 type="button"
-                aria-label="下一页"
+                aria-label={t("common.nextPage")}
                 disabled={page >= totalPages}
                 onClick={() => setPage((p) => p + 1)}
                 className="px-2 py-1 border rounded disabled:opacity-40"
               >
-                下一页
+                {t("common.nextPage")}
               </button>
             </div>
           </div>
@@ -420,7 +431,12 @@ export function ParamInterfaceList() {
               className="flex items-center justify-between cursor-move select-none shrink-0"
             >
               <h3 className="text-lg font-semibold">
-                {editId ? `编辑参数界面 — ${savedCode}` : "新建参数界面"}
+                {editId
+                  ? t("iface.editTitle", {
+                      label: t("preview.paramLabel"),
+                      code: savedCode ?? "",
+                    })
+                  : t("iface.newTitle", { label: t("preview.paramLabel") })}
               </h3>
               <DialogHeaderActions
                 onClose={closeForm}
@@ -449,7 +465,7 @@ export function ParamInterfaceList() {
                       data-fn={k === "basic" ? "M06.F08.I02" : "M06.F08.I04"}
                       className={`px-3 py-1.5 -mb-px border-b-2 ${activeTab === k ? "border-blue-600 text-blue-700 font-semibold" : "border-transparent text-gray-500"} ${disabled ? "opacity-40 cursor-not-allowed" : "hover:text-blue-600"}`}
                     >
-                      {TAB_LABELS[k]}
+                      {t(TAB_LABELS[k])}
                     </button>
                   );
                 })}
@@ -457,16 +473,16 @@ export function ParamInterfaceList() {
 
               {error && (
                 <div role="alert" className="text-red-600 text-sm bg-red-50 p-2 rounded">
-                  {error}
+                  {t(error)}
                 </div>
               )}
 
               {activeTab === "basic" && (
                 <div id="tab-panel-basic" role="tabpanel" className="space-y-3">
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">编码</span>
+                    <span className="text-xs text-gray-600">{t("cap.field.code")}</span>
                     <input
-                      aria-label="编码"
+                      aria-label={t("cap.field.code")}
                       value={form.code}
                       disabled={!!editId}
                       onChange={(e) => setForm({ ...form, code: e.target.value })}
@@ -474,16 +490,18 @@ export function ParamInterfaceList() {
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">界面名称</span>
+                    <span className="text-xs text-gray-600">{t("iface.col.name")}</span>
                     <input
-                      aria-label="界面名称"
+                      aria-label={t("iface.col.name")}
                       value={form.name}
                       onChange={(e) => setForm({ ...form, name: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">config（JSON，空合法）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("iface.field.configLabel")}
+                    </span>
                     <textarea
                       aria-label="config"
                       value={form.config}
@@ -493,9 +511,11 @@ export function ParamInterfaceList() {
                     />
                   </label>
                   <label className="block text-sm">
-                    <span className="text-xs text-gray-600">描述（可选）</span>
+                    <span className="text-xs text-gray-600">
+                      {t("iface.field.descOptional")}
+                    </span>
                     <input
-                      aria-label="描述"
+                      aria-label={t("iface.field.description")}
                       value={form.description}
                       onChange={(e) => setForm({ ...form, description: e.target.value })}
                       className="mt-1 w-full border rounded px-2 py-1.5"
@@ -507,14 +527,14 @@ export function ParamInterfaceList() {
                       onClick={closeForm}
                       className="px-3 py-1.5 text-sm border rounded hover:bg-gray-100"
                     >
-                      关闭
+                      {t("common.close")}
                     </button>
                     <button
                       type="button"
                       onClick={save}
                       className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700"
                     >
-                      保存
+                      {t("common.save")}
                     </button>
                   </div>
                 </div>
@@ -523,11 +543,14 @@ export function ParamInterfaceList() {
               {activeTab === "parameters" && savedCode && (
                 <div id="tab-panel-parameters" role="tabpanel" className="space-y-3">
                   <AssociationManager
-                    ariaLabel={`${savedCode} 关联检测参数`}
+                    ariaLabel={t("iface.assocAria", {
+                      code: savedCode,
+                      label: t("cap.parameter"),
+                    })}
                     endpoint="/inspection-parameter-param-interfaces"
                     parentParam="paramInterfaceCode"
                     parentCode={savedCode}
-                    targetLabel="检测参数"
+                    targetLabel={t("cap.parameter")}
                     targetEndpoint="/inspection-parameters"
                     targetParam="inspectionParameterCode"
                     targetValueKey="code"
@@ -538,19 +561,19 @@ export function ParamInterfaceList() {
                     extraFields={[
                       {
                         name: "inspectionStandardCode",
-                        label: "检测标准",
+                        label: t("cap.standard"),
                         sourceEndpoint: "/inspection-standards",
                         scope: true,
                       },
                       {
                         name: "reportNameCode",
-                        label: "报告名称",
+                        label: t("capList.reportName"),
                         sourceEndpoint: "/report-names",
                         scope: true,
                       },
                     ]}
                     prefilter={{
-                      label: "检测项目",
+                      label: t("cap.object"),
                       endpoint: "/inspection-objects",
                       valueKey: "code",
                       textKey: "name",
@@ -565,7 +588,7 @@ export function ParamInterfaceList() {
 
               {activeTab !== "basic" && !savedCode && (
                 <div className="text-sm text-gray-400 py-8 text-center">
-                  请先在「基础信息」页签保存后再设置关联。
+                  {t("iface.saveFirst")}
                 </div>
               )}
             </div>

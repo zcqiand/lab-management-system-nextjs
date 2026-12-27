@@ -4,6 +4,7 @@ import { FlowStagePage } from "@/features/flow-pipeline/FlowStagePage";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import type { SampleReceipt } from "@/api/endpoints/model";
 import { receiptsAssignTask } from "@/api/endpoints/receipts/receipts";
+import { useI18n } from "@/i18n/use-i18n";
 
 /** axios 错误取人话（toast 文案面）：Error 优先，其余 String 化兜底。 */
 function errMsg(e: unknown): string {
@@ -25,13 +26,14 @@ function AssignButton({
   onAssign: (r: SampleReceipt, refresh: () => Promise<void>) => void;
   refresh: () => Promise<void>;
 }) {
+  const { t } = useI18n();
   return (
     <button
       onClick={() => onAssign(receipt, refresh)}
       data-fn="M03.F02.I01"
       className="px-2 py-1 text-purple-600 hover:underline"
     >
-      安排
+      {t("task.assign")}
     </button>
   );
 }
@@ -46,6 +48,7 @@ function CancelButton({
   onCancel: (r: SampleReceipt, refresh: () => Promise<void>) => Promise<void>;
   refresh: () => Promise<void>;
 }) {
+  const { t } = useI18n();
   return (
     <button
       // @entry M03.F02.I03 任务取消（已安排的接样单「取消任务」按钮，清空 assignee + plannedTestDate）
@@ -53,12 +56,13 @@ function CancelButton({
       data-fn="M03.F02.I03"
       className="px-2 py-1 text-red-600 hover:underline"
     >
-      取消任务
+      {t("task.cancel")}
     </button>
   );
 }
 
 export function TaskAssignmentPage() {
+  const { t } = useI18n();
   const [target, setTarget] = useState<SampleReceipt | null>(null);
   const [assigneeName, setAssigneeName] = useState("");
   const [plannedTestDate, setPlannedTestDate] = useState("");
@@ -74,20 +78,23 @@ export function TaskAssignmentPage() {
     setRefreshAfterSave(() => refresh);
   };
 
-  const cancelAssignment = async (r: SampleReceipt, refresh: () => Promise<void>) => {
-    // 任务字段走契约专用端点 PUT /api/receipts/{id}/task
-    // （UpdateSampleReceiptRequest 不含 assignee* 字段）
-    try {
-      await receiptsAssignTask(r.id, {
-        assigneeName: "",
-      });
-      await refresh();
-    } catch (e) {
-      // 2026-12-05 人裁 UX 缺口修复：直动作失败须有反馈（基线无 catch 静默）；
-      // 行保持已安排态可重试。react 同批镜像（taskAssignmentList.dom.test）。
-      toast.error(`取消失败：${errMsg(e)}`);
-    }
-  };
+  const cancelAssignment = useCallback(
+    async (r: SampleReceipt, refresh: () => Promise<void>) => {
+      // 任务字段走契约专用端点 PUT /api/receipts/{id}/task
+      // （UpdateSampleReceiptRequest 不含 assignee* 字段）
+      try {
+        await receiptsAssignTask(r.id, {
+          assigneeName: "",
+        });
+        await refresh();
+      } catch (e) {
+        // 2026-12-05 人裁 UX 缺口修复：直动作失败须有反馈（基线无 catch 静默）；
+        // 行保持已安排态可重试。react 同批镜像（taskAssignmentList.dom.test）。
+        toast.error(t("task.cancelFailed", { message: errMsg(e) }));
+      }
+    },
+    [t],
+  );
 
   const rowAction = useCallback(
     (r: SampleReceipt, refresh: () => Promise<void>) => (
@@ -98,7 +105,7 @@ export function TaskAssignmentPage() {
         )}
       </>
     ),
-    [],
+    [cancelAssignment],
   );
 
   const handleSave = async () => {
@@ -115,7 +122,7 @@ export function TaskAssignmentPage() {
     } catch (e) {
       // 2026-12-05 人裁 UX 缺口修复：保存失败须有反馈（基线 try/finally 无
       // catch → 静默）；弹窗不关留原态可重试。
-      toast.error(`保存失败：${errMsg(e)}`);
+      toast.error(t("task.saveFailed", { message: errMsg(e) }));
     } finally {
       setSaving(false);
     }
@@ -126,20 +133,22 @@ export function TaskAssignmentPage() {
     // @entry M03.F02.I04
     <>
       <FlowStagePage
-        title="任务安排"
+        title={t("task.title")}
         stage="task_assignment"
         dataFn="M03.F02.I01"
         filterDataFn="M03.F02.I04"
         extraColumns={[
           {
-            header: "检测人员",
+            header: t("task.assignee"),
             // || 而非 ??：取消任务后 assigneeName=""（空串非 nullish），
             // ?? 不回退 → 单元格空白（2026-12-05 人裁两仓同批修正）
             render: (r) =>
-              r.assigneeName || <span className="text-gray-400">待安排</span>,
+              r.assigneeName || (
+                <span className="text-gray-400">{t("task.unassigned")}</span>
+              ),
           },
           {
-            header: "计划检测日期",
+            header: t("task.plannedDate"),
             render: (r) => r.plannedTestDate ?? <span className="text-gray-400">—</span>,
           },
         ]}
@@ -148,24 +157,24 @@ export function TaskAssignmentPage() {
 
       <ConfirmModal
         open={target !== null}
-        title={`任务安排 — ${target?.commissionCode ?? ""}`}
+        title={t("task.dialogTitle", { code: target?.commissionCode ?? "" })}
         danger={false}
         message={
           <div className="space-y-3 text-left text-sm">
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                检测人员
+                {t("task.assignee")}
               </label>
               <input
                 value={assigneeName}
                 onChange={(e) => setAssigneeName(e.target.value)}
-                placeholder="如：张三"
+                placeholder={t("task.assigneePlaceholder")}
                 className="w-full border rounded px-2 py-1.5 text-sm"
               />
             </div>
             <div>
               <label className="block text-xs font-medium text-gray-600 mb-1">
-                计划检测日期
+                {t("task.plannedDate")}
               </label>
               <input
                 type="date"
@@ -176,7 +185,7 @@ export function TaskAssignmentPage() {
             </div>
           </div>
         }
-        confirmText="保存"
+        confirmText={t("common.save")}
         loading={saving}
         onConfirm={handleSave}
         onCancel={() => setTarget(null)}

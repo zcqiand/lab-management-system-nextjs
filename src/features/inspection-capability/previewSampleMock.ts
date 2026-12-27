@@ -4,6 +4,7 @@ import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
 } from "@/features/data-entry/models/types";
 import type { InspectionParameter } from "@/api/endpoints/model";
+import { t } from "@/i18n";
 
 /** 参数界面预览的最小输入：一行参数界面（name + version + config）。 */
 export interface PreviewInterfaceRow {
@@ -24,7 +25,7 @@ export interface PreviewInterfaceRow {
  */
 export function buildPreviewProps(row: PreviewInterfaceRow): ParamModelProps {
   const cfg = (row.config ?? undefined) as Record<string, unknown> | undefined;
-  const name = row.parameterName ?? row.name ?? "预览参数";
+  const name = row.parameterName ?? row.name ?? t("preview.paramName");
   const parameter: InspectionParameter = {
     id: "PREVIEW",
     code: "PREVIEW",

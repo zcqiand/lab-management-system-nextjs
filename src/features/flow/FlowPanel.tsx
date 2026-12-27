@@ -1,19 +1,11 @@
 import { useFlowStore } from "@/state/flowStore";
 import type { FlowStatus } from "@/state/flow-types";
+import { useI18n } from "@/i18n/use-i18n";
 
 interface FlowPanelProps {
   operatorId: string;
   operatorRole: string;
 }
-
-const STATUS_LABEL: Record<FlowStatus, string> = {
-  draft: "草稿",
-  submitted: "已提交",
-  testing: "检测中",
-  review: "复审中",
-  approved: "已通过",
-  rejected: "已拒收",
-};
 
 const STATUS_BADGE_CLASS: Record<FlowStatus, string> = {
   draft: "bg-gray-100 text-gray-700",
@@ -33,6 +25,8 @@ function canPerform(action: string, operatorRole: string): boolean {
 }
 
 export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
+  const { t } = useI18n();
+  const statusLabel = (s: FlowStatus) => t(`flowPanel.status.${s}`);
   const {
     status,
     history,
@@ -49,11 +43,11 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold">检测流程</h2>
+        <h2 className="text-2xl font-bold">{t("flowPanel.title")}</h2>
         <span
           className={`px-3 py-1 rounded-full text-sm font-medium ${STATUS_BADGE_CLASS[status]}`}
         >
-          {STATUS_LABEL[status]}
+          {statusLabel(status)}
         </span>
       </div>
 
@@ -64,7 +58,7 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
               onClick={() => submit(operatorId, "提交检测")}
               className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
             >
-              提交检测
+              {t("flowPanel.submit")}
             </button>
           )}
           {status === "submitted" && (
@@ -73,13 +67,13 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
                 onClick={() => startTesting(operatorId, "开始检测")}
                 className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
               >
-                开始检测
+                {t("flowPanel.startTesting")}
               </button>
               <button
                 onClick={() => recall(operatorId, "撤回")}
                 className="px-4 py-2 border border-gray-300 text-gray-700 rounded text-sm hover:bg-gray-50"
               >
-                撤回
+                {t("flowPanel.recall")}
               </button>
             </>
           )}
@@ -88,7 +82,7 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
               onClick={() => submitReview(operatorId, "提交复审")}
               className="px-4 py-2 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
             >
-              提交复审
+              {t("flowPanel.submitReview")}
             </button>
           )}
           {status === "review" && canPerform("APPROVE", operatorRole) && (
@@ -97,26 +91,28 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
                 onClick={() => approve(operatorId, operatorRole, "通过")}
                 className="px-4 py-2 bg-green-600 text-white rounded text-sm hover:bg-green-700"
               >
-                通过复审
+                {t("flowPanel.approve")}
               </button>
               <button
                 onClick={() => reject(operatorId, operatorRole, "拒绝")}
                 className="px-4 py-2 bg-red-600 text-white rounded text-sm hover:bg-red-700"
               >
-                拒绝
+                {t("flowPanel.reject")}
               </button>
             </>
           )}
           {(status === "approved" || status === "rejected") && (
             <span className="text-gray-500 text-sm">
-              {status === "approved" ? "流程已完成（已通过）" : "流程已终止（已拒收）"}
+              {status === "approved"
+                ? t("flowPanel.doneApproved")
+                : t("flowPanel.doneRejected")}
             </span>
           )}
           <button
             onClick={reset}
             className="px-4 py-2 border border-gray-300 text-gray-700 rounded text-sm hover:bg-gray-50 ml-auto"
           >
-            重置
+            {t("flowPanel.reset")}
           </button>
         </div>
 
@@ -128,9 +124,11 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
       </div>
 
       <div className="bg-white p-4 rounded shadow-sm">
-        <h3 className="text-sm font-medium text-gray-700 mb-2">操作历史</h3>
+        <h3 className="text-sm font-medium text-gray-700 mb-2">
+          {t("flowPanel.history")}
+        </h3>
         {history.length === 0 ? (
-          <p className="text-gray-400 text-sm">暂无操作记录</p>
+          <p className="text-gray-400 text-sm">{t("flowPanel.noHistory")}</p>
         ) : (
           <ul className="space-y-1 text-sm">
             {history.map((h, idx) => (
@@ -139,10 +137,10 @@ export function FlowPanel({ operatorId, operatorRole }: FlowPanelProps) {
                   {new Date(h.timestamp).toLocaleString("zh-CN")}
                 </span>
                 <span>
-                  {STATUS_LABEL[h.fromStatus]} → {STATUS_LABEL[h.toStatus]}
+                  {statusLabel(h.fromStatus)} → {statusLabel(h.toStatus)}
                 </span>
                 <span className="text-gray-400">|</span>
-                <span>操作人：{h.operator}</span>
+                <span>{t("flowPanel.operator", { name: h.operator })}</span>
                 {h.comment && (
                   <>
                     <span className="text-gray-400">|</span>

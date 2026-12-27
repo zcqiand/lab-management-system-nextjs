@@ -7,7 +7,8 @@ import type {
   InspectionStandard,
   SampleReceipt,
 } from "@/api/endpoints/model";
-import { FLOW_STAGE_LABELS } from "@/features/flow-pipeline/flow-stages";
+import { flowStageLabel } from "@/features/flow-pipeline/flow-stages";
+import { useI18n } from "@/i18n/use-i18n";
 import {
   inspectionDictionaryListParameters,
   inspectionDictionaryListStandards,
@@ -21,6 +22,7 @@ import { retestModeLabel } from "./retestMode";
 
 // @entry M03.F09.I01
 export function ReceiptDetailPage() {
+  const { t } = useI18n();
   const { id } = useParams<{ id: string }>();
   const [receipt, setReceipt] = useState<SampleReceipt | null>(null);
   const [parameters, setParameters] = useState<TestParameter[]>([]);
@@ -51,7 +53,7 @@ export function ReceiptDetailPage() {
       setReportNames(rnRes.items ?? []);
       setStandards(stdRes.items ?? []);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : "加载失败");
+      setError(e instanceof Error ? e.message : "loadFailed");
     } finally {
       setLoading(false);
     }
@@ -63,7 +65,12 @@ export function ReceiptDetailPage() {
 
   // B6 加载态：详情未到齐整页 PageLoading（替换原纯文本加载行）
   if (loading) return <PageLoading />;
-  if (error) return <div className="p-8 text-red-600">{error}</div>;
+  if (error)
+    return (
+      <div className="p-8 text-red-600">
+        {error === "loadFailed" ? t("receiptDetail.loadFailed") : error}
+      </div>
+    );
   if (!receipt) return null;
 
   const paramLabels =
@@ -74,181 +81,191 @@ export function ReceiptDetailPage() {
       {/* 接样信息 —— 顺序与表单一致 */}
       <div className="bg-white rounded shadow p-4">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-base font-semibold text-gray-700">详情信息</h3>
+          <h3 className="text-base font-semibold text-gray-700">
+            {t("receiptDetail.title")}
+          </h3>
           <div className="flex items-center gap-2">
             <button
               data-fn="M03.F09.I03"
               onClick={() => setPreviewOpen(true)}
               className="px-3 py-1 text-sm text-blue-600 hover:text-blue-700 border border-blue-300 rounded"
             >
-              报告预览
+              {t("receiptDetail.preview")}
             </button>
             <button
               onClick={() => window.history.back()}
               className="px-3 py-1 text-sm text-gray-500 hover:text-gray-700 border rounded"
             >
-              关闭
+              {t("receiptDetail.close")}
             </button>
           </div>
         </div>
         <div className="grid grid-cols-4 gap-x-4 gap-y-1 text-sm">
           {/* 委托书信息 */}
           <div>
-            <span className="text-gray-500">委托书编号：</span>
+            <span className="text-gray-500">{t("receiptDetail.commissionCode")}</span>
             {receipt.commissionCode}
           </div>
           <div>
-            <span className="text-gray-500">委托书登记号：</span>
+            <span className="text-gray-500">
+              {t("receiptDetail.commissionRegisterCode")}
+            </span>
             {receipt.commissionRegisterCode ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">委托日期：</span>
+            <span className="text-gray-500">{t("receiptDetail.commissionDate")}</span>
             {receipt.commissionDate}
           </div>
           <div>
-            <span className="text-gray-500">委托书登记日期：</span>
+            <span className="text-gray-500">
+              {t("receiptDetail.commissionRegisterDate")}
+            </span>
             {receipt.commissionRegisterDate ?? "—"}
           </div>
           {/* 从合同带出 */}
           <div>
-            <span className="text-gray-500">工程名称：</span>
+            <span className="text-gray-500">{t("receiptDetail.projectName")}</span>
             {receipt.projectName ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">委托单位：</span>
+            <span className="text-gray-500">{t("receiptDetail.clientUnit")}</span>
             {receipt.clientUnit ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">建设单位：</span>
+            <span className="text-gray-500">{t("receiptDetail.buildingUnit")}</span>
             {receipt.buildingUnit ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">监理单位：</span>
+            <span className="text-gray-500">{t("receiptDetail.supervisorUnit")}</span>
             {receipt.supervisorUnit ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">施工单位：</span>
+            <span className="text-gray-500">{t("receiptDetail.constructionUnit")}</span>
             {receipt.constructionUnit ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">见证单位：</span>
+            <span className="text-gray-500">{t("receiptDetail.witnessUnit")}</span>
             {receipt.witnessUnit ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">见证人：</span>
+            <span className="text-gray-500">{t("receiptDetail.witness")}</span>
             {receipt.witness ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">见证人电话：</span>
+            <span className="text-gray-500">{t("receiptDetail.witnessPhone")}</span>
             {receipt.witnessPhone ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">送检人：</span>
+            <span className="text-gray-500">{t("receiptDetail.inspector")}</span>
             {receipt.inspector ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">送检人电话：</span>
+            <span className="text-gray-500">{t("receiptDetail.inspectorPhone")}</span>
             {receipt.inspectorPhone ?? "—"}
           </div>
           {/* 取样信息 */}
           <div>
-            <span className="text-gray-500">取样地点：</span>
+            <span className="text-gray-500">{t("receiptDetail.samplingLocation")}</span>
             {receipt.samplingLocation ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">接样人：</span>
+            <span className="text-gray-500">{t("receiptDetail.receivedBy")}</span>
             {receipt.receivedBy}
           </div>
           {/* 报告类别 + 检测类别 */}
           <div>
-            <span className="text-gray-500">报告类别：</span>
+            <span className="text-gray-500">{t("receiptDetail.reportCategory")}</span>
             {categoryLabel(receipt.categoryCode, reportNames)}
           </div>
           <div>
-            <span className="text-gray-500">检测类别：</span>
+            <span className="text-gray-500">{t("receiptDetail.testCategory")}</span>
             {receipt.testCategory}
           </div>
           <div>
-            <span className="text-gray-500">样品来源：</span>
+            <span className="text-gray-500">{t("receiptDetail.sampleSource")}</span>
             {receipt.sampleSource}
           </div>
           <div>
-            <span className="text-gray-500">合同编号：</span>
+            <span className="text-gray-500">{t("receiptDetail.contractCode")}</span>
             {receipt.contractId}
           </div>
           {/* 判定/检测依据 + 参数 */}
           <div className="col-span-2">
-            <span className="text-gray-500">判定依据：</span>
+            <span className="text-gray-500">{t("receiptDetail.judgmentBasis")}</span>
             {standardLabels(receipt.judgmentBasis, standards)}
           </div>
           <div className="col-span-2">
-            <span className="text-gray-500">检测依据：</span>
+            <span className="text-gray-500">{t("receiptDetail.testingBasis")}</span>
             {standardLabels(receipt.testingBasis, standards)}
           </div>
           {/* 复验方式（2026-11-11 用户裁定「详情信息增加复验」） */}
           <div>
-            <span className="text-gray-500">复验方式：</span>
-            {retestModeLabel(receipt.retestMode)}
+            <span className="text-gray-500">{t("receiptDetail.retestMode")}</span>
+            {retestModeLabel(receipt.retestMode, t)}
           </div>
           <div className="col-span-4">
-            <span className="text-gray-500">检测参数：</span>
+            <span className="text-gray-500">{t("receiptDetail.testParameters")}</span>
             {paramLabels}
           </div>
           {/* 流程信息 */}
           <div>
-            <span className="text-gray-500">流程状态：</span>
-            {FLOW_STAGE_LABELS[receipt.flowStatus]}
+            <span className="text-gray-500">{t("receiptDetail.flowStatus")}</span>
+            {flowStageLabel(receipt.flowStatus, t)}
           </div>
           <div>
-            <span className="text-gray-500">检测结果：</span>
-            {receipt.result ? (receipt.result === "pass" ? "合格" : "不合格") : "—"}
+            <span className="text-gray-500">{t("receiptDetail.result")}</span>
+            {receipt.result
+              ? receipt.result === "pass"
+                ? t("flow.result.pass")
+                : t("flow.result.fail")
+              : "—"}
           </div>
           {receipt.reportCode && (
             <div>
-              <span className="text-gray-500">报告编号：</span>
+              <span className="text-gray-500">{t("receiptDetail.reportCode")}</span>
               {receipt.reportCode}
             </div>
           )}
           {receipt.assigneeName && (
             <div>
-              <span className="text-gray-500">检测负责人：</span>
+              <span className="text-gray-500">{t("receiptDetail.assignee")}</span>
               {receipt.assigneeName}
             </div>
           )}
           {receipt.plannedTestDate && (
             <div>
-              <span className="text-gray-500">计划检测日期：</span>
+              <span className="text-gray-500">{t("receiptDetail.plannedTestDate")}</span>
               {receipt.plannedTestDate}
             </div>
           )}
           {/* 检测信息（数据录入环节维护） */}
           <div>
-            <span className="text-gray-500">检测环境：</span>
+            <span className="text-gray-500">{t("receiptDetail.testEnvironment")}</span>
             {receipt.testEnvironment ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">主要设备：</span>
+            <span className="text-gray-500">{t("receiptDetail.mainEquipment")}</span>
             {receipt.mainEquipment ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">检测人员：</span>
+            <span className="text-gray-500">{t("receiptDetail.testOperator")}</span>
             {receipt.testOperator ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">原始记录单号：</span>
+            <span className="text-gray-500">{t("receiptDetail.originalRecordNo")}</span>
             {receipt.originalRecordNo ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">开始日期：</span>
+            <span className="text-gray-500">{t("receiptDetail.testStartDate")}</span>
             {receipt.testStartDate ?? "—"}
           </div>
           <div>
-            <span className="text-gray-500">结束日期：</span>
+            <span className="text-gray-500">{t("receiptDetail.testEndDate")}</span>
             {receipt.testEndDate ?? "—"}
           </div>
           {receipt.remark && (
             <div className="col-span-4">
-              <span className="text-gray-500">备注：</span>
+              <span className="text-gray-500">{t("receiptDetail.remark")}</span>
               {receipt.remark}
             </div>
           )}
