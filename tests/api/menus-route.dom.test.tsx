@@ -171,7 +171,11 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
             sortOrder: 2,
           },
         ],
-        erp: [{ id: "erp-1", clientId: "erp", title: "ERP 页", type: "menu" }], // 跨 app 数据，绝不能进 lab 快照
+        // 跨 app 数据（i18n 种子真实存在的另一应用，带菜单行才测得出泄漏），
+        // 绝不能进 lab-management 快照——2026-12-28 人裁 erp/crm 剔除后改锚六语应用
+        "lab-management-en": [
+          { id: "lmen-1", clientId: "lab-management-en", title: "Dashboard", type: "menu" },
+        ],
       });
 
       await cacheMenuSnapshot("user-x", "tok", "http://saas", "lab-management");
@@ -199,7 +203,9 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
     "Record 形状：appCode 不在响应里 → 写空快照（saas 无本 app 菜单的合法形态）",
     async () => {
       mockSaas({
-        erp: [{ id: "erp-1", clientId: "erp", title: "ERP 页", type: "menu" }],
+        "lab-management-en": [
+          { id: "lmen-1", clientId: "lab-management-en", title: "Dashboard", type: "menu" },
+        ],
       });
 
       await cacheMenuSnapshot("user-y", "tok", "http://saas", "lab-management");

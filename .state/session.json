@@ -1,20 +1,31 @@
 {
   "schema": 1,
   "project": "lab-management-system-nextjs",
-  "updated_at": "2026-12-14",
-  "current_task": "REQ-2026-044 批②⑤ 镜像 descope 落盘收口",
+  "updated_at": "2026-12-28",
+  "current_task": "erp/crm 剔除消费端回放第二批（menus-route 桩改六语应用键）落账；phase=red 待人跑 phase.py --to green --force（测试桩改名无红灯证据，ADR-0044 人批分支）",
   "done": [
-    "REQ-2026-044 批② 摘面 L0-L5(d4a9f9e)",
-    "v0.3.98 部署红=orval ENOENT 实锤→Dockerfile 补 clone rules sibling(1252529)",
-    "v0.3.99-20261214 复航 tag 已推，盯守中",
-    "批②⑤ 镜像 descope 81 行批准落盘（16 段令牌小步修复 CJK 坏写，byte-equal b1634f294742bb15）",
-    "M01.F05.I06 伪分叉判定收官（2026-12-14 人裁：盘面 09-28 有 springboot/shared-tsp 双记忆旁证，09-13 系串记伪忆）"
+    "B1 骨架 + B2a 检测能力域（弹窗族/两级树/列表页）+ B2b 数据录入域（动态表单/报告预览/流程卡）六语 t() 化落账（昨晚工作区收编，CHANGELOG B2 条目在册）",
+    "种子护栏回 base 口径自愈：shared seeds/ 回退 base 后 junction 923/std-bind 558/30 模板 URL/CRUD fixtures 等 12+ 件护栏自动回绿（混排种子 B 案退役）",
+    "本仓曾留在 feat/ui-review-batch1 分支（领先 master 6 笔）——本批 commit 后 master --ff-only 收编，现 master ahead 7、分支保留未删",
+    "门禁 L0-L5 exit 0（2026-12-28 复证）",
+    "marker 刷至 shared 16d9ee3（ae9e456，零 diff）；lab_test 重灌 + :5201 僵尸 dev server 清理后 lab-react/angular 门回绿",
+    "2026-12-28 erp/crm 消费端回放第二批：tests/api/menus-route.dom.test.tsx 跨 app 隔离桩 erp→lab-management-en（i18n 种子真实应用、带菜单行保隔离强度）；L4 全绿（--only L4 PASS）；git grep 全仓扫描本仓唯一命中已清"
   ],
   "next": [
-    "本 commit push 后 v0.3.99 盯守收口",
-    "REQ §6 补探活注记（deploy 绿后）"
+    "push 归用户（master ahead 7，gh remote）；suite gitlink 推进随 push 落账",
+    "兄弟仓镜像波：lab react/vue/angular 内页镜像（B2a/B2b 形状，CHANGELOG 同步清单在册）",
+    "feat/ui-review-batch1 分支删除与否待人裁（内容已全在 master）"
   ],
-  "open_questions": [],
-  "dont": "orval input sibling 扩面必须随 Dockerfile clone 链同批",
-  "last_gate_passed_at": "2026-12-14"
+  "open_questions": [
+    "phase lock：menus-route 测试桩改名属纯测试修正、测试直接绿无红灯证据——需人交互式跑 python scripts/phase.py -p lab-management-system-nextjs --to green --force 出绿（模型不可交互）"
+  ],
+  "dont": [
+    "本仓/多个 output 仓会滞留特性分支——提交前必看 branch -vv（本批双仓踩中）",
+    "种子护栏读 shared seeds/ 唯一源（tests/helpers/shared-seeds.ts）——shared seeds/ 改口径时护栏同批对齐；seeds-i18n 副本行不进护栏视野（B 案）",
+    "后台 Bash 长命令必须自带绝对 cd"
+  ],
+  "last_gate_passed_at": "2026-12-28 (L0-L5 全绿)",
+  "active_branch": "master",
+  "last_session_summary": "六语内页波落账 6659d7d；master ahead 7 待 push；lab react/vue/angular 镜像挂账",
+  "note_2026_12_28_gate_close": "收工门 --all 定性收官；saas-swift 用户搁置（Mac 离网）"
 }
