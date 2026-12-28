@@ -9,12 +9,15 @@
 //
 // 契约面（LoginResponse 成员集 / MyTenant 四字段 / 错误状态族）不变 —— contract-test
 // normalize 不动；本文件锁的是实现语义与映射形状（user 来自 saas、租户名富化
-// best-effort 降级、clientId 透传、菜单快照 serviceLogin 路径不回归）。
+// best-effort 降级、clientId 透传、菜单快照用用户 token 拉双键——2026-12-28 B 案
+// 收尾批翻转 REQ-2026-023 的范围冻结：服务账号只有 base 租户菜单，en 孪生键
+// 永远空，per-locale client 在密码登录链路死路）。
 //
 // 注意：测试标题不带 M/F/I 字面（fnReporter 正则会误吸作 functional coverage）。
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { LabJwtSigner } from "@/lib/auth/jwt";
+import { getMenuSnapshot, __resetMenuSnapshotCache } from "@/lib/auth/menu-snapshot";
 
 const fetchMock = vi.fn();
 
@@ -45,6 +48,29 @@ const TENANTS_ITEMS = {
   items: [
     { id: "TENANT-001", name: "市住建工程质量检测中心", tenantKey: "city-lab" },
     { id: "TENANT-002", name: "区检测站", tenantKey: "district-lab" },
+  ],
+};
+
+/** B 案：用户 token 拉 /me/menus 返回 Record<appCode, tree>（saas 契约形状，
+ *  无 query 过滤——一次返回该用户全部 active app 的菜单）。 */
+const SAAS_MENUS_RECORD = {
+  "lab-management": [
+    {
+      id: "z1",
+      clientId: "lab-management",
+      title: "仪表盘",
+      type: "menu",
+      path: "dashboard",
+    },
+  ],
+  "lab-management-en": [
+    {
+      id: "e1",
+      clientId: "lab-management-en",
+      title: "Dashboard",
+      type: "menu",
+      path: "dashboard",
+    },
   ],
 };
 
@@ -85,6 +111,12 @@ function installFetchRouter(opts: {
         headers: { "content-type": "application/json" },
       });
     }
+    if (u.includes("/api/v1/me/menus")) {
+      return new Response(JSON.stringify(SAAS_MENUS_RECORD), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    }
     return new Response("{}", { status: 404 });
   });
 }
@@ -100,6 +132,7 @@ async function postLogin(username: string, password: string) {
 }
 
 beforeEach(() => {
+  __resetMenuSnapshotCache();
   process.env.SAAS_IDP_URL = "http://127.0.0.1:5101";
   process.env.LAB_SAAS_CLIENT_ID = "lab-management";
   process.env.LAB_SAAS_SERVICE_USER = "service-svc";
@@ -220,20 +253,34 @@ describe("原生登录代理 saas IdP（REQ-2026-023）", () => {
     expect(body.code).toBe("SAAS_UNAVAILABLE");
   });
 
-  it("菜单快照不回归：代理成功后仍走服务账号 serviceLogin 拉菜单（REQ-2026-023 非目标）", async () => {
+  it("菜单快照随 B 案翻转：代理成功后用用户 accessToken 拉 /me/menus 双键（2026-12-28 收尾批翻转 REQ-2026-023 范围冻结）", async () => {
     installFetchRouter({});
-    await postLogin("alice", "pw-123");
+    const res = await postLogin("alice", "pw-123");
+    expect(res.status).toBe(200);
+
+    // 用户 token 已在手（代理登录响应 accessToken）——菜单快照直接用它拉，
+    // 不再二次 serviceLogin（服务账号只有 base 租户菜单，en 孪生键永远空）。
     const loginCalls = fetchMock.mock.calls.filter((c) =>
       String(c[0]).includes("/api/v1/auth/login"),
     );
-    // 第 1 次 = 代理（username=alice），第 2 次 = serviceLogin（username=service-svc）
-    expect(loginCalls).toHaveLength(2);
-    const svcBody = JSON.parse(String((loginCalls[1]![1] as RequestInit).body)) as {
-      username: string;
-      clientId: string;
-    };
-    expect(svcBody.username).toBe("service-svc");
-    expect(svcBody.clientId).toBe("lab-management");
+    expect(loginCalls).toHaveLength(1);
+
+    const menusCall = fetchMock.mock.calls.find((c) =>
+      String(c[0]).includes("/api/v1/me/menus"),
+    );
+    expect(menusCall).toBeDefined();
+    expect((menusCall![1] as RequestInit).headers).toMatchObject({
+      authorization: "Bearer saas-access-token",
+    });
+
+    // 双键落库（Record<appCode, tree>，title→label 映射后）
+    expect(getMenuSnapshot("saas-user-alice", "lab-management")).toEqual([
+      { id: "z1", label: "仪表盘", path: "dashboard" },
+    ]);
+    expect(getMenuSnapshot("saas-user-alice", "lab-management-en")).toEqual([
+      { id: "e1", label: "Dashboard", path: "dashboard" },
+    ]);
+
     // 租户富化调用也发生
     expect(
       fetchMock.mock.calls.some((c) => String(c[0]).includes("/api/v1/admin/tenants")),

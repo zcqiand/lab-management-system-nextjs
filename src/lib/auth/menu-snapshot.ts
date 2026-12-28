@@ -33,11 +33,24 @@ interface SaasMenuNode {
 }
 
 interface MenuSnapshot {
-  menus: ContractMenuNode[];
+  /** B 案双树：Record<appCode, 契约菜单树>（base 键 + en 孪生键同存）。 */
+  menusByAppCode: Record<string, ContractMenuNode[]>;
   expiresAt: number;
 }
 
 const TTL_MS = 30 * 60 * 1000;
+
+/**
+ * B 案 per-locale client（2026-12-28 人批收尾批）：locale → 菜单 appCode 键映射。
+ * en/en-US 等英语族 → `lab-management-en` 孪生键；其余（含 null/空串/乱值）→ base 键。
+ * 分工：语言租户孪生行管「有没有」（saas 侧数据），Accept-Language 头管「取哪份」
+ * （本仓选键）——两通道互补，任一侧缺失都是如实空，不跨键 fallback。
+ */
+export function appCodeForLocale(locale: string | null | undefined): string {
+  const norm = locale?.trim().toLowerCase();
+  if (norm && (norm === "en" || norm.startsWith("en-"))) return "lab-management-en";
+  return "lab-management";
+}
 
 /**
  * globalThis 单例：next dev 下每路由 bundle 各持模块实例，模块级 Map 会让
@@ -47,23 +60,24 @@ const TTL_MS = 30 * 60 * 1000;
 const _g = globalThis as unknown as { __menuSnapshotStore?: Map<string, MenuSnapshot> };
 const store = (_g.__menuSnapshotStore ??= new Map<string, MenuSnapshot>());
 
-/** 写入/覆盖某用户的菜单快照（userId 为 JWT sub）。空参静默忽略。 */
+/** 写入/覆盖某用户的菜单快照（userId 为 JWT sub，按 appCode 双树存）。空参静默忽略。 */
 export function putMenuSnapshot(
   userId: string | null | undefined,
-  menus: ContractMenuNode[] | null,
+  menusByAppCode: Record<string, ContractMenuNode[]> | null,
 ): void {
-  if (!userId || !menus) return;
-  store.set(userId, { menus, expiresAt: Date.now() + TTL_MS });
+  if (!userId || !menusByAppCode) return;
+  store.set(userId, { menusByAppCode, expiresAt: Date.now() + TTL_MS });
 }
 
-/** 读某用户的未过期快照；miss/过期返回 null（调用方回退 demo 菜单）。 */
+/** 读某用户的未过期快照按 appCode 取树；miss/过期/键缺失返回 null（调用方走自愈）。 */
 export function getMenuSnapshot(
   userId: string | null | undefined,
+  appCode: string = "lab-management",
 ): ContractMenuNode[] | null {
   if (!userId) return null;
   const snap = store.get(userId);
   if (!snap || snap.expiresAt < Date.now()) return null;
-  return snap.menus;
+  return snap.menusByAppCode[appCode] ?? null;
 }
 
 /** 测试用：清空缓存。 */
@@ -103,8 +117,13 @@ export async function cacheMenuSnapshot(
       return;
     }
     const body = (await resp.json()) as Record<string, SaasMenuNode[] | undefined>;
-    const tree = body[appCode] ?? []; // appCode 不在响应里 → 空快照（saas 未返回本 app 菜单的合法形态）
-    putMenuSnapshot(userId, tree.map(mapSaasMenu));
+    // B 案双键存储：base 键 + en 孪生键都落库；saas 侧缺失的键如实存空数组
+    // （不跨键 fallback——语言租户用户没有 base 菜单是合法形态，键缺失 null 才是 miss）。
+    const menusByAppCode: Record<string, ContractMenuNode[]> = {};
+    for (const key of new Set([appCode, `${appCode}-en`])) {
+      menusByAppCode[key] = (body[key] ?? []).map(mapSaasMenu);
+    }
+    putMenuSnapshot(userId, menusByAppCode);
   } catch (err) {
     console.warn(
       `[menu-snapshot] fetch failed for user ${userId}: ${(err as Error).message}`,

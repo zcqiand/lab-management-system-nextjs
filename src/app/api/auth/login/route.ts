@@ -222,13 +222,16 @@ export async function POST(req: Request) {
     roleCode: tenants[0]?.roleIds?.[0] || "member",
   };
 
-  // 菜单快照仍走服务账号 serviceLogin（REQ-2026-023 非目标：行为不动）。
-  // saas 不可达也写**空快照**——GET /menus 200 [] 而非 503，契约面不分叉。
-  const saasToken = await serviceLogin();
+  // 菜单快照（2026-12-28 B 案收尾批翻转 REQ-2026-023 的范围冻结）：用代理登录刚
+  // 拿到的用户 accessToken 拉 /me/menus 双键——服务账号只有 base 租户菜单，en
+  // 孪生键永远空，per-locale client 在密码登录链路死路（测试同批注
+  // tests/api/auth-native-login-proxy.test.ts）。
+  // saas 不可达也写**空快照**（双键空）——GET /menus 200 [] 而非 503，契约面不分叉。
+  const saasToken = saasLogin.accessToken ?? (await serviceLogin());
   if (saasToken) {
     await cacheMenuSnapshot(user.id, saasToken, SAAS_BASE_URL());
   } else {
-    putMenuSnapshot(user.id, []);
+    putMenuSnapshot(user.id, { "lab-management": [], "lab-management-en": [] });
   }
   // membership-snapshot 同步写（与响应 tenants 同源同形，/api/auth/me 按同 key 读取，
   // hydrateAuth 的 find 必命中）——与 sso/callback 同语义，数据源换成 saas 真实租户。

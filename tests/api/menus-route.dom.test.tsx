@@ -14,6 +14,7 @@ import { GET as menusGET } from "@/app/api/auth/menus/route";
 import {
   putMenuSnapshot,
   getMenuSnapshot,
+  appCodeForLocale,
   __resetMenuSnapshotCache,
   cacheMenuSnapshot,
   type ContractMenuNode,
@@ -31,6 +32,13 @@ function reqWithBearer(token: string | null): Request {
   });
 }
 
+/** 带 Accept-Language 头的请求（null = 不带该头）。 */
+function reqWithBearerLang(token: string, acceptLanguage: string | null): Request {
+  const headers: Record<string, string> = { authorization: `Bearer ${token}` };
+  if (acceptLanguage !== null) headers["accept-language"] = acceptLanguage;
+  return new Request("http://localhost/api/auth/menus", { headers });
+}
+
 beforeEach(() => {
   __resetMenuSnapshotCache();
 });
@@ -44,7 +52,8 @@ describe("ADR-0009 /api/auth/menus 快照链", () => {
         children: [{ id: "leaf", label: "saas 页面", path: "/p" }],
       },
     ];
-    putMenuSnapshot("user-1", snap);
+    // B 案双树 store：Record<appCode, tree>（2026-12-28 收尾批）
+    putMenuSnapshot("user-1", { "lab-management": snap });
 
     const res = await menusGET(reqWithBearer(fakeJwt("user-1")));
     expect(res.status).toBe(200);
@@ -91,19 +100,28 @@ describe("ADR-0009 /api/auth/menus 快照链", () => {
 });
 
 describe("menu-snapshot 缓存单测", () => {
-  fnTest(["M01.F04.I04"], "getMenuSnapshot：未写入/空 userId → null；写入后可读", () => {
-    expect(getMenuSnapshot("nobody")).toBeNull();
-    expect(getMenuSnapshot(null)).toBeNull();
+  fnTest(
+    ["M01.F04.I04"],
+    "getMenuSnapshot：未写入/空 userId → null；按 appCode 键读取",
+    () => {
+      expect(getMenuSnapshot("nobody")).toBeNull();
+      expect(getMenuSnapshot(null)).toBeNull();
 
-    const tree: ContractMenuNode[] = [{ id: "a", label: "A" }];
-    putMenuSnapshot("u9", tree);
-    expect(getMenuSnapshot("u9")).toEqual(tree);
+      const tree: ContractMenuNode[] = [{ id: "a", label: "A" }];
+      const enTree: ContractMenuNode[] = [{ id: "b", label: "B" }];
+      putMenuSnapshot("u9", { "lab-management": tree, "lab-management-en": enTree });
+      expect(getMenuSnapshot("u9")).toEqual(tree); // 缺省键 = lab-management
+      expect(getMenuSnapshot("u9", "lab-management")).toEqual(tree);
+      expect(getMenuSnapshot("u9", "lab-management-en")).toEqual(enTree);
+      // store 里不存在的键 → null（不跨键 fallback）
+      expect(getMenuSnapshot("u9", "lab-management-ja")).toBeNull();
 
-    // 空参静默忽略（cacheMenuSnapshot 防御分支的同款输入）
-    putMenuSnapshot(null, tree);
-    putMenuSnapshot("u9", null);
-    expect(getMenuSnapshot("u9")).toEqual(tree); // null menus 不覆盖已有快照
-  });
+      // 空参静默忽略（cacheMenuSnapshot 防御分支的同款输入）
+      putMenuSnapshot(null, { "lab-management": tree });
+      putMenuSnapshot("u9", null);
+      expect(getMenuSnapshot("u9")).toEqual(tree); // null Record 不覆盖已有快照
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -174,19 +192,29 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
         // 跨 app 数据（i18n 种子真实存在的另一应用，带菜单行才测得出泄漏），
         // 绝不能进 lab-management 快照——2026-12-28 人裁 erp/crm 剔除后改锚六语应用
         "lab-management-en": [
-          { id: "lmen-1", clientId: "lab-management-en", title: "Dashboard", type: "menu" },
+          {
+            id: "lmen-1",
+            clientId: "lab-management-en",
+            title: "Dashboard",
+            type: "menu",
+          },
         ],
       });
 
       await cacheMenuSnapshot("user-x", "tok", "http://saas", "lab-management");
 
-      expect(getMenuSnapshot("user-x")).toEqual([
+      expect(getMenuSnapshot("user-x", "lab-management")).toEqual([
         {
           id: "g1",
           label: "分组1",
           children: [{ id: "p1", label: "页面1", path: "p1", icon: "Icon1" }],
         },
         { id: "p2", label: "页面2", path: "p2" },
+      ]);
+
+      // B 案双键存储：响应里同现的 en 孪生键也落库（映射后），base 键不吞它
+      expect(getMenuSnapshot("user-x", "lab-management-en")).toEqual([
+        { id: "lmen-1", label: "Dashboard" },
       ]);
 
       // URL 带 appCode query 参数 + Bearer header
@@ -204,13 +232,18 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
     async () => {
       mockSaas({
         "lab-management-en": [
-          { id: "lmen-1", clientId: "lab-management-en", title: "Dashboard", type: "menu" },
+          {
+            id: "lmen-1",
+            clientId: "lab-management-en",
+            title: "Dashboard",
+            type: "menu",
+          },
         ],
       });
 
       await cacheMenuSnapshot("user-y", "tok", "http://saas", "lab-management");
 
-      expect(getMenuSnapshot("user-y")).toEqual([]); // 空数组 ≠ null，仍是合法快照
+      expect(getMenuSnapshot("user-y", "lab-management")).toEqual([]); // 空数组 ≠ null，仍是合法快照
     },
   );
 
@@ -219,7 +252,7 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
 
     await cacheMenuSnapshot("user-z", "tok", "http://saas", "lab-management");
 
-    expect(getMenuSnapshot("user-z")).toEqual([]);
+    expect(getMenuSnapshot("user-z", "lab-management")).toEqual([]);
   });
 
   fnTest(["M01.F04.I04"], "5xx → 不写快照 + warn（登录主流程不阻塞）", async () => {
@@ -228,7 +261,7 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
 
     await cacheMenuSnapshot("user-w", "tok", "http://saas", "lab-management");
 
-    expect(getMenuSnapshot("user-w")).toBeNull();
+    expect(getMenuSnapshot("user-w", "lab-management")).toBeNull();
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining("[menu-snapshot] saas /me/menus 503"),
     );
@@ -241,7 +274,7 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
 
     await cacheMenuSnapshot("user-v", "tok", "http://saas", "lab-management");
 
-    expect(getMenuSnapshot("user-v")).toBeNull();
+    expect(getMenuSnapshot("user-v", "lab-management")).toBeNull();
     expect(warnSpy).toHaveBeenCalledWith(
       expect.stringContaining("fetch failed for user user-v"),
     );
@@ -257,5 +290,139 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
     expect(fetchMock).not.toHaveBeenCalled();
     expect(getMenuSnapshot(null)).toBeNull();
     expect(getMenuSnapshot("u")).toBeNull();
+  });
+
+  fnTest(
+    ["M01.F04.I04"],
+    "双键存储：响应两 app 同现 → 两键都落库（B 案孪生行管有没有，头管取哪份）",
+    async () => {
+      mockSaas({
+        "lab-management": [
+          {
+            id: "z1",
+            clientId: "lab-management",
+            title: "仪表盘",
+            type: "menu",
+            path: "dashboard",
+          },
+        ],
+        "lab-management-en": [
+          {
+            id: "e1",
+            clientId: "lab-management-en",
+            title: "Dashboard",
+            type: "menu",
+            path: "dashboard",
+          },
+        ],
+      });
+
+      await cacheMenuSnapshot("user-dual", "tok", "http://saas");
+
+      expect(getMenuSnapshot("user-dual", "lab-management")).toEqual([
+        { id: "z1", label: "仪表盘", path: "dashboard" },
+      ]);
+      expect(getMenuSnapshot("user-dual", "lab-management-en")).toEqual([
+        { id: "e1", label: "Dashboard", path: "dashboard" },
+      ]);
+    },
+  );
+
+  fnTest(
+    ["M01.F04.I04"],
+    "双键存储：en 孪生键缺失 → 存空数组，不 fallback 到 base 键",
+    async () => {
+      // en 用户（语言租户）在 saas 侧没有 base app 菜单是合法形态——en 键如实存 []，
+      // 读侧按 appCode 取键，缺键 null 才触发自愈，[] 是「有快照但空」。
+      mockSaas({
+        "lab-management": [
+          { id: "z1", clientId: "lab-management", title: "仪表盘", type: "menu" },
+        ],
+      });
+
+      await cacheMenuSnapshot("user-nofb", "tok", "http://saas");
+
+      expect(getMenuSnapshot("user-nofb", "lab-management-en")).toEqual([]);
+      expect(getMenuSnapshot("user-nofb", "lab-management")).toEqual([
+        { id: "z1", label: "仪表盘" },
+      ]);
+    },
+  );
+});
+
+// ---------------------------------------------------------------------------
+// B 案 per-locale client（2026-12-28 人批收尾批）：locale → appCode 键映射。
+// en/en-US 等英语族 → lab-management-en；其余（含缺失/乱值）→ base 键。
+describe("appCodeForLocale：locale → appCode 键映射（B 案）", () => {
+  fnTest(["M01.F04.I04"], "en 族（含大小写/空白/子标签）→ lab-management-en", () => {
+    expect(appCodeForLocale("en")).toBe("lab-management-en");
+    expect(appCodeForLocale("en-US")).toBe("lab-management-en");
+    expect(appCodeForLocale("en-GB")).toBe("lab-management-en");
+    expect(appCodeForLocale("  EN-us ")).toBe("lab-management-en");
+  });
+
+  fnTest(["M01.F04.I04"], "null/undefined/空串/乱值/非 en → lab-management", () => {
+    expect(appCodeForLocale(null)).toBe("lab-management");
+    expect(appCodeForLocale(undefined)).toBe("lab-management");
+    expect(appCodeForLocale("")).toBe("lab-management");
+    expect(appCodeForLocale("zh-CN")).toBe("lab-management");
+    expect(appCodeForLocale("garbage!!")).toBe("lab-management");
+  });
+});
+
+// ---------------------------------------------------------------------------
+// route 层：Accept-Language 首主子标签（逗号切首段、按 - 截）→ appCodeForLocale。
+// 响应形状不变（仍是该 appCode 的树数组）。
+describe("/api/auth/menus Accept-Language 挑键（B 案 per-locale client）", () => {
+  const zhTree: ContractMenuNode[] = [
+    {
+      id: "g1",
+      label: "仪表盘",
+      children: [{ id: "l1", label: "接样管理", path: "receipts" }],
+    },
+  ];
+  const enTree: ContractMenuNode[] = [
+    {
+      id: "g1",
+      label: "Dashboard",
+      children: [{ id: "l1", label: "Sample Receipts", path: "receipts" }],
+    },
+  ];
+
+  function seedBoth(userId: string): void {
+    putMenuSnapshot(userId, { "lab-management": zhTree, "lab-management-en": enTree });
+  }
+
+  fnTest(
+    ["M01.F04.I04"],
+    "Accept-Language en-US → lab-management-en 树（Dashboard）",
+    async () => {
+      seedBoth("user-lang1");
+      const res = await menusGET(
+        reqWithBearerLang(fakeJwt("user-lang1"), "en-US,en;q=0.9"),
+      );
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(enTree);
+    },
+  );
+
+  fnTest(
+    ["M01.F04.I04"],
+    "无 Accept-Language 头 → 默认 lab-management 树（仪表盘）",
+    async () => {
+      seedBoth("user-lang2");
+      const res = await menusGET(reqWithBearerLang(fakeJwt("user-lang2"), null));
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual(zhTree);
+    },
+  );
+
+  fnTest(["M01.F04.I04"], "Accept-Language 乱值 → 回退默认树（仪表盘）", async () => {
+    seedBoth("user-lang3");
+    const res = await menusGET(
+      reqWithBearerLang(fakeJwt("user-lang3"), "xx-YY,garbage!!;q=0.1"),
+    );
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual(zhTree);
   });
 });

@@ -14,7 +14,11 @@
 // sub 为 saas user id - 与快照 key 一致，无需再查 /me。
 
 import { NextResponse } from "next/server";
-import { cacheMenuSnapshot, getMenuSnapshot } from "@/lib/auth/menu-snapshot";
+import {
+  appCodeForLocale,
+  cacheMenuSnapshot,
+  getMenuSnapshot,
+} from "@/lib/auth/menu-snapshot";
 import { serviceLogin } from "@/app/api/auth/login/route";
 import { requireEnv } from "@/lib/env-required";
 import { subFromBearer } from "@/lib/auth/bearer";
@@ -36,14 +40,22 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   }
-  const snapshot = getMenuSnapshot(sub);
+  // B 案（2026-12-28 收尾批）：Accept-Language 首主子标签（逗号切首段、按 - 截）
+  // → appCodeForLocale 挑键；无头/乱值回退 base 键。响应形状不变。
+  const localeHead = request.headers
+    .get("accept-language")
+    ?.split(",")[0]
+    ?.split(";")[0]
+    ?.trim();
+  const appCode = appCodeForLocale(localeHead ? localeHead.split("-")[0] : null);
+  const snapshot = getMenuSnapshot(sub, appCode);
   if (!snapshot) {
     // 2026-09-04 自愈：部署重启后快照清空，浏览器持旧 token 用户刷新会撞 miss。
     // 对齐 login route serviceLogin 链同步重拉；拉到（含空树）→ 200；拉不到 → 503。
     const saasToken = await serviceLogin();
     if (saasToken) {
       await cacheMenuSnapshot(sub, saasToken, SAAS_BASE_URL());
-      const recovered = getMenuSnapshot(sub);
+      const recovered = getMenuSnapshot(sub, appCode);
       if (recovered) return NextResponse.json(recovered);
     } else {
       console.warn(
