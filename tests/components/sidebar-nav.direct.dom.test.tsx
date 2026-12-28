@@ -15,7 +15,7 @@
 
 import { describe, expect, it, vi, beforeEach, afterEach } from "vitest";
 import React from "react";
-import { renderHook, waitFor } from "@testing-library/react";
+import { renderHook, waitFor, act } from "@testing-library/react";
 import type { ReactNode } from "react";
 
 // -- axios mock：authGetMenus 走 customFetch → axios(config) ------------------
@@ -67,6 +67,7 @@ vi.mock("axios", () => ({
 
 import { useBackendMenus, useSaasApp } from "@/components/app/sidebar-nav";
 import { AuthProvider } from "@/state/auth-context";
+import { setLocale, initLocale } from "@/i18n";
 
 // RTL 的 renderHook wrapper 形参是 props（含 children），不是 children 本身。
 function wrap({ children }: { children: ReactNode }) {
@@ -130,11 +131,14 @@ describe("ADR-0009 sidebar-nav 菜单走 lab 后端 /api/auth/menus", () => {
     const { result } = renderHook(() => useBackendMenus(), { wrapper: wrap });
 
     await waitFor(() => expect(result.current.data).not.toBeNull());
-    // 端点 + Bearer（AuthProvider 扩展后同会话还会发 /api/auth/me hydrate，
-    // 这里只断言 menus 这一通：url + Bearer 头）
+    // 端点 + Bearer；默认 zh-CN 不带 Accept-Language（镜像波约定：默认无头全兼容，
+    // react/vue/angular 同形状——route 无头 → base 键，行为等价）
     const menuCalls = calls.filter((c) => c.url === "/api/auth/menus");
     expect(menuCalls).toEqual([
-      { url: "/api/auth/menus", headers: { Authorization: "Bearer test-jwt-from-sso" } },
+      {
+        url: "/api/auth/menus",
+        headers: { Authorization: "Bearer test-jwt-from-sso" },
+      },
     ]);
     // 适配：label→name，有子节点=group，无子节点=page
     const [g, solo] = result.current.data!;
@@ -266,3 +270,88 @@ function HarnessProbe() {
   useBackendMenus();
   return <div data-testid="probe" />;
 }
+
+// ---------------------------------------------------------------------------
+// B 案 per-locale client 前端接线（2026-12-29）：非默认 locale 时 useBackendMenus
+// 显式带 Accept-Language（route 靠它挑 lab-management / -en 快照键），locale
+// 切换后重拉；默认 zh-CN 不带头（镜像波约定，react/vue/angular 同形状）。
+// 缺陷指纹：只带 Authorization → route 拿浏览器隐式头（zh 浏览器恒 zh 菜单，
+// UI 切 en 不生效）。正典仓本缺口 2026-12-29 实付（镜像三仓已带、正典漏接）。
+describe("M01.F04.I04 useBackendMenus — Accept-Language 按 UI locale 接线（B 案）", () => {
+  const origFetch = globalThis.fetch;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    queue.length = 0;
+    meQueue.length = 0;
+    calls.length = 0;
+    fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ clientId: "lab-management" }), { status: 200 }),
+      );
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    localStorage.clear();
+    initLocale();
+    setLocale("zh-CN");
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+    vi.restoreAllMocks();
+    setLocale("zh-CN");
+  });
+
+  const MENUS_OK = {
+    status: 200,
+    data: [{ id: "dash", label: "Dashboard", path: "/d" }],
+  };
+
+  it("默认 zh-CN：不带 Accept-Language 头（默认无头全兼容，镜像同形状）", async () => {
+    localStorage.setItem("lab.token", "jwt-zh");
+    queue.push({ status: 200, data: [{ id: "dash", label: "仪表盘", path: "/d" }] });
+
+    renderHook(() => useBackendMenus(), { wrapper: wrap });
+
+    await waitFor(() => {
+      const menuCalls = calls.filter((c) => c.url === "/api/auth/menus");
+      expect(menuCalls.length).toBeGreaterThan(0);
+      expect(menuCalls[0]!.headers?.["Accept-Language"]).toBeUndefined();
+    });
+  });
+
+  it("UI locale=en → 请求显式带 Accept-Language: en", async () => {
+    setLocale("en");
+    localStorage.setItem("lab.token", "jwt-en");
+    queue.push(MENUS_OK);
+
+    renderHook(() => useBackendMenus(), { wrapper: wrap });
+
+    await waitFor(() => {
+      const menuCalls = calls.filter((c) => c.url === "/api/auth/menus");
+      expect(menuCalls.length).toBeGreaterThan(0);
+      expect(menuCalls[0]!.headers?.["Accept-Language"]).toBe("en");
+    });
+  });
+
+  it("挂载后切换 locale → 用新 Accept-Language 重拉菜单", async () => {
+    localStorage.setItem("lab.token", "jwt-switch");
+    queue.push({ status: 200, data: [{ id: "dash", label: "仪表盘", path: "/d" }] });
+
+    const { result } = renderHook(() => useBackendMenus(), { wrapper: wrap });
+    await waitFor(() => expect(result.current.data).not.toBeNull());
+    const callsZh = calls.filter((c) => c.url === "/api/auth/menus");
+    expect(callsZh[callsZh.length - 1]!.headers?.["Accept-Language"]).toBeUndefined();
+
+    queue.push(MENUS_OK);
+    act(() => setLocale("en"));
+
+    await waitFor(() => {
+      const callsAll = calls.filter((c) => c.url === "/api/auth/menus");
+      expect(callsAll.length).toBeGreaterThan(callsZh.length);
+      expect(callsAll[callsAll.length - 1]!.headers?.["Accept-Language"]).toBe("en");
+    });
+    // data 是适配后的本地 MenuNode（label→name），新树已生效
+    await waitFor(() => expect(result.current.data?.[0]?.name).toBe("Dashboard"));
+  });
+});

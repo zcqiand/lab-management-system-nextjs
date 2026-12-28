@@ -42,6 +42,7 @@ import { Separator } from "@/components/ui/separator";
 import { useAuth } from "@/state/auth-context";
 import { authGetMenus } from "@/api/endpoints/auth/auth";
 import type { MenuNode as ContractMenuNode } from "@/api/endpoints/model";
+import { getLocale, initLocale, subscribeLocale, DEFAULT_LOCALE } from "@/i18n";
 import { useI18n } from "@/i18n/use-i18n";
 
 // 与 saas 的 EffectiveMenuNode 对齐（手写，避免跨仓依赖）
@@ -470,13 +471,27 @@ export function useBackendMenus(): {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<Error | null>(null);
   const { token, clearToken } = useAuth();
+  // B 案 per-locale client（2026-12-29 接线）：非默认 locale 时 UI locale 显式走
+  // Accept-Language 头，route 按它挑 lab-management / -en 快照键；默认 zh-CN
+  // 不带头（默认无头全兼容，react/vue/angular 镜像波同形状）。浏览器隐式头
+  // 不随界面语言走（zh 浏览器恒 zh 菜单），必须显式带；locale 切换后重拉。
+  const [localeTag, setLocaleTag] = useState(() => getLocale());
+  useEffect(() => {
+    initLocale();
+    setLocaleTag(getLocale());
+    return subscribeLocale(() => setLocaleTag(getLocale()));
+  }, []);
 
   useEffect(() => {
     if (!token) return; // auth-context 首次 render token=null，hydrate 后 effect 重跑
     let cancelled = false;
     setLoading(true);
     authGetMenus({
-      headers: { Authorization: `Bearer ${token}` },
+      headers: {
+        Authorization: `Bearer ${token}`,
+        // 头集合按 locale 有无变化（默认无头），不能恒挂空串
+        ...(localeTag !== DEFAULT_LOCALE ? { "Accept-Language": localeTag } : {}),
+      },
     })
       .then((d: ContractMenuNode[]) => {
         if (cancelled) return;
@@ -504,7 +519,7 @@ export function useBackendMenus(): {
     return () => {
       cancelled = true;
     };
-  }, [token, clearToken]);
+  }, [token, clearToken, localeTag]);
 
   // render 阶段抛错 → AppShell ErrorBoundary 接住渲染错误态
   if (error) throw error;
