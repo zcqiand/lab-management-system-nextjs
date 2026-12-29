@@ -17,6 +17,7 @@ import { SpecialtyObjectTree } from "./SpecialtyObjectTree";
 import type { TreeGroup } from "./SpecialtyObjectTree";
 import { ConfirmModal } from "@/components/ConfirmModal";
 import { PageLoading } from "@/components/app/page-loading";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { useI18n } from "@/i18n/use-i18n";
 
 const PAGE_SIZE = 50;
@@ -191,6 +192,7 @@ const STANDARD_STATUS_KEYS: Record<string, string> = {
 interface AggRow {
   code: string;
   name: string;
+  nameI18n?: Record<string, string>;
   officialNo?: string;
   enabled?: boolean;
   sourceType?: string;
@@ -217,13 +219,14 @@ const aggCell = (v?: string): ReactNode => (
 
 type Translate = (key: string, params?: Record<string, string | number>) => string;
 
-function buildColumns(t: Translate): Record<ResourceKey, Column[]> {
+function buildColumns(t: Translate, locale: string): Record<ResourceKey, Column[]> {
   const enabledCell = (i: AggRow) =>
     t(i.enabled ? "capList.status.enabled" : "capList.status.disabled");
   return {
     specialties: [
       { header: t("cap.field.code"), cell: codeCell },
-      { header: t("cap.field.name"), cell: (i) => i.name },
+      // refdata-i18n ①数据孪生消费点：name 列经 pickI18n 按当前 locale 取值
+      { header: t("cap.field.name"), cell: (i) => pickI18n(i.name, i.nameI18n, locale) },
       { header: t("cap.field.status"), cell: enabledCell },
     ],
     objects: [
@@ -256,7 +259,7 @@ function buildColumns(t: Translate): Record<ResourceKey, Column[]> {
 }
 
 export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = {}) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const key = (props.resource ?? "specialties") as ResourceKey;
   const [state, setState] = useState<ResourceState>({
     items: [],
@@ -810,7 +813,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
 
   // REQ-2026-040：chrome（标题/筛选工具栏）可先渲染，数据区（表格+分页）由
   // loading 真值门控——首载与 refetch 期间一律 PageLoading；error 分支在其之前
-  const columns = buildColumns(t);
+  const columns = buildColumns(t, locale);
   return (
     <div className="space-y-4" data-fn={FN_ID[key]}>
       <header className="flex items-center justify-between">
