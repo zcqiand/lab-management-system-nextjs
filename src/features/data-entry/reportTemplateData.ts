@@ -11,6 +11,8 @@ import {
   type ReportTemplateSeedInput,
 } from "./reportTemplateSeed";
 import { MANIFEST_BY_BASENAME as MANIFESTS_RAW } from "@/data/templates/manifests";
+import { getLocale } from "@/i18n";
+import { pickI18n } from "@/i18n/pick-i18n";
 import {
   mockResult,
   requirementByZoneAndSieve,
@@ -18,8 +20,16 @@ import {
   requirementsByGrade,
 } from "./reportTemplateSeed";
 
-/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。未 init 时为空 Map（显式空态）。 */
-let REPORT_FULL_NAME: Map<string, string> = new Map();
+/** RN → fullName 映射（报告标题占位符 {bgmc} 替换来源）。未 init 时为空 Map（显式空态）。i18n=五语孪生（可空）。 */
+let REPORT_FULL_NAME: Map<string, { value: string; i18n?: Record<string, string> }> =
+  new Map();
+
+// refdata-i18n ①数据孪生取值（Task 9 Step 3b）：locale 走 ambient getLocale()
+// （i18n 单源，模态框不传参——台账 Ruling），组装时同步读取。
+function pickRnFullName(categoryCode: string): string {
+  const e = REPORT_FULL_NAME.get(categoryCode);
+  return e ? pickI18n(e.value, e.i18n, getLocale()) : "";
+}
 
 /**
  * 105_混凝土抗压强度检测报告 的填充数据。
@@ -246,7 +256,7 @@ export function assembleConcreteReport(input: AssembleInput): ConcreteReportData
 
   return {
     jgmc: org?.orgName ?? "",
-    bgmc: REPORT_FULL_NAME.get(receipt.categoryCode) ?? "",
+    bgmc: pickRnFullName(receipt.categoryCode),
     // 两字段行：第一值补到 FIRST_VALUE_WIDTH（使第二标签列对齐），第二值补到 SECOND_VALUE_WIDTH（填满表格行宽）
     wtdw: padLine(receipt.clientUnit ?? "", FIRST_VALUE_WIDTH),
     bgbh: padLine(receipt.reportCode ?? "", SECOND_VALUE_WIDTH),
@@ -289,7 +299,13 @@ let RN_PARAMS: Array<{
   reportNameCode: string;
   inspectionParameterCode: string;
 }> = [];
-let PARAM_NAME = new Map<string, string>();
+let PARAM_NAME = new Map<string, { value: string; i18n?: Record<string, string> }>();
+
+/** 参数名 i18n 取值（报告 {mc} 填充与 mock 兜底共用；Task 9 Step 3b）。 */
+function pickParamName(code: string): string {
+  const e = PARAM_NAME.get(code);
+  return e ? pickI18n(e.value, e.i18n, getLocale()) : code;
+}
 let TEMPLATE_PATH_BY_CODE = new Map<string, string>();
 
 /** RN → public/templates 模板文件名（ReportPreviewModal.pickTemplateUrl 用）。无 → null。 */
@@ -327,6 +343,7 @@ export interface ReportTemplateDataInput {
   reportNames?: ReadonlyArray<{
     code: string;
     fullName?: string | null;
+    fullNameI18n?: Record<string, string> | null;
     templatePath?: string | null;
   }>;
   reportNameParameterLinks?: ReadonlyArray<{
@@ -348,7 +365,10 @@ export async function initReportTemplateData(
     REPORT_FULL_NAME = new Map(
       (input.reportNames ?? [])
         .filter((r) => r.fullName)
-        .map((r) => [r.code, r.fullName as string]),
+        .map((r) => [
+          r.code,
+          { value: r.fullName as string, i18n: r.fullNameI18n ?? undefined },
+        ]),
     );
     RN_PARAMS = [...(input.reportNameParameterLinks ?? [])];
     TEMPLATE_PATH_BY_CODE = new Map(
@@ -362,7 +382,12 @@ export async function initReportTemplateData(
       reportNamesListReportNameParameterLinks().then((r) => r.items ?? []),
     ]);
     REPORT_FULL_NAME = new Map(
-      names.filter((r) => !!r.fullName).map((r) => [r.code, r.fullName as string]),
+      names
+        .filter((r) => !!r.fullName)
+        .map((r) => [
+          r.code,
+          { value: r.fullName as string, i18n: r.fullNameI18n ?? undefined },
+        ]),
     );
     RN_PARAMS = links.map((l) => ({
       reportNameCode: l.reportNameCode,
@@ -374,7 +399,12 @@ export async function initReportTemplateData(
         .map((r) => [r.code, r.templatePath as string]),
     );
   }
-  PARAM_NAME = new Map(parametersList().map((p) => [p.code, p.name]));
+  PARAM_NAME = new Map(
+    parametersList().map((p) => [
+      p.code,
+      { value: p.name, i18n: p.nameI18n ?? undefined },
+    ]),
+  );
 }
 
 /** 参数轴结果表一行。 */
@@ -478,7 +508,7 @@ export function assembleReport(
     const req = requirementFor(pc);
     return {
       xh: String(i + 1),
-      mc: PARAM_NAME.get(pc) ?? pc,
+      mc: pickParamName(pc),
       jz: rec?.requirement ?? req.jz,
       jzByGrade: requirementsByGrade(pc),
       // jcz：rec.result 已收敛为摘要文本（ADR-0056），原样展示；pickResultDisplay 仅兜底老 JSON 串
@@ -568,7 +598,7 @@ function mockField(code: string, field: string): string {
       // 检测依据非技术要求：mock 无 per-param 检测标准 → 留空（—）。
       return "";
     case "mc":
-      return PARAM_NAME.get(code) ?? code;
+      return pickParamName(code);
     default:
       return "";
   }
