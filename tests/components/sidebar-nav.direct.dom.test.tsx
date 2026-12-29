@@ -206,6 +206,69 @@ describe("ADR-0009 sidebar-nav 菜单走 lab 后端 /api/auth/menus", () => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// B 案 per-locale client 前端接线第二缺口（2026-12-29 用户 live 实付）：应用名
+// 仍中文。useSaasApp 硬编码 base APP_CODE → 恒拉 base client 中文名。saas 公共
+// 目录六语 client 注册名齐全（lab-management-en → "Construction Lab Management"），
+// 非 zh-CN locale 应挑本地化 client。默认 zh-CN 不变（base client，既有钉例保持）。
+describe("M01.F04.I04 useSaasApp — 应用名按 UI locale 挑本地化 client", () => {
+  const origFetch = globalThis.fetch;
+  let fetchMock: ReturnType<typeof vi.fn>;
+
+  beforeEach(() => {
+    queue.length = 0;
+    meQueue.length = 0;
+    calls.length = 0;
+    // 按 URL 里的 clientId 回对应语言注册名（saas 公共目录真实行为镜像）
+    fetchMock = vi.fn().mockImplementation((url: string | URL) => {
+      const names: Record<string, string> = {
+        "lab-management": "建筑工程实验室管理系统",
+        "lab-management-en": "Construction Lab Management",
+      };
+      const id = String(url).split("/clients/")[1] ?? "";
+      return Promise.resolve(
+        new Response(JSON.stringify({ clientId: id, clientName: names[id] ?? id }), {
+          status: 200,
+        }),
+      );
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+    localStorage.clear();
+    initLocale();
+    setLocale("zh-CN");
+  });
+
+  afterEach(() => {
+    globalThis.fetch = origFetch;
+    vi.restoreAllMocks();
+    setLocale("zh-CN");
+  });
+
+  it("UI locale=en → 拉 /clients/lab-management-en（英文注册名）", async () => {
+    setLocale("en");
+
+    const { result } = renderHook(() => useSaasApp(), { wrapper: wrap });
+
+    await waitFor(() =>
+      expect(result.current.app).toEqual({
+        code: "lab-management-en",
+        name: "Construction Lab Management",
+      }),
+    );
+  });
+
+  it("挂载后 locale zh-CN→en → 重拉 -en client 换英文应用名", async () => {
+    const { result } = renderHook(() => useSaasApp(), { wrapper: wrap });
+
+    await waitFor(() => expect(result.current.app?.code).toBe("lab-management"));
+
+    act(() => setLocale("en"));
+
+    await waitFor(() => expect(result.current.app?.code).toBe("lab-management-en"));
+    expect(result.current.app?.name).toBe("Construction Lab Management");
+  });
+});
+
 describe("M01.F04.I04 useBackendMenus — demo 兜底删除后失败语义", () => {
   const origFetch = globalThis.fetch;
   let fetchMock: ReturnType<typeof vi.fn>;

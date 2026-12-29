@@ -549,6 +549,17 @@ function adaptContractMenu(node: ContractMenuNode, index: number): MenuNode {
  *  {code, name}，调用方无感。应用名不写死在客户端，由 saas 注册信息驱动；
  *  不可达时回退 null（调用方显示占位）。当前免鉴权，所以即使没 token 也拉；
  *  但若 token 存在仍带上（forward-compat，万一 saas 把这端点改成鉴权，前端不用再改）。 */
+/** UI locale → 本地化注册 clientId（B 案 per-locale client，2026-12-29）：saas 公共
+ *  目录六语 client 齐全（seeds-i18n oauth_client），默认 zh-CN 用 base，其余按语言
+ *  后缀挑——应用名由 saas 注册信息驱动且随界面语言（检测项目等参考数据翻译另批）。 */
+const CLIENT_ID_BY_LOCALE: Record<string, string> = {
+  "zh-TW": "lab-management-tw",
+  en: "lab-management-en",
+  ja: "lab-management-ja",
+  de: "lab-management-de",
+  es: "lab-management-es",
+};
+
 export function useSaasApp(): {
   app: { code: string; name: string } | null;
   loading: boolean;
@@ -558,13 +569,20 @@ export function useSaasApp(): {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const { token } = useAuth();
+  const [localeTag, setLocaleTag] = useState(() => getLocale());
+  useEffect(() => {
+    initLocale();
+    setLocaleTag(getLocale());
+    return subscribeLocale(() => setLocaleTag(getLocale()));
+  }, []);
+  const clientId = CLIENT_ID_BY_LOCALE[localeTag] ?? APP_CODE;
 
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
     const headers: Record<string, string> = {};
     if (token) headers.Authorization = `Bearer ${token}`;
-    fetch(`${SAAS_BASE}/api/v1/clients/${encodeURIComponent(APP_CODE)}`, {
+    fetch(`${SAAS_BASE}/api/v1/clients/${encodeURIComponent(clientId)}`, {
       cache: "no-store",
       headers,
     })
@@ -582,7 +600,7 @@ export function useSaasApp(): {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, clientId]);
 
   return { app, loading, error };
 }
