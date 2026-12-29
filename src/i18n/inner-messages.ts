@@ -12,6 +12,7 @@ import { DASHBOARD_MESSAGES } from "./inner-dashboard-messages";
 import { RECEIPT_LIST_MESSAGES } from "./inner-receipt-list-messages";
 import { RECEIPT_FORM_MESSAGES } from "./inner-receipt-form-messages";
 import { RECEIPT_DETAIL_MESSAGES } from "./inner-receipt-detail-messages";
+import { VERDICT_MESSAGES } from "./inner-verdict-messages";
 import { SAMPLE_DETAIL_MESSAGES } from "./inner-sample-detail-messages";
 import { SAMPLE_MESSAGES } from "./inner-sample-messages";
 import { SAMPLE_FORM_MESSAGES } from "./inner-sample-form-messages";
@@ -41,6 +42,7 @@ function merge<L extends "zh-CN" | "zh-TW" | "en" | "ja" | "de" | "es">(locale: 
     ...RECEIPT_LIST_MESSAGES[locale],
     ...RECEIPT_FORM_MESSAGES[locale],
     ...RECEIPT_DETAIL_MESSAGES[locale],
+    ...VERDICT_MESSAGES[locale],
     ...SAMPLE_DETAIL_MESSAGES[locale],
     ...SAMPLE_MESSAGES[locale],
     ...SAMPLE_FORM_MESSAGES[locale],

@@ -8,6 +8,7 @@
 // 时回退本地算法（数据面降级，不静默）。
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useI18n } from "@/i18n/use-i18n";
+import { dictVerdict } from "@/i18n/dict-verdict";
 import type { TestRecord } from "@/api/endpoints/model";
 import type {
   TechnicalRequirementRow as InspectionTechnicalRequirement,
@@ -93,7 +94,7 @@ function GenericParamCard({
   onChange,
   readOnly = false,
 }: ParamModelProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // 检测依据下拉已除（2026-11-11 用户裁定）——依据选择留在接样单/详情面，
   // 记录侧 standardCode 不再由采集卡设置（schema 卡此前也不设置，口径一致）。
   const reqOptions = techReqs.filter((r) => r.inspectionParameterCode === p.code);
@@ -102,9 +103,9 @@ function GenericParamCard({
   const passLabel = () => {
     if (!rec) return <span className="text-gray-400">{t("dynamicForm.notEntered")}</span>;
     if (rec.verdict === "合格" || rec.verdict === "符合")
-      return <span className="text-green-600">{rec.verdict}</span>;
+      return <span className="text-green-600">{dictVerdict(rec.verdict, locale)}</span>;
     if (rec.verdict === "不合格" || rec.verdict === "不符合")
-      return <span className="text-red-600">{rec.verdict}</span>;
+      return <span className="text-red-600">{dictVerdict(rec.verdict, locale)}</span>;
     return <span className="text-gray-400">{t("dynamicForm.unrated")}</span>;
   };
   return (
