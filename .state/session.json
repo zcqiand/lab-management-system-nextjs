@@ -1,31 +1,19 @@
 {
-  "schema": 1,
   "project": "lab-management-system-nextjs",
-  "updated_at": "2026-12-28",
-  "current_task": "erp/crm 剔除消费端回放第二批（menus-route 桩改六语应用键）落账；phase=red 待人跑 phase.py --to green --force（测试桩改名无红灯证据，ADR-0044 人批分支）",
+  "current_task": "菜单 i18n B 案收尾批 Task 3 收官：快照双树 + appCodeForLocale + Accept-Language 路由（7650625，L0-L5 全绿），Task 5 收工 --all 定性完毕全绿",
   "done": [
-    "B1 骨架 + B2a 检测能力域（弹窗族/两级树/列表页）+ B2b 数据录入域（动态表单/报告预览/流程卡）六语 t() 化落账（昨晚工作区收编，CHANGELOG B2 条目在册）",
-    "种子护栏回 base 口径自愈：shared seeds/ 回退 base 后 junction 923/std-bind 558/30 模板 URL/CRUD fixtures 等 12+ 件护栏自动回绿（混排种子 B 案退役）",
-    "本仓曾留在 feat/ui-review-batch1 分支（领先 master 6 笔）——本批 commit 后 master --ff-only 收编，现 master ahead 7、分支保留未删",
-    "门禁 L0-L5 exit 0（2026-12-28 复证）",
-    "marker 刷至 shared 16d9ee3（ae9e456，零 diff）；lab_test 重灌 + :5201 僵尸 dev server 清理后 lab-react/angular 门回绿",
-    "2026-12-28 erp/crm 消费端回放第二批：tests/api/menus-route.dom.test.tsx 跨 app 隔离桩 erp→lab-management-en（i18n 种子真实应用、带菜单行保隔离强度）；L4 全绿（--only L4 PASS）；git grep 全仓扫描本仓唯一命中已清"
+    "Task 3：menus-route dom 测三例红 → 双树快照 store + appCodeForLocale + Accept-Language 首主子标签解析（commit 7650625，33/33 绿，L0-L5 exit 0）",
+    "Task 5：--all 收工定性完毕；lab-laravel 真因=lab_test 残留毒化（SAMPLE-FM-*-sso API 写入行），seed-db.mjs --reset TRUNCATE 重灌收口",
+    "Task 5：lab-angular L4 撞孤儿互卡指纹（855s 挂死），清 ng test 三进程复跑全绿；lab-react 首跑 30s 超时假红，隔离复跑+全量复跑全绿"
   ],
-  "next": [
-    "push 归用户（master ahead 7，gh remote）；suite gitlink 推进随 push 落账",
-    "兄弟仓镜像波：lab react/vue/angular 内页镜像（B2a/B2b 形状，CHANGELOG 同步清单在册）",
-    "feat/ui-review-batch1 分支删除与否待人裁（内容已全在 master）"
-  ],
+  "next": "批次已闭环。挂账下批候选：8 lab 后端 MenuSnapshotCache 双树镜像（照 7650625 形状）+ lab-react/vue/angular Accept-Language 透传 + lab-react 静态 zh 菜单树 en 化；下次开工先读本文件与 plan 归档",
   "open_questions": [
-    "phase lock：menus-route 测试桩改名属纯测试修正、测试直接绿无红灯证据——需人交互式跑 python scripts/phase.py -p lab-management-system-nextjs --to green --force 出绿（模型不可交互）"
+    "待人裁追认：Task 3 login token 源翻转（REQ-2026-023 冻结翻转，menus 快照需真 accessToken 铸快照）",
+    "待人裁追认：es/de clientName 长度观察（es 63 字符未动）"
   ],
   "dont": [
-    "本仓/多个 output 仓会滞留特性分支——提交前必看 branch -vv（本批双仓踩中）",
-    "种子护栏读 shared seeds/ 唯一源（tests/helpers/shared-seeds.ts）——shared seeds/ 改口径时护栏同批对齐；seeds-i18n 副本行不进护栏视野（B 案）",
-    "后台 Bash 长命令必须自带绝对 cd"
-  ],
-  "last_gate_passed_at": "2026-12-28 (L0-L5 全绿)",
-  "active_branch": "master",
-  "last_session_summary": "六语内页波落账 6659d7d；master ahead 7 待 push；lab react/vue/angular 镜像挂账",
-  "note_2026_12_28_gate_close": "收工门 --all 定性收官；saas-swift 用户搁置（Mac 离网）"
+    "禁 kill 5214 rules node.exe（用户托管孤儿）",
+    "5201 dev server 23:17 被重新拉起非本会话所起（疑用户在用），别盲杀",
+    "lab-react L4 全量跑撞单测 30s 超时假红时先隔离复跑定性（sampleManagerModal 0.8s 单跑即绿），别修代码"
+  ]
 }

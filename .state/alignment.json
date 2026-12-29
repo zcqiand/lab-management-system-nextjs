@@ -232,13 +232,20 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/auth.dom.test.tsx::SidebarNav 顶层 aside 挂 data-fn=M01.F04.I04",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::5xx → 不写快照 + warn（登录主流程不阻塞）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::Accept-Language en-US → lab-management-en 树（Dashboard）",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::Accept-Language 乱值 → 回退默认树（仪表盘）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::Record 形状：appCode 不在响应里 → 写空快照（saas 无本 app 菜单的合法形态）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::Record 形状：appCode 命中 → 写入子树 + 完成 title→label 映射 + 跨 app 数据不污染",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::Record 形状：响应是空对象 → 写空快照",
-        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::getMenuSnapshot：未写入/空 userId → null；写入后可读",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::en 族（含大小写/空白/子标签）→ lab-management-en",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::getMenuSnapshot：未写入/空 userId → null；按 appCode 键读取",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::null/undefined/空串/乱值/非 en → lab-management",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::userId/token 空 → 静默不写不发请求",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::双键存储：en 孪生键缺失 → 存空数组，不 fallback 到 base 键",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::双键存储：响应两 app 同现 → 两键都落库（B 案孪生行管有没有，头管取哪份）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::快照 miss：无 token / sub 无快照 → 401（ADR-0019 删 demo 兜底）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::快照命中：Bearer sub 有快照 → 返回快照树",
+        "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::无 Accept-Language 头 → 默认 lab-management 树（仪表盘）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-route.dom.test.tsx::网络异常 → 不写快照 + warn",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-selfheal.dom.test.tsx::miss + saas 可达 → 自愈重拉 → 200 菜单树",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/api/menus-selfheal.dom.test.tsx::miss + saas 登录失败 → 仍 503 MENUS_UNAVAILABLE（错误语义不变）",
@@ -294,7 +301,7 @@
         "output\\lab-management-system-contract-test\\tests\\calculation-methods-write.test.ts:3989 (annot)",
         "output\\lab-management-system-contract-test\\tests\\contracts.test.ts:8707 (annot)",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:3413 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3215 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3815 (annot)",
         "output\\lab-management-system-contract-test\\tests\\param-interfaces-write.test.ts:2599 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-name-interfaces-write.test.ts:2346 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:4508 (annot)",
@@ -1547,7 +1554,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/dicts/categoryDictPages.dom.test.tsx::规格维护：新建按钮开弹窗",
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4138 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:3631 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4231 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:5199 (annot)"
       ],
       "entry": []
@@ -1624,7 +1631,7 @@
       "designs": [],
       "tests": [
         "output\\lab-management-system-contract-test\\tests\\inspection-catalog.test.ts:4860 (annot)",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4055 (annot)",
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4655 (annot)",
         "output\\lab-management-system-contract-test\\tests\\report-names-write.test.ts:7938 (annot)"
       ],
       "entry": []
@@ -1969,7 +1976,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/types/inspection.test.ts::InspectionSpecialtyObject 中间表维持多对多关系",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4488 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5088 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityFormModal.tsx"
@@ -2073,7 +2080,7 @@
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数编辑弹窗渲染补足字段（sourceType）",
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测参数页打开“新建参数”弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:4947 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5547 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
@@ -2115,7 +2122,7 @@
         "docs\\design\\design-function-map.md"
       ],
       "tests": [
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5863 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:6463 (annot)"
       ],
       "entry": []
     },
@@ -2182,7 +2189,7 @@
       ],
       "tests": [
         "D:/qiand-life/1-projects/xr-code-suite/output/lab-management-system-nextjs/tests/features/inspection-capability/inspectionCapabilityCrud.dom.test.tsx::检测标准页打开“新建标准”弹窗",
-        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:5405 (annot)"
+        "output\\lab-management-system-contract-test\\tests\\inspection-dictionary.test.ts:6005 (annot)"
       ],
       "entry": [
         "src/features/inspection-capability/InspectionCapabilityPage.tsx"
