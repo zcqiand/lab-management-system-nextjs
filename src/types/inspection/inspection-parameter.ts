@@ -10,6 +10,8 @@ export interface InspectionParameter {
   code: string;
   /** 显示名。 */
   name: string;
+  /** refdata-i18n 孪生列（optional object；缺键回基列）。 */
+  nameI18n?: Record<string, string>;
   /** 参数单位，可空。 */
   unit?: string;
   /** official / custom。 */

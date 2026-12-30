@@ -10,6 +10,8 @@ export interface InspectionStandard {
   /** 标准编号，例如 GB 1499.2-2024。 */
   code: string;
   name: string;
+  /** refdata-i18n 孪生列（optional object；缺键回基列）。 */
+  nameI18n?: Record<string, string>;
   /** 版本号字符串，例如 2024。 */
   version?: string;
   status: "active" | "superseded" | "draft";

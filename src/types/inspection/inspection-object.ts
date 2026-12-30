@@ -18,6 +18,8 @@ export interface InspectionObject {
   sourceProjectName: string;
   /** 检测项目显示名称。 */
   name: string;
+  /** refdata-i18n 孪生列（optional object；缺键回基列）。 */
+  nameI18n?: Record<string, string>;
   /** 项目名称是否带 `*`，即资质能力可选项目。 */
   isOptionalForQualification: boolean;
   /** 是否来自官方能力表。 */

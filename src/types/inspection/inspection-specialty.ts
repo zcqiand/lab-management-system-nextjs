@@ -13,6 +13,8 @@ export interface InspectionSpecialty {
   officialNo: string;
   /** 官方显示名称。 */
   name: string;
+  /** refdata-i18n 孪生列（optional object；缺键回基列）。 */
+  nameI18n?: Record<string, string>;
   /** 是否来自官方能力表；自定义扩展专项时为 false。 */
   isOfficial: boolean;
   /** 机构是否启用；未启用的专项仍可被查询与展示。 */

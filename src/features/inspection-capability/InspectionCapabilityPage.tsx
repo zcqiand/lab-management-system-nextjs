@@ -151,6 +151,8 @@ interface RulesDictData {
   stdParamLinks: LinkRow[];
   /** standards 页=参数 code→name / parameters 页=项目 code→name（兜底 code 用） */
   nameByCode: Record<string, string>;
+  /** 聚合列 name 的孪生字典（refdata-i18n 收口：渲染派生时 pickI18n） */
+  nameI18nByCode: Record<string, Record<string, string>>;
   /** parameters 页标准下拉源（全量，按 objectFilter 客户端收窄） */
   standardsAll: InspectionStandard[];
   /** parameters 页左树叶源（项目全量，2026-12-02 左树两级化） */
@@ -163,6 +165,7 @@ const EMPTY_RULES_DICT: RulesDictData = {
   objParamLinks: [],
   stdParamLinks: [],
   nameByCode: {},
+  nameI18nByCode: {},
   standardsAll: [],
   objectsAll: [],
 };
@@ -372,7 +375,11 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
           specObjP,
           objStdP,
           stdParamP,
-          listAll<{ code: string; name: string }>(ROUTES.parameters),
+          listAll<{
+            code: string;
+            name: string;
+            nameI18n?: Record<string, string>;
+          }>(ROUTES.parameters),
         ])
           .then(([main, specObjLinks, objStdLinks, stdParamLinks, parameters]) => {
             if (!Array.isArray(main.data?.items)) return malformed();
@@ -383,6 +390,9 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               stdParamLinks,
               nameByCode: Object.fromEntries(
                 parameters.map((p) => [String(p.code), String(p.name)]),
+              ),
+              nameI18nByCode: Object.fromEntries(
+                parameters.map((p) => [String(p.code), p.nameI18n ?? {}]),
               ),
               standardsAll: [],
               objectsAll: [],
@@ -424,6 +434,12 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
                 stdParamLinks,
                 nameByCode: Object.fromEntries(
                   objects.map((o) => [String(o.code), String(o.name)]),
+                ),
+                nameI18nByCode: Object.fromEntries(
+                  objects.map((o) => [
+                    String(o.code),
+                    (o.nameI18n ?? {}) as Record<string, string>,
+                  ]),
                 ),
                 standardsAll,
                 objectsAll: objects,
@@ -629,7 +645,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     for (const s of specialtyOptions) {
       treeGroups.push({
         code: s.code,
-        name: s.name,
+        name: pickI18n(s.name, s.nameI18n, locale),
         total: bySp.get(s.code)?.length ?? 0,
         leaves: [],
       });
@@ -655,12 +671,12 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     for (const s of specialtyOptions) {
       const leaves = (bySp.get(s.code) ?? []).map((o) => ({
         code: o.code,
-        name: o.name,
+        name: pickI18n(o.name, o.nameI18n, locale),
         count: paramCount[o.code] ?? 0,
       }));
       treeGroups.push({
         code: s.code,
-        name: s.name,
+        name: pickI18n(s.name, s.nameI18n, locale),
         total: leaves.reduce((sum, l) => sum + l.count, 0),
         leaves,
       });
@@ -668,7 +684,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
     if (unlinked.length > 0) {
       const leaves = unlinked.map((o) => ({
         code: o.code,
-        name: o.name,
+        name: pickI18n(o.name, o.nameI18n, locale),
         count: paramCount[o.code] ?? 0,
       }));
       treeGroups.push({
@@ -688,6 +704,13 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
   let objectNamesByCode: Record<string, string> = {};
   let standardCodesByCode: Record<string, string> = {};
   let standardOptions: InspectionStandard[] = [];
+  // refdata-i18n 收口：聚合列 name 映射经 pickI18n 按 locale 取孪生值（缺键回基列）
+  const localizedNameByCode: Record<string, string> = Object.fromEntries(
+    Object.entries(rulesDict.nameByCode).map(([c, n]) => [
+      c,
+      pickI18n(n, rulesDict.nameI18nByCode[c], locale),
+    ]),
+  );
   if (isRulesDict) {
     if (key === "standards") {
       const bySpecialty = specialtyFilter
@@ -715,7 +738,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
         rulesDict.stdParamLinks,
         "inspectionStandardCode",
         "inspectionParameterCode",
-        rulesDict.nameByCode,
+        localizedNameByCode,
       );
       derivedItems = state.items.filter((it) => {
         const code = String((it as { code: string }).code);
@@ -765,7 +788,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
         rulesDict.objParamLinks,
         "inspectionParameterCode",
         "inspectionObjectCode",
-        rulesDict.nameByCode,
+        localizedNameByCode,
       );
       standardCodesByCode = aggColumn(
         rulesDict.stdParamLinks,
@@ -851,7 +874,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               <option value="">{t("capList.filter.allSpecialties")}</option>
               {specialtyOptions.map((s) => (
                 <option key={s.code} value={s.code}>
-                  {s.name}
+                  {pickI18n(s.name, s.nameI18n, locale)}
                 </option>
               ))}
             </select>
@@ -870,7 +893,7 @@ export function InspectionCapabilityPage(props: InspectionCapabilityPageProps = 
               <option value="">{t("capList.filter.allObjects")}</option>
               {objectOptions.map((o) => (
                 <option key={o.code} value={o.code}>
-                  {o.name}
+                  {pickI18n(o.name, o.nameI18n, locale)}
                 </option>
               ))}
             </select>

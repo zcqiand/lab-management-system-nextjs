@@ -27,6 +27,7 @@ import { resolveInterfaceByParam } from "@/features/data-entry/models/resolveInt
 import { useReportNameInterfaces } from "@/features/data-entry/models/reportNameInterface";
 import { parseFormSchema } from "@/features/data-entry/models/schema";
 import { CalcReproductionCard } from "@/features/calc/CalcReproductionCard";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { useI18n } from "@/i18n/use-i18n";
 
 interface TestRecord {
@@ -65,6 +66,14 @@ interface Sample {
   remark?: string;
   ext?: Record<string, string>;
   status?: string;
+  // refdata-i18n 孪生列（optional object；缺键回基列）
+  sampleNameI18n?: Record<string, string>;
+  specificationI18n?: Record<string, string>;
+  manufacturerI18n?: Record<string, string>;
+  structuralPartI18n?: Record<string, string>;
+  representQuantityI18n?: Record<string, string>;
+  sampleQuantityI18n?: Record<string, string>;
+  supplyUnitI18n?: Record<string, string>;
 }
 
 interface ReceiptDetailProps {
@@ -79,7 +88,7 @@ export function ReceiptDetail({
   categoryCode,
   retestMode,
 }: ReceiptDetailProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [samples, setSamples] = useState<Sample[]>([]);
   const [testItems, setTestRecords] = useState<TestRecord[]>([]);
   const [parameters, setParameters] = useState<TestParameter[]>([]);
@@ -200,7 +209,8 @@ export function ReceiptDetail({
                   onClick={() => setActiveSampleId(s.id)}
                   className={`px-4 py-2 whitespace-nowrap border-b-2 ${s.id === activeSampleId ? "border-blue-600 text-blue-600 font-semibold" : "border-transparent text-gray-500 hover:text-gray-700"}`}
                 >
-                  {s.sampleCode ?? s.sampleName ?? s.id}
+                  {(s.sampleCode ?? pickI18n(s.sampleName, s.sampleNameI18n, locale)) ||
+                    s.id}
                 </button>
               ))}
             </div>
@@ -220,7 +230,11 @@ export function ReceiptDetail({
                   </div>
                   <div>
                     <span className="text-gray-500">{t("sampleDetail.name")}</span>
-                    {activeSample.sampleName ?? "—"}
+                    {pickI18n(
+                      activeSample.sampleName,
+                      activeSample.sampleNameI18n,
+                      locale,
+                    ) || "—"}
                   </div>
                   {/* 规格信息 */}
                   <div>
@@ -231,7 +245,11 @@ export function ReceiptDetail({
                     <span className="text-gray-500">
                       {t("sampleDetail.specification")}
                     </span>
-                    {activeSample.specification ?? "—"}
+                    {pickI18n(
+                      activeSample.specification,
+                      activeSample.specificationI18n,
+                      locale,
+                    ) || "—"}
                   </div>
                   <div>
                     <span className="text-gray-500">{t("sampleDetail.grade")}</span>
@@ -250,11 +268,19 @@ export function ReceiptDetail({
                     <span className="text-gray-500">
                       {t("sampleDetail.manufacturer")}
                     </span>
-                    {activeSample.manufacturer ?? "—"}
+                    {pickI18n(
+                      activeSample.manufacturer,
+                      activeSample.manufacturerI18n,
+                      locale,
+                    ) || "—"}
                   </div>
                   <div>
                     <span className="text-gray-500">{t("sampleDetail.supplyUnit")}</span>
-                    {activeSample.supplyUnit ?? "—"}
+                    {pickI18n(
+                      activeSample.supplyUnit,
+                      activeSample.supplyUnitI18n,
+                      locale,
+                    ) || "—"}
                   </div>
                   <div>
                     <span className="text-gray-500">{t("sampleDetail.arrivalDate")}</span>
@@ -265,7 +291,11 @@ export function ReceiptDetail({
                     <span className="text-gray-500">
                       {t("sampleDetail.structuralPart")}
                     </span>
-                    {activeSample.structuralPart ?? "—"}
+                    {pickI18n(
+                      activeSample.structuralPart,
+                      activeSample.structuralPartI18n,
+                      locale,
+                    ) || "—"}
                   </div>
                   <div>
                     <span className="text-gray-500">

@@ -34,6 +34,10 @@ export type Contract = {
   status: "active" | "archived";
   createdAt: string;
   updatedAt: string;
+  // refdata-i18n 孪生列（optional object；缺键回基列）
+  clientUnitI18n?: Record<string, string>;
+  projectNameI18n?: Record<string, string>;
+  witnessI18n?: Record<string, string>;
 };
 
 export type ContractsListResponse = {
