@@ -24,6 +24,7 @@ import {
   reportNamesListReportNames,
 } from "@/api/endpoints/report-names/report-names";
 import { RETEST_MODE_LABELS, retestModeLabel } from "./retestMode";
+import { pickI18n } from "@/i18n/pick-i18n";
 import { DialogHeaderActions } from "@/components/app/dialog-header-actions";
 import { useDialogMaximize } from "@/hooks/use-dialog-maximize";
 
@@ -94,7 +95,7 @@ export function ReceiptFormModal({
   onCancel,
   loading = false,
 }: ReceiptFormModalProps) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const currentUser = useAuthStore((s) => s.user);
   // REQ-2026-040 T5：弹窗体数据区来源（报告名称/标准/参数）加载中——初始 true，
   // 三源落定（含各自 catch→空数组）才 false；标题与关闭/取消按钮不受门控。
@@ -426,7 +427,8 @@ export function ReceiptFormModal({
                         <option value="">{t("receipts.form.selectContract")}</option>
                         {contracts.map((c) => (
                           <option key={c.id} value={c.id}>
-                            {c.contractCode}　{c.projectName}
+                            {c.contractCode}
+                            {pickI18n(c.projectName, c.projectNameI18n, locale)}
                           </option>
                         ))}
                       </select>
@@ -472,27 +474,41 @@ export function ReceiptFormModal({
                   <div className="grid grid-cols-2 gap-3 text-xs text-gray-600 bg-gray-50 border rounded p-3">
                     <div>
                       {t("receipts.form.projectName")}
-                      {contract.projectName}
+                      {pickI18n(contract.projectName, contract.projectNameI18n, locale)}
                     </div>
                     <div>
                       {t("receipts.form.clientUnit")}
-                      {contract.clientUnit ?? "—"}
+                      {pickI18n(contract.clientUnit, contract.clientUnitI18n, locale) ??
+                        "—"}
                     </div>
                     <div>
                       {t("receipts.form.buildingUnit")}
-                      {contract.buildingUnit ?? "—"}
+                      {pickI18n(
+                        contract.buildingUnit,
+                        contract.buildingUnitI18n,
+                        locale,
+                      ) ?? "—"}
                     </div>
                     <div>
                       {t("receipts.form.supervisorUnit")}
-                      {contract.supervisorUnit ?? "—"}
+                      {pickI18n(
+                        contract.supervisorUnit,
+                        contract.supervisorUnitI18n,
+                        locale,
+                      ) ?? "—"}
                     </div>
                     <div>
                       {t("receipts.form.constructionUnit")}
-                      {contract.constructionUnit ?? "—"}
+                      {pickI18n(
+                        contract.constructionUnit,
+                        contract.constructionUnitI18n,
+                        locale,
+                      ) ?? "—"}
                     </div>
                     <div>
                       {t("receipts.form.witnessUnit")}
-                      {contract.witnessUnit ?? "—"}
+                      {pickI18n(contract.witnessUnit, contract.witnessUnitI18n, locale) ??
+                        "—"}
                     </div>
                   </div>
                 )}
