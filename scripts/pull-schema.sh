@@ -57,12 +57,14 @@ echo "[pull-schema] step 2/5 — move ${PULL_OUT_DIR}/schema.ts → ${SCHEMA_FIL
 mkdir -p "$(dirname "$SCHEMA_FILE")"
 mv "${PULL_OUT_DIR}/schema.ts" "${SCHEMA_FILE}"
 # 5.86: drizzle-kit 原始输出非 prettier 形态（5.73 起 schema.ts 受 L1 门）——内建格式化消 drift 门假红，regen 严格 byte-idempotent
-echo "[pull-schema] prettier --write ${SCHEMA_FILE}"
-npx --no -- prettier --write "${SCHEMA_FILE}"
-
-
-echo "[pull-schema] step 3/5 — fix pulled schema（.default(') / 未用 sql import）"
+# 2026-12-30 顺序修正：prettier 必须在 fix-pulled-schema 之后——pull 对
+# 「text NOT NULL DEFAULT ''」产 `.default(')` 空模板串（合法化前是语法错误），
+# prettier 先跑直接 SyntaxError 中止（实付：i18n 孪生列重 pull 波）。
+echo "[pull-schema] step 2/5 — fix pulled schema（.default(') / I18N→I18n / 未用 sql import）"
 node scripts/fix-pulled-schema.mjs
+
+echo "[pull-schema] step 3/5 — prettier --write ${SCHEMA_FILE}"
+npx --no -- prettier --write "${SCHEMA_FILE}"
 
 echo "[pull-schema] step 4/5 — cleanup ${PULL_OUT_DIR}/"
 # relations.ts 是 drizzle-kit 自动生成的辅助文件；本仓不需要
