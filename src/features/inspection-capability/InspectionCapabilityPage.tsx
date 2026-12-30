@@ -198,6 +198,7 @@ interface AggRow {
   sourceType?: string;
   status?: string;
   unit?: string;
+  unitI18n?: Record<string, string>;
   parameterNames?: string;
   standardCodes?: string;
   objectNames?: string;
@@ -231,21 +232,27 @@ function buildColumns(t: Translate, locale: string): Record<ResourceKey, Column[
     ],
     objects: [
       { header: t("cap.field.code"), cell: codeCell },
-      { header: t("cap.field.name"), cell: (i) => i.name },
+      // refdata-i18n ①数据孪生消费点（Task 14 收口：objects 专属列组同接）
+      { header: t("cap.field.name"), cell: (i) => pickI18n(i.name, i.nameI18n, locale) },
       { header: t("cap.parameter"), cell: (i) => aggCell(i.parameterNames) },
       { header: t("cap.standard"), cell: (i) => aggCell(i.standardCodes) },
       { header: t("cap.field.status"), cell: enabledCell },
     ],
     parameters: [
       { header: t("cap.field.code"), cell: codeCell },
-      { header: t("cap.field.name"), cell: (i) => i.name },
-      { header: t("cap.field.unit"), cell: (i) => i.unit || "-" },
+      // refdata-i18n ①数据孪生消费点（Task 14 收口：专属列组补接，react 正典同款）
+      { header: t("cap.field.name"), cell: (i) => pickI18n(i.name, i.nameI18n, locale) },
+      {
+        header: t("cap.field.unit"),
+        cell: (i) => (i.unit ? pickI18n(i.unit, i.unitI18n, locale) : "-"),
+      },
       { header: t("cap.object"), cell: (i) => aggCell(i.objectNames) },
       { header: t("cap.standard"), cell: (i) => aggCell(i.standardCodes) },
     ],
     standards: [
       { header: t("cap.field.code"), cell: codeCell },
-      { header: t("cap.field.name"), cell: (i) => i.name },
+      // refdata-i18n ①数据孪生消费点（Task 14 收口：专属列组补接）
+      { header: t("cap.field.name"), cell: (i) => pickI18n(i.name, i.nameI18n, locale) },
       {
         header: t("cap.field.status"),
         cell: (i) => {
