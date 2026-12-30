@@ -68,7 +68,9 @@ describe("pull 产物 schema 携带 i18n 孪生列（DB-First 回归锚）", () 
     it(`${name} 表 schema 含全部 ${expected.length} 个孪生列`, () => {
       const cols = getTableColumns(tables[name]!);
       const missing = expected.filter((c) => !(c in cols));
-      expect(missing, `${name} 缺孪生列（schema.ts 陈旧，须重跑 pull-schema）`).toEqual([]);
+      expect(missing, `${name} 缺孪生列（schema.ts 陈旧，须重跑 pull-schema）`).toEqual(
+        [],
+      );
     });
   }
 });
