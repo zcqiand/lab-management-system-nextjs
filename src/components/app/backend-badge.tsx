@@ -50,17 +50,17 @@ export function BackendBadge({
   const { clearToken } = useAuth();
   const current = SELECTABLE_BACKENDS.find((b) => b.key === selected);
 
-  // 只读形态：静态展示，无 Button 无 DropdownMenu（登录页减负）
+  // 只读形态：静态展示，无 Button 无 DropdownMenu（登录页减负）。
+  // 二轮布局返工：inline 小 pill，与 locale 徽标同排收 footer 元信息行。
   if (readOnly) {
     return (
-      <div data-testid="backend-badge-readonly" className="w-full text-xs">
-        <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5">
-          <Server className="h-4 w-4 shrink-0 text-slate-500" />
-          <span className="truncate font-medium text-slate-700">
-            {current ? current.key : DEFAULT_BACKEND_KEY}
-          </span>
-        </div>
-      </div>
+      <span
+        data-testid="backend-badge-readonly"
+        className="inline-flex items-center gap-1.5 text-xs text-slate-500"
+      >
+        <Server className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+        <span className="font-medium">{current ? current.key : DEFAULT_BACKEND_KEY}</span>
+      </span>
     );
   }
 

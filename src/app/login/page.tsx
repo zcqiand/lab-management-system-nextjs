@@ -324,17 +324,18 @@ export default function LoginPage() {
         <CardHeader className="space-y-2">
           <CardTitle className="break-words text-lg">{t("app.title")}</CardTitle>
           <CardDescription className="break-words">{t("login.subtitle")}</CardDescription>
-          {/* 2026-12-31 登录页减负：语言改只读徽标（选择发生在 saas 页 ？locale= 传回） */}
-          <div className="pt-1">
-            <LocaleBadge />
-          </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-slate-600">
           <p className="break-words">{statusText}</p>
-          {/* 2026-12-31 登录页减负：删 Flow/Demo backend 解释行（交互闭环走 saas 页） */}
-          {/* 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤）；
+          {/* 2026-12-31 登录页减负（二轮布局返工，用户选底部元信息行）：
+              语言/后端两枚只读小徽标 inline 同排收 footer，删全宽大框与标题区独立徽标行。
+              1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤）；
               2026-12-31 起登录页只读展示，切换经 saas 页 ？backend= 回传 */}
-          <BackendBadge variant="plain" readOnly />
+          <div className="flex items-center gap-2 text-xs text-slate-500">
+            <LocaleBadge />
+            <span aria-hidden="true">·</span>
+            <BackendBadge variant="plain" readOnly />
+          </div>
           <div className="pt-2 border-t">
             <a href="/" className="text-blue-600 hover:underline text-xs">
               {t("login.backHome")}

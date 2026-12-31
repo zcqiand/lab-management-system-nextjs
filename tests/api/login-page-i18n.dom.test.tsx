@@ -102,6 +102,15 @@ describe("LoginPage 六语只读徽标（登录页减负）", () => {
     expect(screen.queryByText(/authorization code flow/)).toBeNull();
   });
 
+  it("布局二轮返工：语言/后端徽标同住一行收底部 footer 元信息行", () => {
+    render(<LoginPage />);
+    const localeBadge = screen.getByTestId("locale-badge");
+    const backendBadge = screen.getByTestId("backend-badge-readonly");
+    // 两徽标同一行容器（footer 元信息行）：locale-badge 与 backend-badge-readonly 共父
+    // （旧布局 locale 在 CardHeader 独立行、backend 全宽框在正文，父必不同）
+    expect(localeBadge.parentElement).toBe(backendBadge.parentElement);
+  });
+
   it("切到 English：标题/短副标题/状态/链接同步英文，localStorage 持久化 + html lang=en", () => {
     render(<LoginPage />);
     switchTo("en");
