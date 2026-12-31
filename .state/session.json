@@ -1,14 +1,18 @@
 {
-  "current_task": "登录页减负批收官（2026-12-31）",
+  "current_task": "六语化批收官（print+nextjs+CT 三仓）——Task 11 发版/live 验证/终审全部完成",
   "done": [
-    "saasp v0.7.82-20261231 / lab v0.3.102-20261231 全链上线：双仓全量门 exit 0、CI deploy 双绿（run 52884328990/52884360443）、live 探针过（saasp chunk 含 alice-en；lab chunk 含 locale-badge 零旧文案泄漏）",
-    "终审 fresh review 零 Critical/Important，三 Minor 记账 defer（死代码 switcher/终态错误无换语/chip tooltip）",
-    "布局二轮返工收官：v0.3.103-20261231 双绿上线（双只读徽标 inline 同排收 footer，用户选 B 案；live chunk ed09837b 含 inline-flex 已验），gitlink 938497e"
+    "报告模板六语化批全 11 任务收官：print 模板管线+150 份 PDF+TemplateRegistry locale 面+render AL 头；nextjs 代理透传+ORG_INFO 六语+预览链接线",
+    "三仓收工门绿：print/nextjs gate exit 0；CT 门=start-family.sh 满档 9 后端 exit 0（mode=live，551 non-inert，skip=0）",
+    "终审：fresh reviewer 批准，Critical 0 / Important 0，Minor 6 条全档 deferred（AL 区域子 tag 回退挂镜像批候选）",
+    "发版：print tag v0.1.7-20261231 / lab-nextjs tag v0.4.0-20261231，CI deploy 双绿",
+    "live 验证过：prod 全链 zh/en 双 200 + bytes 不等 + 内容锚互斥（en=Client: 无委托单位，zh 反之）",
+    "CHANGELOG 三仓 + suite spec/plan 入册 commit 完成"
   ],
-  "next": "挂账另批：①报告 PDF 模板 i18n（print 30 模板×locale+渲染链+ORG_INFO，用户已裁另立）②登录页减负 react/vue/angular 六栈镜像批",
+  "next": "挂账批候选：react/vue/angular/flutter 四仓 AL 头+ORG_INFO 镜像批（reviewer 建议补区域子 tag 回退，见 SDD ledger deferred minors）；移动栈消费端另议",
   "open_questions": [],
   "dont": [
-    "task-done 测试命令须拆词传（-- bash -c）",
-    "RED 只跑 --only L4 的任务全量门会暴露 L3 类型错，出绿区后补跑 L3"
+    "zh-CN docx 修订后必跑 node scripts/generate-locale-templates.mjs 全量重生成六语（漏跑=五语静默陈旧）",
+    "CT 门单跑在满档后端死后必假红（trace.json 被 unit L4 冲掉 → require_live 错）——绿证据认 start-family.sh exit 0",
+    "bash 内联传非 ASCII 关键字会被编码毒化（live-render-probe 同款坑）——脚本落盘 UTF-8"
   ]
 }
