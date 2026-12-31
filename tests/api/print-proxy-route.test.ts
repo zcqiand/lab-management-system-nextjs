@@ -105,6 +105,53 @@ describe("print 薄代理路由", () => {
     expect(new Headers(upstreamInit.headers).get("authorization")).toBe("Bearer tok-pdf");
   });
 
+  // 六语化批 2026-12-31 Task 9：accept-language 进透传白名单（print 侧 AL 头选模板语种）
+  it("POST render 透传 accept-language 头（不带该头时上游收不到）", async () => {
+    fetchMock.mockResolvedValueOnce(
+      new Response(PDF_BYTES.slice().buffer as ArrayBuffer, {
+        status: 200,
+        headers: { "content-type": "application/pdf" },
+      }),
+    );
+    fetchMock.mockResolvedValueOnce(
+      new Response(PDF_BYTES.slice().buffer as ArrayBuffer, {
+        status: 200,
+        headers: { "content-type": "application/pdf" },
+      }),
+    );
+
+    const { POST } = await loadRoute();
+    const body = JSON.stringify({ templateCode: "105", fields: {} });
+    await POST(
+      makeReq("http://localhost:5201/api/print/render", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer tok-al",
+          "accept-language": "en",
+        },
+        body,
+      }),
+      { params: { path: ["render"] } },
+    );
+    await POST(
+      makeReq("http://localhost:5201/api/print/render", {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: "Bearer tok-al",
+        },
+        body,
+      }),
+      { params: { path: ["render"] } },
+    );
+
+    const [, withHeader] = fetchMock.mock.calls[0] as [string, RequestInit];
+    const [, withoutHeader] = fetchMock.mock.calls[1] as [string, RequestInit];
+    expect(new Headers(withHeader.headers).get("accept-language")).toBe("en");
+    expect(new Headers(withoutHeader.headers).get("accept-language")).toBeNull();
+  });
+
   it("模板 schema 子路径逐段拼接（templates/{code}/schema）", async () => {
     const schema = { code: "105", fields: [{ key: "bgmc", required: true }] };
     fetchMock.mockResolvedValueOnce(jsonRes(schema));

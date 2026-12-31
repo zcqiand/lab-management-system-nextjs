@@ -60,6 +60,9 @@ async function proxy(req: Request, ctx: RouteContext): Promise<NextResponse> {
   if (contentType !== null) headers.set("content-type", contentType);
   const accept = req.headers.get("accept");
   if (accept !== null) headers.set("accept", accept);
+  // accept-language：print 侧 AL 头选模板语种（六语化批 2026-12-31 Task 9），缺头不转发
+  const acceptLanguage = req.headers.get("accept-language");
+  if (acceptLanguage !== null) headers.set("accept-language", acceptLanguage);
 
   // 上游不可达/超时 → 502 包装（挂账①）：异常 message 含 errno/机器名/IP，
   // 一律不出域，固定文案；上游 4xx/5xx 走下方原样透传通道，不入此 catch
