@@ -113,7 +113,9 @@ describe("LoginPage 六语只读徽标（登录页减负）", () => {
   it("切到 Deutsch：已显示的状态文案带参数同步翻译", () => {
     render(<LoginPage />);
     switchTo("de");
-    expect(screen.getByText("Bauingenieur-Laborverwaltungssystem – Next.js")).toBeTruthy();
+    expect(
+      screen.getByText("Bauingenieur-Laborverwaltungssystem – Next.js"),
+    ).toBeTruthy();
     expect(screen.getByText("SSO-Anmeldung")).toBeTruthy();
     expect(
       screen.getByText("Nicht angemeldet, Weiterleitung zu SaaS (backend=msw)..."),
@@ -132,7 +134,9 @@ describe("LoginPage 六语只读徽标（登录页减负）", () => {
     for (const [code, title] of Object.entries(expected)) {
       switchTo(code);
       expect(screen.getByText(title)).toBeTruthy();
-      expect(screen.getByTestId("locale-badge").textContent).toContain(LANGUAGE_NAMES[code]);
+      expect(screen.getByTestId("locale-badge").textContent).toContain(
+        LANGUAGE_NAMES[code],
+      );
     }
   });
 
