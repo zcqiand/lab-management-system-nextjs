@@ -85,6 +85,7 @@ async function assertPrintOk(res: Response): Promise<void> {
 async function renderPdfViaPrintService(opts: {
   basename: string;
   flat: Record<string, unknown>;
+  locale: string;
   isCancelled: () => boolean;
 }): Promise<Blob | null> {
   const manifestRes = await printFetch("/api/print/templates");
@@ -114,7 +115,8 @@ async function renderPdfViaPrintService(opts: {
 
   const renderRes = await printFetch("/api/print/render", {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    // Accept-Language：print 侧按头选模板语种（六语化批 2026-12-31 Task 10）
+    headers: { "Content-Type": "application/json", "Accept-Language": opts.locale },
     body: JSON.stringify({ templateCode, fields }),
   });
   await assertPrintOk(renderRes);
@@ -151,6 +153,7 @@ async function renderPreview({
   samples,
   records,
   org,
+  locale,
   receipt: rcpt,
   setPdfBlobUrl,
   isCancelled,
@@ -159,6 +162,7 @@ async function renderPreview({
   samples: Sample[];
   records: TestRecord[];
   org: OrgInfo | null;
+  locale: string;
   receipt: SampleReceipt;
   setPdfBlobUrl: (url: string) => void;
   isCancelled: () => boolean;
@@ -186,6 +190,7 @@ async function renderPreview({
   const blob = await renderPdfViaPrintService({
     basename,
     flat: flat as Record<string, unknown>,
+    locale,
     isCancelled,
   });
   if (isCancelled() || !blob) return;
@@ -196,7 +201,7 @@ async function renderPreview({
  *  模板面（版式/AcroForm）归 print 仓 TemplateRegistry；前端只装数据。
  *  当前报告类别无模板或未登记时，显式提示。 */
 export function ReportPreviewModal({ open, receipt, onClose }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   // 打印专用 iframe（PDF 分支）：随 pdfUrl 挂载，打印钮分流到 contentWindow.print()
   const printIframeRef = useRef<HTMLIFrameElement>(null);
   // REQ-2026-040 T6：初始即加载中（首帧不闪空 A4 壳；弹窗未开时本组件渲染 null，无代价）
@@ -256,7 +261,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           receiptId?: string;
         } = { receiptId: receipt.id, page: 1, pageSize: 200 };
         const [org, samples, records] = await Promise.all([
-          Promise.resolve(ORG_INFO),
+          // per-locale 机构信息（六语化批 Task 10）：报告头机构栏随 UI 语种
+          Promise.resolve(ORG_INFO[locale]),
           samplesListSamples({ receiptId: receipt.id, page: 1, pageSize: 100 }).then(
             (r) => r.items ?? [],
           ),
@@ -276,6 +282,7 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
           samples,
           records,
           org,
+          locale,
           receipt,
           setPdfBlobUrl,
           isCancelled: () => cancelled,
