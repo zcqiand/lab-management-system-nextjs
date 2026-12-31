@@ -164,4 +164,31 @@ describe("ReportPreviewModal locale 接线（六语化批 Task 10）", () => {
       ORG_INFO["zh-CN"].orgName,
     );
   });
+
+  it("弹窗开着切 locale：effect 重跑触发第二次 render，带新 AL 头与新 jgmc", async () => {
+    // ReportPreviewModal 主 effect 依赖 locale——切换语种时预览整链重跑
+    //（AL 头与 jgmc 同步翻语，不留旧语预览挂旧弹窗）。pre-fix 下 effect 不重跑
+    //（locale 缺出 deps）→ 第二次 render 不发生 → 本用例红。
+    setLocale("zh-CN");
+    const captured: RenderCapture[] = [];
+    mockChain(captured);
+    await mountAndRender(
+      captured,
+      REPORT_PREVIEW_MESSAGES["zh-CN"]["reportPreview.generating"],
+    );
+    setLocale("en"); // 弹窗仍开：locale 翻转必须触发重渲染
+    await waitFor(
+      () => {
+        expect(
+          captured.length,
+          "locale 切换须触发第二次 render 调用",
+        ).toBe(2);
+      },
+      { timeout: 10_000 },
+    );
+    expect(captured[1]!.acceptLanguage, "第二次 render 须带 accept-language: en").toBe("en");
+    expect(captured[1]!.body.fields?.jgmc, "机构名须翻 en 条目").toBe(
+      ORG_INFO.en.orgName,
+    );
+  });
 });
