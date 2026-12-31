@@ -4,6 +4,12 @@
 
 ## [Unreleased]
 
+- feat(report): **报告预览链六语化（2026-12-31 六语化批 Task 9+10，官方译名用户批，全门 L0-L5 exit 0，tag v0.4.0-20261231）**：
+  ①print 代理透传 accept-language（`9eed20a`）：src/app/api/print/[...path]/route.ts 白名单补 accept-language（缺头不转发），tests/api/print-proxy-route.test.ts 新钉（带 en 头转发 / 不带头 upstream 收 null），8/8。
+  ②预览链接线（`390fd13`）：org-info.ts 单例常量 → Record 六语条目（Locale 键穷尽，三翻译字段=用户批译名，五码表键各语逐字同，zh-CN 逐字回归钉）+ orgInfoFor(locale)；ReportPreviewModal render fetch 带 Accept-Language 头（当前 UI locale）+ org 取 per-locale 条目。测试 orgInfoLocales 4 例（含 zh-CN 快照回归）+ reportPreviewLocale.dom 2 例（AL 头+jgmc per-locale，msw 全 mock 照 pdfPreviewModal 形状）。
+  ③收工门返工（`8b8b643`）：主 effect deps 补 locale——弹窗开着切语种重跑预览链（eslint exhaustive-deps 缺 locale 报错 → TDD 补钉：locale 翻转触发第二次 render 带新 AL 头与新 jgmc；红证 gate L4 2026-12-31T16:54 出红→绿 3/3）；`fa95c7d` prettier 归位。全量 vitest 163 文件 987 绿。
+  同步清单：print（模板六语化+render AL 选语种，同批）；contract-test（render AL 行为断言 c4b5a6c，同批）；react/vue/angular/flutter（AL 头+ORG_INFO 镜像批，挂账）；saas-nextjs 零改动。
+
 - fix(login): **布局二轮返工——徽标收底部元信息行（2026-12-31 用户反馈「布局有点乱」，AskUserQuestion 选 B 案，TDD red-first，全门 L0-L5 exit 0，tag v0.3.103-20261231）**——首版减负后用户浏览器复验指出三乱点：标题区语言徽标独立行无归属、后端只读全宽大框视觉重量失衡、五行小字竖向节奏散。收法=LocaleBadge 改 inline 小徽标（div→span，h-3.5 图标）、BackendBadge readOnly 改 inline 小 pill（删全宽框边背景）、两徽标+间隔点聚一行收 footer（`flex items-center gap-2`），Back to home 保留原位，CardHeader 只留标题+副标题。测试：`login-page-i18n.dom.test.tsx` 增共父断言 1 例（locale-badge 与 backend-badge-readonly 同 parentElement 钉同排；旧布局父必不同=真红证 L4 2026-12-31T10:36 出红→实现→11/11 绿）。兄弟仓同步清单：saas-nextjs 不受影响（切换器形态未动）；react/vue/angular 镜像挂账随减负批。
 
 - feat(login): **登录页减负——语言/后端改只读徽标（2026-12-31 用户定，TDD red-first，全门 L0-L5 exit 0；spec/plan `xr-code-suite/docs/superpowers/{specs,plans}/2026-12-31-login-page-declutter*`）**——RP 登录页信息密度收口：①语言切换器退役改只读徽标 `locale-badge.tsx`（Globe+语言原生名，testid=locale-badge；语言选择发生在 saas IdP 页，经 ？locale= 回传已有链路落地）；②BackendBadge 加 `readOnly` 形态（testid=backend-badge-readonly，静态展示当前后端无下拉；后端切换走 saas 页 ？backend= 回传接收端，2026-12-13 已落地）；③删 Flow 流程解释行与 Demo backend/SaaS 平台解释行——messages.ts 六语 `login.subtitle` 缩为「SSO 登录」短文案，`login.flowHint/demoBackend/platformSuffix` 三键六语全删（占位符契约钉 i18n.dom.test 同批过）。测试：`tests/api/login-page-i18n.dom.test.tsx` 重写 8 例（zh 默认+双徽标只读无 button+删行钉+en/de 全量切换+三语循环+localStorage 恢复+state 错误随语；换语驱动=`act(() => setLocale(code))`）。锚 `data-fn="M01.F05.I03"` 不动；切换器/徽标面不挂功能 ID（1.A⑯/1.B㉒ 先例）。兄弟仓同步清单：saas-nextjs 发送端同批（切换器右上角+演示账号单行）；react/vue/angular 镜像挂账。
