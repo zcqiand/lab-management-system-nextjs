@@ -46,9 +46,7 @@ describe("ORG_INFO 六语化（Record<Locale, OrgInfo>）", () => {
   it("orgInfoFor(locale) 返回对应语种条目；en 三翻译字段 ≠ zh-CN", () => {
     expect(orgInfoFor("en")).toEqual(ORG_INFO.en);
     expect(orgInfoFor("en").orgName).not.toBe(ZH_CN_SNAPSHOT.orgName);
-    expect(orgInfoFor("en").registeredAddress).not.toBe(
-      ZH_CN_SNAPSHOT.registeredAddress,
-    );
+    expect(orgInfoFor("en").registeredAddress).not.toBe(ZH_CN_SNAPSHOT.registeredAddress);
     expect(orgInfoFor("en").testingSiteAddress).not.toBe(
       ZH_CN_SNAPSHOT.testingSiteAddress,
     );
