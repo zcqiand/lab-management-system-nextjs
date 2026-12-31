@@ -7,7 +7,13 @@ import { act } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen, waitFor } from "@testing-library/react";
 import LoginPage from "@/app/login/page";
-import { DEFAULT_LOCALE, LANGUAGE_NAMES, LOCALE_STORAGE_KEY, setLocale } from "@/i18n";
+import {
+  DEFAULT_LOCALE,
+  LANGUAGE_NAMES,
+  LOCALE_STORAGE_KEY,
+  setLocale,
+  type Locale,
+} from "@/i18n";
 
 const { authorizeMock, callbackMock, stableSetToken, stableSetRefreshToken } = vi.hoisted(
   () => ({
@@ -45,7 +51,7 @@ vi.mock("@/api/env", () => ({
   },
 }));
 
-function switchTo(code: string) {
+function switchTo(code: Locale) {
   act(() => {
     setLocale(code);
   });
@@ -126,12 +132,12 @@ describe("LoginPage 六语只读徽标（登录页减负）", () => {
 
   it("其余三语标题均可渲染（zh-TW / ja / es），徽标随语言", () => {
     render(<LoginPage />);
-    const expected: Record<string, string> = {
-      "zh-TW": "建築工程實驗室管理系統-Next.js",
-      ja: "建築工学実験室管理システム-Next.js",
-      es: "Sistema de gestión de laboratorio de ingeniería civil - Next.js",
-    };
-    for (const [code, title] of Object.entries(expected)) {
+    const expected: Array<[Locale, string]> = [
+      ["zh-TW", "建築工程實驗室管理系統-Next.js"],
+      ["ja", "建築工学実験室管理システム-Next.js"],
+      ["es", "Sistema de gestión de laboratorio de ingeniería civil - Next.js"],
+    ];
+    for (const [code, title] of expected) {
       switchTo(code);
       expect(screen.getByText(title)).toBeTruthy();
       expect(screen.getByTestId("locale-badge").textContent).toContain(
