@@ -1,19 +1,14 @@
 {
-  "project": "lab-management-system-nextjs",
-  "current_task": "菜单 i18n B 案收尾批 Task 3 收官：快照双树 + appCodeForLocale + Accept-Language 路由（7650625，L0-L5 全绿），Task 5 收工 --all 定性完毕全绿",
+  "current_task": "登录页减负批收官（2026-12-31）",
   "done": [
-    "Task 3：menus-route dom 测三例红 → 双树快照 store + appCodeForLocale + Accept-Language 首主子标签解析（commit 7650625，33/33 绿，L0-L5 exit 0）",
-    "Task 5：--all 收工定性完毕；lab-laravel 真因=lab_test 残留毒化（SAMPLE-FM-*-sso API 写入行），seed-db.mjs --reset TRUNCATE 重灌收口",
-    "Task 5：lab-angular L4 撞孤儿互卡指纹（855s 挂死），清 ng test 三进程复跑全绿；lab-react 首跑 30s 超时假红，隔离复跑+全量复跑全绿"
+    "saasp v0.7.82-20261231 / lab v0.3.102-20261231 全链上线：双仓全量门 exit 0、CI deploy 双绿（run 52884328990/52884360443）、live 探针过（saasp chunk 含 alice-en；lab chunk 含 locale-badge 零旧文案泄漏）",
+    "终审 fresh review 零 Critical/Important，三 Minor 记账 defer（死代码 switcher/终态错误无换语/chip tooltip）",
+    "布局二轮返工收官：v0.3.103-20261231 双绿上线（双只读徽标 inline 同排收 footer，用户选 B 案；live chunk ed09837b 含 inline-flex 已验），gitlink 938497e"
   ],
-  "next": "批次已闭环。挂账下批候选：8 lab 后端 MenuSnapshotCache 双树镜像（照 7650625 形状）+ lab-react/vue/angular Accept-Language 透传 + lab-react 静态 zh 菜单树 en 化；下次开工先读本文件与 plan 归档",
-  "open_questions": [
-    "待人裁追认：Task 3 login token 源翻转（REQ-2026-023 冻结翻转，menus 快照需真 accessToken 铸快照）",
-    "待人裁追认：es/de clientName 长度观察（es 63 字符未动）"
-  ],
+  "next": "挂账另批：①报告 PDF 模板 i18n（print 30 模板×locale+渲染链+ORG_INFO，用户已裁另立）②登录页减负 react/vue/angular 六栈镜像批",
+  "open_questions": [],
   "dont": [
-    "禁 kill 5214 rules node.exe（用户托管孤儿）",
-    "5201 dev server 23:17 被重新拉起非本会话所起（疑用户在用），别盲杀",
-    "lab-react L4 全量跑撞单测 30s 超时假红时先隔离复跑定性（sampleManagerModal 0.8s 单跑即绿），别修代码"
+    "task-done 测试命令须拆词传（-- bash -c）",
+    "RED 只跑 --only L4 的任务全量门会暴露 L3 类型错，出绿区后补跑 L3"
   ]
 }

@@ -179,14 +179,13 @@ describe("ReportPreviewModal locale 接线（六语化批 Task 10）", () => {
     setLocale("en"); // 弹窗仍开：locale 翻转必须触发重渲染
     await waitFor(
       () => {
-        expect(
-          captured.length,
-          "locale 切换须触发第二次 render 调用",
-        ).toBe(2);
+        expect(captured.length, "locale 切换须触发第二次 render 调用").toBe(2);
       },
       { timeout: 10_000 },
     );
-    expect(captured[1]!.acceptLanguage, "第二次 render 须带 accept-language: en").toBe("en");
+    expect(captured[1]!.acceptLanguage, "第二次 render 须带 accept-language: en").toBe(
+      "en",
+    );
     expect(captured[1]!.body.fields?.jgmc, "机构名须翻 en 条目").toBe(
       ORG_INFO.en.orgName,
     );

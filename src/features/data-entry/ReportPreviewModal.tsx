@@ -301,8 +301,8 @@ export function ReportPreviewModal({ open, receipt, onClose }: Props) {
       // 防 blob 泄漏（下一次渲染会 createObjectURL 新 URL）
       revokePdfUrl();
     };
-  // locale 入 deps：弹窗开着切语种 → 预览整链重跑（AL 头与 org 六语同步翻语，
-  // 不留旧语预览）——六语化批 2026-12-31 Task 10 收工门返工
+    // locale 入 deps：弹窗开着切语种 → 预览整链重跑（AL 头与 org 六语同步翻语，
+    // 不留旧语预览）——六语化批 2026-12-31 Task 10 收工门返工
   }, [open, receipt, reloadTick, locale, revokePdfUrl, setPdfBlobUrl]);
 
   // 打印分流：PDF 分支 → 打印专用 iframe 的 contentWindow.print()
