@@ -348,6 +348,36 @@ describe("cacheMenuSnapshot：saas /me/menus Record<appCode, EffectiveMenuNode[]
       ]);
     },
   );
+
+  // 六键存储（2026-12-31 五语补全）：ja/tw/de/es 孪生键与 base/en 同批落库；
+  // saas 侧缺失的键如实存 []，不跨键 fallback。
+  fnTest(
+    ["M01.F04.I04"],
+    "六键存储：saas 只回 -ja 树 → -ja 可读，其余孪生键如实空数组",
+    async () => {
+      mockSaas({
+        "lab-management-ja": [
+          {
+            id: "j1",
+            clientId: "lab-management-ja",
+            title: "ダッシュボード",
+            type: "menu",
+          },
+        ],
+      });
+
+      await cacheMenuSnapshot("user-ja", "tok", "http://saas");
+
+      expect(getMenuSnapshot("user-ja", "lab-management-ja")).toEqual([
+        { id: "j1", label: "ダッシュボード" },
+      ]);
+      expect(getMenuSnapshot("user-ja", "lab-management-tw")).toEqual([]);
+      expect(getMenuSnapshot("user-ja", "lab-management-de")).toEqual([]);
+      expect(getMenuSnapshot("user-ja", "lab-management-es")).toEqual([]);
+      expect(getMenuSnapshot("user-ja", "lab-management-en")).toEqual([]);
+      expect(getMenuSnapshot("user-ja", "lab-management")).toEqual([]);
+    },
+  );
 });
 
 // ---------------------------------------------------------------------------
@@ -367,6 +397,27 @@ describe("appCodeForLocale：locale → appCode 键映射（B 案）", () => {
     expect(appCodeForLocale("")).toBe("lab-management");
     expect(appCodeForLocale("zh-CN")).toBe("lab-management");
     expect(appCodeForLocale("garbage!!")).toBe("lab-management");
+  });
+
+  // 五语映射补全（2026-12-31 alice-ja 空菜单实付）：saas 侧 2026-12-28 起
+  // per-locale client 六语齐全（lab-management-tw/en/ja/de/es），映射只接了 en 腿
+  // → ja/tw/de/es 用户全空菜单。zh 族特殊：zh-CN（默认）→ base，zh-TW → -tw。
+  fnTest(["M01.F04.I04"], "ja/de/es 族（含子标签）→ 对应 per-locale 键", () => {
+    expect(appCodeForLocale("ja")).toBe("lab-management-ja");
+    expect(appCodeForLocale("ja-JP")).toBe("lab-management-ja");
+    expect(appCodeForLocale("  JA-jp ")).toBe("lab-management-ja");
+    expect(appCodeForLocale("de")).toBe("lab-management-de");
+    expect(appCodeForLocale("de-DE")).toBe("lab-management-de");
+    expect(appCodeForLocale("es")).toBe("lab-management-es");
+    expect(appCodeForLocale("es-ES")).toBe("lab-management-es");
+  });
+
+  fnTest(["M01.F04.I04"], "zh-TW → lab-management-tw；zh/zh-CN 仍 base", () => {
+    expect(appCodeForLocale("zh-TW")).toBe("lab-management-tw");
+    expect(appCodeForLocale("zh-tw")).toBe("lab-management-tw");
+    expect(appCodeForLocale("zh")).toBe("lab-management");
+    expect(appCodeForLocale("zh-CN")).toBe("lab-management");
+    expect(appCodeForLocale("zh-HK")).toBe("lab-management");
   });
 });
 
@@ -424,5 +475,33 @@ describe("/api/auth/menus Accept-Language 挑键（B 案 per-locale client）", 
     );
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual(zhTree);
+  });
+
+  // 五语补全（2026-12-31）：AL 全标签透传（zh-TW 不能被首主子标签截成 zh）。
+  fnTest(["M01.F04.I04"], "Accept-Language zh-TW → lab-management-tw 树", async () => {
+    const twTree: ContractMenuNode[] = [
+      {
+        id: "g1",
+        label: "儀表板",
+        children: [{ id: "l1", label: "接樣管理", path: "receipts" }],
+      },
+    ];
+    const jaTree: ContractMenuNode[] = [{ id: "g1", label: "ダッシュボード" }];
+    putMenuSnapshot("user-lang4", {
+      "lab-management": zhTree,
+      "lab-management-tw": twTree,
+      "lab-management-ja": jaTree,
+    });
+    const resTw = await menusGET(
+      reqWithBearerLang(fakeJwt("user-lang4"), "zh-TW,zh;q=0.9"),
+    );
+    expect(resTw.status).toBe(200);
+    expect(await resTw.json()).toEqual(twTree);
+
+    const resJa = await menusGET(
+      reqWithBearerLang(fakeJwt("user-lang4"), "ja-JP,ja;q=0.9"),
+    );
+    expect(resJa.status).toBe(200);
+    expect(await resJa.json()).toEqual(jaTree);
   });
 });

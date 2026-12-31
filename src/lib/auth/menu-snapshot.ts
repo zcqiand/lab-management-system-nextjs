@@ -40,15 +40,34 @@ interface MenuSnapshot {
 
 const TTL_MS = 30 * 60 * 1000;
 
+/** saas 侧 per-locale client 六语齐全（oauth_client seeds-i18n；lab-management 本体
+ *  之外五孪生）。快照存储与 locale 选键共用此清单——新语言进家族须三处同批：
+ *  saas client 注册、本清单、appCodeForLocale 映射。 */
+export const PER_LOCALE_APP_CODES = [
+  "lab-management-tw",
+  "lab-management-en",
+  "lab-management-ja",
+  "lab-management-de",
+  "lab-management-es",
+] as const;
+
 /**
  * B 案 per-locale client（2026-12-28 人批收尾批）：locale → 菜单 appCode 键映射。
- * en/en-US 等英语族 → `lab-management-en` 孪生键；其余（含 null/空串/乱值）→ base 键。
- * 分工：语言租户孪生行管「有没有」（saas 侧数据），Accept-Language 头管「取哪份」
- * （本仓选键）——两通道互补，任一侧缺失都是如实空，不跨键 fallback。
+ * 五语补全（2026-12-31，alice-ja 空菜单实付）：saas 侧 per-locale client 六语齐全
+ * （lab-management-tw/en/ja/de/es），原映射只接了 en 腿 → ja/tw/de/es 用户全空菜单。
+ * en/ja/de/es 族 → 对应孪生键；zh 族拆分：zh-TW → -tw，zh/zh-CN（默认）→ base 键；
+ * 其余（含 null/空串/乱值）→ base 键。入参吃全标签（"zh-TW"/"ja-JP"），调用方
+ * 勿再截首主子标签。分工：语言租户孪生行管「有没有」（saas 侧数据），Accept-Language
+ * 头管「取哪份」（本仓选键）——两通道互补，任一侧缺失都是如实空，不跨键 fallback。
  */
 export function appCodeForLocale(locale: string | null | undefined): string {
   const norm = locale?.trim().toLowerCase();
-  if (norm && (norm === "en" || norm.startsWith("en-"))) return "lab-management-en";
+  if (!norm) return "lab-management";
+  // zh 族拆分在前：zh-TW → -tw；zh/zh-CN/zh-HK 等其余 → base。
+  if (norm === "zh-tw" || norm.startsWith("zh-tw-")) return "lab-management-tw";
+  for (const key of ["en", "ja", "de", "es"] as const) {
+    if (norm === key || norm.startsWith(`${key}-`)) return `lab-management-${key}`;
+  }
   return "lab-management";
 }
 
@@ -117,10 +136,11 @@ export async function cacheMenuSnapshot(
       return;
     }
     const body = (await resp.json()) as Record<string, SaasMenuNode[] | undefined>;
-    // B 案双键存储：base 键 + en 孪生键都落库；saas 侧缺失的键如实存空数组
-    // （不跨键 fallback——语言租户用户没有 base 菜单是合法形态，键缺失 null 才是 miss）。
+    // B 案六键存储（2026-12-31 五语补全）：base + 五个 per-locale 孪生键都落库；
+    // saas 侧缺失的键如实存空数组（不跨键 fallback——语言租户用户没有 base 菜单
+    // 是合法形态，键缺失 null 才是 miss）。
     const menusByAppCode: Record<string, ContractMenuNode[]> = {};
-    for (const key of new Set([appCode, `${appCode}-en`])) {
+    for (const key of new Set([appCode, ...PER_LOCALE_APP_CODES])) {
       menusByAppCode[key] = (body[key] ?? []).map(mapSaasMenu);
     }
     putMenuSnapshot(userId, menusByAppCode);

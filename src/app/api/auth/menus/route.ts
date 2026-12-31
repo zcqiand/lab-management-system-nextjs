@@ -40,14 +40,15 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   }
-  // B 案（2026-12-28 收尾批）：Accept-Language 首主子标签（逗号切首段、按 - 截）
-  // → appCodeForLocale 挑键；无头/乱值回退 base 键。响应形状不变。
+  // B 案（2026-12-28 收尾批；2026-12-31 五语补全）：Accept-Language 首段（逗号切、
+  // 分号截）**全标签**透传 appCodeForLocale 挑键——zh-TW 不能被截成 zh（tw 键永远
+  // 选不中的实付指纹）；无头/乱值回退 base 键。响应形状不变。
   const localeHead = request.headers
     .get("accept-language")
     ?.split(",")[0]
     ?.split(";")[0]
     ?.trim();
-  const appCode = appCodeForLocale(localeHead ? localeHead.split("-")[0] : null);
+  const appCode = appCodeForLocale(localeHead ?? null);
   const snapshot = getMenuSnapshot(sub, appCode);
   if (!snapshot) {
     // 2026-09-04 自愈：部署重启后快照清空，浏览器持旧 token 用户刷新会撞 miss。
