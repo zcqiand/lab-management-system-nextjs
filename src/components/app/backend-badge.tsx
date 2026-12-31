@@ -5,6 +5,8 @@
 // nextjs-self 旧存储值自愈归一），「env 默认」项退役；切换器只放登录界面
 //（app-shell 内页挂载已撤）；下拉加宽 w-80。
 // variant="sidebar"：深色侧边栏 footer 用白字样式；variant="plain"：浅色背景默认 ghost。
+// readOnly（2026-12-31 登录页减负，1.B㉒）：登录页只读展示当前后端，无下拉——
+// 交互闭环走 saas 页 ?backend= 回传（接收端逻辑在 login-page URL 解析）。
 "use client";
 
 import { useEffect, useState } from "react";
@@ -28,7 +30,13 @@ import {
 import { useAuth } from "@/state/auth-context";
 import { useI18n } from "@/i18n/use-i18n";
 
-export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "plain" }) {
+export function BackendBadge({
+  variant = "sidebar",
+  readOnly = false,
+}: {
+  variant?: "sidebar" | "plain";
+  readOnly?: boolean;
+}) {
   const { t } = useI18n();
   // SSR 水合同帧钉（2026-12-13 实锤）：初始化器直接读 localStorage 会让客户端
   // 水合帧与服务端帧文本不一致（SSR 渲染 env 默认、水合帧读 storage 实值），
@@ -41,6 +49,20 @@ export function BackendBadge({ variant = "sidebar" }: { variant?: "sidebar" | "p
   }, []);
   const { clearToken } = useAuth();
   const current = SELECTABLE_BACKENDS.find((b) => b.key === selected);
+
+  // 只读形态：静态展示，无 Button 无 DropdownMenu（登录页减负）
+  if (readOnly) {
+    return (
+      <div data-testid="backend-badge-readonly" className="w-full text-xs">
+        <div className="flex items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-1.5">
+          <Server className="h-4 w-4 shrink-0 text-slate-500" />
+          <span className="truncate font-medium text-slate-700">
+            {current ? current.key : DEFAULT_BACKEND_KEY}
+          </span>
+        </div>
+      </div>
+    );
+  }
 
   function pick(key: string) {
     const prev = getSelectedBackend();

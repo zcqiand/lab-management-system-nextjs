@@ -33,7 +33,7 @@ import {
   setSelectedBackend,
 } from "@/api/backend-config";
 import { BackendBadge } from "@/components/app/backend-badge";
-import { LanguageSwitcher } from "@/components/app/language-switcher";
+import { LocaleBadge } from "@/components/app/locale-badge";
 import { env } from "@/api/env";
 import { authSsoAuthorize, authSsoCallback } from "@/api/endpoints/auth/auth";
 import { isLocale, setLocale, withLocaleParam } from "@/i18n";
@@ -314,8 +314,6 @@ export default function LoginPage() {
       : t(status.limit ? "login.status.restartLimit" : "login.status.restarting", {
           reason: t(status.reasonKey, status.reasonParams),
         });
-  const saasBaseUrl = process.env.NEXT_PUBLIC_SAAS_BASE_URL ?? "";
-
   return (
     <div
       className="min-h-screen w-full flex items-center justify-center bg-gradient-to-br from-slate-100 via-white to-slate-200 p-4"
@@ -326,21 +324,17 @@ export default function LoginPage() {
         <CardHeader className="space-y-2">
           <CardTitle className="break-words text-lg">{t("app.title")}</CardTitle>
           <CardDescription className="break-words">{t("login.subtitle")}</CardDescription>
-          {/* 2026-12-26 多语言试点：登录页选语言（六语，默认 zh-CN） */}
+          {/* 2026-12-31 登录页减负：语言改只读徽标（选择发生在 saas 页 ？locale= 传回） */}
           <div className="pt-1">
-            <LanguageSwitcher />
+            <LocaleBadge />
           </div>
         </CardHeader>
         <CardContent className="space-y-3 text-sm text-slate-600">
           <p className="break-words">{statusText}</p>
-          <p className="break-words text-xs text-slate-400">{t("login.flowHint")}</p>
-          <p className="break-words text-xs text-slate-400">
-            {t("login.demoBackend")}
-            <span className="font-medium">{apiMode}</span>
-            {t("login.platformSuffix", { saasBaseUrl })}
-          </p>
-          {/* 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤） */}
-          <BackendBadge variant="plain" />
+          {/* 2026-12-31 登录页减负：删 Flow/Demo backend 解释行（交互闭环走 saas 页） */}
+          {/* 1.B㉒（2026-12-09 人裁）：切换器只放登录界面（app-shell 内页挂载已撤）；
+              2026-12-31 起登录页只读展示，切换经 saas 页 ？backend= 回传 */}
+          <BackendBadge variant="plain" readOnly />
           <div className="pt-2 border-t">
             <a href="/" className="text-blue-600 hover:underline text-xs">
               {t("login.backHome")}

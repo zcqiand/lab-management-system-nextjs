@@ -25,11 +25,7 @@ const zhCN = {
   "language.switch": "界面语言",
   "backend.switch": "切换后端",
   "app.title": "建筑工程实验室管理系统-Next.js",
-  "login.subtitle": "SSO 登录（OAuth 2.0 授权码模式）",
-  "login.flowHint":
-    "流程：lab /login → saas /authorize → saas 登录 → 带 code 回 lab /login → lab 后端换 token",
-  "login.demoBackend": "demo 后端：",
-  "login.platformSuffix": " · SaaS 多租户多应用身份平台：{saasBaseUrl}",
+  "login.subtitle": "SSO 登录",
   "login.backHome": "返回首页",
   "login.status.checking": "检查登录态...",
   "login.status.redirecting": "未登录，正在跳 saas（backend={backend}）...",
@@ -52,11 +48,7 @@ const zhTW: Record<MessageKey, string> = {
   "language.switch": "介面語言",
   "backend.switch": "切換後端",
   "app.title": "建築工程實驗室管理系統-Next.js",
-  "login.subtitle": "SSO 登入（OAuth 2.0 授權碼模式）",
-  "login.flowHint":
-    "流程：lab /login → saas /authorize → saas 登入 → 帶 code 回 lab /login → lab 後端換 token",
-  "login.demoBackend": "demo 後端：",
-  "login.platformSuffix": " · SaaS 多租戶多應用身分平台：{saasBaseUrl}",
+  "login.subtitle": "SSO 登入",
   "login.backHome": "返回首頁",
   "login.status.checking": "檢查登入狀態...",
   "login.status.redirecting": "未登入，正在跳 saas（backend={backend}）...",
@@ -77,12 +69,7 @@ const en: Record<MessageKey, string> = {
   "language.switch": "Language",
   "backend.switch": "Switch backend",
   "app.title": "Construction Lab Management System - Next.js",
-  "login.subtitle": "SSO sign-in (OAuth 2.0 authorization code flow)",
-  "login.flowHint":
-    "Flow: lab /login → SaaS /authorize → SaaS sign-in → return to lab /login with code → lab backend exchanges for token",
-  "login.demoBackend": "Demo backend: ",
-  "login.platformSuffix":
-    " · SaaS multi-tenant multi-app identity platform: {saasBaseUrl}",
+  "login.subtitle": "SSO sign-in",
   "login.backHome": "Back to home",
   "login.status.checking": "Checking sign-in status...",
   "login.status.redirecting": "Not signed in, redirecting to SaaS (backend={backend})...",
@@ -107,12 +94,7 @@ const ja: Record<MessageKey, string> = {
   "language.switch": "表示言語",
   "backend.switch": "バックエンドを切り替え",
   "app.title": "建築工学実験室管理システム-Next.js",
-  "login.subtitle": "SSO ログイン（OAuth 2.0 認可コードフロー）",
-  "login.flowHint":
-    "フロー：lab /login → saas /authorize → saas ログイン → code 付きで lab /login に戻る → lab バックエンドで token 交換",
-  "login.demoBackend": "デモバックエンド：",
-  "login.platformSuffix":
-    " · SaaS マルチテナント・マルチアプリ ID プラットフォーム：{saasBaseUrl}",
+  "login.subtitle": "SSO ログイン",
   "login.backHome": "ホームに戻る",
   "login.status.checking": "ログイン状態を確認中...",
   "login.status.redirecting":
@@ -138,12 +120,7 @@ const de: Record<MessageKey, string> = {
   "language.switch": "Sprache",
   "backend.switch": "Backend wechseln",
   "app.title": "Bauingenieur-Laborverwaltungssystem – Next.js",
-  "login.subtitle": "SSO-Anmeldung (OAuth 2.0 Authorization Code Flow)",
-  "login.flowHint":
-    "Ablauf: lab /login → SaaS /authorize → SaaS-Anmeldung → mit Code zurück zu lab /login → lab-Backend tauscht Token",
-  "login.demoBackend": "Demo-Backend: ",
-  "login.platformSuffix":
-    " · SaaS Identity-Plattform für mehrere Mandanten und Apps: {saasBaseUrl}",
+  "login.subtitle": "SSO-Anmeldung",
   "login.backHome": "Zurück zur Startseite",
   "login.status.checking": "Anmeldestatus wird geprüft...",
   "login.status.redirecting":
@@ -170,12 +147,7 @@ const es: Record<MessageKey, string> = {
   "language.switch": "Idioma",
   "backend.switch": "Cambiar backend",
   "app.title": "Sistema de gestión de laboratorio de ingeniería civil - Next.js",
-  "login.subtitle": "Inicio de sesión SSO (flujo de código de autorización OAuth 2.0)",
-  "login.flowHint":
-    "Flujo: lab /login → SaaS /authorize → inicio de sesión SaaS → vuelve a lab /login con el código → el backend de lab canjea el token",
-  "login.demoBackend": "Backend de demostración: ",
-  "login.platformSuffix":
-    " · Plataforma de identidad SaaS multiinquilino y multiaplicación: {saasBaseUrl}",
+  "login.subtitle": "Inicio de sesión SSO",
   "login.backHome": "Volver al inicio",
   "login.status.checking": "Comprobando estado de sesión...",
   "login.status.redirecting":
