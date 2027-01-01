@@ -4,6 +4,11 @@
 
 ## [Unreleased]
 
+- **shared 5.147 分页 @doc 校准镜像（2027-01-01，shared 0888649）**：gen-shared regen
+  生成物（op/model 描述注释面漂移，纯描述零线格式）；shared 侧通用 `Page<T>` 中性化 +
+  切片域 8 op 语义落定见 shared CHANGELOG 正典条。
+
+
 - fix(menus): **菜单五语映射补全——ja/tw/de/es 空菜单修复（2026-12-31，alice-ja 空菜单实付）**——saas 侧 per-locale oauth client 六语齐全（2026-12-28），本仓 `appCodeForLocale` 只接 en 腿（其余回 base）→ ja/tw/de/es 用户菜单全空（zh 幸存=base 键、en 幸存=en 腿，与「目前就中文和en可以」吻合）。修复三处（正典形状）：①`src/lib/auth/menu-snapshot.ts` `appCodeForLocale` 吃全标签——zh-tw/zh-tw- 前缀→`lab-management-tw`，en/ja/de/es 精确或 `-` 前缀→对应孪生键，其余→base；新增 `PER_LOCALE_APP_CODES` 清单；②`cacheMenuSnapshot` 双键扩六键（saas 缺键如实存空树，键缺失 null 才是 miss/503）；③`src/app/api/auth/menus/route.ts` 删 `localeHead.split("-")[0]` 截断——AL 头首段全标签是正典透传（zh-TW 被截成 zh 则 tw 键永远选不中，第二处伤）。TDD：红证 gate L4 FAIL 2026-12-31T20:52（五语映射 fnTest 红 + 六键存储 fnTest 红 + route 头透传红）→ 出红区 → 实现 → 35/35 绿。兄弟仓同步清单：springboot 7fc4f72 / aspnetcore 45936b5 已收官；kotlin/laravel/django 镜像中；rails/fastapi/go 核实镜像面后同批。
 - feat(report): **报告预览链六语化（2026-12-31 六语化批 Task 9+10，官方译名用户批，全门 L0-L5 exit 0，tag v0.4.0-20261231）**：
   ①print 代理透传 accept-language（`9eed20a`）：src/app/api/print/[...path]/route.ts 白名单补 accept-language（缺头不转发），tests/api/print-proxy-route.test.ts 新钉（带 en 头转发 / 不带头 upstream 收 null），8/8。
